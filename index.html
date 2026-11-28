@@ -130,7 +130,7 @@ input,select{font:500 13px var(--sans);color:var(--tx);background:var(--ink3);bo
 .mapw{position:relative;overflow:hidden;background:var(--sea)}
 #cv{position:absolute;inset:0;display:block}
 #map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#map:active{cursor:grabbing}
-.grain{position:absolute;inset:0;pointer-events:none;opacity:.55}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.55;display:none!important}
 /* 지도 요소 */
 .sea{fill:var(--sea)}
 #grat path{stroke:#7f969d;stroke-width:.6;fill:none;vector-effect:non-scaling-stroke;opacity:.55}
@@ -1433,7 +1433,7 @@ function tb3Deco(sc,TH,seed,hf){const r=tbRng(seed+99),add=x=>x&&sc.add(x),M=(c,
  if(D=='jungle'){oak(spots(24,7.3,11.8));palm(spots(10,7.5,11.5));add(tb3Inst(new THREE.ConeGeometry(.35,.5,5),leaf2,spots(30,7,11.5).map(p=>[p[0],p[1]+.2,p[2],p[3],0,p[5]])))}}
 // ── 장면 만들기 ──
 function tb3Build(T,host){const TH=TBTH[tbThemeOf(T.I)],seed=(T.I.seed||1)>>>0;if(!TB3R){TB3R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});TB3R.shadowMap.enabled=true;TB3R.shadowMap.type=THREE.PCFSoftShadowMap}
- const R=TB3R,W=host.clientWidth||800,H=host.clientHeight||600;R.setPixelRatio(Math.min(Math.min(innerWidth,innerHeight)<700?1.6:1.5,devicePixelRatio||1));R.setSize(W,H);host.appendChild(R.domElement);R.domElement.style.touchAction='none';
+ const R=TB3R,W=host.clientWidth||800,H=host.clientHeight||600;R.setPixelRatio(Math.min(Math.min(innerWidth,innerHeight)<700?1.6:1.5,devicePixelRatio||1,GQM=='hi'?9:GQM=='mid'?1:GQM=='lo'?.75:(GQA||9)));R.setSize(W,H);host.appendChild(R.domElement);R.domElement.style.touchAction='none';
  const sc=new THREE.Scene();sc.fog=new THREE.Fog(TH.fog,30,72);
  {const g=new THREE.SphereGeometry(110,24,14),c=[],a=new THREE.Color(TH.sky),b=new THREE.Color(TH.sky2),t=new THREE.Color(),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)/110;t.copy(b).lerp(a,clamp(y*1.6,0,1));c.push(t.r,t.g,t.b)}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));sc.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false})))}
  sc.add(new THREE.HemisphereLight(TH.hemi[0],TH.hemi[1],.5));sc.add(new THREE.AmbientLight(0xffffff,.08));const sun=new THREE.DirectionalLight(TH.sun,.86);sun.position.set(-9,17,8);sun.castShadow=true;const sm=Math.min(innerWidth,innerHeight)<700?1024:1536;sun.shadow.mapSize.set(sm,sm);Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:1,far:60});sun.shadow.bias=-.0006;sc.add(sun);{const fill=new THREE.DirectionalLight(0xc8d8ff,.24);fill.position.set(10,7,-12);sc.add(fill)}
@@ -1494,7 +1494,7 @@ function tb3Die(u){u.dead=1;u.dieT=performance.now();if(u.ty!='inf')tb3Fire(u);e
  const p=u.g.position.clone();let k=0;tb3Fx(null,2.6,f=>{if(++k%5==0){const m=new THREE.Mesh(tb3G('ico',()=>new THREE.IcosahedronGeometry(1,0)),new THREE.MeshStandardMaterial({color:0x3a3530,transparent:true,opacity:.55,flatShading:true}));m.position.set(p.x+(Math.random()-.5)*.3,p.y+.3,p.z);tb3Fx(m,1.4,g=>{m.position.y=p.y+.3+g*1.6;m.scale.setScalar(.15+g*.35);m.material.opacity=.55*(1-g)})}})}
 // ── 매 프레임 ──
 function tb3Frame(){const T=V.tb;if(!T||!T3||!T3.host.isConnected){return}requestAnimationFrame(tb3Frame);const now=performance.now(),t=(now-T3.t0)/1000;
- {const q=T3.perf=T3.perf||{n:0,s:0,last:now,lv:0};const d=now-q.last;q.last=now;if(d<500){q.n++;q.s+=d}if(q.n>=45){const avg=q.s/q.n;q.n=0;q.s=0;if(avg>40&&q.lv<2){q.lv++;T3.R.setPixelRatio(q.lv==1?1:.75);if(q.lv==2){T3.sun.shadow.mapSize.set(512,512);T3.sun.shadow.map&&T3.sun.shadow.map.dispose();T3.sun.shadow.map=null}T3.W=0}}}if(T3.host.clientWidth!=T3.W||T3.host.clientHeight!=T3.H)tb3Fit();
+ {const q=T3.perf=T3.perf||{n:0,s:0,last:now,lv:0};const d=now-q.last;q.last=now;if(d<500){q.n++;q.s+=d}if(q.n>=45){const avg=q.s/q.n;q.n=0;q.s=0;if(avg>(GQM=='hi'?40:28)&&q.lv<2){q.lv++;T3.R.setPixelRatio(q.lv==1?1:.75);if(q.lv==2){T3.sun.shadow.mapSize.set(512,512);T3.sun.shadow.map&&T3.sun.shadow.map.dispose();T3.sun.shadow.map=null}T3.W=0}}}if(T3.host.clientWidth!=T3.W||T3.host.clientHeight!=T3.H)tb3Fit();
  const ev=tbAdvance(T,now);const plan=T.mode=='plan';
  if(T.rebuild){T.rebuild=0;tb3Units()}
  const L=plan?null:T.st.U;
@@ -1759,6 +1759,10 @@ function kTok(X,x,y,n,cnt,hp,o){const tw=32,th=19,col=NM[n]?NM[n][1]:'#888';X.sa
  X.lineWidth=o.en?2.2:o.sel?2.2:1.3;X.strokeStyle=o.en?'#9c1e10':o.sel?'#f2c14e':'#1c130a';X.strokeRect(-tw/2,-th/2,tw,th);
  if(o.me){X.fillStyle='#f2c14e';X.beginPath();X.moveTo(-tw/2,-th/2);X.lineTo(-tw/2+7,-th/2);X.lineTo(-tw/2,-th/2+7);X.fill()}
  X.restore();return{w:tw*o.sc,h:th*o.sc}}
+// 군단 표식은 모양이 같으면 한 번 그린 그림을 붙인다 (매 프레임 글자·선 수십 개를 다시 긋던 비용 제거)
+function kTokS(X,x,y,n,cnt,hp,o,dpr){const hq=Math.round(clamp(hp,0,1)*26),key=n+'|'+cnt+'|'+hq+'|'+(o.me?1:0)+(o.en?1:0)+(o.sel?1:0)+'|'+o.sc+'|'+dpr;let t=KTS.get(key);
+ if(!t){const w=48*o.sc,h=35*o.sc,c=document.createElement('canvas');c.width=Math.ceil(w*dpr);c.height=Math.ceil(h*dpr);const x2=c.getContext('2d');x2.setTransform(dpr,0,0,dpr,0,0);kTok(x2,w/2,h/2,n,cnt,hq/26,{sc:o.sc,me:o.me,en:o.en,sel:o.sel,a:1});t={c,w,h,cw:c.width/dpr,ch:c.height/dpr};if(KTS.size>600)KTS.clear();KTS.set(key,t)}
+ const a=o.a==null?1:o.a;if(a<=0)return{w:32*o.sc,h:19*o.sc};if(a<1)X.globalAlpha=a;X.drawImage(t.c,Math.round((x-t.w/2)*dpr)/dpr,Math.round((y-t.h/2)*dpr)/dpr,t.cw,t.ch);if(a<1)X.globalAlpha=1;return{w:32*o.sc,h:19*o.sc}}
 // 경로 캐시: 출발→목표 (상태가 바뀌면 다시)
 const KRC=new Map();function kRouteC(me,from,to){const key=from+'>'+to+'|'+(S.v||S.t);if(KRC.has(key))return KRC.get(key);if(KRC.size>400)KRC.clear();let r=null;const p=kPath(S,me,from,to);if(p)r={pts:p,sea:null};else{const sr=seaRoute(S,me,from,to,NAVT);if(sr){const p2=sr.port==from?[from]:kPath(S,me,from,sr.port);if(p2)r={pts:p2,sea:{a:sr.port,b:to,d:sr.d}}}}KRC.set(key,r);return r}
 function kPathLine(X,P,col,dash,head){X.save();X.lineCap='round';X.lineJoin='round';X.strokeStyle='rgba(255,246,222,.7)';X.lineWidth=5;X.beginPath();P.forEach((q,i)=>i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1]));X.stroke();X.strokeStyle=col;X.lineWidth=2.4;if(dash)X.setLineDash([6,4]);X.beginPath();P.forEach((q,i)=>i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1]));X.stroke();X.setLineDash([]);
@@ -1787,7 +1791,7 @@ function drawK(){KHIT=[];if(!S||!S.K||V.rep||!CX)return;const me=mine(),v=camVB(
    if(W<700&&(man||sel)){const e=R.sea?scr(kPt(R.sea.b),off):P[P.length-1],q=Math.max(1,Math.ceil(((R.pts.length-1)+(R.sea?1+sailTicks(R.sea.d):0))/KT));X.save();X.font='700 11px "Noto Serif KR",serif';X.textAlign='center';X.lineWidth=3;X.strokeStyle='rgba(250,242,222,.95)';X.fillStyle=R.sea?'#1f3f66':'#7a1e0e';const tx=(R.sea?'⚓ ':'')+(q==1?'이번 분기':q+'분기');X.strokeText(tx,e[0],e[1]-22);X.fillText(tx,e[0],e[1]-22);X.restore()}}}}
  if(!KP&&V.tbMark)for(const r in V.tbMark){if(!T2[r])continue;for(const off of offs){const P=scr(kPt(r),off);X.save();X.font='700 20px serif';X.textAlign='center';X.textBaseline='middle';X.fillStyle='#2a160a';X.fillText('⚔',P[0],P[1]-18);X.font='700 12px "Noto Serif KR",serif';X.lineWidth=3;X.strokeStyle='rgba(250,242,222,.95)';X.fillStyle=V.tbMark[r]?'#8f1d12':'#3d2a16';const t=V.tbMark[r]?'돌파 예정':'공격 실패';X.strokeText(t,P[0],P[1]-36);X.fillText(t,P[0],P[1]-36);X.restore()}}
  G.forEach(g=>{for(const off of offs){const P=scr([g.x,g.y],off);P[0]+=g.ox||0;P[1]+=10*sc;if(P[0]<-30||P[0]>VW+30||P[1]<-30||P[1]>VH+30)continue;const sel=!KP&&V.kSel&&g.n==me&&g.ids.some(i=>V.kSel.includes(i));
-  const d=kTok(X,P[0],P[1],g.n,g.c,g.h/g.c,{sc,me:g.n==me,en:me&&g.n!=me&&atWar(S,me,g.n),sel,a:g.a});KHIT.push({x:P[0],y:P[1],w:d.w,h:d.h,n:g.n,r:g.r,ids:g.ids})}});
+  const d=kTokS(X,P[0],P[1],g.n,g.c,g.h/g.c,{sc,me:g.n==me,en:me&&g.n!=me&&atWar(S,me,g.n),sel,a:g.a},dpr);KHIT.push({x:P[0],y:P[1],w:d.w,h:d.h,n:g.n,r:g.r,ids:g.ids})}});
  if(KP)for(const f of KP.fx){const el=(performance.now()-f.t0)/1000;if(el<0||el>f.d)continue;for(const off of offs){const P=scr([f.x,f.y],off);const a=Math.min(1,el*4,(f.d-el)*3);X.save();X.globalAlpha=a;
   if(f.ty=='bt'){const R=14+10*Math.sin(el*9);X.strokeStyle=f.w?'rgba(156,30,16,.85)':'rgba(60,40,20,.8)';X.lineWidth=2.5;X.beginPath();X.arc(P[0],P[1],R,0,7);X.stroke();X.font='700 22px serif';X.textAlign='center';X.textBaseline='middle';X.fillStyle='#2a160a';X.fillText('⚔',P[0],P[1])}
   X.font='700 13px "Noto Serif KR",serif';X.textAlign='center';X.lineWidth=3.4;X.strokeStyle='rgba(250,242,222,.95)';X.fillStyle=f.c||'#7a1a0e';X.strokeText(f.t,P[0],P[1]-26);X.fillText(f.t,P[0],P[1]-26);X.restore()}}
@@ -3622,8 +3626,16 @@ let SCK=[],T2={},SCL=[],NLS=[],TAGS=[],BASESIG='';
 let CV=null,CX=null,HITX=null,P2={},LANDP=null,STP=null,DRAWQ=0,MOVING=0,LABS=[],HATCH={},FLON=0,FLT=0;
 const MAPC={sea:'#b3d5ec',grat:'rgba(96,74,44,.22)',halo:'rgba(110,98,66,.32)',coast:'#3a2716',bord:'rgba(104,58,36,.72)',lab:'rgba(66,42,22,.66)',dim:'rgba(228,214,178,.66)',sh:'rgba(92,66,36,.26)'};
 const p2=t=>P2[t.k]||(P2[t.k]=new Path2D(sd(t)));
+// ── 지도 화질: 프레임이 버거우면 캔버스 해상도를 한 단계씩 낮춘다 (자동). ◐ 단추로 직접 고를 수도 있다 ──
+let CVRS=null,FPS=[],FPW=0,FBASE=16.7,GQM=(()=>{try{return localStorage.getItem('bi_gq')||'auto'}catch(e){return'auto'}})(),GQA=(()=>{try{return+localStorage.getItem('bi_gqa')||0}catch(e){return 0}})();
+const GQL=[1.5,1.25,1,.85,.7],GQN={auto:'자동',hi:'선명',mid:'보통',lo:'부드럽게'};
+function rsCap(w,h){const d=window.devicePixelRatio||1;if(GQM=='hi')return Math.min(1.5,d);if(GQM=='mid')return Math.min(1,d);if(GQM=='lo')return Math.min(.75,d);let c=Math.min(1.5,d,GQA||9);while(c>.7&&w*h*c*c>5.2e6)c=GQL.find(x=>x<c-.01)||.7;return c}
+function fBase(){let n=0,last=0;const A=[];const f=t=>{if(last)A.push(t-last);last=t;if(++n<24)requestAnimationFrame(f);else{A.sort((x,y)=>x-y);FBASE=Math.max(6,Math.min(60,A[A.length>>1]||16.7))}};requestAnimationFrame(f)}
+function fSample(dt){if(GQM!='auto'||dt>250||!CV||performance.now()<FPW)return;FPS.push(dt);if(FPS.length<36)return;const a=FPS.sort((x,y)=>x-y),p50=a[18],p80=a[28];FPS=[];
+ if(p50>Math.max(25,FBASE*1.5)||p80>Math.max(42,FBASE*2.5)){const cur=CV.__dpr||1,nx=GQL.find(x=>x<cur-.01);if(!nx)return;GQA=nx;try{localStorage.setItem('bi_gqa',nx)}catch(e){}FPW=performance.now()+2500;if(CVRS)CVRS()}}
+function gqCycle(){const o=['auto','hi','mid','lo'],nx=o[(o.indexOf(GQM)+1)%o.length];GQM=nx;if(nx=='auto'){GQA=0;try{localStorage.removeItem('bi_gqa')}catch(e){}}try{localStorage.setItem('bi_gq',nx)}catch(e){}FPS=[];if(CVRS)CVRS();const b=$('[data-act="gq"]');if(b)b.title='지도 화질: '+GQN[nx];toast('지도 화질: '+GQN[nx]+(nx=='auto'?' — 끊기면 알아서 해상도를 낮춘다':nx=='lo'?' — 가장 가볍게 그린다':''))}
 let MVT=0;function moving(){MOVING=1;clearTimeout(MVT);MVT=setTimeout(()=>{MOVING=0;requestDraw();declutterSoon(0)},170)}
-function requestDraw(){if(DRAWQ)return;DRAWQ=requestAnimationFrame(()=>{DRAWQ=0;drawMap()})}
+function requestDraw(){if(DRAWQ)return;DRAWQ=requestAnimationFrame(ts=>{DRAWQ=0;drawMap();if(MOVING&&GQM=='auto')requestAnimationFrame(t2=>fSample(t2-ts))})}
 let DCT=0;function declutterSoon(ms=140){clearTimeout(DCT);DCT=setTimeout(()=>{LCW=CAM.w;declutter()},ms)}
 function applyCam(){const sv=$('#map');if(!sv)return;const v=camVB();sv.setAttribute('viewBox',v.map(n=>n.toFixed(3)).join(' '));const k=CAM.w/VW;
  sv.classList.toggle('z1',CAM.w<430);sv.classList.toggle('z2',CAM.w<250);sv.classList.toggle('z3',CAM.w<110);
@@ -3713,12 +3725,13 @@ function drawSel(){if(!(V.sel&&V.sel.t=='r'&&T2[V.sel.id]))return;const v=camVB(
 function drawFL(){if(!(FLON&&FL.size))return;const v=camVB(),sc=CV.width/v[2],offs=[0];if(v[0]<0)offs.push(-1000);if(v[0]+v[2]>1000)offs.push(1000);CX.fillStyle='rgba(163,54,27,.28)';for(const off of offs){CX.setTransform(sc,0,0,sc,(off-v[0])*sc,-v[1]*sc);FL.forEach(k=>{const t=T2[k];if(t)CX.fill(p2(t))})}CX.setTransform(1,0,0,1,0,0)}
 // 움직이는 동안에는 멈췄을 때 그린 완성본을 밀고 키워서 보여 준다 (선 굵기가 바뀌지 않도록)
 // ════════ 타일 지도: 여러 배율의 세계 조각을 그려 두고 합성한다 ════════
-const TS=512,TPPU=[.75,1.5,3,6,12,24,48,96,192,384],TY0=-40,TY1=600;let TILES=new Map(),TSIG='',TQ=[],TQS=new Set(),TBUSY=0,TPOOL=[];
+const TS=512,TPPU=[.75,1.5,3,6,12,24,48,96,192,384],TY0=-40,TY1=600;let TILES=new Map(),TSIG='',TQ=[],TQS=new Set(),TBUSY=0,TPOOL=[],TCAP=48;const TMAX=matchMedia&&matchMedia('(pointer:coarse)').matches?64:140;
 // 타일 무효화: 보기 방식이 바뀌면 전부, 땅 주인만 바뀌면 그 지역에 걸친 조각만 다시 그린다 (분기 넘김·재생 때 끊김 방지)
-const tileSig=()=>[V.nat||'',V.tab=='mil'?1:0,V.supOn?'s'+S.t:0,V.rep?'r':'',S.N.KOR&&S.N.KOR.lord?1:0].join('|');
+const tileSig=()=>[V.nat||'',V.tab=='mil'?1:0,V.supOn?'s'+S.t:0,V.rep?'r':'',S.N.KOR&&S.N.KOR.lord?1:0,CV&&CV.__dpr].join('|');
 let TRS=null,TRS_K=null,TRS_S=null;
 function regState(){const RR=V.rep?V.rep.R:V.kp?V.kp.R:S.R,F=V.rep||V.kp?{}:(S.FR||{}),o={};for(const r in RR){const R=RR[r],f=F[r];o[r]=(R?R.o+'/'+(R.occ||''):'')+(f?'/'+f.a+Math.round(f.p/10):'')}return o}
-function tileInvalBox(x0,y0,x1,y1){const m=8;TILES.forEach((o,k)=>{const q=k.split(':'),L=+q[0],tw=TS/TPPU[L],a=+q[1]*tw,b=+q[2]*tw;if(a>x1+m||a+tw<x0-m||b>y1+m||b+tw<y0-m)return;TILES.delete(k);TPOOL.push(o.c)})}
+// 지운 조각 자리를 비우지 않고 '낡음' 표시만 한다: 새로 그릴 때까지 옛 조각을 보여 줘 한 번에 몰아 그리는 멈춤이 없다
+function tileInvalBox(x0,y0,x1,y1){const m=8;TILES.forEach((o,k)=>{const q=k.split(':'),L=+q[0],tw=TS/TPPU[L],a=+q[1]*tw,b=+q[2]*tw;if(a>x1+m||a+tw<x0-m||b>y1+m||b+tw<y0-m)return;o.st=1})}
 function tileKey(L,tx,ty){return L+':'+tx+':'+ty}
 // 세계의 한 구역 v=[x,y,w,h]를 X에 배율 sc(장치 픽셀/단위)로 그린다
 // 영역 테두리를 짧은 조각으로 나눠 둔다: 화면 조각에 걸친 부분만 긋기 위해
@@ -3744,35 +3757,51 @@ function drawWorld(X,v,sc,U,LW,full){const world=!V.nat&&V.tab!='mil';const keep
  if(!world&&LW<430){X.strokeStyle='rgba(109,86,57,.8)';X.lineWidth=.9*U;X.stroke(STP.mt);X.strokeStyle='rgba(84,110,118,.9)';X.lineWidth=1.1*U;X.stroke(STP.riv)}
  if(!world&&LW<250){X.fillStyle=MAPC.sea;X.fill(STP.lake);X.strokeStyle=MAPC.coast;X.lineWidth=.7*U;X.stroke(STP.lake);if(STP.us){X.save();X.clip(STP.us);X.strokeStyle='rgba(110,63,53,.55)';X.lineWidth=.8*U;X.setLineDash([2*U,2*U]);X.stroke(STP.usl);X.setLineDash([]);X.restore()}}
  X.setTransform(1,0,0,1,0,0)}
-function renderTile(L,tx,ty){const ppu=TPPU[L],tw=TS/ppu,dpr=CV.__dpr||1;let c=TPOOL.pop();if(!c){c=document.createElement('canvas');c.width=c.height=TS}const X=c.getContext('2d');drawWorld(X,[tx*tw,ty*tw,tw,tw],ppu,dpr/ppu,VW*dpr/ppu);
- TILES.set(tileKey(L,tx,ty),{c,u:performance.now()});if(TILES.size>44){const old=[...TILES.entries()].filter(([k])=>!k.startsWith('0:')).sort((a,b)=>a[1].u-b[1].u).slice(0,TILES.size-44);old.forEach(([k,o])=>{TILES.delete(k);TPOOL.push(o.c)})}}
-function tileFlush(){if(TBUSY)return;TBUSY=1;const step=()=>{const t0=performance.now();let n=0;while(TQ.length&&(n==0||(!MOVING&&performance.now()-t0<10))){const k=TQ.shift();TQS.delete(k);if(TILES.has(k))continue;const[L,tx,ty]=k.split(':').map(Number);renderTile(L,tx,ty);n++}if(n)requestDraw();if(TQ.length)requestAnimationFrame(step);else TBUSY=0};requestAnimationFrame(step)}
+function renderTile(L,tx,ty){const ppu=TPPU[L],tw=TS/ppu,dpr=CV.__dpr||1;let c=TPOOL.pop();if(!c){c=document.createElement('canvas');c.width=c.height=TS}const X=c.getContext('2d',{alpha:false});drawWorld(X,[tx*tw,ty*tw,tw,tw],ppu,dpr/ppu,VW*dpr/ppu);
+ const key=tileKey(L,tx,ty),prev=TILES.get(key);TILES.set(key,{c,u:performance.now()});if(prev&&TPOOL.length<12)TPOOL.push(prev.c);
+ if(TILES.size>TCAP){const old=[...TILES.entries()].filter(([k])=>!k.startsWith('0:')).sort((a,b)=>a[1].u-b[1].u).slice(0,TILES.size-TCAP);old.forEach(([k,o])=>{TILES.delete(k);if(TPOOL.length<12)TPOOL.push(o.c)})}}
+// 지도를 끄는/키우는 동안에는 조각을 새로 그리지 않는다 (있는 조각을 늘려 보여 주고, 멈춘 뒤 한 프레임에 8ms씩 채운다)
+function tileFlush(){if(TBUSY)return;TBUSY=1;const step=()=>{if(MOVING){TBUSY=0;return}const t0=performance.now();let n=0;while(TQ.length&&(n==0||performance.now()-t0<8)){const k=TQ.shift();TQS.delete(k);const o=TILES.get(k);if(o&&!o.st)continue;const[L,tx,ty]=k.split(':').map(Number);renderTile(L,tx,ty);n++}if(n)requestDraw();if(TQ.length)requestAnimationFrame(step);else TBUSY=0};requestAnimationFrame(step)}
 function tilesClear(){TILES.forEach(o=>TPOOL.push(o.c));TILES.clear();TQ=[];TQS.clear()}
 function tilesBase(){const ppu=TPPU[0],tw=TS/ppu;for(let tx=0;tx*tw<1000;tx++)for(let ty=Math.floor(TY0/tw);ty*tw<TY1;ty++){const k=tileKey(0,tx,ty);if(!TILES.has(k))renderTile(0,tx,ty)}}
 // 매 프레임: 고른 배율의 조각을 붙이고, 없는 조각은 더 거친 조각으로 메운다
-function drawTiles(){const W=CV.width,H=CV.height,v=camVB(),sp=W/v[2];const sg=tileSig();let fresh=sg!=TSIG;if(fresh){TSIG=sg;tilesClear();TRS=null}
- {const src=V.rep?V.rep.R:V.kp?V.kp.R:S.R,key=V.rep?'r'+V.rep.i:V.kp?'k'+V.kp.v:'s'+S.t+'|'+(S.v||'');if(key!==TRS_K||src!==TRS_S){const now=regState();if(TRS&&!fresh){let n=0;for(const r in now)if(now[r]!==TRS[r]){const t=T2[r];if(t){tileInvalBox(t.x0,t.y0,t.x1,t.y1);n++}}if(n)fresh=true}TRS=now;TRS_K=key;TRS_S=src}}
+function drawTiles(){const W=CV.width,H=CV.height,v=camVB(),sp=W/v[2],now=performance.now();const sg=tileSig();if(sg!=TSIG){TSIG=sg;TILES.forEach(o=>o.st=1);TRS=null}
+ {const src=V.rep?V.rep.R:V.kp?V.kp.R:S.R,key=V.rep?'r'+V.rep.i:V.kp?'k'+V.kp.v:'s'+S.t+'|'+(S.v||'');if(key!==TRS_K||src!==TRS_S){const st=regState();if(TRS){for(const r in st)if(st[r]!==TRS[r]){const t=T2[r];if(t)tileInvalBox(t.x0,t.y0,t.x1,t.y1)}}TRS=st;TRS_K=key;TRS_S=src}}
  tilesBase();
  let Lt=0;for(let L=0;L<TPPU.length;L++){Lt=L;if(TPPU[L]>=sp*.8)break}
  CX.setTransform(1,0,0,1,0,0);CX.fillStyle=MAPC.sea;CX.fillRect(0,0,W,H);CX.imageSmoothingEnabled=true;CX.imageSmoothingQuality='low';
  const offs=[0];if(v[0]<0)offs.push(-1000);if(v[0]+v[2]>1000)offs.push(1000);const want=[];
- const rng=(L,off)=>{const tw=TS/TPPU[L],nx=Math.ceil(1000/tw);return[Math.max(0,Math.floor((v[0]-off)/tw)),Math.min(nx-1,Math.floor((v[0]+v[2]-off)/tw)),Math.max(Math.floor(TY0/tw),Math.floor(v[1]/tw)),Math.min(Math.floor(TY1/tw),Math.floor((v[1]+v[3])/tw))]};
+ const rng=(L,off,m)=>{m=m||0;const tw=TS/TPPU[L],nx=Math.ceil(1000/tw);return[Math.max(0,Math.floor((v[0]-off)/tw)-m),Math.min(nx-1,Math.floor((v[0]+v[2]-off)/tw)+m),Math.max(Math.floor(TY0/tw),Math.floor(v[1]/tw)-m),Math.min(Math.floor(TY1/tw),Math.floor((v[1]+v[3])/tw)+m)]};
  const full=L=>offs.every(off=>{const[a,b,c,d]=rng(L,off);for(let x=a;x<=b;x++)for(let y=c;y<=d;y++)if(!TILES.has(tileKey(L,x,y)))return false;return true});
  let Lb=0;for(let L=Lt;L>0;L--)if(full(L)){Lb=L;break}
- for(let L=Lb;L<=Lt;L++){const ppu=TPPU[L],tw=TS/ppu,nx=Math.ceil(1000/tw);
-  for(const off of offs){const x0=Math.max(0,Math.floor((v[0]-off)/tw)),x1=Math.min(nx-1,Math.floor((v[0]+v[2]-off)/tw)),y0=Math.max(Math.floor(TY0/tw),Math.floor(v[1]/tw)),y1=Math.min(Math.floor(TY1/tw),Math.floor((v[1]+v[3])/tw));
-   for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++){const k=tileKey(L,tx,ty),o=TILES.get(k);const dx=(tx*tw+off-v[0])*sp,dy=(ty*tw-v[1])*sp,ds=tw*sp;
-    if(o){o.u=performance.now();const cw=Math.min(tw,1000-tx*tw);if(cw>=tw)CX.drawImage(o.c,dx,dy,ds+.6,ds+.6);else CX.drawImage(o.c,0,0,cw*ppu,TS,dx,dy,cw*sp,ds+.6)}else if(fresh&&L==Lt&&!MOVING){renderTile(L,tx,ty);const o2=TILES.get(k);const cw=Math.min(tw,1000-tx*tw);CX.drawImage(o2.c,0,0,Math.min(cw,tw)*ppu,TS,dx,dy,Math.min(cw,tw)*sp,ds+.6)}else if(L==Lt||L==Lt-1){const cxm=v[0]+v[2]/2-off,cym=v[1]+v[3]/2;want.push([Math.hypot((tx+.5)*tw-cxm,(ty+.5)*tw-cym)+(L==Lt?0:-1e5),k])}}}}
- want.sort((a,b)=>a[0]-b[0]).forEach(([,k])=>{if(!TQS.has(k)){TQS.add(k);TQ.push(k)}});if(TQ.length>60){TQ.splice(60).forEach(k=>TQS.delete(k))}if(TQ.length)tileFlush()}
+ let vis=0;for(const off of offs){const[a,b,c,d]=rng(Lt,off);vis+=(b-a+1)*(d-c+1)}TCAP=Math.max(48,Math.min(TMAX,vis*3+12));
+ const cxm=v[0]+v[2]/2,cym=v[1]+v[3]/2;
+ for(let L=Lb;L<=Lt;L++){const ppu=TPPU[L],tw=TS/ppu;
+  for(const off of offs){const[x0,x1,y0,y1]=rng(L,off);
+   for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++){const k=tileKey(L,tx,ty),o=TILES.get(k);const dx=(tx*tw+off-v[0])*sp,dy=(ty*tw-v[1])*sp,ds=tw*sp,dist=Math.hypot((tx+.5)*tw+off-cxm,(ty+.5)*tw-cym);
+    if(o){o.u=now;const cw=Math.min(tw,1000-tx*tw);if(cw>=tw)CX.drawImage(o.c,dx,dy,ds+.6,ds+.6);else CX.drawImage(o.c,0,0,cw*ppu,TS,dx,dy,cw*sp,ds+.6);if(o.st)want.push([dist+(L==Lt?-2e5:-5e4),k])}
+    else if(L==Lt||L==Lt-1)want.push([dist+(L==Lt?0:-1e5),k])}}}
+ // 멈춰 있을 때는 화면 바로 바깥 한 줄과 한 단계 거친 조각을 미리 그려 둔다: 끌거나 줄일 때 흐린 조각이 덜 보인다
+ if(!want.length&&!TQ.length&&!MOVING){let room=TCAP-TILES.size-6;for(const L of[Lt,Lt-1]){if(L<1||room<=0)continue;for(const off of offs){const[a,b,c,d]=rng(L,off,1);for(let x=a;x<=b&&room>0;x++)for(let y=c;y<=d&&room>0;y++){const k=tileKey(L,x,y),o=TILES.get(k);if(!o){want.push([1e6+L,k]);room--}else if(o.st)want.push([1e6+L,k])}}}}
+ want.sort((a,b)=>a[0]-b[0]).forEach(([,k])=>{if(!TQS.has(k)){TQS.add(k);TQ.push(k)}});if(TQ.length>60){TQ.splice(60).forEach(k=>TQS.delete(k))}if(TQ.length&&!MOVING)tileFlush()}
 // 국가명은 몇 단계 크기로 미리 써 둔 그림을 늘려 붙인다 (확대 중 글꼴을 매번 새로 그리는 끊김 방지)
-const LSPR=new Map();try{document.fonts.addEventListener('loadingdone',()=>{LSPR.clear();requestDraw()})}catch(e){}function labSpr(t,f,dpr,ls){ls=ls||0;const b=Math.pow(2,Math.ceil(Math.log2(f)*3)/3),key=t+'|'+b.toFixed(2)+'|'+dpr+'|'+ls;let o=LSPR.get(key);if(o)return o;
+const LSPR=new Map(),KTS=new Map();try{document.fonts.addEventListener('loadingdone',()=>{LSPR.clear();KTS.clear();requestDraw()})}catch(e){}
+const labB=f=>Math.pow(2,Math.ceil(Math.log2(f)*3)/3),labK=(t,b,dpr,ls)=>t+'|'+b.toFixed(2)+'|'+dpr+'|'+(ls||0);
+function labSpr(t,f,dpr,ls){ls=ls||0;const b=labB(f),key=labK(t,b,dpr,ls);let o=LSPR.get(key);if(o)return o;
  const c=document.createElement('canvas'),x=c.getContext('2d'),font=`700 ${b.toFixed(1)}px "Noto Serif KR",serif`;x.font=font;const lines=t.split('\n').map(L=>{const ch=[...L],cw=ch.map(q=>x.measureText(q).width),gap=b*(.3+ls);return{ch,cw,gap,tw:cw.reduce((a,v)=>a+v,0)+gap*Math.max(0,ch.length-1)}}),tw=Math.max(...lines.map(l=>l.tw)),lh=b*1.12,w=Math.ceil(tw+b*.8),hh=Math.ceil(b*.5+lh*lines.length);
  c.width=Math.ceil(w*dpr);c.height=Math.ceil(hh*dpr);x.scale(dpr,dpr);x.font=font;x.textAlign='left';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=Math.max(1.5,b*.16);x.strokeStyle='rgba(246,236,210,.4)';x.fillStyle=MAPC.lab;
  lines.forEach((L,li)=>{let px=(w-L.tw)/2;const py=hh/2+(li-(lines.length-1)/2)*lh;L.ch.forEach((q,i)=>{x.strokeText(q,px,py);px+=L.cw[i]+L.gap});px=(w-L.tw)/2;L.ch.forEach((q,i)=>{x.fillText(q,px,py);px+=L.cw[i]+L.gap})});
- o={c,w,h:hh,f:b};if(LSPR.size>400)LSPR.clear();LSPR.set(key,o);return o}
+ o={c,w,h:hh,f:b,d:dpr};if(LSPR.size>1500){let i=0;for(const k of LSPR.keys()){LSPR.delete(k);if(++i>=400)break}}LSPR.set(key,o);return o}
 function drawLabels(){const v=camVB(),dpr=CV.__dpr||1,k=VW/v[2],offs=[0];if(v[0]<0)offs.push(-1000);if(v[0]+v[2]>1000)offs.push(1000);
- CX.setTransform(dpr,0,0,dpr,0,0);CX.textAlign='center';CX.textBaseline='middle';CX.fillStyle=MAPC.lab;
- for(const l of V.rep?[]:LABS){const px=l.fs*k;if(px<7)continue;const f=Math.min(px,60),sp=labSpr(l.t,f,dpr,l.ls),s=f/sp.f,al=px>130?Math.max(.3,1-(px-130)/170):1,hw=sp.w*s/2+20;for(const off of offs){const sx=(l.x+off-v[0])*k,sy=(l.y-v[1])*k;if(sx<-hw||sx>VW+hw||sy<-hw||sy>VH+hw)continue;if(l.a||al<1){CX.save();CX.globalAlpha=al;CX.translate(sx,sy);if(l.a)CX.rotate(l.a);CX.drawImage(sp.c,-sp.w*s/2,-sp.h*s/2,sp.w*s,sp.h*s);CX.restore()}else CX.drawImage(sp.c,sx-sp.w*s/2,sy-sp.h*s/2,sp.w*s,sp.h*s)}}
+ CX.setTransform(dpr,0,0,dpr,0,0);CX.textAlign='center';CX.textBaseline='middle';CX.fillStyle=MAPC.lab;let mk=0,late=0;
+ // 움직이는 동안에는 새 크기의 글자 그림을 만들지 않고 직전 그림을 늘려 쓴다 (멈추면 한 프레임에 8개씩 새로 만든다)
+ for(const l of V.rep?[]:LABS){const px=l.fs*k;if(px<7)continue;const f=Math.min(px,60),rr=f*(l.t.length*.8+1)+24;let on=0;for(const off of offs){const sx=(l.x+off-v[0])*k,sy=(l.y-v[1])*k;if(sx>-rr&&sx<VW+rr&&sy>-rr&&sy<VH+rr){on=1;break}}if(!on)continue;
+  let sp=LSPR.get(labK(l.t,labB(f),dpr,l.ls));if(!sp){const o=l.__sp;if(o&&o.d==dpr&&(MOVING||mk>=8)&&f/o.f>.5&&f/o.f<2){sp=o;late=1}else{sp=labSpr(l.t,f,dpr,l.ls);mk++}}l.__sp=sp;
+  const s=f/sp.f,w=sp.w*s,h=sp.h*s,al=px>130?Math.max(.3,1-(px-130)/170):1,hw=Math.max(w,h)/2+20;if(al<1)CX.globalAlpha=al;
+  if(l.a&&l.__a!==l.a){l.__a=l.a;l.__c=Math.cos(l.a);l.__s=Math.sin(l.a)}
+  for(const off of offs){const sx=(l.x+off-v[0])*k,sy=(l.y-v[1])*k;if(sx<-hw||sx>VW+hw||sy<-hw||sy>VH+hw)continue;if(l.a){const c=l.__c*dpr,z=l.__s*dpr;CX.setTransform(c,z,-z,c,sx*dpr,sy*dpr);CX.drawImage(sp.c,-w/2,-h/2,w,h)}else{CX.setTransform(dpr,0,0,dpr,0,0);CX.drawImage(sp.c,sx-w/2,sy-h/2,w,h)}}
+  if(al<1)CX.globalAlpha=1}
+ CX.setTransform(dpr,0,0,dpr,0,0);if(late&&!MOVING)requestDraw();
  if(CAM.w<260){CX.fillStyle='rgba(60,40,22,.72)';const f=Math.max(10,Math.min(14,1000/CAM.w*1.6));CX.font=`italic 600 ${f}px "Noto Serif KR",serif`;for(const t of CT){if(!t.parent)continue;const P=innerPt(t)||{x:t.cx,y:t.cy};for(const off of offs){const sx=(P.x+off-v[0])*k,sy=(P.y-v[1])*k+(CAM.w<120?16:12);if(sx<-80||sx>VW+80||sy<-20||sy>VH+20)continue;CX.fillText(t.pn,sx,sy)}}}
  CX.setTransform(1,0,0,1,0,0)}
 function parchMul(){if(!PARCH_C)return;CX.setTransform(1,0,0,1,0,0);CX.globalCompositeOperation='multiply';CX.globalAlpha=.92;CX.drawImage(PARCH_C,0,0,CV.width,CV.height);CX.globalAlpha=1;CX.globalCompositeOperation='source-over'}
@@ -3902,12 +3931,12 @@ function makeParch(w,h,seed,o){o=o||{};const R=rngS(seed),c=document.createEleme
   for(let i=0;i<260;i++){const side=R()*4|0,t=R(),px=side<2?(side?w:0)+(side?-1:1)*R()*e*.25:t*w,py=side<2?t*h:(side==3?h:0)+(side==3?-1:1)*R()*e*.25,r=4+R()*18;const gg=x.createRadialGradient(px,py,0,px,py,r);gg.addColorStop(0,'rgba(80,45,15,.22)');gg.addColorStop(1,'rgba(80,45,15,0)');x.fillStyle=gg;x.beginPath();x.arc(px,py,r,0,7);x.fill()}}
  return c}
 let PARCH_URL='',PANEL_URL='',PARCH_C=null;
-function parchInit(){try{const mw=$('#mapw');if(!mw)return;const w=Math.min(900,Math.round((mw.clientWidth||1200)/2)),h=Math.min(600,Math.round((mw.clientHeight||800)/2));const c=makeParch(w,h,7331,{base:'#f4e8cc',stains:3,folds:2});PARCH_C=c;PARCH_URL='';requestDraw();
+function parchInit(){try{const mw=$('#mapw');if(!mw)return;const w=Math.min(900,Math.round((mw.clientWidth||1200)/2)),h=Math.min(600,Math.round((mw.clientHeight||800)/2));const c=makeParch(w,h,7331,{base:'#f4e8cc',stains:3,folds:2});if(window.__grc){const x=c.getContext('2d');x.globalAlpha=.55;x.fillStyle=x.createPattern(window.__grc,'repeat');x.fillRect(0,0,w,h);x.globalAlpha=1}PARCH_C=c;PARCH_URL='';requestDraw();
  if(!PANEL_URL){PANEL_URL=makeParch(640,900,4242,{base:'#f3e6c6',stains:2,folds:1,edge:true}).toDataURL('image/jpeg',.86);document.documentElement.style.setProperty('--ptex',`url(${PANEL_URL})`)}}catch(e){}}
 // 분기 넘김: 지도를 그린 양피지가 모서리부터 둥글게 말려 올라간다
 function pageTurn(){const mw=$('#mapw');if(!mw||!CV||document.hidden)return false;const W=CV.width,H=CV.height;if(!W||!H)return false;
  const old=document.createElement('canvas');old.width=W;old.height=H;old.getContext('2d').drawImage(CV,0,0);
- mw.querySelectorAll('.leafc,.leafsv').forEach(e=>e.remove());const c=document.createElement('canvas');c.className='leafc';c.width=W;c.height=H;mw.appendChild(c);const x=c.getContext('2d');
+ mw.querySelectorAll('.leafc,.leafsv').forEach(e=>e.remove());const c=document.createElement('canvas'),qs=W*H>1.2e6?.5:W*H>6e5?.75:1;c.className='leafc';c.width=Math.round(W*qs);c.height=Math.round(H*qs);mw.appendChild(c);const x=c.getContext('2d');
  const sv0=$('#map'),svw=document.createElement('div');svw.className='leafsv';if(sv0){const cl=sv0.cloneNode(true);cl.removeAttribute('id');cl.classList.add('mapclone');svw.appendChild(cl);mw.appendChild(svw);sv0.classList.add('svhide')}
  window.__turnT=Date.now();setTimeout(()=>{if($('#play'))ui()},2050);try{sfx('page')}catch(e){}
  const dpr=CV.__dpr||1,a=-11*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),cx=W/2,cy=H/2;
@@ -3916,8 +3945,8 @@ function pageTurn(){const mw=$('#mapw');if(!mw||!CV||document.hidden)return fals
  const tex=PARCH_C||old,T0=performance.now(),D=1900;
  const frame=now=>{const k=Math.min(1,(now-T0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
   const span=xmax-xmin,Lmax=span,X=xmax-e*(span+150*dpr),L=Math.max(0,xmax-X),r=Math.min(105,(18+2.1*Math.sqrt(L/dpr)))*dpr;
-  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);
-  const toF=()=>x.setTransform(ca,sa,-sa,ca,cx,cy),fromF=()=>x.transform(ca,-sa,sa,ca,0,0);
+  x.setTransform(qs,0,0,qs,0,0);x.clearRect(0,0,W,H);
+  const toF=()=>x.setTransform(ca*qs,sa*qs,-sa*qs,ca*qs,cx*qs,cy*qs),fromF=()=>x.transform(ca,-sa,sa,ca,0,0);
   // 1) 아직 펼쳐진 부분
   toF();x.save();x.beginPath();x.rect(xmin-50,ymin,Math.max(0,X-xmin+50),ymax-ymin);x.clip();x.save();fromF();x.drawImage(old,-cx,-cy);x.restore();
   // 들리기 시작한 종이의 음영
@@ -3937,9 +3966,9 @@ function pageTurn(){const mw=$('#mapw');if(!mw||!CV||document.hidden)return fals
 function warmPaths(){if(!CT)return;setTimeout(()=>{try{ripC();landC()}catch(e){}},900);let i=0;const f=()=>{const end=performance.now()+10;while(i<CT.length&&performance.now()<end){p2(CT[i]);innerPt(CT[i]);if(PARENTS[i])innerP(PARENTS[i]);i++}if(i<CT.length)setTimeout(f,0)};f()}
 function shell(){if($('#play'))return;app.className='';app.innerHTML=`<div id="play" class="play"><header class="bar" id="bar"></header><nav class="tabs" id="tabs"></nav>
 <div class="mapw" id="mapw"><canvas id="cv"></canvas><div id="parch" class="parch"></div><div id="repw"></div><svg id="map" xmlns="http://www.w3.org/2000/svg"><defs id="defs"><pattern id="gridhatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45) scale(.14)"><rect width="1.4" height="6" fill="#b08a2e" opacity=".55"/></pattern><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#8f2a17"/></marker></defs><g id="ovl"></g><g id="fts"></g></svg>
-<div class="grain" id="grain"></div><div id="plate" class="plate"></div><div class="zm"><button data-act="zin" aria-label="확대">+</button><button data-act="zout" aria-label="축소">−</button><button data-act="zhome" aria-label="내 국가로">⌂</button></div>
+<div class="grain" id="grain"></div><div id="plate" class="plate"></div><div class="zm"><button data-act="zin" aria-label="확대">+</button><button data-act="zout" aria-label="축소">−</button><button data-act="zhome" aria-label="내 국가로">⌂</button><button data-act="gq" class="gq" aria-label="지도 화질" title="지도 화질: ${GQN[GQM]}">◐</button></div>
 <div id="tags"></div><div id="kbw"></div><div id="pop"></div><section id="sheet" class="sheet"></section><aside id="doc" class="doc"></aside><div id="agenda" class="agenda" data-act="agenda"></div></div><div id="book" class="book"></div><div id="brw" class="brw"></div><div id="cards" class="cards"></div><div id="endw"></div><div id="resp" class="resp"></div><div id="toast" class="toast"></div></div>`;
- grain();setTimeout(warmPaths,150);const sv=$('#map'),mw=$('#mapw');CV=$('#cv');CX=CV.getContext('2d');HITX=document.createElement('canvas').getContext('2d');const rs=()=>{const r=mw.getBoundingClientRect();VW=r.width||1;VH=r.height||1;const d=Math.min(1.5,window.devicePixelRatio||1);CV.__dpr=d;CV.width=Math.round(VW*d);CV.height=Math.round(VH*d);CV.style.width=VW+'px';CV.style.height=VH+'px';applyCam();clearTimeout(window.__pt);window.__pt=setTimeout(()=>(window.requestIdleCallback||setTimeout)(parchInit,{timeout:1200}),300)};new ResizeObserver(rs).observe(mw);rs();
+ grain();setTimeout(warmPaths,150);const sv=$('#map'),mw=$('#mapw');CV=$('#cv');CX=CV.getContext('2d',{alpha:false});HITX=document.createElement('canvas').getContext('2d');const rs=()=>{const r=mw.getBoundingClientRect();VW=r.width||1;VH=r.height||1;const d=rsCap(VW,VH);CV.__dpr=d;CV.width=Math.round(VW*d);CV.height=Math.round(VH*d);CV.style.width=VW+'px';CV.style.height=VH+'px';CX.fillStyle=MAPC.sea;CX.fillRect(0,0,CV.width,CV.height);CVRS=rs;applyCam();clearTimeout(window.__pt);window.__pt=setTimeout(()=>(window.requestIdleCallback||setTimeout)(parchInit,{timeout:1200}),300)};new ResizeObserver(rs).observe(mw);rs();setTimeout(fBase,1800);
  const PTS={};let PT0=null,PAN=0,mv=0,lastTap=0,lastR=null;
  sv.addEventListener('pointerdown',e=>{for(const k in PTS)if(k!=e.pointerId&&e.pointerType=='mouse')delete PTS[k];PTS[e.pointerId]=[e.clientX,e.clientY];PT0=[e.clientX,e.clientY,e.pointerType];PAN=0;mv=0;cancelAnimationFrame(ANIM);ANIM=0});
  window.addEventListener('pointermove',e=>{if(!PTS[e.pointerId])return;if(e.pointerType=='mouse'&&!e.buttons){delete PTS[e.pointerId];return}const ks=Object.keys(PTS),o=PTS[e.pointerId];
@@ -3954,7 +3983,7 @@ function shell(){if($('#play'))return;app.className='';app.innerHTML=`<div id="p
   if(V.sel||V.bt.t){V.sel=null;V.bt.t=null;V.bt.st=0;ui()}});
  $('#play').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.closest('#map'))return;if(e.target.closest('[data-au]'))return;if(b.disabled)return;e.stopPropagation();act(b.dataset.act,b)});
  buildStatic()}
-function grain(){try{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),im=x.createImageData(160,160);for(let i=0;i<im.data.length;i+=4){const v=200+Math.random()*55;im.data[i]=v;im.data[i+1]=v*.98;im.data[i+2]=v*.92;im.data[i+3]=40}x.putImageData(im,0,0);$('#grain').style.backgroundImage=`url(${c.toDataURL()})`}catch(e){}}
+function grain(){try{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),im=x.createImageData(160,160);for(let i=0;i<im.data.length;i+=4){const v=200+Math.random()*55;im.data[i]=v;im.data[i+1]=v*.98;im.data[i+2]=v*.92;im.data[i+3]=40}x.putImageData(im,0,0);window.__grc=c}catch(e){}}
 // ════════ 상단 조작부·탭 ════════
 function barHTML(){const me=mine(),N=me&&S.N[me],y=yr(S),q=qt(S),dl=V.dl&&Date.now()-V.dl.t<7000?V.dl:null,D=(k)=>{if(!dl||Math.abs(dl[k])<.05)return'';const cur=k=='g'?N.g:k=='f'?N.st.f:N.ind,b=cur-dl[k];const r=b>0?dl[k]/b*100:0;return`<span class="dl ${dl[k]<0?'n':'p'}">${b>0&&Math.abs(r)<300?(dl[k]>0?'+':'−')+fmtP(r):'×'+(cur/Math.max(b,.1)).toFixed(1)}</span>`};
  const hs=Object.entries(S.P),rd=S.ready[uid]||O.ready,end=S.phase=='end';
@@ -4393,7 +4422,7 @@ function enterNation(n){if(!n||!S.N[n])return;if(!V.nat)V.prev={...CAM};V.nat=n;
  setTimeout(()=>{const c=presetCam(n),on=$('#doc').classList.contains('on'),dw=VW>=760&&on?$('#doc').offsetWidth+12:0,dh=VW<760&&on?$('#doc').offsetHeight:0;flyXY(c.x+dw/2*c.w/VW,c.y+dh/2*c.w/VW,c.w,520)},140);setTimeout(()=>{FL.clear();FLsig='';ui()},1700)}
 function act(a,el){const[k,...r]=a.split(':'),me=mine(),y=S&&yr(S);let v=r.join(':');if(!['tab','pon','poff','emg','psel','bkf','bkc','bookx','book','dec','proj'].includes(k))sfx('click');
  switch(k){
- case'zin':return zoomAt(.65,VW/2,VH/2);case'zout':return zoomAt(1.5,VW/2,VH/2);case'zhome':{if(me&&V.nat!=me)return enterNation(me);const c=me?presetCam(me):{x:500,y:250,w:1000};return flyXY(c.x,c.y,c.w)}
+ case'gq':return gqCycle();case'zin':return zoomAt(.65,VW/2,VH/2);case'zout':return zoomAt(1.5,VW/2,VH/2);case'zhome':{if(me&&V.nat!=me)return enterNation(me);const c=me?presetCam(me):{x:500,y:250,w:1000};return flyXY(c.x,c.y,c.w)}
  case'tab':{sfx('page');if(v=='fin'||v=='ind'){V.sub=V.sub||{};V.sub.eco=v=='fin'?'bud':'ind';v='eco'}if(v=='pol'){V.bk.open=V.bk.open?0:1;V.bk.f='need';V.bk.c=null;V.bk.sel=null;V.bk.reset=1;ui();return}if(v=='gov'){if(V.tab=='gov'&&V.nat==me){V.tab=null;ui();return}V.tab='gov';V.docOn=1;if(V.nat!=me)return enterNation(me);ui();return}V.tab=V.tab==v?null:v;V.docOn=1;if(V.tab!='mil'){V.bt={u:null,t:null,st:0}}ui();return}
  case'back':{V.nat=null;V.sel=null;V.hl=null;V.cmp=null;if(V.tab=='gov')V.tab=null;const p=V.prev;V.prev=null;ui();if(p)flyXY(p.x,p.y,p.w,480);return}
  case'enter':return enterNation(v);

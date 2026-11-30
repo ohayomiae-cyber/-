@@ -963,6 +963,22 @@ button.pri:disabled{filter:grayscale(.7) brightness(.85)}
 .lb3 .brief{box-shadow:0 0 0 1px #000,0 0 0 4px #2e2114,0 0 0 5px #8a6a3a,0 20px 50px rgba(0,0,0,.6)!important}
 .lb3 .note2{color:#a8946c}
 @media(max-width:900px){.ng-grid,.jn-grid{grid-template-columns:1fr}.st3 .ng-sc{grid-template-columns:1fr}.ng-sc .ng-yr{grid-row:auto;font-size:34px}.t3-side{padding:40px 22px 22px}.t3-shade{background:linear-gradient(90deg,rgba(14,9,5,.95),rgba(14,9,5,.75))}}
+
+.setb{position:relative;width:36px;height:34px;border-radius:50%;background:linear-gradient(#2e2318,#17110a)!important;border:1px solid #000!important;box-shadow:inset 0 0 0 1px var(--br2);color:var(--brt)!important;font-size:17px;padding:0;flex:0 0 auto}
+.setb:hover{box-shadow:inset 0 0 0 1px var(--br),0 0 10px rgba(201,164,92,.4)}
+.setw .set-in{width:min(640px,100%);max-height:min(88vh,100%)}
+.set-b{overflow:auto;padding:6px 16px 16px;display:flex;flex-direction:column;gap:14px}
+.set-g h4{margin:10px 0 6px;font:700 12px var(--serif);letter-spacing:.14em;color:#c9a35a}
+.set-r{display:flex;align-items:center;gap:12px;padding:10px 12px;background:rgba(0,0,0,.25);border:1px solid rgba(184,145,63,.22);border-radius:3px;margin-bottom:6px}
+.set-l{flex:1;min-width:0}.set-l b{display:block;font-size:14.5px;color:#fff1cf}.set-l small{display:block;font-size:12px;color:#c8b28a;margin-top:2px;line-height:1.35}
+.set-seg{flex:0 0 auto;max-width:300px;display:flex;gap:4px}.setw .set-seg button{flex:1 1 auto;width:auto;height:32px;padding:0 10px;border:1px solid #5a4528;background:rgba(0,0,0,.3);color:#e8d3a6;border-radius:3px;font:600 12.5px var(--serif);box-shadow:none}.setw .set-seg button.on{background:linear-gradient(#c9902e,#8a5a14);color:#1a0f05;border-color:#f2c14e;font-weight:800}
+.set-t{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;height:30px;width:auto;padding:0 10px 0 4px;border-radius:15px;border:1px solid #5a4528;background:rgba(0,0,0,.35);color:#a8957a;font:600 12px var(--serif)}
+.set-t i{width:22px;height:22px;border-radius:50%;background:#5a4a34;box-shadow:inset 0 0 0 1px #000;transition:transform .15s,background .15s}
+.set-t.on{border-color:#c9902e;color:#f2dcae;background:rgba(201,144,46,.18)}.set-t.on i{background:linear-gradient(#f2c14e,#a8741c)}
+.set-k{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;padding:10px 12px;background:rgba(0,0,0,.25);border:1px solid rgba(184,145,63,.22);border-radius:3px}
+.set-k kbd{font:700 12px var(--sans);color:#1a0f05;background:linear-gradient(#f3e3bf,#cdb27c);border:1px solid #000;border-radius:3px;padding:3px 7px;white-space:nowrap;justify-self:start}
+.set-k span{font-size:13px;color:#f2dcae}.set-n{display:block;margin-top:6px;color:#a8957a;font-size:11.5px}
+@media (max-width:560px){.set-r{flex-wrap:wrap}.set-seg{max-width:none;width:100%}}
 </style><script>window.echarts={registerMap:function(n,g){window.WORLD=g}}</script></head><body><div id="splash"><div class="spx"><div class="sp-img"></div><div class="sp-pb"><i id="spb"></i></div><div class="sp-lb"><span id="sps">지도 원판을 인쇄하는 중…</span><span id="spn">10%</span></div><div class="sp-q2" id="spq"></div></div></div>
 <script>(function(){var Q=[["1910","영국·프랑스·러시아의 협상과 독일·오스트리아의 동맹이 맞선다"],["1914. 6. 28","사라예보에서 오스트리아 황태자가 저격당하다"],["1919. 4. 11","상하이에서 대한민국 임시정부가 수립되다"],["1929. 10","뉴욕 증권시장 붕괴, 대공황이 세계로 번지다"],["1936. 3. 7","독일군, 라인란트 비무장지대에 진주하다"],["1936. 7","스페인에서 내전이 시작되다"]],i=0,e=document.getElementById("spq");function f(){if(!e)return;e.style.opacity=0;setTimeout(function(){e.innerHTML="<b>"+Q[i][0]+"</b>"+Q[i][1];e.style.opacity=1;i=(i+1)%Q.length},350)}f();window.__spq=setInterval(f,2600)})();</script>
 <main id="app"></main>
@@ -1002,7 +1018,7 @@ const alive=(s,n)=>{const L=heldIx(s).get(n);return!!(L&&L.length)};
 function newGame(mode,secs){const e=mode=='w2',Y0=e?1936:1910,T=mode=='w1'?36:mode=='w2'?40:144,S={mode,Y0,T,t:0,secs,phase:'lobby',N:{},R:{},TR:[],W:[],log:[],P:{},host:uid,ready:{}};
  const P=e?P36:P10,L=e?LORD36:LORD10,own=new Set();
  for(const r in RG){S.R[r]={o:RG[r][e?4:3],occ:null};own.add(S.R[r].o)}
- own.forEach(n=>{const p=P[n]||2;S.N[n]={g:p*30,pop:p*10+20,ind:p*8+10,sup:60,mil:p*6,mil0:p*6,st:{f:20,s:20,o:20},lord:L[n]||null,ind2:0,start:held(S,n).length}});
+ own.forEach(n=>{const p=P[n]||2;S.N[n]={g:p*30,pop:p*10+20,ind:p*8+10,sup:60,mil:p*6,mil0:p*6,st:{f:20,s:20,o:20},lord:L[n]||null,ind2:0,start:held(S,n).length,w0:+heldW(S,n).toFixed(2)}});
  (e?AL36:AL10).forEach(([a,b],i)=>S.TR.push({id:'i'+i,ty:'ally',a,b,st:'on'}));S.TE={};for(const n in S.N)S.TE[n]={d:tSeed(S,n),cur:null,p:0};facInit(S);return S}
 function nb(s,n){const h=held(s,n),o=new Set();if(ADJ){h.forEach(x=>(ADJ[x]||[]).forEach(r=>{const R=s.R[r];if(R){const d=R.occ||R.o;if(d!=n)o.add(d)}}));return[...o]}for(const r in s.R){const d=s.R[r].occ||s.R[r].o;if(d!=n&&h.some(x=>dist(x,r)<=1))o.add(d)}return[...o]}
 function attack(s,a,rid,c,why,o){const R=s.R[rid];if(!R)return;const d=R.occ||R.o;if(d==a||!alive(s,a))return;if(!atWar(s,a,d)&&truce(s,a,d)){if(P_h(s,a))s.log.push(`${nm(a,yr(s))}: ${nm(d,yr(s))}와 휴전 중이라 공격을 취소했다`);return}o=o||{};const adj=held(s,a).some(x=>dist(x,rid)<=1);if(!adj){if(o.op=='para'&&o.af&&paraOK(s,a,rid))o.sea=0;else{if(!o.nv||!seaOK(s,a,rid))return;o.sea=1}}else o.sea=0;
@@ -1784,7 +1800,7 @@ function drawK(){KHIT=[];if(!S||!S.K||V.rep||!CX)return;const me=mine(),v=camVB(
  // 같은 지역에 여러 나라 군단이 있으면 옆으로 벌린다
  const byR={};G.forEach(g=>{if(g.r)(byR[g.r]=byR[g.r]||[]).push(g)});for(const r in byR){const L=byR[r];L.forEach((g,j)=>{g.ox=(j-(L.length-1)/2)*36*sc})}
  // 내 군단의 명령: 실제로 갈 길(육로 + 뱃길)과 도착 예정
- if(!KP&&me&&S.K[me]){const ord=V.kOrd||{},seen=new Set();for(const c of S.K[me]){if(c.sail){const to=c.sail.to;if(!T2[to])continue;for(const off of offs){const a=scr(kPt(c.r),off),b=scr(kPt(to),off);kSeaLeg(X,a,b,1-Math.min(1,c.sail.left/3),'항해 중')}continue}
+ if(!KP&&me&&S.K[me]){const ord=V.kOrd||{},seen=new Set();for(const c of S.K[me]){if(c.sail){const to=c.sail.to;if(!T2[to])continue;for(const off of offs){const a=scr(kPt(c.r),off),b=scr(kPt(to),off);kSeaLeg(X,a,b,1-Math.min(1,c.sail.left/3),'항해 중')}continue}if(!SET.kr)continue;
   let tg=c.tg,man=c.m;const oo=ord[c.i];if(oo){if(oo=='hold'){tg=null;man=1}else if(oo=='auto'){man=0}else{tg=oo;man=1}}if(!tg||tg==c.r||!T2[tg])continue;const sel=V.kSel&&V.kSel.includes(c.i);if(!man&&!sel&&W>320)continue;const key=c.r+'>'+tg;if(seen.has(key))continue;seen.add(key);
   const R=kRouteC(me,c.r,tg),col=man?'#9b2a14':'rgba(74,50,26,.6)';for(const off of offs){if(!R){const a=scr(kPt(c.r),off),b=scr(kPt(tg),off);if(Math.max(a[0],b[0])<-40||Math.min(a[0],b[0])>VW+40)continue;kArrow(X,a,b,col,!man);continue}
    const P=R.pts.map(r=>scr(kPt(r),off));if(P.every(q=>q[0]<-60)||P.every(q=>q[0]>VW+60))continue;if(P.length>1)kPathLine(X,P,col,!man,!R.sea);if(R.sea){const a=scr(kPt(R.sea.a),off),b=scr(kPt(R.sea.b),off);kSeaLeg(X,a,b,-1,null)}
@@ -2070,19 +2086,22 @@ let TOTW=0;const totW=()=>TOTW||(TOTW=Object.keys(RG).reduce((a,r)=>a+RW(r),0));
 function vicCalc(s){const L=Object.keys(s.N).filter(n=>!s.N[n].dead&&alive(s,n)),y=yr(s),share=n=>heldW(s,n)/totW();
  const conq=L.map(n=>({n,v:share(n)})).sort((a,b)=>b.v-a.v)[0];
  const econ=L.slice().sort((a,b)=>s.N[b].ind-s.N[a].ind)[0];
- const facs=Object.entries(s.FAC||{}).map(([k,f])=>({k,n:f.n,mem:f.mem.filter(m=>L.includes(m)),v:f.mem.filter(m=>L.includes(m)).reduce((a,m)=>a+score0(s,m),0)})).filter(f=>f.mem.length).sort((a,b)=>b.v-a.v);
+ const facs=Object.entries(s.FAC||{}).map(([k,f])=>({k,n:f.n,mem:f.mem.filter(m=>L.includes(m)),v:(()=>{const M=f.mem.filter(m=>L.includes(m));return M.length?M.reduce((a,m)=>a+score0(s,m),0)/M.length:0})()})).filter(f=>f.mem.length).sort((a,b)=>b.v-a.v);
  const surv=L.filter(n=>{const N=s.N[n];return (N.mil0||N.mil)<=18&&N.start>0&&!N.lord&&(N.wq||0)>=2&&held(s,n).length>=N.start*.8});
  return{conq:conq&&conq.v>=.4?conq.n:null,lead:conq,econ,fac:facs[0]||null,facs,surv}}
-function vicBonus(s,n){const V_=s.VIC;if(!V_)return 0;let b=0;if(V_.conq==n)b+=60;if(V_.fac&&V_.fac.mem.includes(n))b+=40;if(V_.surv.includes(n))b+=40;if(V_.econ==n)b+=30;return b}
+function vicBonus(s,n){const V_=s.VIC;if(!V_)return 0;let b=0;if(V_.conq==n)b+=60;if(V_.fac&&V_.fac.mem.includes(n))b+=30;if(V_.surv.includes(n))b+=40;if(V_.econ==n)b+=30;return b}
 function vicEnd(s){if(s.VIC)return;s.VIC=vicCalc(s);const y=yr(s),V_=s.VIC;if(V_.conq)s.log.push(`정복 승리 — ${nm(V_.conq,y)}가 세계의 40%를 장악했다`);if(V_.fac)s.log.push(`진영 승리 — ${V_.fac.n}`);if(V_.econ)s.log.push(`경제 승리 — ${nm(V_.econ,y)}`);if(V_.surv.length)s.log.push(`생존 승리 — ${V_.surv.map(n=>nm(n,y)).join(', ')}`)}
 function vicHTML(s,me,fin){const V_=fin&&s.VIC?s.VIC:vicCalc(s),y=yr(s),lead=V_.lead,row=(t,d,who,mine_,pts)=>`<div class="vc${mine_?' me':''}"><div class="vc-t"><b>${t}</b><small>${d}</small></div><div class="vc-w">${who}</div><span class="vc-p">+${pts}</span></div>`,fl=n=>`${flag(n,20,13)} ${esc(nm(n,y))}`;
  return`<div class="sec"><span>승리 조건</span><span>${fin?'최종 판정':'현재 판세'}</span></div>
  ${row('정복 승리','세계 영토의 40% 장악 시 즉시 종전',V_.conq?fl(V_.conq):lead?`${fl(lead.n)} <small>${Math.round(lead.v*100)}% / 40%</small>`:'-',(V_.conq||lead&&lead.n)==me,60)}
- ${row('진영 승리','종전 때 회원국 점수 합 1위 진영 전원',V_.fac?`${esc(V_.fac.n)} <small>${V_.fac.mem.length}개국</small>`:'-',V_.fac&&V_.fac.mem.includes(me),40)}
+ ${row('진영 승리','종전 때 회원국 평균 점수 1위 진영 전원',V_.fac?`${esc(V_.fac.n)} <small>${V_.fac.mem.length}개국</small>`:'-',V_.fac&&V_.fac.mem.includes(me),30)}
  ${row('생존 승리','전쟁을 겪은 작은 나라가 독립과 영토 80%를 지켜 냄',V_.surv.length?V_.surv.slice(0,6).map(fl).join(' · ')+(V_.surv.length>6?` 외 ${V_.surv.length-6}`:''):'-',V_.surv.includes(me),40)}
  ${row('경제 승리','종전 때 산업력 1위',V_.econ?`${fl(V_.econ)} <small>산업력 ${s.N[V_.econ].ind|0}</small>`:'-',V_.econ==me,30)}`}
 function score(s,n){return vicBonus(s,n)+score0(s,n)+Object.values(((s.GO||{})[n])||{}).filter(g=>g.st=='ok').length*25}
-function score0(s,n){const N=s.N[n],g=N.start<=1?alive(s,n)&&!N.lord?30:0:held(s,n).length>N.start?30:0;return Math.round(N.g/10+N.pop+N.ind+Math.pow(heldW(s,n),.75)*15+N.sup+s.TR.filter(t=>t.st=='on'&&(t.a==n||t.b==n)).length*3+g-(N.lord?20:0))}
+// 국력 점수 (AI끼리 30판 돌려 맞춤): 예전에는 식민 제국 영국이 시작부터 200점 앞서 30판 모두 1등이었다.
+// 영토는 '처음 가진 땅에 견준 비율'로 센다 — 처음 그대로 65점, 두 배면 130점(최대 2.5배). 국고·조약은 많을수록 덜 오르게(제곱근)
+function landPts(s,n){const N=s.N[n],w=heldW(s,n);let r;if(N.w0>0)r=w/N.w0;else{const st=N.start||0;r=st>0?held(s,n).length/st:w>0?1:0}return 65*Math.min(2.5,r)+Math.pow(w,.75)*.5}
+function score0(s,n){const N=s.N[n],g=N.start<=1?alive(s,n)&&!N.lord?30:0:held(s,n).length>N.start?30:0,tr=s.TR.filter(t=>t.st=='on'&&(t.a==n||t.b==n)).length;return Math.round(1.2*Math.sqrt(Math.max(0,N.g))+(N.pop+N.ind)*.92+landPts(s,n)+N.sup+8*Math.sqrt(tr)+g-(N.lord?20:0))}
 // 저장: 공유 저장소 문서는 256KB까지라 상태를 gzip으로 압축해 넣는다 (긴 게임에서 저장이 실패해 멈추던 문제)
 async function packS(s){const js=JSON.stringify(s);if(typeof CompressionStream=='undefined')return{s:js};try{const cs=new Blob([js]).stream().pipeThrough(new CompressionStream('gzip')),u=new Uint8Array(await new Response(cs).arrayBuffer());let bin='';for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return{z:btoa(bin)}}catch(e){return{s:js}}}
 async function unpackS(d){if(!d)return null;if(typeof d.s=='string')return JSON.parse(d.s);const bin=atob(d.z),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(ds).text())}
@@ -3627,13 +3646,16 @@ let CV=null,CX=null,HITX=null,P2={},LANDP=null,STP=null,DRAWQ=0,MOVING=0,LABS=[]
 const MAPC={sea:'#b3d5ec',grat:'rgba(96,74,44,.22)',halo:'rgba(110,98,66,.32)',coast:'#3a2716',bord:'rgba(104,58,36,.72)',lab:'rgba(66,42,22,.66)',dim:'rgba(228,214,178,.66)',sh:'rgba(92,66,36,.26)'};
 const p2=t=>P2[t.k]||(P2[t.k]=new Path2D(sd(t)));
 // ── 지도 화질: 프레임이 버거우면 캔버스 해상도를 한 단계씩 낮춘다 (자동). ◐ 단추로 직접 고를 수도 있다 ──
+// ── 설정: 이 기기에만 저장 (bi_set) ──
+const SET=(()=>{const d={tags:1,rt:1,kr:1,pt:1,follow:1};try{return Object.assign(d,JSON.parse(localStorage.getItem('bi_set')||'{}'))}catch(e){return d}})();
+function setSave(){try{localStorage.setItem('bi_set',JSON.stringify(SET))}catch(e){}}
 let CVRS=null,FPS=[],FPW=0,FBASE=16.7,GQM=(()=>{try{return localStorage.getItem('bi_gq')||'auto'}catch(e){return'auto'}})(),GQA=(()=>{try{return+localStorage.getItem('bi_gqa')||0}catch(e){return 0}})();
 const GQL=[1.5,1.25,1,.85,.7],GQN={auto:'자동',hi:'선명',mid:'보통',lo:'부드럽게'};
 function rsCap(w,h){const d=window.devicePixelRatio||1;if(GQM=='hi')return Math.min(1.5,d);if(GQM=='mid')return Math.min(1,d);if(GQM=='lo')return Math.min(.75,d);let c=Math.min(1.5,d,GQA||9);while(c>.7&&w*h*c*c>5.2e6)c=GQL.find(x=>x<c-.01)||.7;return c}
 function fBase(){let n=0,last=0;const A=[];const f=t=>{if(last)A.push(t-last);last=t;if(++n<24)requestAnimationFrame(f);else{A.sort((x,y)=>x-y);FBASE=Math.max(6,Math.min(60,A[A.length>>1]||16.7))}};requestAnimationFrame(f)}
 function fSample(dt){if(GQM!='auto'||dt>250||!CV||performance.now()<FPW)return;FPS.push(dt);if(FPS.length<36)return;const a=FPS.sort((x,y)=>x-y),p50=a[18],p80=a[28];FPS=[];
  if(p50>Math.max(25,FBASE*1.5)||p80>Math.max(42,FBASE*2.5)){const cur=CV.__dpr||1,nx=GQL.find(x=>x<cur-.01);if(!nx)return;GQA=nx;try{localStorage.setItem('bi_gqa',nx)}catch(e){}FPW=performance.now()+2500;if(CVRS)CVRS()}}
-function gqCycle(){const o=['auto','hi','mid','lo'],nx=o[(o.indexOf(GQM)+1)%o.length];GQM=nx;if(nx=='auto'){GQA=0;try{localStorage.removeItem('bi_gqa')}catch(e){}}try{localStorage.setItem('bi_gq',nx)}catch(e){}FPS=[];if(CVRS)CVRS();const b=$('[data-act="gq"]');if(b)b.title='지도 화질: '+GQN[nx];toast('지도 화질: '+GQN[nx]+(nx=='auto'?' — 끊기면 알아서 해상도를 낮춘다':nx=='lo'?' — 가장 가볍게 그린다':''))}
+function gqSet(nx){if(!GQN[nx])return;GQM=nx;if(nx=='auto'){GQA=0;try{localStorage.removeItem('bi_gqa')}catch(e){}}try{localStorage.setItem('bi_gq',nx)}catch(e){}FPS=[];if(CVRS)CVRS()}
 let MVT=0;function moving(){MOVING=1;clearTimeout(MVT);MVT=setTimeout(()=>{MOVING=0;requestDraw();declutterSoon(0)},170)}
 function requestDraw(){if(DRAWQ)return;DRAWQ=requestAnimationFrame(ts=>{DRAWQ=0;drawMap();if(MOVING&&GQM=='auto')requestAnimationFrame(t2=>fSample(t2-ts))})}
 let DCT=0;function declutterSoon(ms=140){clearTimeout(DCT);DCT=setTimeout(()=>{LCW=CAM.w;declutter()},ms)}
@@ -3817,7 +3839,7 @@ function innerPt(t){if(t.lab!==undefined)return t.lab;const R=(t.rs||[]).reduce(
  return t.lab=best}
 
 // ════════ 화면 상태 ════════
-let V={cd:{open:0,i:0,auto:1},endx:0,bk:{open:0,f:'need',c:null,sel:null},ink:[],tab:null,nat:null,sel:null,min:0,docOn:1,bt:{u:null,t:null,st:0},hl:null,cmp:null,prev:null,dto:null,dty:'trade',open:{},news:null,dl:null,pulse:[],seen:{},mob:null,init:0};
+let V={cd:{open:0,i:0,auto:1},endx:0,bk:{open:0,f:'need',c:null,sel:null},ink:[],tab:null,nat:null,sel:null,min:0,docOn:1,bt:{u:null,t:null,st:0},hl:null,cmp:null,prev:null,dto:null,dty:'trade',open:{},news:null,dl:null,pulse:[],seen:{},mob:null,init:0};if(!SET.follow)V.follow=false;
 const KIND={f:'식량',s:'원료',o:'연료'};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const pjState=id=>{const p=(S.PJ||[]).find(p=>p.id==id);if(p)return p.ok?{s:'done',p}:{s:'build',p,pr:(PJC[id].q-p.left)/PJC[id].q};const d=PJC[id];if(d&&mine()==natOf(d.pid)&&(O.proj||[]).includes(id))return{s:'plan'};return{s:'none'}};
@@ -3860,7 +3882,7 @@ function buildOverlay(){if(!$('#map'))return;feats();const me=mine(),vn=V.nat,vp
    pl+=`<path class="${g?'gridp':'railp'}" d="${lin(pts)}"/><path class="${g?'grid0':'railb'}" d="${lin(cut)}"/>`}
   else pl+=`<path class="${g?'gridp':'railp'}" d="${lin(pts)}" style="stroke:#a3361b"/>`}
  // 항로
- let rt='';FT.filter(f=>f.ty=='port'&&f.o.r).forEach(f=>{const F=profFeats(f.pid);const show=(vn&&f.pid==vpid)||(selF&&selF.id==f.id)||(vn&&V.hl&&V.hl.startsWith(f.pid+'.'));if(!show)return;
+ let rt='';FT.filter(f=>SET.rt&&f.ty=='port'&&f.o.r).forEach(f=>{const F=profFeats(f.pid);const show=(vn&&f.pid==vpid)||(selF&&selF.id==f.id)||(vn&&V.hl&&V.hl.startsWith(f.pid+'.'));if(!show)return;
   f.o.r.forEach(id=>{const R=F.routes[id];if(!R)return;const pts=[[f.x,f.y],...(f.o.out||[]).map(p=>P(p[0],p[1])),...((f.o.north&&R.np)||R.p).map(p=>P(p[0],p[1]))],cut=cargoOf(f).filter(c=>c.rid==id).every(c=>c.cut);
    const hot=(selF&&selF.id==f.id)||V.hl==f.pid+'.'+id,off=(selF&&selF.id!=f.id)||(V.hl&&!hot);const d=curve(pts);rt+=`<path class="rt${hot?' hot':''}${off?' off':''}${cut?' cut':''}" d="${d}"/><path class="rth" data-rt="${f.pid}.${id}" d="${d}"/>`;
    if(hot||(f.pid==vpid&&!off)){const e=pts[pts.length-1];if(!TAGS.some(t=>t.k==id))TAGS.push({k:id,x:e[0],y:e[1],t:'→ '+R.d,hot,act:`rt:${f.pid}.${id}`})}})});
@@ -3906,7 +3928,7 @@ const SHIP='<path d="M-14 2H14L9 8H-10Z" fill="#2b1d10"/><path d="M-6 2V-4H5V2M-
 const PLANE='<path d="M10 0L-6-2L-9-9H-11L-9-2L-12-1L-14-4H-15L-14 0L-15 4H-14L-12 1L-9 2L-11 9H-9L-6 2Z" fill="#1f2a55" stroke="#efe4c8" stroke-width=".8"/>';
 // 화면 밖 표지: 한 프레임에 한 번, 내용이 바뀔 때만 다시 그린다
 let PTQ=0,PTH='';function placeTags(){if(PTQ)return;PTQ=requestAnimationFrame(()=>{PTQ=0;placeTags0()})}
-function placeTags0(){const el=$('#tags');if(!el)return;if(!TAGS.length){if(PTH){el.innerHTML='';PTH=''}return}const m=26,de=$('#doc'),dw=VW>=760&&de&&de.classList.contains('on')?de.offsetWidth+12:0,R=VW-dw,T=56;const html=TAGS.map(t=>{let[x,y]=toScr(t.x,t.y);const inV=x>m&&x<R-m&&y>T&&y<VH-m;if(inV)return'';
+function placeTags0(){const el=$('#tags');if(!el)return;if(!TAGS.length||!SET.tags){if(PTH){el.innerHTML='';PTH=''}return}const m=26,de=$('#doc'),dw=VW>=760&&de&&de.classList.contains('on')?de.offsetWidth+12:0,R=VW-dw,T=56;const html=TAGS.map(t=>{let[x,y]=toScr(t.x,t.y);const inV=x>m&&x<R-m&&y>T&&y<VH-m;if(inV)return'';
   const cx=R/2,cy=(VH+T)/2,dx=x-cx,dy=y-cy,s=Math.min(Math.abs((R/2-m-70)/(dx||1e-6)),Math.abs(((VH-T)/2-m-12)/(dy||1e-6)));x=cx+dx*Math.min(1,s);y=cy+dy*Math.min(1,s);
   return`<div class="et${t.hot?' hot':''}" data-act="${t.act}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px">${esc(t.t)}</div>`}).join('');if(html!==PTH){el.innerHTML=html;PTH=html}}
 // ════════ 셸 ════════
@@ -3934,7 +3956,7 @@ let PARCH_URL='',PANEL_URL='',PARCH_C=null;
 function parchInit(){try{const mw=$('#mapw');if(!mw)return;const w=Math.min(900,Math.round((mw.clientWidth||1200)/2)),h=Math.min(600,Math.round((mw.clientHeight||800)/2));const c=makeParch(w,h,7331,{base:'#f4e8cc',stains:3,folds:2});if(window.__grc){const x=c.getContext('2d');x.globalAlpha=.55;x.fillStyle=x.createPattern(window.__grc,'repeat');x.fillRect(0,0,w,h);x.globalAlpha=1}PARCH_C=c;PARCH_URL='';requestDraw();
  if(!PANEL_URL){PANEL_URL=makeParch(640,900,4242,{base:'#f3e6c6',stains:2,folds:1,edge:true}).toDataURL('image/jpeg',.86);document.documentElement.style.setProperty('--ptex',`url(${PANEL_URL})`)}}catch(e){}}
 // 분기 넘김: 지도를 그린 양피지가 모서리부터 둥글게 말려 올라간다
-function pageTurn(){const mw=$('#mapw');if(!mw||!CV||document.hidden)return false;const W=CV.width,H=CV.height;if(!W||!H)return false;
+function pageTurn(){const mw=$('#mapw');if(!mw||!CV||document.hidden||!SET.pt)return false;const W=CV.width,H=CV.height;if(!W||!H)return false;
  const old=document.createElement('canvas');old.width=W;old.height=H;old.getContext('2d').drawImage(CV,0,0);
  mw.querySelectorAll('.leafc,.leafsv').forEach(e=>e.remove());const c=document.createElement('canvas'),qs=W*H>1.2e6?.5:W*H>6e5?.75:1;c.className='leafc';c.width=Math.round(W*qs);c.height=Math.round(H*qs);mw.appendChild(c);const x=c.getContext('2d');
  const sv0=$('#map'),svw=document.createElement('div');svw.className='leafsv';if(sv0){const cl=sv0.cloneNode(true);cl.removeAttribute('id');cl.classList.add('mapclone');svw.appendChild(cl);mw.appendChild(svw);sv0.classList.add('svhide')}
@@ -3966,7 +3988,7 @@ function pageTurn(){const mw=$('#mapw');if(!mw||!CV||document.hidden)return fals
 function warmPaths(){if(!CT)return;setTimeout(()=>{try{ripC();landC()}catch(e){}},900);let i=0;const f=()=>{const end=performance.now()+10;while(i<CT.length&&performance.now()<end){p2(CT[i]);innerPt(CT[i]);if(PARENTS[i])innerP(PARENTS[i]);i++}if(i<CT.length)setTimeout(f,0)};f()}
 function shell(){if($('#play'))return;app.className='';app.innerHTML=`<div id="play" class="play"><header class="bar" id="bar"></header><nav class="tabs" id="tabs"></nav>
 <div class="mapw" id="mapw"><canvas id="cv"></canvas><div id="parch" class="parch"></div><div id="repw"></div><svg id="map" xmlns="http://www.w3.org/2000/svg"><defs id="defs"><pattern id="gridhatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45) scale(.14)"><rect width="1.4" height="6" fill="#b08a2e" opacity=".55"/></pattern><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#8f2a17"/></marker></defs><g id="ovl"></g><g id="fts"></g></svg>
-<div class="grain" id="grain"></div><div id="plate" class="plate"></div><div class="zm"><button data-act="zin" aria-label="확대">+</button><button data-act="zout" aria-label="축소">−</button><button data-act="zhome" aria-label="내 국가로">⌂</button><button data-act="gq" class="gq" aria-label="지도 화질" title="지도 화질: ${GQN[GQM]}">◐</button></div>
+<div class="grain" id="grain"></div><div id="plate" class="plate"></div><div class="zm"><button data-act="zin" aria-label="확대">+</button><button data-act="zout" aria-label="축소">−</button><button data-act="zhome" aria-label="내 국가로">⌂</button></div>
 <div id="tags"></div><div id="kbw"></div><div id="pop"></div><section id="sheet" class="sheet"></section><aside id="doc" class="doc"></aside><div id="agenda" class="agenda" data-act="agenda"></div></div><div id="book" class="book"></div><div id="brw" class="brw"></div><div id="cards" class="cards"></div><div id="endw"></div><div id="resp" class="resp"></div><div id="toast" class="toast"></div></div>`;
  grain();setTimeout(warmPaths,150);const sv=$('#map'),mw=$('#mapw');CV=$('#cv');CX=CV.getContext('2d',{alpha:false});HITX=document.createElement('canvas').getContext('2d');const rs=()=>{const r=mw.getBoundingClientRect();VW=r.width||1;VH=r.height||1;const d=rsCap(VW,VH);CV.__dpr=d;CV.width=Math.round(VW*d);CV.height=Math.round(VH*d);CV.style.width=VW+'px';CV.style.height=VH+'px';CX.fillStyle=MAPC.sea;CX.fillRect(0,0,CV.width,CV.height);CVRS=rs;applyCam();clearTimeout(window.__pt);window.__pt=setTimeout(()=>(window.requestIdleCallback||setTimeout)(parchInit,{timeout:1200}),300)};new ResizeObserver(rs).observe(mw);rs();setTimeout(fBase,1800);
  const PTS={};let PT0=null,PAN=0,mv=0,lastTap=0,lastR=null;
@@ -3989,7 +4011,7 @@ function barHTML(){const me=mine(),N=me&&S.N[me],y=yr(S),q=qt(S),dl=V.dl&&Date.n
  const hs=Object.entries(S.P),rd=S.ready[uid]||O.ready,end=S.phase=='end';
  return`<div class="me">${flag(me,34,23)}<b>${me?esc(nm(me,y)):'관전 중'}${NICK?`<small class="me-n">${esc(NICK)}</small>`:''}</b></div>
  <div class="res">${N?[['g',N.g,D('g')],['f',N.st.f,D('f')],['s',N.st.s,''],['o',N.st.o,''],['ind',N.ind,D('i')],['sup',N.sup,''],['mil',N.mil,'']].map(([k,v,dd])=>{const lo=v<SHORT[k].low,zero=k=='g'?v<=.5:k in{f:1,s:1,o:1}?v<=0:k=='sup'?v<20:false;return`<button class="rs${lo?' lo':''}${zero?' zero':''}${V.res==k?' on':''}" data-act="res:${k}" title="${RES[k][0]} — 눌러서 자세히">${RI(k,18)}<span><small style="color:${RES[k][1]}">${RES[k][0]}</small><b>${Math.round(v)}${k=='sup'?'%':''}</b></span>${dd}</button>`}).join(''):''}</div>
- ${unanswered().length?`<span class="warchip" style="background:var(--navy)" data-act="cards">⚑ 위기 ${unanswered().length}</span>`:''}${ultChip(me)}${warChip(me)}${Object.keys(S.NN||{}).length>1||CHAT.length?chatBtn():''}${AUBTN()}<div class="date"><b>${y}년 ${q}분기</b><small id="tm"></small></div>${me&&!end?`<button id="rdy" class="${rd?'wait':'pri'}" ${rd?'disabled':''} data-act="ready">${rd?'대기 중':'준비 완료'}</button>`:end?'<span class="tag">종료</span>':specBar()}`}
+ ${unanswered().length?`<span class="warchip" style="background:var(--navy)" data-act="cards">⚑ 위기 ${unanswered().length}</span>`:''}${ultChip(me)}${warChip(me)}${Object.keys(S.NN||{}).length>1||CHAT.length?chatBtn():''}${AUBTN()}<button class="setb" data-act="set" title="설정 (Esc)" aria-label="설정">⚙</button><div class="date"><b>${y}년 ${q}분기</b><small id="tm"></small></div>${me&&!end?`<button id="rdy" class="${rd?'wait':'pri'}" ${rd?'disabled':''} data-act="ready">${rd?'대기 중':'준비 완료'}</button>`:end?'<span class="tag">종료</span>':specBar()}`}
 // ════════ 관전 ════════
 function specBar(){const y=yr(S);if(S.spec){const sp=S.spd||8,pa=S.pause;return`<div class="specb"><span class="sp-k">관전</span>${host?`<button class="${pa?'on':''}" data-act="spd:p">${pa?'▶':'❚❚'}</button>${[[8,'1×'],[4,'2×'],[2,'4×']].map(([v,l])=>`<button class="${!pa&&sp==v?'on':''}" data-act="spd:${v}">${l}</button>`).join('')}`:`<small>${pa?'일시정지':'속도 '+({8:'1×',4:'2×',2:'4×'}[sp]||'1×')}</small>`}<button class="${V.follow===false?'':'on'}" data-act="follow" title="전투 자동 추적">◎</button></div>`}
  const P=Object.entries(S.P);return`<div class="specb"><span class="sp-k">관전</span>${P.map(([u,n])=>`<span class="sp-p${S.ready[u]?' rd':''}" data-act="enter:${n}">${flag(n,18,12)}${esc(nickOf(u)||nm(n,y))}</span>`).join('')||'<small>플레이어 없음</small>'}</div>`}
@@ -4422,7 +4444,7 @@ function enterNation(n){if(!n||!S.N[n])return;if(!V.nat)V.prev={...CAM};V.nat=n;
  setTimeout(()=>{const c=presetCam(n),on=$('#doc').classList.contains('on'),dw=VW>=760&&on?$('#doc').offsetWidth+12:0,dh=VW<760&&on?$('#doc').offsetHeight:0;flyXY(c.x+dw/2*c.w/VW,c.y+dh/2*c.w/VW,c.w,520)},140);setTimeout(()=>{FL.clear();FLsig='';ui()},1700)}
 function act(a,el){const[k,...r]=a.split(':'),me=mine(),y=S&&yr(S);let v=r.join(':');if(!['tab','pon','poff','emg','psel','bkf','bkc','bookx','book','dec','proj'].includes(k))sfx('click');
  switch(k){
- case'gq':return gqCycle();case'zin':return zoomAt(.65,VW/2,VH/2);case'zout':return zoomAt(1.5,VW/2,VH/2);case'zhome':{if(me&&V.nat!=me)return enterNation(me);const c=me?presetCam(me):{x:500,y:250,w:1000};return flyXY(c.x,c.y,c.w)}
+ case'set':return setOpen();case'zin':return zoomAt(.65,VW/2,VH/2);case'zout':return zoomAt(1.5,VW/2,VH/2);case'zhome':{if(me&&V.nat!=me)return enterNation(me);const c=me?presetCam(me):{x:500,y:250,w:1000};return flyXY(c.x,c.y,c.w)}
  case'tab':{sfx('page');if(v=='fin'||v=='ind'){V.sub=V.sub||{};V.sub.eco=v=='fin'?'bud':'ind';v='eco'}if(v=='pol'){V.bk.open=V.bk.open?0:1;V.bk.f='need';V.bk.c=null;V.bk.sel=null;V.bk.reset=1;ui();return}if(v=='gov'){if(V.tab=='gov'&&V.nat==me){V.tab=null;ui();return}V.tab='gov';V.docOn=1;if(V.nat!=me)return enterNation(me);ui();return}V.tab=V.tab==v?null:v;V.docOn=1;if(V.tab!='mil'){V.bt={u:null,t:null,st:0}}ui();return}
  case'back':{V.nat=null;V.sel=null;V.hl=null;V.cmp=null;if(V.tab=='gov')V.tab=null;const p=V.prev;V.prev=null;ui();if(p)flyXY(p.x,p.y,p.w,480);return}
  case'enter':return enterNation(v);
@@ -4486,7 +4508,7 @@ function act(a,el){const[k,...r]=a.split(':'),me=mine(),y=S&&yr(S);let v=r.join(
  case'gen':{const[gn,gi,u]=v.split(':'),gid=gn+':'+gi,cur=Object.assign({},O.gen||((S.GA||{})[me])||{});if(u){for(const k in cur)if(cur[k]==u)delete cur[k];cur[gid]=u}else delete cur[gid];sendO({gen:cur});sfx('page');ui();return}
  case'spy':{const[op,to]=v.split(':'),Q=(O.spy||[]).slice(),i=Q.findIndex(x=>x.op==op&&(op=='net'||x.to==to));if(i>=0)Q.splice(i,1);else{if(Q.length>=2)return;Q.push(op=='net'?{op}:{op,to})}sendO({spy:Q});sfx('page');ui();return}
  case'spd':{if(!host||!S.spec)return;if(v=='p')S.pause=!S.pause;else{S.spd=+v;S.pause=false;S.nextT=Math.min(S.nextT||0,Date.now()+(+v)*1000)}save(S);ui();return}
- case'follow':V.follow=V.follow===false?true:false;ui();return;
+ case'follow':V.follow=V.follow===false?true:false;SET.follow=V.follow?1:0;setSave();ui();return;
  case'peaceto':{V.tab='dip';V.docOn=1;V.sub=V.sub||{};V.sub.dip='new';V.dto=v;V.dty='peace';ui();return}
  case'aid':{const L=(O.aid||[]).slice(),i=L.indexOf(v);if(i>=0)L.splice(i,1);else L.push(v);sendO({aid:L});ui();return}
  case'wsx':V.wsum=null;ui();return;case'wsbr':{const L=(S.BT||[]).filter(b=>b.a==mine()||b.d==mine());V.wsum=null;if(L.length){V.br={L,i:0};brGo()}ui();return}
@@ -4652,7 +4674,7 @@ const TUT=[
  ['외교 · 진영 · 강화','olive','조약과 진영으로 판을 짠다.',['무역·불가침·동맹 조약. 한 턴에 받는 외교 문서는 10장까지.','<b>진영</b>(추축국·연합국·코민테른 / 협상국·동맹국): 회원국이 공격받으면 모두 참전, 보급선 공유.','<b>강화 조약</b>: 점령지 할양·배상금·괴뢰국을 골라 전쟁을 끝낸다. 전황 점수가 높을수록 상대가 받아들인다.','땅을 모두 잃은 나라는 사라지고 정복국에 병합된다.']],
  ['함께 하기','crowd','같은 방 코드로 여럿이 한 세계를 나눠 지휘한다.',['한 명이 「새 게임」으로 방을 열고 방 코드를 알려 준다. 「열린 방 목록에 보이기」를 켜 두면 다른 사람이 <b>방 참가 → 열린 방</b>에서 바로 고를 수 있다.','분기 계산은 방장의 기기에서 한다. <b>방장이 약 50초 응답이 없으면 접속 중인 다른 플레이어가 자동으로 이어받는다.</b> 로비와 시간 표시줄에 연결이 끊긴 사람이 표시된다.','같은 기기로 다시 들어오면 원래 나라로 이어서 한다. 제목 화면의 「▶ 이어하기」로 마지막 게임에 바로 들어간다.','웹 주소로 열면 「📲 앱으로 설치」로 바탕화면·홈 화면에 아이콘을 만들 수 있다. 멀티플레이 설정이 없으면 「📴 오프라인 · 혼자 하기」로 열린다.']],
  ['기록과 다시보기','letter','지나간 전쟁을 돌아본다.',['군정 탭 <b>기록실</b>: 내가 치른 전투의 승률·점령·손실 통계와 목록. 「⚔ 다시보기」로 3D 전투를 다시 본다(최근 40건).','방어 전투도 전투 보고에서 다시볼 수 있고, 내 방어 진형이 그대로 보인다.','기록 탭의 「지도 타임랩스」로 지금까지의 국경 변화를 돌려 볼 수 있다.']],
- ['시작 전 요령','grain','처음이라면.',['처음 몇 분기는 정책 2~3개와 연구 하나만 고르고 자원을 지켜본다.','전쟁 전에는 부대를 국경으로 옮기고 <b>방어 진형</b>을 정해 둔다. 보급 지도로 끊길 곳도 확인한다.','한 곳에 병력을 모으고 여러 방향에서 치면 전투폭이 늘고 적 방어가 나뉜다.','섬나라라면 함대를 키워 제해권부터 잡는다. 바다를 못 건너면 병력이 본토에 묶인다.']]];
+ ['시작 전 요령','grain','처음이라면.',['처음 몇 분기는 정책 2~3개와 연구 하나만 고르고 자원을 지켜본다.','전쟁 전에는 부대를 국경으로 옮기고 <b>방어 진형</b>을 정해 둔다. 보급 지도로 끊길 곳도 확인한다.','한 곳에 병력을 모으고 여러 방향에서 치면 전투폭이 늘고 적 방어가 나뉜다.','섬나라라면 함대를 키워 제해권부터 잡는다. 바다를 못 건너면 병력이 본토에 묶인다.','위쪽 <b>⚙ 설정</b>(또는 Esc)에서 지도 화질·표지·소리를 바꾸고 단축키를 볼 수 있다. 방향키로 지도를 옮기고 1~6으로 탭을 연다.']]];
 function tutHTML(){const i=Math.max(0,Math.min(TUT.length-1,window.__tp||0)),[t,ic,lead,L]=TUT[i];
  return`<div class="tut ppr"><div class="tut-k">튜토리얼 ${i+1} / ${TUT.length}</div><div class="tut-h"><span class="tut-ic">${CI(ic,40)}</span><div><h2>${t}</h2><p>${lead}</p></div></div>
  <ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul>
@@ -4729,6 +4751,54 @@ const nickN=n=>{if(!S)return'';const e=Object.entries(S.P||{}).find(([,x])=>x==n
 function setNick(v){v=String(v||'').replace(/[<>"'`]/g,'').trim().slice(0,12);if(!v)return false;NICK=v;try{localStorage.setItem('bii_nick',v)}catch(e){}if(S&&code){if(host){S.NN=S.NN||{};S.NN[uid]=uniqNick(S,uid,v);save(S)}else sendO({nick:v})}return true}
 function uniqNick(s,u,v){const used=Object.entries(s.NN||{}).filter(([k])=>k!=u).map(([,x])=>x);if(!used.includes(v))return v;let i=2;while(used.includes(v+' ('+i+')'))i++;return v+' ('+i+')'}
 function panelTex(){if(PANEL_URL)return;try{PANEL_URL=makeParch(640,900,4242,{base:'#f3e6c6',stains:2,folds:1,edge:true}).toDataURL('image/jpeg',.86);document.documentElement.style.setProperty('--ptex',`url(${PANEL_URL})`)}catch(e){}}
+// ════════ 설정 창 ════════
+const KEYH=[['방향키 · W A S D','지도 이동 (Shift를 함께 누르면 빠르게)'],['+ / −  ·  E / Q','확대 / 축소'],['H','내 나라로'],['1 ~ 6','국정 · 정책 · 경제 · 연구 · 군정 · 외교'],['7','기록'],['Space 두 번','준비 완료'],['C','외교 통신 (방에 2명 이상일 때)'],['Esc','창 닫기 · 선택 해제 · 닫을 게 없으면 설정']];
+function setOpen(){V.setw=1;setShow();try{sfx('page')}catch(e){}}
+function setClose(){V.setw=0;const el=$('#setw');if(el)el.remove()}
+function setHTML(){const tg=(k,on)=>`<button class="set-t${on?' on':''}" data-st="t:${k}" aria-pressed="${on?'true':'false'}"><i></i><span>${on?'켜짐':'꺼짐'}</span></button>`,row=(t,d,ctl)=>`<div class="set-r"><div class="set-l"><b>${t}</b><small>${d}</small></div>${ctl}</div>`;
+ const q=CV&&CV.__dpr?CV.__dpr:1,gq=`<div class="s3-seg set-seg">${Object.entries(GQN).map(([k,v])=>`<button class="${GQM==k?'on':''}" data-st="gq:${k}">${v}</button>`).join('')}</div>`;
+ return`<div class="dp-in set-in"><div class="dp-top"><div><small>SETTINGS</small><b>설정</b><span>이 기기에만 저장된다 · 다른 플레이어에게는 영향이 없다</span></div><button class="dp-x" data-st="x" aria-label="닫기">✕</button></div>
+ <div class="set-b">
+  <section class="set-g"><h4>화면</h4>
+   ${row('지도 화질',`끊기면 '자동'이 해상도를 한 단계씩 낮춘다 · 지금 ${q}배`,gq)}
+   ${row('행선지 표지','지도 가장자리의 흰 상자 (→ 로테르담·나르비크 같은 항로 끝·먼 거점 안내)',tg('tags',SET.tags))}
+   ${row('항로 선','내 나라를 볼 때 항구에서 뻗어 나가는 무역 항로',tg('rt',SET.rt))}
+   ${row('군단 이동 경로','명령한 군단이 갈 길·뱃길과 도착 예정 분기',tg('kr',SET.kr))}
+   ${row('분기 넘김 연출','분기가 바뀔 때 종이가 말려 넘어가는 효과',tg('pt',SET.pt))}
+   ${row('전투 자동 추적','분기 재생 때 내 전투가 있는 곳으로 지도를 옮긴다',tg('follow',V.follow!==false))}
+  </section>
+  <section class="set-g"><h4>소리</h4>
+   ${row('음악','배경 음악',tg('mus',AU.on))}
+   ${row('효과음','도장·종이·포성 소리',tg('sfx',AU.sfxOn))}
+  </section>
+  <section class="set-g"><h4>단축키</h4><div class="set-k">${KEYH.map(([k,d])=>`<kbd>${k}</kbd><span>${d}</span>`).join('')}</div><small class="set-n">글을 쓰는 칸에 있을 때는 단축키가 동작하지 않는다.</small></section>
+ </div></div>`}
+function setShow(){if(!V.setw)return;let el=$('#setw');if(!el){el=document.createElement('div');el.id='setw';el.className='dpw setw';document.body.appendChild(el);el.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b)setAct(b.dataset.st);else if(e.target===el)setClose()})}el.innerHTML=setHTML()}
+function setAct(a){const[k,v]=a.split(':');if(k=='x')return setClose();
+ if(k=='gq'){gqSet(v);setTimeout(setShow,60);return}
+ if(k=='t'){if(v=='mus'||v=='sfx'){auToggle(v=='mus'?'m':'s')}else if(v=='follow'){V.follow=V.follow===false;SET.follow=V.follow?1:0;setSave();if(S&&$('#play'))ui()}else{SET[v]=SET[v]?0:1;setSave();if(v=='tags')placeTags();else if(v=='rt'){if(S&&$('#play'))ui()}else if(v=='kr')requestDraw()}
+  try{sfx('click')}catch(e){}setShow()}}
+// ── 지도 단축키 ──
+const KPAN={};let KPRAF=0,KPLT=0,SPCT=0;
+function kpLoop(t){const dx=(KPAN.r?1:0)-(KPAN.l?1:0),dy=(KPAN.d?1:0)-(KPAN.u?1:0);if((!dx&&!dy)||!$('#play')){KPRAF=0;KPLT=0;return}const dt=Math.min(50,KPLT?t-KPLT:16);KPLT=t;const sp=CAM.w*(KPAN.f?.0013:.00065)*dt;CAM.x+=dx*sp;CAM.y+=dy*sp;clampCam();USERT=Date.now();moving();applyCam();KPRAF=requestAnimationFrame(kpLoop)}
+const KDIR={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
+function keyBlocked(e){const t=e.target,tn=t&&t.tagName;return e.ctrlKey||e.metaKey||e.altKey||e.isComposing||(t&&(t.isContentEditable||tn=='INPUT'||tn=='TEXTAREA'||tn=='SELECT'))}
+window.addEventListener('keydown',e=>{if(!$('#play')||!S||keyBlocked(e))return;
+ if(e.key=='Escape'){if(V.setw){setClose();e.preventDefault();return}if(V.tb||V.dp||V.dm||V.df)return;if($('#cards.on')){act('cards');return}if(V.chat){act('chat');return}if(V.bk&&V.bk.open){V.bk.open=0;ui();return}if(V.sel||V.bt.t||(V.kSel&&V.kSel.length)){V.sel=null;V.bt.t=null;V.bt.st=0;V.kSel=null;ui();return}if(V.tab&&V.docOn!==0){act('docx');return}setOpen();return}
+ if(V.setw||V.tb||V.dp||V.dm||V.df||$('#cards.on'))return;
+ const d=KDIR[e.code];if(d){e.preventDefault();KPAN[d]=1;KPAN.f=e.shiftKey;if(!KPRAF)KPRAF=requestAnimationFrame(kpLoop);return}
+ if(e.repeat&&!(e.code=='Equal'||e.code=='Minus'||e.code=='NumpadAdd'||e.code=='NumpadSubtract'||e.code=='KeyE'||e.code=='KeyQ'))return;
+ const me=mine();
+ switch(e.code){
+  case'Equal':case'NumpadAdd':case'KeyE':e.preventDefault();USERT=Date.now();zoomAt(.8,VW/2,VH/2);return;
+  case'Minus':case'NumpadSubtract':case'KeyQ':e.preventDefault();USERT=Date.now();zoomAt(1.25,VW/2,VH/2);return;
+  case'KeyH':case'Home':e.preventDefault();act('zhome');return;
+  case'KeyC':if(Object.keys(S.NN||{}).length>1||CHAT.length){act('chat');setTimeout(()=>{const i=$('#chi');if(i&&V.chat)i.focus()},30)}return;
+  case'Space':{e.preventDefault();if(!me||S.phase!='play'||S.ready[uid]||O.ready)return;const now=Date.now();if(now-SPCT<1600){SPCT=0;act('ready')}else{SPCT=now;toast('Space를 한 번 더 누르면 준비 완료')}return}
+ }
+ const m=/^(Digit|Numpad)([1-7])$/.exec(e.code);if(m){e.preventDefault();const T=['gov','pol','eco','tech','mil','dip','log'][+m[2]-1];if(T=='mil'&&!(me&&alive(S,me)))return;act('tab:'+T)}});
+window.addEventListener('keyup',e=>{const d=KDIR[e.code];if(d)KPAN[d]=0;if(e.key=='Shift')KPAN.f=0});
+window.addEventListener('blur',()=>{for(const k in KPAN)KPAN[k]=0});
 // ════════ 채팅 · 외교 메시지 ════════
 let CHAT=[],CHSEEN=0;
 function chatSub(){try{return db.collection(`rooms/${code}/chat`).onSnapshot(q=>{const L=[];q.forEach(x=>L.push(x.data()));L.sort((a,b)=>a.t-b.t);const prevN=CHAT.length;CHAT=L.filter(m=>m.to=='all'||m.to==uid||m.u==uid).slice(-80);if(CHAT.length>prevN&&prevN&&CHAT[CHAT.length-1].u!=uid)try{sfx('page')}catch(e){};if(V.chat)CHSEEN=CHAT.length;if($('#play')){chatRender();const b=$('#bar');if(b)b.innerHTML=barHTML()}})}catch(e){return()=>{}}}

@@ -1,0 +1,136 @@
+# 레전드 소드 엔드 오스 - 창작 포켓몬(†/‡). 종족값 순서: HP,공격,방어,스피드,특수공격,특수방어
+# 명세서: "창작 개체의 종족값·특성·진화 조건은 별도 도감에서 확정한다" -> 아래 값은 전투표 역할에 맞춘 개발용 임시값.
+# 진화 연결(기존 종 -> 진화체)은 기존 pokemon.txt 수정이 필요하므로 확정 후 추가한다.
+#-------------------------------
+[SAO_CRAMORANT_EVO]
+Name = 윽우지진화체
+Types = FLYING,WATER
+BaseStats = 85,75,80,70,120,90
+GenderRatio = Female50Percent
+GrowthRate = Medium
+BaseExp = 180
+EVs = HP,2
+CatchRate = 45
+Happiness = 50
+Abilities = MEGALAUNCHER
+Moves = 1,PECK,1,WATERGUN,1,STOCKPILE,20,WATERPULSE,30,AIRSLASH,40,SAOCANNONBARRAGE,50,HURRICANE
+EggGroups = Undiscovered
+HatchSteps = 5120
+Height = 1.4
+Weight = 42.0
+Color = Blue
+Shape = Winged
+Category = 대포부리
+Pokedex = [임시 데이터] 이름·타입·종족값·특성은 명세서상 미정이며 교체를 전제로 한다. 개러스의 에이스. 외형 참고: 해적 대포부리 새.
+Generation = 8
+#-------------------------------
+[SAO_SUNBAEKMOCHA]
+Name = 순백모카
+Types = GRASS,FAIRY
+BaseStats = 95,60,85,65,95,110
+GenderRatio = Female50Percent
+GrowthRate = Medium
+BaseExp = 180
+EVs = HP,2
+CatchRate = 45
+Happiness = 50
+Abilities = REGENERATOR
+Moves = 1,ABSORB,1,FAIRYWIND,15,LEECHSEED,25,MAGICALLEAF,35,GIGADRAIN,45,SYNTHESIS,55,DAZZLINGGLEAM
+EggGroups = Undiscovered
+HatchSteps = 5120
+Height = 0.9
+Weight = 12.0
+Color = White
+Shape = HeadArms
+Category = 들녘
+Pokedex = [임시 데이터] 이름·타입·종족값·특성은 명세서상 미정이며 교체를 전제로 한다. 엘리너의 에이스. 외형 참고: 민들레 씨앗꽃 식물.
+Generation = 8
+#-------------------------------
+[SAO_DUBWOOL_EVO]
+Name = 배우르진화체
+Types = NORMAL
+BaseStats = 105,90,120,50,60,95
+GenderRatio = Female50Percent
+GrowthRate = Medium
+BaseExp = 180
+EVs = HP,2
+CatchRate = 45
+Happiness = 50
+Abilities = FLUFFY
+Moves = 1,TACKLE,1,DEFENSECURL,20,COTTONGUARD,30,BODYSLAM,40,BODYPRESS,50,REST
+EggGroups = Undiscovered
+HatchSteps = 5120
+Height = 1.6
+Weight = 90.0
+Color = White
+Shape = Quadruped
+Category = 늙은숫양
+Pokedex = [임시 데이터] 이름·타입·종족값·특성은 명세서상 미정이며 교체를 전제로 한다. 애드먼드의 배우르 자리를 잇는 진화체. 외형 제안: 늙은 숫양, 갑옷 같은 양털.
+Generation = 8
+#-------------------------------
+[SAO_STONJOURNER_EVO]
+Name = 돌헨진진화체
+Types = ROCK
+BaseStats = 110,130,140,60,30,60
+GenderRatio = Female50Percent
+GrowthRate = Medium
+BaseExp = 180
+EVs = HP,2
+CatchRate = 45
+Happiness = 50
+Abilities = SOLIDROCK
+Moves = 1,ROCKTHROW,1,STOMP,20,ROCKSLIDE,30,STONEEDGE,40,BODYPRESS,50,IRONDEFENSE
+EggGroups = Undiscovered
+HatchSteps = 5120
+Height = 3.0
+Weight = 600.0
+Color = Gray
+Shape = HeadBase
+Category = 거석
+Pokedex = [임시 데이터] 이름·타입·종족값·특성은 명세서상 미정이며 교체를 전제로 한다. 아르망의 재대결 에이스. 외형 참고: 부유하는 돌기둥의 바위 골렘.
+Generation = 8
+#-------------------------------
+[SAO_DRAPIDOGS]
+Name = 드라피독스
+Types = POISON,DRAGON
+BaseStats = 80,110,100,90,60,80
+GenderRatio = Female50Percent
+GrowthRate = Medium
+BaseExp = 180
+EVs = HP,2
+CatchRate = 45
+Happiness = 50
+Abilities = TOUGHCLAWS,BATTLEARMOR
+HiddenAbilities = MERCILESS
+Moves = 1,POISONSTING,1,BITE,20,POISONJAB,30,DRAGONCLAW,40,CRUNCH,50,SWORDSDANCE
+EggGroups = Undiscovered
+HatchSteps = 5120
+Height = 1.5
+Weight = 70.0
+Color = Purple
+Shape = Insectoid
+Category = 독집게
+Pokedex = [임시 데이터] 이름·타입·종족값·특성은 명세서상 미정이며 교체를 전제로 한다. 실뱅의 에이스. 독/드래곤·단단한발톱·전투무장·숨겨진 특성 무도한행동은 기존 방향. 외형 참고: 보랏빛 집게 전갈.
+Generation = 8
+#-------------------------------
+[SAO_BOLTUND_EVO]
+Name = 펄스멍진화체
+Types = ELECTRIC
+BaseStats = 80,70,70,120,110,70
+GenderRatio = Female50Percent
+GrowthRate = Medium
+BaseExp = 180
+EVs = HP,2
+CatchRate = 45
+Happiness = 50
+Abilities = COMPETITIVE
+Moves = 1,TACKLE,1,NUZZLE,20,SPARK,30,THUNDERBOLT,40,VOLTSWITCH,50,EERIEIMPULSE
+EggGroups = Undiscovered
+HatchSteps = 5120
+Height = 1.2
+Weight = 40.0
+Color = Yellow
+Shape = Quadruped
+Category = 번개사냥개
+Pokedex = [임시 데이터] 이름·타입·종족값·특성은 명세서상 미정이며 교체를 전제로 한다. 주인공 자유 편성 예시용 창작 제안.
+Generation = 8

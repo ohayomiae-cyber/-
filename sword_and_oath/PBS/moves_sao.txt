@@ -1,0 +1,307 @@
+# 레전드 소드 엔드 오스 - 추가 기술
+# * SAOMAX*: 거다이맥스 중 공격 기술이 바뀌는 변환 기술. 위력·분류는 원래 기술에서 계산한다(플러그인 004_Gigantamax.rb).
+#   명세서: 접촉·펀치·물기·베기 판정은 변환 기술에 복제하지 않는다 -> Flags 없음.
+# * 거다이맹진·거다이환각: 이름만 확정, 추가 효과 미정 -> 해당 타입의 기본 변환 효과만 적용(플러그인 설정).
+#-------------------------------
+[SAOMAXSTRIKE]
+Name = 다이어택
+Type = NORMAL
+Category = Physical
+Power = 10
+Accuracy = 0
+TotalPP = 1
+Target = NearOther
+FunctionCode = SAOMaxMove
+Flags = CannotMetronome
+Description = 거다이맥스한 포켓몬이 쓰는 공격. 상대 전원의 스피드를 떨어뜨린다.
+#-------------------------------
+[SAOMAXFLARE]
+Name = 다이번
+Type = FIRE
+Category = Physical
+Power = 10
+Accuracy = 0
+TotalPP = 1
+Target = NearOther
+FunctionCode = SAOMaxMove
+Flags = CannotMetronome
+Description = 거다이맥스한 포켓몬이 쓰는 공격. 날씨를 쾌청으로 만든다.
+#-------------------------------
+[SAOMAXGEYSER]
+Name = 다이스트림
+Type = WATER
+Category = Physical
+Power = 10
+Accuracy = 0
+TotalPP = 1
+Target = NearOther
+FunctionCode = SAOMaxMove
+Flags = CannotMetronome
+Description = 거다이맥스한 포켓몬이 쓰는 공격. 날씨를 비로 만든다.
+#-------------------------------
+[SAOMAXLIGHTNING]
+Name = 다이썬더
+Type = ELECTRIC
+Category = Physical
+Power = 10
+Accuracy = 0
+TotalPP = 1
+Target = NearOther
+FunctionCode = SAOMaxMove
+Flags = CannotMetronome
+Description = 거다이맥스한 포켓몬이 쓰는 공격. 일렉트릭필드를 펼친다.
+#-------------------------------
+[SAOMAXOVERGROWTH]
+Name = 다이그래스
+Type = GRASS
+Category = Physical
+Power = 10
+Accuracy = 0
+TotalPP = 1
+Target = NearOther
+FunctionCode = SAOMaxMove
+Flags = CannotMetronome
+Description = 거다이맥스한 포켓몬이 쓰는 공격. 그래스필드를 펼친다.
+#-------------------------------
+[SAOMAXHAILSTORM]
+Name = 다이아이스
+Type = ICE
+Category = Physical
+Power = 10
+Accuracy = 0
+TotalPP = 1
+Target = NearOther
+FunctionCode = SAOMaxMove
+Flags = CannotMetronome
+Description = 거다이맥스한 포켓몬이 쓰는 공격. 날씨를 싸라기눈으로 만든다.
+#-------------------------------
+[SAOMAXKNUCKLE]
+Name = 다이너클
+Type = FIGHTING
+Category = Physical
+Power = 10
+Accuracy = 0
+TotalPP = 1
+Target = NearOther
+FunctionCode = SAOMaxMove
+Flags = CannotMetronome
+Description = 거다이맥스한 포켓몬이 쓰는 공격. 자신 편의 공격을 올린다.
+#-------------------------------
+[SAOMAXOOZE]
+Name = 다이애시드
+Type = POISON
+Category = Physical
+Power = 10
+Accuracy = 0
+TotalPP = 1
+Target = NearOther
+FunctionCode = SAOMaxMove
+Flags = CannotMetronome
+Description = 거다이맥스한 포켓몬이 쓰는 공격. 자신 편의 특수공격을 올린다.
+#-------------------------------
+[SAOMAXQUAKE]
+Name = 다이어스
+Type = GROUND
+Category = Physical
+Power = 10
+Accuracy = 0
+TotalPP = 1
+Target = NearOther
+FunctionCode = SAOMaxMove
+Flags = CannotMetronome
+Description = 거다이맥스한 포켓몬이 쓰는 공격. 자신 편의 특수방어를 올린다.
+#-------------------------------
+[SAOMAXAIRSTREAM]
+Name = 다이제트
+Type = FLYING
+Category = Physical
+Power = 10
+Accuracy = 0
+TotalPP = 1
+Target = NearOther
+FunctionCode = SAOMaxMove
+Flags = CannotMetronome
+Description = 거다이맥스한 포켓몬이 쓰는 공격. 자신 편의 스피드를 올린다.
+#-------------------------------
+[SAOMAXMINDSTORM]
+Name = 다이사이코
+Type = PSYCHIC
+Category = Physical
+Power = 10
+Accuracy = 0
+TotalPP = 1
+Target = NearOther
+FunctionCode = SAOMaxMove
+Flags = CannotMetronome
+Description = 거다이맥스한 포켓몬이 쓰는 공격. 사이코필드를 펼친다.
+#-------------------------------
+[SAOMAXFLUTTERBY]
+Name = 다이웜
+Type = BUG
+Category = Physical
+Power = 10
+Accuracy = 0
+TotalPP = 1
+Target = NearOther
+FunctionCode = SAOMaxMove
+Flags = CannotMetronome
+Description = 거다이맥스한 포켓몬이 쓰는 공격. 상대 전원의 특수공격을 떨어뜨린다.
+#-------------------------------
+[SAOMAXROCKFALL]
+Name = 다이록
+Type = ROCK
+Category = Physical
+Power = 10
+Accuracy = 0
+TotalPP = 1
+Target = NearOther
+FunctionCode = SAOMaxMove
+Flags = CannotMetronome
+Description = 거다이맥스한 포켓몬이 쓰는 공격. 날씨를 모래바람으로 만든다.
+#-------------------------------
+[SAOMAXPHANTASM]
+Name = 다이할로우
+Type = GHOST
+Category = Physical
+Power = 10
+Accuracy = 0
+TotalPP = 1
+Target = NearOther
+FunctionCode = SAOMaxMove
+Flags = CannotMetronome
+Description = 거다이맥스한 포켓몬이 쓰는 공격. 상대 전원의 방어를 떨어뜨린다.
+#-------------------------------
+[SAOMAXWYRMWIND]
+Name = 다이드라군
+Type = DRAGON
+Category = Physical
+Power = 10
+Accuracy = 0
+TotalPP = 1
+Target = NearOther
+FunctionCode = SAOMaxMove
+Flags = CannotMetronome
+Description = 거다이맥스한 포켓몬이 쓰는 공격. 상대 전원의 공격을 떨어뜨린다.
+#-------------------------------
+[SAOMAXDARKNESS]
+Name = 다이아크
+Type = DARK
+Category = Physical
+Power = 10
+Accuracy = 0
+TotalPP = 1
+Target = NearOther
+FunctionCode = SAOMaxMove
+Flags = CannotMetronome
+Description = 거다이맥스한 포켓몬이 쓰는 공격. 상대 전원의 특수방어를 떨어뜨린다.
+#-------------------------------
+[SAOMAXSTEELSPIKE]
+Name = 다이스틸
+Type = STEEL
+Category = Physical
+Power = 10
+Accuracy = 0
+TotalPP = 1
+Target = NearOther
+FunctionCode = SAOMaxMove
+Flags = CannotMetronome
+Description = 거다이맥스한 포켓몬이 쓰는 공격. 자신 편의 방어를 올린다.
+#-------------------------------
+[SAOMAXSTARFALL]
+Name = 다이페어리
+Type = FAIRY
+Category = Physical
+Power = 10
+Accuracy = 0
+TotalPP = 1
+Target = NearOther
+FunctionCode = SAOMaxMove
+Flags = CannotMetronome
+Description = 거다이맥스한 포켓몬이 쓰는 공격. 미스트필드를 펼친다.
+#-------------------------------
+[SAOMAXGUARD]
+Name = 다이월
+Type = NORMAL
+Category = Status
+Accuracy = 0
+TotalPP = 1
+Target = User
+Priority = 4
+FunctionCode = ProtectUser
+Flags = CannotMetronome
+Description = 거다이맥스 중 변화 기술 대신 쓰는 방어. 상대의 기술을 막는다.
+#-------------------------------
+[SAOGMAXCHARGE]
+Name = 거다이맹진
+Type = NORMAL
+Category = Physical
+Power = 10
+Accuracy = 0
+TotalPP = 1
+Target = NearOther
+FunctionCode = SAOMaxMove
+Flags = CannotMetronome
+Description = 전용 거다이맥스 기술. 이름만 확정되었고 추가 효과는 미정이다(현재는 NORMAL 타입 기본 변환 효과).
+#-------------------------------
+[SAOGMAXILLUSION]
+Name = 거다이환각
+Type = DARK
+Category = Physical
+Power = 10
+Accuracy = 0
+TotalPP = 1
+Target = NearOther
+FunctionCode = SAOMaxMove
+Flags = CannotMetronome
+Description = 전용 거다이맥스 기술. 이름만 확정되었고 추가 효과는 미정이다(현재는 DARK 타입 기본 변환 효과).
+#-------------------------------
+# 무한다이맥스 무한다이노 전용 (명세서 확정 수치)
+[SAOETERNAMETEOR]
+Name = 무한다이메테오
+Type = DRAGON
+Category = Special
+Power = 200
+Accuracy = 100
+TotalPP = 5
+Target = AllNearFoes
+FunctionCode = SAOEternameteor
+Flags = CannotMetronome
+Description = 상대 전원을 공격하고 상대 필드에 4턴간 파편을 남긴다. 파편은 턴 종료 시 최대 HP의 1/8 피해(드래곤타입 면역).
+#-------------------------------
+# 무한다이맥스 중 일반 드래곤 공격기의 변환 (위력 160, 반동·충전 없음). 명중은 원작 무한다이빔 값(90)을 임시 적용.
+[SAOETERNABEAMMAX]
+Name = 무한다이빔
+Type = DRAGON
+Category = Special
+Power = 160
+Accuracy = 90
+TotalPP = 5
+Target = NearOther
+FunctionCode = None
+Flags = CanProtect,CannotMetronome
+Description = 무한다이맥스의 힘을 담은 광선. 사용 후 패널티가 없다.
+#-------------------------------
+# 윽우지 진화체 전용 (창작). 위력·명중·PP는 미정 -> 임시값. 파동 판정(Pulse)은 메가런처 사용을 위한 가정.
+[SAOCANNONBARRAGE]
+Name = 함포사격
+Type = WATER
+Category = Special
+Power = 90
+Accuracy = 100
+TotalPP = 10
+Target = NearOther
+FunctionCode = None
+Flags = CanProtect,CanMirrorMove,Pulse
+Description = [임시 수치] 부리에 모은 물을 대포처럼 쏘아 공격한다.
+#-------------------------------
+# 고대 가라르 킬가르도 전용 (창작). 비접촉 공격을 막으면 상대 특수공격 하락. 하락 폭(1랭크)·연속 사용 성공률은 임시.
+[SAOHOLYSHIELD]
+Name = 홀리실드
+Type = STEEL
+Category = Status
+Accuracy = 0
+TotalPP = 10
+Target = User
+Priority = 4
+FunctionCode = SAOHolyShield
+Description = 공격 기술을 막는다. 접촉하지 않는 공격을 막으면 상대의 특수공격을 떨어뜨린다. 변화 기술은 막지 않는다.

@@ -1,0 +1,2060 @@
+﻿# To localize this text for a particular language, please
+# translate every second line of this file.
+#-------------------------------
+[POKEDEX_ENTRIES]
+Bulbasaur can be seen napping in bright sunlight. There is a seed on its back. By soaking up the sun's rays, the seed grows progressively larger.
+태어났을 때부터 등에 이상한 씨앗이 심어져 있으며 몸과 함께 자란다고 한다.
+To support its bulb, Ivysaur's legs grow sturdy. If it spends more time lying in the sunlight, the bud will soon bloom into a large flower.
+꽃봉오리가 등에 붙어 있으며 양분을 잘 흡수하면 커다란 꽃이 핀다고 한다.
+Venusaur's flower is said to take on vivid colors if it gets plenty of nutrition and sunlight. The flower's aroma soothes the emotions of people.
+비가 내린 다음 날은 등의 꽃향기가 강해진다. 향기에 이끌려 포켓몬이 모여든다.
+The flame that burns at the tip of its tail is an indication of its emotions. The flame wavers when Charmander is happy, and blazes when it is enraged.
+꼬리의 불꽃은 파이리의 생명력의 상징이다. 건강할 때 왕성하게 불타오른다.
+Without pity, its sharp claws destroy foes. If it encounters a strong enemy, it becomes agitated, and the flame on its tail flares with a bluish white color.
+꼬리를 휘둘러 상대를 쓰러뜨리고 날카로운 발톱으로 갈기갈기 찢어 버린다.
+A Charizard flies about in search of strong opponents. It breathes intense flames that can melt any material. However, it will never torch a weaker foe.
+지상 1400m까지 날개를 사용해 날 수 있다. 고열의 불꽃을 내뿜는다.
+Its shell is not just for protection. Its rounded shape and the grooves on its surface minimize resistance in water, enabling Squirtle to swim at high speeds.
+등껍질에 숨어 몸을 보호한다. 상대의 빈틈을 놓치지 않고 물을 뿜어내어 반격한다.
+Its large tail is covered with rich, thick fur that deepens in color with age. The scratches on its shell are evidence of this Pokémon's toughness in battle.
+딱 하고 머리를 맞을 때 등껍질로 숨어서 피한다. 하지만 꼬리가 살짝 삐져나와 있다.
+The waterspouts that protrude from its shell are highly accurate. Their bullets of water can precisely nail tin cans from a distance of over 160 feet.
+무거운 몸으로 상대를 덮쳐서 기절시킨다. 위기에 처하면 등껍질에 숨는다.
+Its voracious appetite compels it to devour leaves bigger than itself without hesitation. It releases a terribly strong odor from its antennae.
+빨간 더듬이로부터 냄새를 내어 상대를 쫓아 버린다. 탈피를 반복하여 자라난다.
+Its shell is as hard as an iron slab. A Metapod does not move very much because it is preparing its soft innards for evolution inside the shell.
+강철같이 단단한 껍질로 부드러운 몸을 보호하고 있다. 진화할 때까지 가만히 참고 있다.
+It has a superior ability to search for delicious honey from flowers. It can seek, extract, and carry honey from flowers blooming over six miles away.
+꽃의 꿀을 매우 좋아한다. 약간의 꽃가루만으로 꽃밭이 있는 장소를 찾아낼 수 있다.
+A Weedle has an extremely acute sense of smell. It distinguishes its favorite kinds of leaves from those it dislikes by sniffing with its big red proboscis (nose).
+숲이나 풀밭에 많이 서식한다. 머리끝에 5cm 정도의 작고 날카로운 독침을 지니고 있다.
+It remains virtually immobile while it clings to a tree. However, on the inside, it busily prepares for evolution. This is evident from how hot its shell becomes.
+스스로는 거의 움직일 수 없지만 위험할 때는 단단해져서 몸을 보호하고 있는 것 같다.
+A Beedrill is extremely territorial. For safety reasons, no one should ever approach its nest. If angered, they will attack in a swarm.
+떼를 지어 나타나기도 한다. 맹렬한 스피드로 날아다니며 엉덩이의 독침으로 마구 찌른다.
+It has an extremely sharp sense of direction. It can unerringly return home to its nest, however far it may be removed from its familiar surroundings.
+싸움을 좋아하지 않는 얌전한 성격이지만 어설프게 건드리면 강력한 반격을 당하게 된다.
+This Pokémon flies around, patrolling its large territory. If its living space is violated, it shows no mercy in thoroughly punishing the foe with its sharp claws.
+넓은 영역을 가지고 있으며 침입한 방해자는 철저하게 쪼아 버린다.
+Pidgeot has gorgeous, glossy feathers. Many trainers are so captivated by the beautiful feathers on its head that they choose Pidgeot as their Pokémon.
+먹이를 찾을 때 수면을 아슬아슬하게 미끄러지듯 날아 잉어킹 등을 낚아챈다.
+A Rattata is cautious in the extreme. Even while it is asleep, it constantly moves its ears and listens for danger. It will make its nest anywhere.
+어떤 장소에도 정착하여 살아갈 수 있는 생명력이 있다. 경계심이 매우 강하다.
+A Raticate's sturdy fangs grow steadily. To keep them ground down, it gnaws on rocks and logs. It may even chew on the walls of houses.
+계속 자라는 앞니를 갈아 내려고 딱딱한 것을 갉는 습성이 있다. 벽돌로 된 벽도 갉아서 부순다.
+Its loud cry can be heard over half a mile away. If its high, keening cry is heard echoing all around, it is a sign that they are warning each other of danger.
+작은 날개를 쉴 새 없이 파닥여 날아오른다. 풀밭에 있는 먹이를 부리로 찾아낸다.
+Its long neck and elongated beak are ideal for catching prey in soil or water. It deftly moves this extended and skinny beak to pluck prey.
+큰 날개로 온종일 날아다닐 수 있는 체력의 소유자다. 날카로운 부리로 싸운다.
+An Ekans curls itself up in a spiral while it rests. This position allows it to quickly respond to an enemy from any direction with a threat from its upraised head.
+성장할수록 점점 길어진다. 밤에는 나뭇가지에 몸을 돌돌 말고 쉰다.
+This Pokémon has a terrifically strong constricting power. It can even flatten steel oil drums. Once it wraps its body around its foe, escaping is impossible.
+가슴을 펴서 위협할 때 입에서 새는 공기 소리는 으스스해서 상대를 겁먹게 한다.
+It stores electricity in the electric sacs on its cheeks. When it releases pent-up energy in a burst, the electric power is equal to a lightning bolt.
+뺨의 양쪽에 작은 전기 주머니가 있다. 위기 상황일 때 방전한다.
+If it stores too much electricity, its behavior turns aggressive. To avoid this, it occasionally discharges excess energy and calms itself down.
+전기가 모이면 근육이 자극되어 여느 때보다 공격적이게 된다.
+When it curls up in a ball, it can make any attack bounce off harmlessly. Its hide has turned tough and solid as a result of living in the desert.
+아무리 높은 곳에서 떨어져도 몸을 둥글게 말면 바운드해서 살 수 있다.
+It curls up in a ball to protect itself from enemy attacks. It also curls up to prevent heatstroke during the daytime when temperatures rise sharply.
+가시는 피부가 단단해진 것. 몸을 말아 날카로운 가시로 찌르듯 상대를 공격한다.
+Its highly toxic barbs are thought to have developed as protection for this small-bodied Pokémon. When enraged, it releases a horrible toxin from its horn.
+풀밭 위로 귀만 내놓고 주위의 낌새를 살핀다. 맹독의 뿔로 몸을 보호한다.
+When it is with its friends or family, its barbs are tucked away to prevent injury. It appears to become nervous if separated from the others.
+위험을 느끼면 전신의 가시를 곤두세운다. 니드리노에 비해서 가시의 성장이 느리다.
+It is adept at sending foes flying with harsh tackles using its tough, scaly body. This Pokémon is at its strongest when it is defending its young.
+갑옷처럼 단단한 비늘이 전신을 둘러싼다. 둥지의 새끼를 목숨 걸고 지킨다.
+The male Nidoran has developed muscles that freely move its ears in any direction. Even the slightest sound does not escape this Pokémon's notice.
+풀밭 위로 귀만 내놓고 주위의 낌새를 살핀다. 맹독의 뿔로 몸을 보호한다.
+Its horn is harder than a diamond. If it senses a hostile presence, all the barbs on its back bristle up at once, and it challenges the foe with all its might.
+기질이 거친 포켓몬이다. 상대를 깊이 찌른 충격으로 뿔에서 맹독이 배어 나온다.
+A Nidoking's thick tail packs enormously destructive power capable of toppling a metal transmission tower. Once it goes on a rampage, there is no stopping it.
+꼬리를 한 번 휘두르면 전신주를 성냥개비마냥 두 동강 내 버린다.
+On every night of a full moon, they come out to play. When dawn arrives, the tired Clefairy go to sleep nestled up against each other in deep and quiet mountains.
+등의 날개에 달빛을 모으면 공중에 떠오를 수 있다는 듯하다.
+A Clefable uses its wings to skip lightly as if it were flying. Its bouncy step lets it even walk on water. On quiet, moonlit nights, it strolls on lakes.
+요정의 동료로 좀처럼 사람 앞에 나타나지 않는다. 기척을 느끼면 바로 도망가는 듯하다.
+It can freely control fire, making fiery orbs fly like will-o'-the-wisps. Just before evolution, its six tails grow hot as if on fire.
+따뜻한 6개의 꼬리는 몸이 자랄수록 털에 윤기가 나고 점점 더 아름다워진다.
+It has long been said that each of the nine tails embody an enchanted power. A long-lived Ninetales will have fur that shines like gold.
+황금빛으로 빛나는 털과 9개의 긴 꼬리를 지녔다. 1000년을 산다고 한다.
+Nothing can avoid falling asleep hearing a Jigglypuff's song. The sound waves of its singing voice match the brain waves of someone in a deep sleep.
+크게 몸을 부풀리고 노래할 때의 자장가는 평소보다 길어서 반드시 잠이 온다.
+Its fur is the ultimate in luxuriousness. Sleeping alongside a Wigglytuff is simply divine. Its body expands seemingly without end when it inhales.
+푹신푹신한 털을 만지면 감촉이 아주 좋아서 떨어지지 못하게 된다고 한다.
+While living in pitch-black caverns, their eyes gradually grew shut and deprived them of vision. They use ultrasonic waves to detect obstacles.
+어두컴컴한 동굴을 거처로 한다. 두 눈이 퇴화하여 빛을 잃었으나, 입에서 나오는 음파로 주위를 살피며 난다.
+Its fangs easily puncture even thick animal hide. It loves to feast on the blood of people and Pokémon. It flits about in darkness and strikes from behind.
+예리한 이빨로 생명체의 피를 빨아들인다. 이빨의 형태를 조사한바 내부에 빨대처럼 빈 공간이 있었다.
+It grows by absorbing moonlight. During the daytime, it buries itself in the ground, leaving only its leaves exposed to avoid detection by its enemies.
+달빛을 받아 눈을 뜨면 여기저기를 돌아다닌다. 낮에는 땅속에서 움직이지 않고 있다.
+A horribly noxious honey drools from its mouth. One whiff of the honey can result in memory loss. Some fans are said to enjoy this overwhelming stink, however.
+끈적거리는 침 같은 꿀. 매우 달콤하지만 냄새가 너무나 역겨워서 다가갈 수 없다.
+In seasons when it produces more pollen, the air around a Vileplume turns yellow with the powder as it walks. The pollen is highly toxic and causes paralysis.
+세계에서 가장 큰 꽃잎으로 알레르기를 일으키는 꽃가루를 무섭게 흩뿌려 댄다.
+A Paras has parasitic tochukaso mushrooms growing on its back. They grow by drawing nutrients from the host. They are valued as a medicine for long life.
+다습한 숲의 나무뿌리에 드물게 보인다. 등에 달린 버섯은 동충하초로 어린 개체에는 없으나 성장하며 돋아난다.
+Parasect are known to infest the roots of large trees en masse and drain nutrients. When an infested tree dies, they move onto another tree all at once.
+숲에서 등의 버섯이 떨어져 움직이지 못하는 개체를 발견했다. 커다란 버섯 그 자체가 본체라는 학설을 증명할 샘플이다.
+Its coat of thin, stiff hair that covers its entire body is said to have evolved for protection. Its large eyes never fail to spot even miniscule prey.
+어둠 속에서도 눈이 레이더 역할을 해서 활동할 수 있다. 눈에서 빔을 발사한다.
+Venomoth are nocturnal--they only are active at night. Their favorite prey are insects that gather around streetlights, attracted by the light in the darkness.
+공격할 때는 커다란 날개로 격한 날갯짓을 하여 독 가루를 뿌린다.
+Diglett are raised in most farms. The reason is simple--wherever they burrow, the soil is left perfectly tilled for growing delicious crops.
+피부가 매우 얇아서 빛을 쪼이게 되면 혈액이 데워져 약해진다.
+Because the triplets originally split from one body, they think exactly alike. They work cooperatively to burrow endlessly through the ground.
+땅속을 파고들어 가 상대가 방심하고 있을 때 다른 곳에서 공격한다.
+Meowth withdraw their sharp claws into their paws to silently sneak about. For some reason, this Pokémon loves shiny coins that glitter with light.
+눈부시게 빛나는 것을 매우 좋아한다. 빛나는 것을 발견하면 어째선지 이마에 있는 금화도 빛이 난다.
+A Persian's six bold whiskers sense air movements to determine what is in its vicinity. It becomes docile if grabbed by the whiskers.
+성격이 거칠기 때문에 꼬리를 바짝 세우고 있으면 주의해야 한다. 달려들어서 물겠다는 경고이기 때문이다.
+When its headache intensifies, it starts using strange powers. However, it has no recollection of its powers, so it always looks befuddled and bewildered.
+평상시보다 두통이 심해지면 이상한 힘을 발산하지만 그때의 기억은 없는 듯하다.
+A Golduck is an adept swimmer. It sometimes joins competitive swimmers in training. It uses psychic powers when its forehead shimmers with light.
+잔잔하게 흐르는 강이나 호수를 좋아한다. 헤엄치는 모습이 아주 우아하다.
+When it starts shaking and its nasal breathing turns rough, it's a sure sign of anger. However, since this happens instantly, there is no time to flee.
+평소에는 기분이 좋다가도 사소한 일로 갑자기 날뛰기 때문에 무섭다.
+When it becomes furious, its blood circulation becomes more robust, and its muscles are made stronger. But it also becomes much less intelligent.
+어느 연구자의 학설에 의하면 몬스터볼 안에서도 성원숭은 화나 있다는 듯하다.
+Its superb sense of smell ensures that this Pokémon won't forget any scent, no matter what. It uses its sense of smell to detect the emotions of others.
+사람을 잘 따르는 충실한 성격이다. 적을 보면 짖거나 물어서 쫓아내려고 한다.
+This fleet-footed Pokémon is said to run over 6,200 miles in a single day and night. The fire that blazes wildly within its body is its source of power.
+위풍당당한 울음소리는 위엄이 넘쳐 소리를 들은 상대는 무의식중에 몸을 움츠리게 된다.
+It is possible to see this Pokémon's spiral innards right through its thin skin. However, the skin is also very flexible. Even sharp fangs bounce right off it.
+다리가 생긴 지 얼마 되지 않아서 잘 걷지 못한다. 물속을 헤엄치는 쪽을 더 좋아하는 것 같다.
+Its body surface is always wet and slick with an oily fluid. Because of this greasy covering, it can easily slip and slide out of the clutches of any enemy in battle.
+전신의 피부는 젖어 있지만 배의 소용돌이 부분의 감촉은 미끈미끈하다.
+Its highly developed muscles never grow fatigued, however much it exercises. This Pokémon can swim back and forth across the Pacific Ocean without effort.
+발달한 팔다리를 사용하여 아주 잠깐이지만 물 위를 달릴 수 있다.
+A Pokémon that sleeps 18 hours a day. Observation revealed that it uses Teleport to change its location once every hour.
+하루에 18시간은 자고 있다. 자는 동안에도 다양한 초능력을 사용한다.
+It is rumored that a boy with psychic abilities suddenly transformed into Kadabra while he was assisting research into extrasensory powers.
+능력을 사용할 때마다 몸에서 특수한 알파파를 발산하여 기계를 교란시킨다.
+While it has strong psychic abilities and high intelligence, an Alakazam's muscles are very weak. It uses psychic power to move its body.
+뇌세포는 항상 분열해서 죽을 때까지 늘어나기 때문에 모든 것을 기억해 놓을 수 있다.
+It continually undertakes strenuous training to master all forms of martial arts. Its strength lets it easily hoist a sumo wrestler onto its shoulders.
+몸집은 어린아이만 하지만 온몸이 근육으로 되어 있어서 어른 100명은 날려 버릴 수 있다.
+A belt is worn by a Machoke to keep its overwhelming power under control. Because it is so dangerous, no one has ever removed the belt.
+한 손으로 덤프트럭을 들어 올린다. 파워를 살려서 사람 대신 힘쓰는 일을 돕는 포켓몬이다.
+It is impossible to defend against punches and chops doled out by its four arms. Its fighting spirit flares up when it faces a tough opponent.
+4개의 팔로 상대방의 손발을 붙잡아 꼼짝 못 하게 만들고 지평선 멀리까지 던져 버린다.
+A Bellsprout's thin and flexible body lets it bend and sway to avoid any attack, however strong it may be. From its mouth, it leaks a fluid that melts even iron.
+홀쭉한 체형이지만 먹이를 잡을 때의 움직임은 눈에 보이지 않을 정도로 빠르다.
+At night, a Weepinbell hangs on to a tree branch with its hooked rear and sleeps. If it moves around in its sleep, it may wake up to find itself on the ground.
+우선 독가루를 뿌려 상대의 움직임을 멈추게 하고 나서 용해액으로 숨통을 끊는다.
+The long vine extending from its head is waved about as if it were a living thing to attract prey. When an unsuspecting victim approaches, it is swallowed whole.
+체내로 거둬들인 것은 아무리 단단할지라도 용해액으로 흔적도 없이 녹여 버린다.
+Its body is almost entirely composed of water. It ensnares its foe with its two long tentacles, then stabs with the poison stingers at their tips.
+수정처럼 투명한 눈알에서 이상하게 빛나는 빔을 발사한다.
+It lives in complex rock formations on the ocean floor and traps prey using its 80 tentacles. Its red orbs glow when it grows excited or agitated.
+싸울 때 80개의 촉수를 모두 뻗어서 독의 포위망을 펼친다.
+It climbs mountain paths using only the power of its arms. Because they look just like boulders lining paths, hikers may step on them without noticing.
+많은 사람들이 눈치채지 못할 뿐. 주위를 잘 살펴보면 꼬마돌이 많이 있다.
+They descend from mountains by tumbling down steep slopes. They are so brutal, they smash aside obstructing trees and huge boulders with thunderous tackles.
+이끼가 낀 바위를 아주 좋아한다. 어적어적 소리를 내면서 1일 1톤 이상을 먹는다.
+It is said to live in volcanic craters on mountain peaks. Once a year, it sheds its hide and grows larger. The shed hide crumbles and returns to the soil.
+고의로 몸을 폭발시켜 그 기세를 이용하여 산에서 산으로 날아간다.
+A Ponyta is very weak at birth. It can barely stand up. Its legs become stronger as it stumbles and falls while trying to keep up with its parent.
+초원에 무리를 이루며 산다. 갓 태어난 새끼에게는 불로 된 갈기가 없으나 1시간 정도 지나면 갖춰진다.
+It usually canters casually in the fields and plains. But once a Rapidash turns serious, its fiery manes flare and blaze as it gallops its way up to 150 mph.
+불타는 갈기를 빛내며 달리는 모습은 쏜살같다. 드넓은 히스이 땅을 하루 반 만에 횡단하는 경이로운 속도를 자랑한다.
+It catches prey by dipping its tail in water at the side of a river. But it often forgets what it is doing and spends whole days just loafing at the water's edge.
+물가에서 멍하니 있다. 뭔가가 꼬리를 깨물어도 하루 종일 눈치채지 못한다.
+Its tail has a Shellder firmly attached with a bite. As a result, the tail can't be used for fishing anymore. This forces it to reluctantly swim and catch prey.
+붙어 있는 셀러는 꼬리에서 배어 나오는 맛을 좋아해서 계속 떨어지지 않는다.
+The units at its sides are extremely powerful magnets. They generate enough magnetism to draw in iron objects from over 300 feet away.
+공중에 뜬 채로 이동하며 좌우의 유닛에서 전자파를 방사한다.
+It is actually three Magnemite linked by magnetism. It generates powerful radio waves that raise temperatures by 3.6 degrees F within a 3,300-foot radius.
+연결된 타입의 코일은 태양의 흑점이 많을 때 많이 나타난다고 전해진다.
+It is always seen with a stick from a plant. Apparently, there are good sticks and bad sticks. This Pokémon occasionally fights with others over choice sticks.
+파 줄기가 없으면 살 수 없다. 그래서 파 줄기를 노리는 상대와는 목숨을 걸고 싸운다.
+Even while eating or sleeping, one of the heads remains always vigilant for any sign of danger. When threatened, it flees at over 60 miles per hour.
+머리는 동시에 잠들지 않는다. 약 1시간마다 번갈아 일어나서 불침번을 교대한다.
+A peculiar Pokémon species with three heads. It vigorously races across grassy plains even in arid seasons with little rainfall.
+가장 목이 굵고 힘센 머리가 리더로서 몸의 주도권을 갖는다.
+Seel hunt for prey in frigid, ice-covered seas. When it needs to breathe, it punches a hole through the ice with the sharply protruding section of its head.
+추워질수록 기운이 나 얼음이 떠 있는 차가운 바다를 기쁜 듯이 헤엄친다.
+It loves to snooze on bitterly cold ice. The sight of this Pokémon sleeping on a glacier was mistakenly thought to be a mermaid by a mariner long ago.
+추위를 이기기 위해 몸속에 열에너지를 저장해 둔다. 추운 바다도 8노트의 속도로 나아간다.
+Born from polluted sludge in the sea, Grimer's favorite food is anything filthy. They feed on wastewater pumped out from factories.
+질퍽이끼리 달라붙으면 서로의 몸이 뒤섞여서 새로운 독이 만들어진다.
+It prefers warm and humid habitats. In the summertime, the toxic substances in its body intensify, making Muk reek like putrid kitchen garbage.
+냄새가 지독하다! 몸의 성분은 맹독이며, 질뻐기가 지나가면 어떤 초목이라도 시든다.
+At night, it burrows a hole in the seafloor with its broad tongue to make a place to sleep. While asleep, it closes its shell, but leaves its tongue hanging out.
+껍데기로 물어 공격하는 것은 부드러운 안쪽이 드러나므로 궁지에 몰렸을 때 쓰는 수단이다.
+It swims in the sea by swallowing water, then jetting it out toward the rear. The Cloyster shoots spikes from its shell using the same system.
+공격받으면 표면에 있는 가시를 끊임없이 날린다. 내부의 정체는 밝혀지지 않았다.
+When exposed to a strong wind, a Gastly's gaseous body quickly dwindles away. They cluster under the eaves of houses to escape the ravages of wind.
+가스에서 태어난 생명체다. 독가스로 이루어진 몸에 둘러싸이면 누구든지 기절한다.
+If a Haunter beckons you while it is floating in darkness, don't approach it. This Pokémon will try to lick you with its tongue and steal your life away.
+가스로 된 혓바닥으로 핥으면 상대는 영혼을 빼앗겨 버린다. 어둠에 숨어 먹이를 노린다.
+Deep in the night, your shadow cast by a streetlight may suddenly overtake you. It is actually a Gengar running past you, pretending to be your shadow.
+그림자에 모습을 숨긴다. 팬텀이 숨어 있는 방은 온도가 5도 내려간다고 전해진다.
+There is a magnet in its brain that prevents an Onix from losing direction while tunneling. As it grows older, its body becomes steadily rounder and smoother.
+평상시에는 땅속에 살고 있다. 땅속을 시속 80km로 파면서 먹이를 찾는다.
+If your nose becomes itchy while you are sleeping, it's a sure sign that a Drowzee is standing above your pillow and trying to eat your dream through your nostrils.
+튀어나온 코를 실룩샐룩거리면 어디에 있는 누가 어떤 꿈을 꾸고 있는지 전부 알 수 있다고 한다.
+The arcing movement and glitter of the pendulum in a Hypno's hand lull the foe into deep hypnosis. While searching for prey, it polishes the pendulum.
+항상 지니고 있는 추를 규칙적인 리듬으로 흔들고 있다. 가까이 가면 어쩐지 졸린다.
+Krabby live in holes dug into beaches. On sandy shores with little in the way of food, they can be seen squabbling with each other over territory.
+모래 해변에 구멍을 파서 산다. 집게는 싸울 때 떨어져 나가도 다시 자라나 원래대로 돌아온다.
+It waves its huge, oversized claw in the air to communicate with others. But since the claw is so heavy, this Pokémon quickly tires.
+큰 집게의 파워는 1만 마력이다. 하지만 너무 무거워서 목표물을 잡는 것이 서투르다.
+It bears an uncanny and unexplained resemblance to a Poké Ball. Because it explodes at the slightest shock, even veteran trainers treat it with caution.
+발전소 등에서 나타난다. 몬스터볼과 헷갈려서 만지고 마비되는 사람이 많다.
+They appear in great numbers at electric power plants. Because they feed on electricity, they cause massive and chaotic blackouts in nearby cities.
+작은 자극에도 반응해서 폭발한다. 폭탄볼이라 불리며 두려움의 대상이 되고 있다.
+It consists of six eggs that care for each other. The eggs attract each other and spin around. When cracks increasingly appear, it is close to evolution.
+아라리에게만 전해지는 텔레파시를 주고받고 있어서 어떤 때든 6마리가 함께 모여 있다.
+Originally from the tropics, Exeggutor's heads grow larger with exposure to bright sunlight. It is said that when the heads fall, they group to form an Exeggcute.
+매우 드물게 머리 중 하나가 땅에 떨어지면 아라리가 되어 움직인다고 한다.
+It pines for the mother it will never see again. Seeing a likeness of its mother in the full moon, it cries. The stains on the skull it wears are from its tears.
+사별한 어머니를 생각하며 울 때에는 머리에 쓴 뼈가 달각달각 소리를 낸다.
+A Marowak is the evolved form of a Cubone that has grown tough by overcoming the grief of losing its mother. Its tempered and hardened spirit is not easily broken.
+태어날 때부터 항상 지니고 있는 뼈를 자유로이 사용한다. 성격은 난폭하다.
+Its legs freely stretch and contract. Using these springlike limbs, it bowls over foes with devastating kicks. After battle, it rubs down its tired legs.
+다리 인대를 자유자재로 늘였다 줄였다 하여 발차기 기술의 거리를 두 배로 늘릴 수 있다.
+A Hitmonchan is said to possess the spirit of a boxer who aimed to become the world champion. Having an indomitable spirit means that it will never give up.
+주먹은 근육 덩어리다. 3분마다 휴식을 취하며 호흡과 마음을 정리한다.
+Whenever it sees something unfamiliar, it always licks the object because it memorizes things by texture and taste. It is somewhat put off by sour things.
+기다란 혀를 손처럼 능숙하게 부린다. 점착성을 띠는 타액을 모아서 졸이면 강력한 풀이 되어 유용하게 쓰인다.
+Getting up close to a Koffing will give you a chance to observe, through its thin skin, the toxic gases swirling inside. It blows up at the slightest stimulation.
+체내의 독가스는 공기보다 약간 가벼운 성분이다. 그래서 항상 공중에 살짝 떠 있다.
+By diluting its toxic gases with a special process, the highest grade of perfume can be made. To Weezing, gases emanating from garbage are the ultimate feast.
+쓰레기에서 나오는 독가스를 마실 때마다 몸이 부풀어 오르며 속의 냄새도 더욱 고약해진다.
+Once it starts running, it doesn't stop. Its tiny brain makes it so stupid that it can't remember why it started running in the first place.
+달리기 시작하면 큰 바위와 충돌해도 멈추지 않는 성질 덕분에 서식지가 점점 더 넓어졌다.
+Its horn, which rotates like a drill, destroys tall buildings with one strike. It stands on its hind legs, and its brain is well developed.
+뒷발로만 걸을 수 있게 진화하면서 험준한 산까지 서식지를 넓힐 수 있었다.
+Chansey lay nutritionally excellent eggs every day. The eggs are so delicious, they are eagerly devoured by even those who have lost their appetite.
+지니고 있는 알을 깨지 않도록 조심해서 걸어 다닌다. 그러나 도망치는 것은 매우 빠르다.
+Its vines snap off easily and painlessly if they are grabbed, allowing it to make a quick getaway. The lost vines are replaced by new growth the very next day.
+푸른 덩굴로 전신을 감싸고 있어서 정체를 알 수 없다. 이 덩굴을 베어 물면 청량감이 있어서 향신료로 사용된다.
+If you come across a young Kangaskhan playing by itself, never try to catch it. The baby's parent is sure to be in the area, and it will become violently enraged.
+배의 주머니에서 새끼를 키운다. 안전할 때만 새끼를 주머니에서 꺼내어 놀게 한다.
+By cleverly flicking the fins on its back side to side, it moves in any direction while facing forward. It spits ink to escape if it senses danger.
+태엽처럼 돌돌 말린 꼬리로 몸의 균형을 잡는다. 주둥이에서 먹물을 뿜을 수 있다.
+The poisonous barbs all over its body are highly valued as ingredients for making traditional herbal medicine. It shows no mercy to anything approaching its nest.
+지느러미 끝에서 독을 분비한다. 지느러미와 뼈는 한약의 재료로 소중하게 여겨지고 있다.
+In the springtime, schools of Goldeen can be seen swimming up falls and rivers. It metes out staggering damage with its single horn.
+5노트의 스피드로 헤엄친다. 몸에 위험을 느끼면 날카로운 뿔로 반격한다.
+It punches holes in boulders on stream- beds. This is a clever innovation that prevents its eggs from being attacked or washed away by the current.
+가족을 지키기 위해 드릴같이 날카로운 뿔로 싸운다. 강바닥의 바위 구멍에서 산다.
+It gathers with others in the night and makes its red core glow on and off with the twinkling stars. It can regenerate limbs if they are severed from its body.
+몸의 중심에서 빛나는 핵이 있는 한 몸이 찢겨 나가도 재생할 수 있다.
+People in ancient times imagined that Starmie were transformed from the reflections of stars that twinkled on gentle waves at night.
+몸의 중심에 있는 빨간 핵에서 밤하늘을 향해 알 수 없는 전파를 발신한다.
+A Mr. Mime is a master of pantomime. It can convince others that something unseeable actually exists. Once believed, the imaginary object does become real.
+무언극을 하듯이 행동한다. 어릿광대를 연상시키는 모습으로 손끝에서 나오는 기력으로 투명한 벽을 만든다.
+Its blindingly fast speed adds to the sharpness of its twin forearm scythes. The scythes can slice through thick logs in one wicked stroke.
+날카로운 낫으로 먹이를 베어 숨통을 끊는다. 매우 드물게 날개를 사용해서 난다.
+A Jynx sashays rhythmically as if it were dancing. Its motions are so bouncingly alluring, people seeing it are compelled to shake their hips without noticing.
+울음소리는 마치 인간의 말처럼 들리지만 의미는 전혀 이해할 수 없다.
+When a storm approaches, it competes with others to scale heights that are likely to be stricken by lightning. Some towns use Electabuzz as lightning rods.
+에레브에게 번개를 비축시켜 언제라도 쓸 수 있도록 하는 연구가 진행되고 있다.
+In battle, it blows out intense flames from all over its body to intimidate its foe. These fiery bursts create heat waves that ignite grass and trees.
+몸의 표면에는 태양과 같은 정도로 불꽃의 이글거림이 발생하고 있다.
+Their pincers are strong enough to shatter thick logs. Because they dislike cold, Pinsir burrow and sleep under the ground on chilly nights.
+긴 뿔을 휘둘러서 공격해 온다. 추울 때는 숲 깊은 곳에 몸을 숨긴다.
+It is not satisfied unless it is rampaging at all times. If there is no opponent for Tauros to battle, it will charge at thick trees and knock them down to calm itself.
+뿔을 맞대고 싸운다. 무리를 지키는 강한 켄타로스는 상처투성이가 된 뿔을 자랑한다.
+Its swimming muscles are weak, so it is easily washed away by currents. In places where water pools, you can see many Magikarp deposited there by the flow.
+힘도 스피드도 거의 없다. 세상에서 가장 약하고 한심한 포켓몬이다.
+It is an extremely vicious and violent Pokémon. When humans begin to fight, it will appear and burn everything to the ground with intensely hot flames.
+분쟁이 일어난 마을을 다 태워 버렸다는 기록이 고문서에 남아 있다.
+People have driven Lapras almost to the point of extinction. In the evenings, it is said to sing plaintively as it seeks what few others of its kind still remain.
+인간의 말을 이해하는 높은 지능을 가졌으며 등에 사람을 태우고 바다를 헤엄치는 것을 좋아하는 포켓몬.
+A Ditto rearranges its cell structure to transform itself. However, if it tries to change based on its memory, it will get details wrong.
+몸의 세포 구성을 스스로 바꿔서 다른 생명체로 변신한다.
+An Eevee has an unstable genetic makeup that suddenly mutates due to its environment. Radiation from various stones causes this Pokémon to evolve.
+불안정한 유전자 덕분에 여러 가지 진화의 가능성을 가지고 있는 특수한 포켓몬.
+Vaporeon underwent a spontaneous mutation and grew fins and gills that allow them to live underwater. They have the ability to freely control water.
+수중에서의 생활에 적합한 몸으로 진화했다. 물에 녹아들면 보이지 않게 된다.
+Its cells generate weak power that is amplified by its fur's static electricity to drop thunderbolts. The bristling fur is made of electrically charged needles.
+공기 중의 음이온을 빨아들여 약 10000볼트의 전기를 내뿜을 수 있다.
+Flareon's fluffy fur releases heat into the air so that its body does not get excessively hot. Its body temperature can rise to a maximum of 1,650 degrees F.
+체내에 불꽃 주머니가 있어 깊이 숨을 들이켠 후 1700도의 불을 내뿜는다.
+It is capable of reverting itself entirely back to program data in order to enter cyberspace. A Porygon is copy-protected so it cannot be duplicated.
+최고의 과학 기술로 만들어진 인공 포켓몬이다. 전자 공간을 이동할 수 있다.
+One of the ancient and long-since-extinct Pokémon that have been regenerated from fossils by humans. If attacked, it withdraws into its hard shell.
+현대의 우수한 과학 기술로 화석에서 부활한 포켓몬이다. 고대의 바다를 헤엄치고 있었다.
+An Omastar uses its tentacles to capture its prey. It is believed to have become extinct because its shell grew too large, making its movements slow and ponderous.
+나선형의 껍질이 너무 커져 버린 것이 원인으로 멸종했다고 여겨지고 있다.
+This Pokémon has been regenerated from a fossil. However, in rare cases, living examples have been discovered. Kabuto have not changed for 300 million years.
+3억 년 전에 모래 해변에서 살고 있었던 것으로 추측된다. 단단한 껍질이 몸을 보호한다.
+Kabutops once swam underwater to hunt for prey. It was apparently evolving from being a water dweller to living on land as evident from changes in its gills and legs.
+투구푸스의 먹이가 육상 생활을 시작했기 때문에 투구푸스 역시 육지에 올라온 것으로 추측된다.
+Aerodactyl is a Pokémon from the age of dinosaurs. It was regenerated from DNA extracted from amber. It is imagined to have been the king of the skies.
+호박에 남아 있던 공룡의 유전자에서 부활시켰다. 높은 소리로 울며 난다.
+Snorlax's typical day consists of nothing more than eating and sleeping. It is such a docile Pokémon that there are children who use its big belly as a place to play.
+위 안의 소화액은 어떠한 독도 소화할 수 있다. 땅에 떨어진 것을 먹어도 괜찮다.
+Articuno is a legendary bird Pokémon that can control ice. The flapping of its wings chills the air. As a result, it is said that when this Pokémon flies, snow will fall.
+전설의 새포켓몬이다. 공기 중의 수분을 얼려 눈보라를 만들어 낼 수 있다.
+Zapdos is a legendary bird Pokémon that has the ability to control electricity. It usually lives in thunderclouds. It gains power if it is stricken by lightning bolts.
+번개 구름 안에 있다고 전해지는 전설의 포켓몬이다. 번개를 자유로이 조종한다.
+Moltres is a legendary bird Pokémon that can control fire. If injured, it is said to dip its body in the molten magma of a volcano to burn and heal itself.
+전설의 새포켓몬 중의 1마리다. 파이어가 모습을 보이면 봄이 찾아온다고 전해진다.
+A Dratini continually molts and sloughs off its old skin. It does so because the life energy within its body steadily builds to reach uncontrollable levels.
+탈피를 반복하면서 점점 크게 자라는 생명력 넘치는 포켓몬이다.
+A Dragonair stores an enormous amount of energy inside its body. It is said to alter the weather around it by loosing energy from the crystals on its neck and tail.
+수정 같은 구슬에는 날씨를 자유롭게 조종하는 능력이 담겨 있는 듯하다.
+It can circle the globe in just 16 hours. It is a kindhearted Pokémon that leads lost and foundering ships in a storm to the safety of land.
+넓은 바다의 어딘가에 거처가 있다고 전해진다. 난파한 배를 육지까지 이끌어 준다.
+A Pokémon that was created by genetic manipulation. However, even though the scientific power of humans made its body, they failed to give it a warm heart.
+한 과학자가 몇 년에 걸쳐 무서운 유전자 연구를 계속한 결과 탄생했다.
+A Mew is said to possess the genes of all Pokémon. It is capable of making itself invisible at will, so it entirely avoids notice even if it approaches people.
+모든 기술을 사용하기 때문에 포켓몬의 조상이라고 생각하는 학자가 많다.
+It waves its leaf around to keep foes at bay. However, a sweet fragrance also wafts from the leaf, creating a friendly atmosphere that becalms the battlers.
+머리의 잎사귀에서 살짝 달콤한 향기가 감돈다. 얌전하며 햇볕을 쬐는 것을 매우 좋아한다.
+A Bayleef's neck is ringed by curled-up leaves. Inside each leaf is a small tree shoot. The fragrance of this shoot makes people peppy.
+목 주변에서 발산하는 향신료 같은 향기에는 힘이 나게 하는 효과가 있다.
+The fragrance of a Meganium's flower soothes and calms emotions. In battle, it gives off more of its becalming scent to blunt the foe's fighting spirit.
+꽃잎에서 발산되는 향기에는 다투려는 마음을 가라앉게 하는 성분이 담겨 있다.
+It flares flames from its back to protect itself. The fire burns vigorously if the Pokémon is angry. When it is tired, it sputters with incomplete combustion.
+등에서 내뿜는 불꽃은 화났을 때 가장 강하게 타오르며 적을 놀라게 한다.
+It intimidates foes with intense gusts of flames and superheated air. Its quick nimbleness lets it dodge attacks even while scorching an enemy.
+몸을 뒤덮은 털가죽은 절대로 불에 타지 않는다. 어떠한 불꽃 공격에도 끄떡없다.
+It can hide behind a shimmering heat haze that it creates using its intense flames. Typhlosion create blazing explosive blasts that burn everything to cinders.
+분노가 정점에 달했을 때 건드린 자를 모두 순식간에 불태워 버릴 정도로 뜨겁다.
+Despite its small body, Totodile's jaws are very powerful. While it may think it is just playfully nipping, its bite has enough strength to cause serious injury.
+작아도 성격은 아주 거칠다. 눈앞에서 움직이는 것이 있으면 무조건 물어 버린다.
+Once its jaws clamp down on its foe, it will absolutely not let go. Because the tips of its fangs are forked back like fishhooks, they become irremovably embedded.
+이빨이 빠져도 계속해서 자란다. 입안에는 항상 48개의 이빨이 나 있다.
+It opens its huge mouth to intimidate enemies. In battle, it runs using its thick and powerful hind legs to charge the foe with incredible speed.
+평소에는 느긋하게 움직이지만 먹이를 물 때에는 눈에 보이지 않는 엄청난 스피드를 낸다.
+They take turns standing guard when it is time to sleep. The sentry awakens the others if it senses danger. If one gets separated, it turns sleepless with fear.
+적과 조우하면 꼬리로 서서 평소보다 몸집을 더 커 보이게 하며 위협한다.
+A Furret has a very slim build. When under attack, it can squirm through narrow spaces and get away. In spite of its short limbs, it is very nimble and fleet.
+몸이 날렵하면서도 아주 유연해서 붙잡아도 팔에서 스르륵 빠져나간다.
+It has an internal organ that senses the earth's rotation. Using this special organ, a Hoothoot begins hooting at precisely the same time every day.
+정확하게 시간을 알리기 때문에 세상의 이치를 깨우친 지혜의 신으로 섬기는 나라도 있다.
+It unfailingly catches prey in darkness. Noctowl owe their success to superior vision that allows them to see in minimal light, and to their supple and silent wings.
+매우 부드러운 날개는 날아오를 때 소리를 내지 않아서 조용히 먹잇감에 접근할 수 있다.
+Ledyba communicate using a fluid that they secrete from where the legs join the body. They are said to convey feelings to others by altering the fluid's scent.
+무리를 짓지 않으면 불안해서 움직일 수 없을 정도로 겁쟁이다. 냄새로 서로의 마음을 전한다.
+It is said that in lands with clean air, where the stars fill the sky, there live many Ledian. For good reason, they use the light of the stars as energy.
+별빛을 에너지로 쓴다. 밤하늘의 별의 수가 늘어나면 등의 무늬가 커진다.
+The web it spins can be considered its second nervous system. It is said that a Spinarak determines its prey by the tiny vibrations it feels through the web.
+가늘고 튼튼한 실을 뿜어 엮어서 덫을 만들고 먹이가 걸리기만을 기다린다.
+Its feet are tipped with tiny hooked claws that enable it to scuttle on ceilings and vertical walls. It constricts its foe with thin and strong silk webbing.
+엉덩이뿐 아니라 입에서도 실을 뿜기 때문에 그냥 봐서는 어느 쪽이 머리인지 모른다.
+Over the course of evolution, its hind legs turned into wings. By alternately resting its front and rear wings, it can fly all day without having to stop.
+뒷다리가 변형하여 날개가 되었다. 4장의 날개를 능숙하게 부려서 동굴의 좁은 구멍도 속도를 줄이지 않고 통과한다.
+When it senses danger, it discharges positive and negative electricity from its two antennae. It lives in depths beyond sunlight's reach.
+2개의 촉수 끝에서 플러스와 마이너스의 전기를 흘려보내 상대를 마비시킨다.
+The light-emitting orbs on its back are very bright. They are formed from a part of its dorsal fin. This Pokémon illuminates the inky darkness of deep seas.
+눈부신 빛을 발산해 상대의 눈을 멀게 만든 뒤, 움직이지 못하는 동안에 통째로 삼켜 버린다.
+It is still inept at retaining electricity. When it is startled, it discharges power accidentally. It gets better at holding power as it grows older.
+아직 전기를 모으는 게 서툴다. 놀라거나 웃으면 바로 방전돼 버린다.
+On nights with many shooting stars, Cleffa can be seen dancing in a ring. They dance until daybreak, when they quench their thirst with the morning dew.
+삐가 자주 보이는 장소는 별똥별이 떨어진 장소라고 그 고장에서 소문이 돈다.
+Its soft and pliable body is very bouncy. When it sings continuously with all its might, its body steadily turns a deepening pink color.
+노래 부르기를 좋아하지만 아직 서툴다. 제대로 칭찬해 주면 조금씩 잘하게 된다.
+As its energy, it uses the feelings of compassion and pleasure exuded by people and Pokémon. It stores up happy feelings in its shell, then shares them out.
+알을 닮아서 산이나 들에서 마주치면 알이 움직인다고 착각하는 이가 많다. 순수한 미소에는 마음을 치유하는 효과가 있다.
+It is said to be a Pokémon that brings good fortune. When it spots someone who is pure of heart, a Togetic appears and shares its happiness with that person.
+산이나 들에서 조우했다는 기록은 없다. 마음이 맞는 자의 비호를 받으면 모습을 바꿔 큰 행운을 가져다준다고 소문이 자자하다.
+It runs up short trees that grow on the savanna to peck at new shoots. A Natu's eyes look as if they are always observing something.
+선인장의 봉오리나 가시를 재주 있게 피하며 쪼아 댄다. 마치 뛰어오르는 것처럼 이동한다.
+It has the enigmatic power of foreseeing the future. Some people in different lands have long believed that Xatu are emissaries from another world.
+과거와 미래를 내다볼 수 있다. 매일 태양의 움직임을 관찰하는 이상한 포켓몬이다.
+Its fluffy wool rubs together and builds a static charge. The more energy is charged, the more brightly the lightbulb at the tip of its tail glows.
+푹신푹신한 털은 정전기가 쌓이면 2배로 부풀어 오른다. 만지면 감전되어 버린다.
+Its fleece quality changes to generate strong static electricity with a small amount of wool. The bare, slick parts of its hide are shielded against electricity.
+털에 모아 둔 전기가 다 채워지면 꼬리가 반짝인다. 접촉하면 마비되는 털을 날린다.
+It gives off so much light that it can be seen even from space. People in the old days used its light to send signals back and forth with others far away.
+꼬리 끝이 빛나며 반짝인다. 빛이 아득히 먼 곳까지 닿아서 길 잃은 자들의 이정표가 된다.
+Its flower petals deepen in color through exposure to sunlight. When cloudy weather persists, it does a dance that is thought to be a sun-summoning ritual.
+나고 자란 숲을 떠나 아르코만의 무리를 만든다. 기분이 좋으면 춤추기 시작한다.
+Its body is covered with water-repellent fur. Because of the fur, it can swim through water at high speed without being slowed by the water's resistance.
+기름이 가득 차 있는 꼬리가 부낭을 대신하기 때문에 물살이 빠른 강에서도 문제없다.
+It lives in water virtually all day long. Its body color and pattern act as camouflage that makes it tough for enemies to spot in water.
+가만히 귀를 기울이면 세차게 흐르는 강 안에 무엇이 있는지 분간할 수 있다.
+It mimics a tree to avoid being attacked by enemies. But since its forelegs remain green throughout the year, it is easily identified as a fake in the winter.
+공격받지 않기 위해 필사적으로 나무 흉내를 내며, 물을 싫어하여 비가 올 때는 어딘가로 사라진다.
+The curled hair on its head proves its status as a king. It is said that the longer and curlier the hair, the more respect it earns from its peers.
+발챙이와 슈륙챙이의 리더. 왕구리가 크게 꾸짖으면 모두 겁을 먹고 그 자리에 엎드린다.
+This Pokémon drifts and floats with the wind. If it senses the approach of strong winds, a Hoppip links leaves with others to prepare against being blown away.
+추운 지역을 제외하면 의외로 어디에나 존재하는데 이는 바람을 타고 각지를 이동하기 때문이다.
+It blossoms when the temperature rises above 64 degrees F. Because its flower's blooming changes with the temperature, it is sometimes used as a thermometer.
+추워지면 꽃이 닫힌다. 광합성을 할 수 없게 되기 때문에 따뜻한 지역으로 날아가 버린다.
+Jumpluff ride warm southern winds to cross the sea and fly to foreign lands. This Pokémon lands when it encounters cold air while it is floating.
+솜 포자는 주의해야 한다. 깜빡하고 들이마시기라도 하면 기침과 가려움에 고통받게 된다.
+Its tail ends with a dexterous, handlike appendage. However, because it uses the tail so much, Aipom's real hands have become rather clumsy.
+꼬리를 능숙하게 사용하여 손보다 자유자재로 움직이며 높은 나무 위에서 지낸다.
+Sunkern try to minimize movement to conserve the nutrients they have stored in their bodies for evolution. They will not eat, subsisting only on morning dew.
+매우 약하다. 공격을 받아도 잎사귀를 필사적으로 휘둘러서 쫓아내는 것이 고작이다.
+Sunflora convert solar energy into nutrition. They are highly active in the warm daytime but suddenly stop moving as soon as the sun sets.
+쬔 햇볕을 에너지로 변환하기 위해 낮에는 계속 태양 쪽을 바라본다.
+It can see 360 degrees without moving its eyes. It is a great flier capable of making sudden stops and turning midair to quickly chase down targeted prey.
+커다란 눈알은 움직이지 않아도 모든 방향을 살필 수 있어서 적이나 먹이를 빠르게 찾아낸다.
+Wooper usually live in water but come out onto land seeking food occasionally. On land, they coat their bodies with a gooey, toxic film.
+지상을 돌아다닐 때는 미끈미끈한 독의 점막으로 몸의 표면을 덮고 있다.
+A Quagsire hunts by leaving its mouth wide open in water and waiting for its prey to blunder in. Because it doesn't move, it does not get very hungry.
+느긋한 성격으로 헤엄치다가 강바닥의 돌과 배의 밑바닥에 머리를 들이받곤 한다.
+An Espeon is extremely loyal to any trainer it considers to be worthy. It is said to have developed precognitive powers to protect its trainer from harm.
+전신의 세밀한 털로 공기의 흐름을 알아차려 상대의 생각이나 날씨를 예측한다.
+Umbreon evolved from exposure to the moon's energy pulses. It lurks in darkness and waits for its foes to move. The rings on its body glow when it leaps to attack.
+달빛이 이브이의 유전자를 변화시켰다. 어둠에 숨어 먹이를 기다린다.
+Murkrow were feared as the alleged bearers of ill fortune. It shows strong interest in anything that sparkles. It will even try to steal rings from women.
+니로우를 발견했을 때 조심성 없이 따라가면 길을 잃고 산중에 혼자 남게 된다.
+It undertakes research every day to solve the mysteries of the world. However, it apparently forgets everything if the Shellder on its head comes off.
+대단한 지성과 번뜩이는 재치를 가지고 있다. 어떤 때라도 당황하거나 소란 피우지 않고 느긋하게 있다.
+A Misdreavus frightens people with a creepy, sobbing cry. It apparently uses its red spheres to absorb the fear of foes as its nutrition.
+갑자기 뒷머리를 물고 잡아당기고는 사람들이 놀라는 모습을 보며 즐거워한다.
+This Pokémon is shaped like ancient text characters. Although research is ongoing, it is a mystery as to which came first, the ancient writings or the various Unown.
+생물로는 보이지 않는 특이한 생김새. 형태가 다른 개체가 많고, 이국의 문자와 공통성을 주장했으나, 받아들여지지 않았다.
+Usually docile, a Wobbuffet strikes back ferociously if its black tail is attacked. It makes its lair in caves where it waits for nightfall.
+까만 꼬리를 필사적으로 숨기는 것은 꼬리에 비밀이 있다는 증거라고 의심받고 있다.
+A Girafarig is an herbivore--it eats grass and tree shoots. While it is eating, its tail makes chewing and swallowing motions as if it were also eating.
+꼬리에도 작은 머리가 있다. 배후에서 접근하는 적이 있으면 본능적으로 물어 버린다.
+A Pineco hangs from a tree branch and waits for prey. While eating, if it is disturbed by someone shaking its tree, it falls on the ground and explodes.
+입에서 내뿜는 액체는 나무껍질을 붙이는 접착제 역할을 한다. 공기에 닿으면 굳어 버린다.
+It keeps itself inside its steel shell. The shell is opened when it is catching prey, but it is so quick that the shell's inside cannot be seen.
+강철 같은 단단한 껍질로 전신을 싸고 있다. 내용물의 정체는 수수께끼다.
+Its drill-tipped tail is used to burrow into the ground backwards. This Pokémon is known to make its nest in complex shapes deep under the ground.
+누군가에게 모습을 보이면 꼬리로 구멍을 파서 도망친다. 날개로 약간은 공중에 뜰 수 있다.
+It glides without making a single sound. It grasps the face of its foe using its hind and large front claws, then stabs with its poison barb.
+하늘을 미끄러지듯 날아와서 얼굴에 들러붙어 놀라게 한 뒤에 독침으로 공격해 온다.
+Steelix live even further underground than Onix. This Pokémon is known to dig toward the earth's core, reaching a depth of over six-tenths of a mile underground.
+튼튼한 턱으로 암석을 깨물어 부수고 나아간다. 아주 캄캄한 땅속에서도 보이는 눈을 가지고 있다.
+By baring its fangs and making a scary face, it sends smaller Pokémon scurrying in terror. The Snubbull does seem a little sad at making its foes flee.
+으르렁거리는 소리는 상대를 불안하게 만든다. 평소에는 느긋한 성격으로 하루의 절반은 자고 있다.
+It has a particularly well-developed lower jaw. The huge fangs are heavy, causing it to tilt its head. Unless it is startled, it will not try to bite.
+커다란 입을 벌리고 두꺼운 송곳니를 드러내면 대부분의 포켓몬이 도망친다.
+A Qwilfish uses the pressure of water it swallows to shoot toxic quills all at once from all over its body. It finds swimming to be somewhat challenging.
+독침을 발사한 직후의 무방비 상태를 노려야 한다는 것이 베테랑 어부의 조언.
+A Scizor has a body with the hardness of steel. It is not easily fazed by ordinary sorts of attacks. It flaps its wings to regulate its body temperature.
+강철의 몸을 가지고 있다. 눈알 무늬가 있는 집게를 치켜들어 상대를 위협한다.
+A Shuckle hides under rocks, keeping its body concealed inside its shell while eating stored berries. The berries mix with its body fluids to become a juice.
+등껍질 속에 나무열매를 모은다. 모은 나무열매는 체액과 섞여서 맛있는 주스가 된다.
+They gather in forests seeking the sweet sap of trees. It is completely clad in a steel-hard shell. It is proud of its horn, which it uses to fling foes.
+자랑스러운 뿔을 상대의 배 밑에 틀어박고 단번에 들어 올려 내던지는 천하장사다.
+A Sneasel scales trees by punching its hooked claws into the bark. It seeks out unguarded nests and steals eggs for food while the parents are away.
+약삭빠르게 한 마리가 어미를 유인하고 다른 한 마리가 알을 훔치는 팀플레이를 보여 준다.
+It licks its palms that are sweetened by being soaked in honey. A Teddiursa makes its own honey by blending fruits and pollen collected by Beedrill.
+손바닥에는 달콤한 꿀이 잔뜩 배어들어 있다. 불안할 때 손바닥을 핥으면 웃게 된다.
+In forests, it is said that there are many streams and towering trees where an Ursaring gathers food. It walks through its forest collecting food every day.
+나무 타기가 특기다. 나무 위에서 나무열매를 찾다가 성원숭과 마주쳐서 싸움이 나기도 한다.
+It is a species of Pokémon that lives in volcanic areas. If its body cools, its skin hardens and immobilizes it. To avoid that, it sleeps near magma.
+화산 활동이 활발했던 태곳적 세계에서는 오늘날보다 많은 수의 마그마그가 살았다고 한다.
+The shell on its back is made of hardened magma. Tens of thousands of years spent living in volcanic craters have turned Magcargo's bodies into magma.
+야생 마그카르고가 갑자기 늘어나는 것은 화산이 분화할 징조라는 전승이 있다.
+It roots for food by rubbing its snout against the ground. Its favorite food is a mushroom that grows under dried grass. It occasionally roots out hot springs.
+코끝을 비벼 땅을 파면서 먹이를 찾는다. 가끔 온천도 파낸다.
+A Piloswine is covered by a thick coat of long hair for enduring freezing cold. It uses its tusks to dig up food that has been buried under ice.
+긴 털로 덮여 있어서 눈앞의 상태를 모르고 한결같이 돌진만을 반복한다.
+Corsola live in warm southern seas. If the sea becomes polluted, the beautiful coral stalks become discolored and crumble away in tatters.
+남쪽의 깨끗한 바다에는 많은 코산호가 있다. 더러워진 바다에서는 살 수 없다.
+A Remoraid uses its abdominal muscles to forcefully expel swallowed water, then shoot down flying prey. When evolution approaches, it travels down rivers.
+입에서 물줄기를 분사한다. 조준의 정확도는 매우 높은 편인데, 나뭇가지에 매달려 있는 도롱충이를 맞춰서 잡을 정도다.
+It ensnares its foe with its suction- cupped tentacles before delivering the finishing blow. If the foe turns out to be too strong, it spews ink to escape.
+물을 입에서 분사하는 기술은 똑같지만 모습이 너무나도 달라서 오랫동안 총어가 진화한 것이라고 믿어지지 않았다.
+It carries food bundled up in its tail. There was a famous explorer who managed to scale Mt. Everest thanks to a Delibird sharing its food.
+꼬리로 먹이를 싸서 운반한다. 산에서 조난당한 사람에게 먹이를 나눠 주는 습성이 있다.
+On sunny days, schools of Mantine can be seen elegantly leaping over the waves. It is not bothered by the Remoraid that hitches rides.
+대해를 우아하게 헤엄치며 성질은 온화하다. 속도가 붙으면 수면에서 튀어나오는 까닭에 새포켓몬으로 혼동하는 일이 많다.
+A Pokémon that has a body and wings of steel. People in the past used feathers fallen from Skarmory to make swords and knives.
+가시나무 안에 둥지를 만든다. 가시에 상처를 입어 가며 자라난 새끼들의 날개는 단단해진다.
+Houndour communicate with each other using a variety of cries to corner their prey. This Pokémon's remarkable teamwork is simply unparalleled.
+새벽녘이 되면 주변 일대에 울려 퍼지는 기분 나쁜 울음소리로 자신들의 영역을 어필한다.
+In a Houndoom pack, the one with its horns raked sharply back serves a leadership role. They choose their leader by fighting among themselves.
+화가 났을 때 입에서 뿜어내는 불꽃에는 독소도 섞여 있기에 화상을 입으면 계속 욱신거린다.
+It sleeps quietly, deep on the seafloor. When it comes up to the surface, it creates a huge whirlpool that can swallow even ships.
+어떤 생물도 접근할 수 없는 깊은 해저에서 자면서 힘을 비축하고 있다고 한다.
+Phanpy's big ears serve as broad fans. When it becomes hot, it flaps the ears busily to cool down. Even the young are very strong.
+겉보기와는 다르게 힘이 장사다. 휘두르는 코에 맞으면 팔뼈가 나가 버린다.
+A Donphan is so strong it can easily haul a dump truck. Its hide has toughened to a rock-hard state. An ordinary sort of attack won't even leave a scratch.
+평소에는 얌전하지만 한 번 화를 내기 시작하면 몸을 둥글게 말고 회전하며 돌진해 온다.
+It was created by humans using the power of science. It has been given artificial intelligence that enables it to learn new gestures and emotions on its own.
+행성 개발을 할 수 있도록 폴리곤을 버전 업했지만 아직 하늘도 날지 못한다.
+Stantler's magnificent antlers were once traded at high prices as works of art. As a result, this Pokémon was hunted close to extinction.
+외부의 적이 많았던 옛날에는 훨씬 강하고 스스로의 힘으로 진화도 했던 것으로 전해진다.
+A Smeargle marks its territory using a fluid that leaks out from the tip of its tail. About 5,000 different marks left by this Pokémon have been found.
+꼬리 끝에서 분비되는 알 수 없는 액체의 색은 루브도마다 정해져 있다.
+Tyrogue become stressed out if they do not get to train every day. When raising this Pokémon, the trainer must establish a regular training schedule.
+훨씬 더 강해지고자 악착같이 몸을 단련하고 닥치는 대로 싸움을 걸어온다.
+Its technique of kicking while spinning is a remarkable mix of both offense and defense. Hitmontop travel faster spinning than they do walking.
+뿔을 축으로 회전하면서 화려한 킥을 선보인다. 뿔은 평생 자라난다.
+It actively runs about, but also falls often. Whenever it falls, it will check its reflection on a lake's surface to make sure its face hasn't become dirty.
+무엇이든 입술로 건드려 보고 확인한다. 좋아하는 것도 싫어하는 것도 입술이 기억하고 있다.
+If it touches metal and discharges the electricity it has stored in its body, an Elekid begins swinging its arms in circles to recharge itself.
+팔을 빙글빙글 돌려서 전기를 발생시키지만 금방 지쳐서 전기를 조금밖에 모을 수 없다.
+If a Magby is spouting yellow flames from its mouth, it is in good health. When it is fatigued, black smoke will be mixed in with the flames.
+마그마 같은 혈액이 체내에 흐르고 있기 때문에 체온은 600도나 된다.
+It gives over five gallons of milk daily. Its sweet milk is enjoyed by children and adults alike. People who can't drink milk turn it into yogurt and eat it instead.
+밀탱크의 우유를 마시고 자란 아이는 건강하고 강인한 어른이 된다고 한다.
+If it senses sadness with its fluffy fur, a Blissey will rush over to the sad person, however far away, to share an egg of happiness that brings a smile to any face.
+해피너스가 낳은 알에는 행복이 담겨 있어서 한 입 먹으면 누구든지 웃음 띤 얼굴이 된다.
+Raikou embodies the speed of lightning. Its roars send shock waves shuddering through the air and ground as if lightning bolts were crashing down.
+번개와 함께 떨어졌다고 전해진다. 등의 비구름에서 번개를 뿜어낼 수 있다.
+Entei embodies the passion of magma. It is thought to have been born in the eruption of a volcano. It blasts fire that consumes all that it touches.
+앤테이가 울부짖으면 세계 어딘가의 화산이 분화한다고 전해진다.
+Suicune embodies the compassion of a pure spring of water. It runs across the land with gliding elegance. It has the power to purify dirty water.
+세계 곳곳을 뛰어다니며 오염된 물을 정화시킨다. 북풍과 함께 떠나간다.
+A Larvitar is born deep under the ground. It must eat its way through the soil above and reach the surface for it to see its parents' faces.
+흙을 먹으며 살고 있다. 큰 산 하나를 다 먹으면 성장을 위해 잠자기 시작한다.
+A Pupitar creates a gas inside its body that it ejects under compression to propel itself like a jet. Its body can withstand a collision with solid steel.
+암반 같은 단단한 몸이다. 압축한 가스를 분사해서 마치 로켓처럼 날아간다.
+A Tyranitar is so overwhelmingly powerful, it can bring down a whole mountain to make its nest. It roams in mountains seeking new opponents to fight.
+마기라스가 난동을 부리면 산이 무너지고 강이 메워지므로 지도를 다시 그려야 한다.
+Lugia is so powerful even a light fluttering of its wings can blow apart houses. As a result, it chooses to live out of sight deep under the sea.
+깊은 해구의 밑바닥에서 잠잔다. 루기아가 날갯짓을 하면 40일 동안 폭풍우가 계속된다고 전해진다.
+Its feathers--which glow in seven colors depending on the angle at which light strikes them--are thought to bring joy. It is said to live at the foot of a rainbow.
+무지개색 날개를 가지고 있다. 칠색조를 본 사람은 영원한 행복이 약속된다고 한다.
+This Pokémon came from the future by crossing over time. It is thought that so long as Celebi appears, a bright and shining future awaits us.
+시간을 초월하는 힘을 사용한다. 평화스러운 시대에만 모습을 보인다고 한다.
+It makes its nest in a giant tree in the forest. It ferociously guards against anything nearing its territory. It is said to be the protector of the trees.
+수직으로 된 벽도 쭉쭉 타고 올라간다. 꼬리로 공기 중의 습도를 감지해서 내일 날씨를 맞힌다.
+Leaves grow out of this Pokémon's body. They help obscure a Grovyle from the eyes of its enemies while it is in a thickly overgrown forest.
+큰 나뭇가지에서 다른 가지로 가볍게 뛰어 이동한다. 경이로운 순발력이다.
+In the jungle, its power is without equal. This Pokémon carefully grows trees and plants. It regulates its body temperature by basking in sunlight.
+팔에 자란 잎사귀는 칼날처럼 예리하다. 나뭇가지 사이를 가뿐하게 뛰어다니며 적을 습격한다.
+If attacked, it strikes back by spitting balls of fire it forms in its stomach. A Torchic dislikes darkness because it can't see its surroundings.
+배에 불꽃을 태우는 주머니를 가지고 있어 껴안으면 난로처럼 따뜻하다.
+It lashes out with 10 kicks per second. Its strong fighting instinct compels it to keep up its offensive until the opponent gives up.
+싸우게 되면 체내의 불꽃이 세차게 타오른다. 킥은 파괴력이 굉장하다.
+It learns martial arts that use punches and kicks. Every several years, its old feathers burn off, and new, supple feathers grow back in their place.
+30층 빌딩을 점프로 뛰어넘을 수 있는 점프력을 가졌다. 불꽃펀치로 상대를 태운다.
+On land, it can powerfully lift large boulders by planting its four feet and heaving. It sleeps by burying itself in soil at the water's edge.
+커다란 꼬리지느러미로 물을 헤치면 스피드가 쑥쑥 오른다. 작은 몸이지만 힘이 장사다.
+Its toughened hind legs enable it to stand upright. Because it weakens if its skin dries out, it replenishes fluids by playing in mud.
+질퍽거리는 곳에서 진가를 드러낸다. 제대로 움직일 수 없는 상대를 단숨에 몰아붙인다.
+If it senses the approach of a storm and a tidal wave, it protects its seaside nest by piling up boulders. It swims as fast as a jet ski.
+양팔은 바위처럼 단단하며 한 번에 상대를 때려눕힌다. 아름다운 해변에 거처를 만든다.
+It savagely threatens foes with bared fangs. It chases after fleeing targets tenaciously. It turns tail and runs, however, if the foe strikes back.
+무리 지어 먹잇감을 추격한다. 지치게 만든 뒤 마무리하지만 가끔씩 반격당해서 도망칠 때도 있다.
+In the wild, Mightyena live in a pack. They never defy their leader's orders. They defeat foes with perfectly coordinated teamwork.
+멀리 있는 먹잇감의 냄새를 맡으면 리더의 지시를 따라 무리가 일제히 움직이기 시작한다.
+Rubbing its nose against the ground, it always wanders about back and forth in search of something. It is distinguished by the zigzag footprints it leaves.
+지그재그로 걸어서 풀숲이나 땅에 묻혀 있는 보물을 찾아내는 것이 특기인 포켓몬이다.
+It is exceedingly fast if it only has to run in a straight line. When it spots pond- dwelling prey underwater, it quickly leaps in and catches it with its sharp claws.
+시속 100km로 먹이를 덮치지만 직선으로만 달릴 수 있어서 실패할 때도 많다.
+It sticks to tree branches and eats leaves. The thread it spits from its mouth becomes gooey when it touches air and slows the movement of its foes.
+수액을 좋아하여 야산에 다수 서식한다. 다른 모습으로 진화하는 이유는 불명이다. 외관으로 판별할 수도 없었다.
+It prepares for evolution using the energy it stored while it was a Wurmple. It keeps watch over the surroundings with its two eyes.
+가는 실로 몸을 감싸고 진화할 기운을 모으고 있다. 움직임이 자유롭지 못하고 둔하지만 두 눈으로 노려보고 있어 빈틈이 보이지 않는다.
+Its colorfully patterned wings are its most prominent feature. It flies through flower-covered fields collecting pollen. It attacks ferociously when angered.
+색이 화려하여 겉보기에는 아주 아름답지만 꿀을 모으러 온 세꿀버리를 쫓아내고 먹이를 독차지할 정도로 욕심이 많다.
+To avoid detection by its enemies, it hides motionlessly beneath large leaves and in the gaps of branches. It also attaches dead leaves to its body for camouflage.
+몸을 감싸는 실은 가늘지만 충분히 튼튼하다. 실쿤의 실보다 빛깔이 뛰어나서 이로 지은 옷은 고급스럽다고 평가받는다.
+It is a nocturnal Pokémon that flies from fields and mountains to the attraction of streetlights at night. It looses highly toxic powder from its wings.
+어두운 밤의 화톳불에 이끌리는 습성이 있다. 강한 독성의 인분을 흩뿌리기 때문에 마을에서 내쫓기도 힘들다.
+This Pokémon lives in ponds with clean water. It is known to ferry small Pokémon across ponds by carrying them on the broad leaf on its head.
+수질이 좋은 연못에는 연꽃몬이 잔뜩 모여 있어서 수면이 잎사귀로 뒤덮이기도 한다.
+In the evening, it takes great delight in popping out of rivers and startling people. It feeds on aquatic moss that grows on rocks in the riverbed.
+먹이가 풍부한 물가를 선호한다. 새포켓몬과 먹이를 두고 싸우지 않기 위해 야행성이 되었다.
+When it hears festive music, all the cells in its body become stimulated, and it begins moving in rhythm. It does not quail even when it faces a tough opponent.
+경쾌한 리듬으로 춤을 추다 보면 기분이 고조되어 적을 두려워하지 않는 정신 상태가 된다.
+It hangs off branches and absorbs nutrients. When it finishes eating, its body becomes so heavy that it drops to the ground with a thump.
+나뭇가지에 매달려서 수분을 흡수하며 지낸다. 어리고 큰 나무일수록 도토링이 줄지어 있다.
+A forest-dwelling Pokémon that is skilled at climbing trees. Its long and pointed nose is its weak point. It loses power if the nose is gripped.
+감각 기능이 집중되어 있는 뾰족한 코로 주위의 상황을 감지할 수 있으나, 약점이기도 하다.
+It is said to arrive on chilly, wintry winds. Feared from long ago as the guardian of forests, this Pokémon lives in a deep forest where people do not venture.
+나쁜 짓을 일삼던 새포켓몬이 신의 벌을 받아 부리와 날개가 변한 것이라는 전설이 남아 있다.
+Although it is small, it is very courageous. It will take on a larger Skarmory on an equal footing. However, its will weakens if it becomes hungry.
+강한 상대에게도 용감히 맞서는 근성의 소유자다. 따뜻한 땅을 찾아서 난다.
+A Swellow dives upon prey from far above. It never misses its targets. It takes to the skies in search of lands with a warm climate.
+상공을 선회하면서 먹이를 찾으면 거꾸로 급강하하여 낚아 챈다.
+It makes its nest on a sheer cliff at the edge of the sea. It has trouble keeping its wings flapping in flight. Instead, it soars on updrafts.
+바닷바람을 타고 글라이더처럼 활공한다. 겨울이 되면 둥지 주변에 먹이를 숨긴다.
+It skims the tops of waves as it flies. When it spots prey, it uses its large beak to scoop up the victim with water. It protects its eggs in its beak.
+부리 안에 새끼를 넣어서 적으로부터 보호한다. 파도가 조용한 날은 바다에 떠서 잠시 쉰다.
+A Ralts has the power to sense the emotions of people and Pokémon with the horns on its head. It takes cover if it senses any hostility.
+빨간 뿔로 사람이나 포켓몬의 따뜻한 마음을 캐치하면 전신이 미약하게 뜨거워진다.
+A Kirlia has the psychic power to create a rip in the dimensions and see into the future. It is said to dance with pleasure on sunny mornings.
+트레이너의 밝은 마음이 사이코 파워의 근원이다. 즐거워지면 빙글빙글 춤춘다.
+It apparently does not feel the pull of gravity because it supports itself with psychic power. It will give its life to protect its trainer.
+미래를 예지하는 힘을 가졌다. 트레이너를 지킬 때 최대 파워를 발휘한다.
+They gather on puddles after evening downpours, gliding across the surface of water as if sliding. It secretes honey with a sweet aroma from its head.
+머리 앞쪽에서 물엿과 비슷한 달콤한 냄새의 액체를 내보낸다. 수초가 많은 연못에 산다.
+It intimidates foes with the large eyelike patterns on its antennae. Because it can't fly if its wings get wet, it shelters from rain under large trees and eaves.
+비에 젖으면 특징적인 눈알 모양의 더듬이가 무거워져서 날 수 없게 된다.
+It loves to eat damp, composted soil in forests. If you enter a forest after a long rain, you can see many Shroomish feasting on composted soil.
+위험을 감지하면 정수리에서 독 포자를 뿌려 몸을 지키는 포켓몬이다.
+It scatters spores from holes in the cap on its head. It loves warm and humid climates. It feeds on trees and plants in fields and forests.
+꼬리의 씨앗은 독 포자로 되어 있다. 움직임이 보이지 않을 정도로 재빠른 펀치로 상대를 쓰러뜨린다.
+It sleeps virtually all day and night long. It doesn't change its nest its entire life, but it sometimes travels great distances by swimming in rivers.
+게을로의 게으른 모습은 보고 있는 사람의 게으른 마음을 충분히 자극한다.
+It can't keep still because its blood boils with energy. It runs through the fields and mountains all day to calm itself. If it doesn't, it can't sleep at night.
+항상 날뛰고 있기 때문에 금방 배고파하지만, 밥을 먹을 때도 가만히 있지를 못한다.
+Hordes of Slaking gather around trees when fruits come into season. They wait around patiently for ripened fruits to fall out of the trees.
+뒹굴면서 생활한다. 주변에 먹을 풀이 없어지면 그제야 뒤척여서 움직인다.
+It makes its nest at the roots of a mighty tree. Using its whiskerlike antennae, it probes its surroundings in the pitch-black darkness of soil.
+땅 밑에서 성장한다. 거의 보이지 않는 눈 대신 더듬이로 상황을 살핀다.
+Because it darts about vigorously at high speed, it is very difficult to see. Hearing its distinctive cries for too long induces a headache.
+매우 고속으로 움직이므로 모습이 보이지 않게 될 때가 있다. 수액에 모여든다.
+A peculiar Pokémon that floats in air even though its wings remain completely still. The inside of its body is hollow and utterly dark.
+허물 속으로 영혼이 들어갔다. 등에 난 틈새로 들여다보면 영혼을 빼앗겨 버린다고 한다.
+Its cries equal a jet plane in volume. It inhales through its ear canals. Because of this system, it can cry continually without having to catch its breath.
+평소에는 속삭이는 듯한 울음소리를 낸다. 불안해지면 제트기와 같은 음량으로 울어 댄다.
+It positions the round speakers on its head to assail foes with ultrasonic waves at massive volume. It builds power by stomping the ground.
+큰 소리의 충격파로 트럭을 뒤집어 버린다. 발을 쿵쾅거리며 파워를 올린다.
+It has sound-generating organs all over its body. It communicates with others by adjusting the tone and volume of the cries it emits.
+폭음룡이 울부짖는 소리는 10km 전방까지 닿는다. 몸 곳곳의 구멍에서 갖가지 소리를 낸다.
+It loves to toughen up its body above all else. If you hear quaking rumbles in a cave, it is the sound of Makuhita undertaking strenuous training.
+큰 나무에 몇 번이나 몸통박치기를 하며 강인한 몸과 굴하지 않는 마음을 단련한다.
+It has the habit of challenging others without hesitation to tests of strength. It's been known to stand on train tracks and stop trains using forearm thrusts.
+두 다리로 땅을 힘껏 밟아서 파워를 모은다. 손바닥 치기 한 방으로 10톤 트럭을 날려 버린다.
+Its tail, which is packed with nutrition, is very bouncy like a rubber ball. On sunny days they gather at the edge of water and splash about for fun.
+둥글고 큰 꼬리에는 성장에 필요한 영양이 듬뿍 담겨 있다.
+Its body emits a powerful magnetism. It feeds on prey that is pulled in by the force. Its magnetism is stronger in cold seasons.
+궁지에 몰리면 자력을 강화해서 주변에 있는 쇠뭉치를 끌어모아 몸을 방어하기도 한다.
+A Skitty's adorably cute behavior makes it highly popular. In battle, it makes its tail puff out. It threatens foes with a sharp growl.
+움직이는 것을 무심코 쫓아간다. 자신의 꼬리를 쫓아서 똑같은 장소를 빙글빙글 돈다.
+Rather than keeping a permanent lair, it habitually seeks comfortable spots and sleeps there. It is nocturnal and becomes active at dusk.
+아름다운 털을 가지고 있어서 여성 트레이너들에게 매우 인기 있다. 정해진 거처를 갖고 있지 않다.
+It digs branching holes in caves using its sharp claws in search of food--raw gems. A Sableye lurks in darkness and is seen only rarely.
+동굴의 어둠에 숨는다. 보석을 먹는 사이에 눈이 보석이 되어 버렸다.
+Its giant jaws are actually steel horns that transformed. It fools foes into complacency with its adorable gestures, then chomps them with its huge jaws.
+뿔이 변형되어 생긴 큰 턱이 머리에 달려 있다. 철골을 물어서 끊어 버린다.
+A Pokémon that is clad in steel armor. A new suit of armor is made when it evolves. The old, discarded armor is salvaged as metal for making iron products.
+몸을 감싼 강철 갑옷은 진화할 때 똑 떨어지고 새 갑옷이 만들어진다.
+When two Lairon meet in the wild, they fight for territory by bashing into each other with their steel bodies. The sound of their collision carries for miles.
+철광석을 매우 좋아한다. 강철의 몸을 서로 부딪치며 영역 싸움을 한다.
+Its iron horns grow longer a little at a time. They are used to determine the Aggron's age. The gouges in its armor are worn with pride as mementos from battles.
+산을 통째로 영역으로 한다. 상처가 많은 보스로라일수록 많이 싸웠다는 것이므로 얕볼 수 없다.
+It continually meditates for hours every day. As a result of rigorous and dedicated yoga training, it has tempered its spiritual power so much it can fly.
+하루 종일 나무열매 한 개만 먹는다. 배고픔을 참는 것으로 마음을 갈고닦아 간다.
+Through crushingly harsh yoga training, it gained the power to foretell its foe's actions. It battles with elegant, dance- like movement.
+요가 수행으로 단련된 사이코 파워로 상대의 움직임을 예상할 수 있다.
+It generates electricity using friction from the atmosphere. In seasons with especially arid air, its entire body blazes with violent showers of sparks.
+정전기를 털에 비축하여 방전한다. 폭풍이 가까이 오면 온몸에서 불꽃을 튀긴다.
+Because lightning falls in their vicinities, Manectric were thought to have been born from lightning. In battle, they create thunderclouds.
+갈기를 통해 전기를 방출한다. 머리 위에 번개 구름을 만들고 천둥번개를 떨어뜨려 공격한다.
+It has the trait of cheering on its fellow Pokémon. By shorting out the electricity it releases from its paws, it creates pom-poms for cheering.
+전신주에서 전기를 흡수한다. 몸에 모은 전기를 합선시켜 소리를 낸다.
+At a meeting of Pokémon academics, it was announced that simultaneous exposure to electricity from a Plusle and Minun will promote circulation and boost vitality.
+물을 싫어한다. 비가 내리면 처마 밑에서 비를 피한다. 스파크를 톡톡 튀겨서 동료를 응원한다.
+With their taillights lit, Volbeat fly in a swarm, drawing geometric designs in the night sky. They move their nests if their pond water becomes dirty.
+엉덩이의 빛을 반짝거려 동료와 대화한다. 네오비트가 내는 달콤한 향기를 아주 좋아한다.
+A nocturnal Pokémon that becomes active upon nightfall. It leads a Volbeat swarm to draw patterns in the night sky. Over 200 different patterns have been seen.
+볼비트를 유도해서 밤하늘에 사인을 그린다. 사인의 뜻을 연구하는 학자도 있다.
+A Roselia that drinks nutritionally rich springwater blooms with lovely flowers. The fragrance of its flowers has the effect of making its foes careless.
+오른손과 왼손으로 2종류의 독을 구별하여 공격한다. 향기가 강할수록 기운이 넘친다.
+This Pokémon's stomach fluid can even digest scrap iron. In one gulp, it can swallow something that is as large as itself.
+심장과 뇌가 작고 몸 대부분이 위다. 무엇이든 녹이는 위액을 만들어 낸다.
+Its powerful stomach acid is capable of digesting almost anything. The one thing in the whole world a Swalot can't digest is its own stomach.
+타이어도 한입에 꿀꺽 삼켜 버린다. 모공에서 맹독성의 액체를 분비한다.
+Carvanha attack ships in swarms, making them sink. Although it is said to be a very vicious Pokémon, it timidly flees as soon as it finds itself alone.
+정글을 흐르는 큰 강에 서식한다. 영역에 흘러들어 온 먹이를 집단으로 덮친다.
+The vicious and sly gangster of the sea. Its skin is specially textured to minimize drag in water. Its speed tops out at over 75 miles per hour.
+엉덩이에서 해수를 분사해 시속 120km의 스피드로 헤엄치는 바다의 난동꾼이다.
+While this Pokémon usually lives in the sea, it can survive on land, although not too long. It loses vitality if its body becomes dried out.
+맑은 날에는 모래 해변에 올라가 공처럼 튀면서 논다. 코에서 물을 뿜어낸다.
+It breathes through nostrils that it raises above the sea. By inhaling to its maximum capacity, a Wailord can dive close to 10,000 feet beneath the waves.
+제일 큰 포켓몬이다. 숨을 들이쉬지 않고 3000m의 깊이까지 잠수할 수 있다.
+A Numel stores boiling magma in the hump on its back. It is a hardy Pokémon that can transport a 220-pound load. It has served humans at work since long ago.
+1200도의 마그마를 체내에 모아 두고 있다. 불꽃 기술을 사용하면 혹이 작게 쪼그라든다.
+A Pokémon that lives in the crater of a volcano. Every 10 years, the volcanoes on its back erupt violently. Research is under way on the cause of eruption.
+등의 혹 모양 화산은 10년마다 대분화하나 심하게 화가 나도 분화한다.
+It battles using energy it gets from burning coal. When loosing smoke from its nostrils, it lets off a sound that is similar to a locomotive's horn.
+석탄이 에너지의 근원이다. 코터스가 사는 산에는 많은 석탄이 잠들어 있다.
+A Pokémon that manipulates psychic power at will. It doesn't stop bouncing even when it is asleep. It loves eating mushrooms that grow underground.
+꼬리를 용수철 대용으로 사용해 뛰어오르며 심장을 움직이고 있기 때문에 멈추면 죽는다.
+It stores power in the black pearls on its forehead. When it uses psychic power, it performs an odd dance step. Its style of dancing became hugely popular overseas.
+흑진주로 사이코 파워를 증폭시킨다. 이상한 스텝으로 상대의 마음을 조종한다.
+It is distinguished by a pattern of spots that is always different. Its unsteady, tottering walk has the effect of fouling its foe's aim.
+똑같은 얼룩무늬의 얼루기는 없다. 휘청휘청거리는 걸음걸이로 상대의 노림수를 피한다.
+Its big jaws crunch through boulders. Because its head is so big, it has a hard time getting back upright if it tips over onto its back.
+커다란 턱으로 방해되는 바위를 부수며 모래를 판다. 둥지 모양은 원뿔형.
+It looses ultrasonic waves by rubbing its wings together. Since a Vibrava's wings are still in the process of growing, it can only fly short distances.
+날개를 격렬하게 진동시켜서 초음파를 발생시킨다. 기절한 먹이를 소화액으로 녹인다.
+The flapping of its wings sounds like singing. To prevent detection by enemies, it hides itself by flapping up a cloud of desert sand.
+날개 치는 소리는 마치 노랫소리 같다. 소리에 매혹된 자는 모래 폭풍에 휩쓸려 플라이곤의 먹이가 된다.
+Cacnea live in deserts with virtually no rainfall. It battles by swinging its thick, spiked arms. Once a year, a yellow flower blooms.
+비가 적은 건조한 지역에 서식한다. 1년에 1번 노란 꽃을 피운다.
+After spending thousands of years in harsh deserts, its blood transformed into the same substances as sand. It is nocturnal, so it hunts at night.
+사막에 서식한다. 밤이 되면 움직이기 시작하여 사막의 더위에 지쳐 버린 먹이를 사냥한다.
+A Pokémon that has wings like cottony clouds. After enduring winter, in which little food is available, Swablu flocks move closer to towns in the spring.
+사람의 머리 위에 살포시 앉아 모자처럼 구는 것을 왠지 좋아한다.
+It hums in a beautiful soprano voice. It flies among white clouds in the blue sky. It launches intensely hot fireballs from its mouth.
+넓은 하늘을 느긋하게 난다. 파비코리의 아름다운 콧노래를 들으면 황홀한 꿈을 꾸는 기분이 든다.
+When it battles, it stands on its hind legs and attacks with its sharply clawed forelegs. Its fur bristles if it encounters any Seviper.
+세비퍼와 만나면 털이 곤두서고 공격 태세가 된다. 날카로운 발톱이 최대의 무기다.
+Seviper and Zangoose are eternal rivals. It counters a Zangoose's dazzling agility with its swordlike tail, which also oozes a horrible poison.
+꼬리의 칼은 항상 바위로 갈고 있어 날카로움이 뛰어나다. 쟝고와는 사연이 깊은 사이다.
+It becomes very active on the night of a full moon. This Pokémon was first discovered 40 years ago at the site of a meteor strike.
+보름달의 밤이 되면 활발하게 활동하기 때문에 달의 변화와 관계있다고 전해진다.
+Solar energy is the source of this Pokémon's power. On sunny days, groups of Solrock line up facing the sun and absorb its light.
+태양의 분신이라는 소문이 도는 신종 포켓몬이다. 몸을 회전시켜 빛을 발한다.
+Its body is covered with a slimy film. The film acts as a barrier to prevent germs in muddy water from entering the Barboach's body.
+2개의 긴 수염으로 탁한 강바닥을 더듬는다. 미끈미끈한 점막으로 몸을 보호한다.
+Mysteriously, it can foretell earthquakes. In the daytime, it sleeps in mud at the bottom of a pond. When it awakens, it continually feeds throughout the night.
+메깅 무리가 수면을 튀어 오르는 광경은 지진의 전조로 여겨진다.
+Once it grips prey with its large pincers, it will never let go, no matter what. It is a hardy Pokémon that can thrive in any environment.
+수질이 나빠도 아랑곳하지 않아서 다른 물포켓몬과 먹이를 두고 다투는 일 없이 점점 늘어났다.
+A brutish Pokémon that loves to battle. A veteran Crawdaunt that has prevailed in hundreds of battles has giant pincers marked with countless scars.
+거대한 집게를 휘두르는 난폭한 포켓몬. 키우는 것이 매우 어렵다고 전해진다.
+A Baltoy moves by spinning on its single foot. It has been depicted in murals adorning the walls of a once-bustling city in an ancient age.
+한 다리로 회전하면서 이동한다. 고대 유적에서 발견된 희귀한 포켓몬이다.
+A Claydol sleeps while hovering in midair. Its arms are separate from its body. They are kept floating by the Pokémon's manipulation of psychic power.
+고대의 진흙 인형이 괴이한 광선을 쬐어 생명이 깃들면서 포켓몬이 되었다.
+It disguises itself as seaweed by making its tentacles sway. Unsuspecting prey that come too close are swallowed whole. It became extinct 100 million years ago.
+약 1억 년 전의 해저에서 살고 있던 고대의 포켓몬이다. 과학의 힘으로 부활했다.
+It drags its heavy body along the seafloor. It makes its nest in the shallows of warm seas. Cradily can be seen on beaches when the tide goes out.
+따뜻한 바다의 얕은 곳에 있다. 바닷물이 빠지면 모래 해변에 숨어 있는 먹이를 파내어 먹는다.
+It was resurrected from a fossil using the power of science. It swims by undulating the wings at its sides. They were feet that adapted to life in the sea.
+화석에서 부활한 포켓몬의 조상 중 하나. 바다에서 살고 발톱으로 먹이를 잡는다.
+Armaldo usually lives on land. However, when it hunts for prey, it dives beneath the ocean. It swims around using its two large wings.
+진화하여 지상에서 살게 되었다. 전신이 튼튼한 갑옷으로 덮여 있다.
+Feebas live in ponds that are heavily infested with weeds. Because of its hopelessly shabby appearance, it seems as if few trainers raise it.
+제일 볼품없는 포켓몬이다. 수초가 많은 강바닥에 한데 모여 살고 있다.
+It is said to live at the bottom of large lakes. Considered to be the most beautiful of all Pokémon, it has been depicted in paintings and statues.
+맑은 호수 바닥에 산다. 전쟁이 일어날 때 나타나 사람들의 마음을 치유한다.
+It alters its form depending on the weather. Changes in the climate such as the temperature and humidity appear to affect its cellular structure.
+날씨에 따라서 모습이 바뀐다. 최근 발견된 바에 따르면 물의 분자와 똑 닮았다고 한다.
+A Pokémon that has the ability to alter its body colors to match its surroundings. A Kecleon reverts to its original colors if it is startled.
+몸의 색을 자유롭게 바꾸는 능력을 가지고 있다. 배에 있는 톱니무늬만은 바뀌지 않는다.
+This Pokémon roams about deep in the night seeking such negative emotions as grudges and envy. It retreats to its nest when the sun begins to rise.
+머리의 뿔로 원한과 질투의 감정을 먹는다고 전해진다. 한밤중에 활발하게 활동한다.
+An abandoned plush doll became this Pokémon. They are said to live in garbage dumps and wander about in search of the children that threw them away.
+버려진 인형에 원념이 깃들어 포켓몬이 되었다. 자신을 버린 아이를 찾고 있다.
+A glare from its single scarlet eye makes even burly grown-ups freeze in utter fear. It is a nocturnal Pokémon that roams about under the cloak of darkness.
+새빨간 외눈으로 노려보며 생체 에너지를 빨아들이면 어마어마한 한기에 휩싸이게 된다.
+It is thought that its body is hollow with only a spectral ball of fire burning inside. However, no one has been able to confirm this theory as fact.
+몸 안에서 타오르고 있는 새빨간 외눈이 미라몽의 본체라고 전해지고 있으나, 누구도 본 적은 없다.
+It flies by flapping its broad leaves. The bunch of fruit that grows around its neck is deliciously sweet. In the spring, it scatters pollen from its neck.
+항상 같은 과일만 먹었더니 목 주변에 매우 맛있는 열매가 열렸다.
+They fly about very actively when the hot season arrives. They communicate among themselves using seven different and distinguishing cries.
+울음소리는 몸의 공동에서 메아리치며 아름다운 음색이 되어 상대를 놀라게 해 쫓아 버린다.
+It sharply senses even subtle changes in the sky and the land to predict natural disasters. It is a long-lived Pokémon that has a life-span of 100 years.
+재해의 위험을 감지한다. 위험을 알리는 때에만 사람 앞에 나타난다고 한다.
+A Wynaut loves to eat sweet fruits. It cleverly picks fruits using its earlike arms. They gather in fruit gardens, drawn by the fragrance.
+동료들과 밀어내기 놀이를 하면서 인내심이 강한 성격으로 자란다. 달콤한 과일을 매우 좋아한다.
+They tend to move about in groups of around five Snorunt. In snowy regions, it is said that when they are seen late at night, snowfall will arrive by morning.
+눈꼬마가 자리 잡은 집은 부자가 된다고 하는 전설이 설국에는 남아 있다.
+A Glalie has the power to instantaneously freeze moisture in the atmosphere. A dazzling cloud of diamondlike ice crystals forms around its body.
+공기 중의 수분을 얼려서 만들어 낸 얼음 갑옷으로 몸을 둘러싸 자신을 보호한다.
+It is completely covered with plushy fur. As a result, it never feels the cold even when it is rolling about on ice floes or diving in the sea.
+유빙이 해안에 닿는 계절에는 천적이 적어서 육지보다 얼음 위 생활을 즐긴다. 털은 보온 효과가 뛰어나서 혹한의 추위에 강하다.
+Sealeo live in herds on ice floes. Using its powerful flippers, it shatters ice. It dives into the sea to hunt prey five times a day.
+하얀 수염은 감각이 매우 예민하다. 대굴레오를 코끝에 얹었을 때의 촉감과 체취로 건강한지 아닌지 확인한다.
+To protect its herd, the leader battles anything that invades its territory, even at the cost of its life. Its tusks may snap off in battle.
+커다란 엄니는 유빙을 부술 정도로 튼튼하나 부러질 때도 있다. 그러나 다음 해가 되면 재생한다. 부러진 엄니는 히스이의 명물이다.
+A Clamperl slams its shell closed on prey to prevent escape. The pearl it creates upon evolution is said to be infused with a mysterious energy.
+평생동안 하나만 만드는 진주는 사이코 파워를 증폭시키는 작용을 한다고 한다.
+To withstand the crushing water pressure deep under the sea, its spine is very thick and sturdy. Its tail, which is shaped like a small fish, has eyes that light up.
+심해에 서식하는 포켓몬이다. 작은 물고기 형태를 한 꼬리로 먹이를 유인하여 붙잡는다.
+A Gorebyss siphons the body fluids of prey through its thin, tubular mouth. Its light pink body color turns vivid when it finishes feeding.
+바다의 밑바닥에 살고 있지만 봄이 되면 몸의 분홍색이 웬일인지 선명하게 물든다.
+A Pokémon that was once believed to be extinct. The species has not changed its form for 100 million years. It walks on the seafloor using its pectoral fins.
+심해 조사에서 발견된 희귀한 포켓몬이다. 1억 년 동안 모습이 바뀌지 않았다.
+Luvdisc make the branches of Corsola their nests. There is a custom from long ago of giving a Luvdisc as a gift to express one's feelings of love.
+번식기에는 많은 사랑동이가 산호초에 모여들어서 해수면이 핑크색으로 물든다.
+Although it is small, this Pokémon is very powerful because its body is a bundle of muscles. It launches head-butts with its ironlike skull.
+단련된 목 근육과 철과 같이 단단한 머리로 커다란 바위를 조각낸다.
+It hardly eats while it awaits evolution. It becomes hardier by enduring hunger. Its shell peels off the instant it begins to evolve.
+단단한 껍질 안에서는 세포가 변화를 시작하고 있다. 진화하는 순간에 껍질이 벗겨져 떨어진다.
+After many long years, its cellular structure underwent a sudden mutation to grow wings. When angered, it loses all thought and rampages out of control.
+한번 화가 나면 크게 난동을 부린다. 하늘을 날며 지상의 산과 들을 불꽃으로 모조리 태운다.
+When Beldum gather in a swarm, they move in perfect unison as if they were but one Pokémon. They communicate with each other using brain waves.
+자력의 파장으로 동료와 대화한다. 무리를 지은 메탕은 한 치의 흐트러짐 없이 움직인다.
+The claws tipping its arms pack the destructive power to tear through thick iron sheets as if they were silk. It flies at over 60 miles per hour.
+2마리의 메탕이 합체했다. 강철의 몸은 제트기와 충돌해도 상처 입지 않는다.
+Metagross has four brains that are joined by a complex neural network. As a result of integration, this Pokémon is smarter than a supercomputer.
+메탕구가 합체해서 생겨났다. 4개의 뇌를 가진 메타그로스는 슈퍼컴퓨터 수준의 지능을 가졌다.
+A Pokémon that is made entirely of rocks and boulders. If parts of its body chip off in battle, Regirock repairs itself by adding new rocks.
+전신이 바위로 되어 있다. 싸움으로 몸이 깨어져도 바위를 붙여서 치료해 버린다.
+Its entire body is made of Antarctic ice. After extensive studies, researchers believe the ice was formed during an ice age.
+빙하기에 생겨난 얼음으로 몸이 만들어져 있다. 마이너스 200도의 냉기를 다룬다.
+Its body is harder than any other kind of metal. The body metal is composed of a mysterious substance. Not only is it hard, it shrinks and stretches flexibly.
+몇만 년 동안 지하의 압력에 의해서 단련된 금속의 몸은 상처 하나 입지 않는다.
+They make a small herd of only several members. They rarely make contact with people or other Pokémon. They disappear if they sense enemies.
+빛을 굴절시키는 깃털로 전신을 둘러싸 모습을 보이지 않게 하는 능력을 가지고 있다.
+Even in hiding, it can detect the locations of others and sense their emotions since it has telepathy. Its intelligence allows it to understand human languages.
+높은 지능을 가진 포켓몬이다. 팔을 접어 날면 제트기를 추월할 만큼 빠르다.
+Kyogre has appeared in mythology as the creator of the sea. After long years of feuding with Groudon, it took to sleep at the bottom of the sea.
+많은 비를 내리게 하는 능력으로 바다를 넓혔다고 전해진다. 해구의 밑바닥에서 잠들어 있었다.
+Groudon has appeared in mythology as the creator of the land. It sleeps in magma underground and is said to make volcanoes erupt on awakening.
+먼 옛날 가이오가와 사투를 벌인 후 지하 마그마 속에서 잠들어 있던 포켓몬이다.
+A Pokémon that flies endlessly in the ozone layer. It is said it would descend to the ground if Kyogre and Groudon were to fight.
+구름보다 아득히 먼 위의 오존층에 서식하고 있기 때문에 지상에서 모습을 볼 수 없다.
+Jirachi is said to make wishes come true. While it sleeps, a tough crystalline shell envelops the body to protect it from enemies.
+1000년 중 7일 동안만 깨어나 모든 소원을 이루어 주는 능력을 발휘한다고 한다.
+A Pokémon that mutated from an extraterrestrial virus exposed to a laser beam. Its body is configured for superior agility and speed.
+운석에 붙어 있던 우주 바이러스의 DNA가 변이하여 생겨난 포켓몬이다.
+Made from soil, the shell on its back hardens when it drinks water. It lives along lakes.
+태양의 빛을 쬐어 전신으로 광합성을 한다. 등껍질은 흙이 딱딱해진 것이다.
+It lives along water in forests. In the daytime, it leaves the forest to sunbathe its treed shell.
+깨끗한 물이 솟아나는 장소를 알고 있어서 동료 포켓몬을 등에 태우고 그곳까지 데려다준다.
+Small Pokémon occasionally gather on its unmoving back to begin building their nests.
+토대부기의 등에서 태어나 토대부기의 등에서 일생을 다하는 포켓몬도 있다.
+It agilely scales sheer cliffs to live atop craggy mountains. Its fire is put out when it sleeps.
+배에서 만들어진 가스가 엉덩이에서 타오르고 있다. 몸 상태가 나쁘면 불꽃이 약해진다.
+To intimidate attackers, it stretches the fire on its tail to make itself appear bigger.
+꼬리의 불꽃 크기와 파란 얼굴 무늬가 선명할수록 무리에서 지위가 높다.
+It uses a special kind of martial arts involving all its limbs. Its fire never goes out.
+손발에 불꽃을 두르는 독특한 격투 기술을 써서 어떤 상대라도 맞서 싸운다.
+Because it is very proud, it hates accepting food from people. Its thick down guards it from cold.
+신세 지는 것을 싫어한다. 트레이너의 지시를 듣지 않아 친해지기 어렵다.
+It lives alone, away from others. Apparently, every one of them believes it is the most important.
+팽태자들은 모두 자신이 제일 훌륭하다고 생각하기 때문에 무리를 만드는 것은 불가능하다.
+The three horns that extend from its beak attest to its power. The leader has the biggest horns.
+쓸데없는 분쟁은 하지 않지만 무리의 안전을 위협하는 적은 가차 없이 때려눕힌다.
+They flock in great numbers. Though small, they flap their wings with great power.
+무리를 만드는 것으로 한 마리로는 약하다는 단점을 커버하고 있지만 무리가 커지면 다투기 시작한다.
+It flies around forests and fields in search of bug Pokémon. It stays within a huge flock.
+큰 그룹을 만들어 행동하는 습성이 있다. 그룹 간의 분쟁이 격하다.
+It has a savage nature. It will courageously challenge foes that are much larger.
+자신의 몸이 상처를 입더라도 공격을 그만두지 않게 되었다. 볏의 모양을 신경 쓴다.
+With nerves of steel, nothing can perturb it. It is more agile and active than it appears.
+우직하게 생긴 얼굴과 만사에 동요하지 않는 대범함을 가졌다. 태연하게 마을에 들어와선 아무렇지 않게 집을 갉아 버린 사건이 있었다.
+It makes its nest by damming streams with bark and mud. It is known as an industrious worker.
+털은 방수 효과가 뛰어날 뿐만 아니라 보온성도 아주 훌륭하다. 하천에 댐을 짓고 집으로 삼는다.
+It shakes its head back to front, causing its antennae to hit each other and sound like a xylophone.
+더듬이가 서로 부딪히면 딩동딩동 실로폰 같은 음색을 연주한다.
+It crosses its knifelike arms in front of its chest when it cries. It can compose melodies ad lib.
+변화무쌍한 울음소리를 겨루는 울음소리 비교 놀이를 즐기는 마을이 있다.
+All of its fur dazzles if danger is sensed. It flees while the foe is momentarily blinded.
+근육이 늘었다 줄었다 하면서 전기가 발생한다. 위급해지면 털이 눈부시게 빛난다.
+Its claws loose electricity with enough amperage to cause fainting. They live in small groups.
+동료와 꼬리를 이으면 더욱 강력한 전기를 발톱에서 낼 수 있다.
+It has eyes that can see through anything. It spots and captures prey hiding behind objects.
+렌트라의 투시 능력은 위험한 것을 발견할 때 매우 도움이 된다.
+Over the winter, it closes its bud and endures the cold. In spring, the bud opens and releases pollen.
+따뜻한 햇볕을 쬐면 봉오리를 피워서 꽃가루를 날린다. 깨끗한 물 가까이에 거처가 있다.
+It attracts prey with a sweet aroma, then downs it with thorny whips hidden in its arms.
+달콤한 향기로 먹이를 유인한 뒤 양팔의 독 채찍을 사용하여 찌르거나 조여서 꼼짝 못 하게 한다.
+It lived in jungles around 100 million years ago. Its skull is as hard as iron.
+두개도스끼리 머리를 부딪치는 것으로 튼튼한 머리가 더욱 단련된다.
+Its powerful head butt has enough power to shatter even the most durable things upon impact.
+머리로 격렬하게 치고받아도 두개골의 두께가 30cm나 되기에 기절하거나 하지 않는다.
+A Pokémon that lived in jungles around 100 million years ago. Its facial hide is extremely hard.
+튼튼한 얼굴 덕분에 적은 적었을 것으로 여겨진다. 태고의 정글에 살았다.
+Any frontal attack is repulsed. It is a docile Pokémon that feeds on grass and berries.
+무리를 이루어 생활하는 바리톱스는 적에게 습격당하면 옆으로 늘어서서 딱딱한 얼굴로 공격을 막는다.
+To shelter itself from cold, wintry winds, it covers itself with a cloak made of twigs and leaves.
+조금이라도 도롱이가 손상되면 곧바로 주위에 있는 재료로 수선한다. 본체는 연약하고 추위에 약하다.
+When Burmy evolved, its cloak became a part of this Pokémon's body. The cloak is never shed.
+진화한 장소에 따라 모습이 바뀐다. 가까이 있는 재료가 몸의 일부가 된다.
+It loves the honey of flowers and steals honey collected by Combee.
+강철색 인분을 흩뿌리며 날갯짓한다. 꽃의 꿀이 주식인 것으로 관찰되었으나 꽃밭에서 발견되는 일은 드물다.
+A Pokémon formed by three others. It busily carries sweet floral honey to Vespiquen.
+태어났을 때부터 3마리가 함께한다. 비퀸을 기쁘게 하기 위해 항상 꽃의 꿀을 모으고 있다.
+Its abdomen is a honeycomb for grubs. It raises its grubs on honey collected by Combee.
+몸의 구멍 안에 새끼를 키운다. 세꿀버리를 조종하는 페로몬을 분비한다.
+It makes fur balls that crackle with static electricity. It stores them with berries in tree holes.
+모인 전기를 나눠 주려고 뺨의 주머니를 서로 비비는 파치리스가 발견되기도 한다.
+It has a flotation sac that is like an inflatable collar. It floats on water with its head out.
+목의 부낭을 부풀려 수면에 얼굴을 내밀고 지상에 있는 먹이의 움직임을 살핀다.
+It floats using its well-developed flotation sac. It assists in the rescues of drowning people.
+어촌에서 많이 살고 있으며 물에 빠진 사람을 구하거나 잡은 먹이를 운반한다.
+The small ball holds the nutrients needed for evolution. Apparently, it is very sweet and tasty.
+본체 옆에 자라는 열매가 크고 실해지면 그 영양분을 사용해서 진화한다. 열매는 이후 자연스럽게 떨어져 다른 생물의 양분이 된다.
+Its folded petals are pretty tough. Bird Pokémon can peck at them all they want, and Cherrim won't be bothered at all.
+가끔 몸을 떨기만 할 뿐 거의 미동도 안 한다. 닫힌 꽃잎에서 새어 나오는 향기에 이끌려서 다양한 포켓몬들이 모인다.
+This Pokémon's habitat shapes its physique. According to some theories, life in warm ocean waters causes this variation to develop.
+보라색 점액을 만들어 내서 외부의 적을 위협한다. 옛날보다 이 모습이 더 늘어났다고 한다.
+Its search for food sometimes leads it onto land, where it leaves behind a sticky trail of slime as it passes through.
+얕은 바닷가에 나타난다. 먹이를 잡으면 점액으로 천천히 녹인 뒤 빨아먹는다.
+To eat, it deftly shucks nuts with its two tails. It rarely uses its arms now.
+2개로 나뉜 꼬리를 능숙하게 사용할 수 있어서 손을 거의 쓰지 않게 됐다.
+A Pokémon formed by the spirits of people and Pokémon. It loves damp, humid seasons.
+정처 없이 떠 있는 모습에서 길 잃은 영혼의 이정표라고 전해지는 옛날이야기도 있다.
+It's drowzy in daytime, but flies off in the evening in big groups. No one knows where they go.
+사람이나 포켓몬을 운반한다. 단, 바람에 의해 날려가 버리기 때문에 목적지를 정할 수 없다.
+It slams foes by sharply uncoiling its rolled ears. It stings enough to make a grown-up cry in pain.
+항상 말고 있는 귀를 힘껏 늘리면 커다란 바위도 간단히 부순다.
+An extremely cautious Pokémon. It cloaks its body with its fluffy ear fur when it senses danger.
+귀가 아주 민감한 부위이므로 상냥하고 정중하게 만지지 않으면 유연한 다리에 차이게 된다.
+Its cries sound like incantations. Those hearing it are tormented by headaches and hallucinations.
+주문 같은 수상한 울음소리로 상대를 괴롭힌다. 신출귀몰한 포켓몬이다.
+Becoming active at night, it is known to swarm with numerous Murkrow in tow.
+야행성이다. 한번 울면 100마리를 넘는 부하 니로우가 집결한다.
+It claws if displeased and purrs when affectionate. Its fickleness is very popular among some.
+돌돌 말린 꼬리와 시선으로 사람을 현혹한다. 숨기고 있는 발톱도 예리하기 때문에 적대하게 되면 매우 성가셔진다.
+It is a brazen brute that barges its way into another Pokémon's nest and claims it as its own.
+후안무치하여 길들이기 까다롭지만 벨벳보다도 아름다운 털을 가지고 있어서 인기가 많다.
+It emits cries by agitating an orb at the back of its throat. It moves with flouncing hops.
+인간의 귀에는 들리지 않는 높은 주파수로 운다. 울기 시작하면 좀처럼 멈추지 않는다.
+It protects itself by spraying a noxious fluid from its rear. The stench lingers for 24 hours.
+엉덩이에서 내뿜는 액체의 냄새는 2km 떨어진 곳에 있는 사람이 상태가 나빠질 정도로 역하다.
+It sprays a vile-smelling fluid from the tip of its tail to attack. Its range is over 160 feet.
+꼬리 끝에서 역한 냄새가 나는 액체를 뿌려 공격한다. 연속해서 뿌리면 냄새가 약해진다.
+Implements shaped like it were discovered in ancient tombs. It is unknown if they are related.
+오래된 묘에서 발견된다. 등의 무늬에는 신비한 힘이 깃들어 있다고 전해진다.
+One caused a news sensation when it was dug up at a construction site after a 2,000-year sleep.
+다른 세계로 이어지는 구멍을 열어 비를 내리곤 했다. 그 때문에 풍작의 신으로 여겨졌다.
+It looks as if it is always crying. It is actually adjusting its body's fluid levels by eliminating excess.
+몸에 불필요한 수분은 눈을 통해 밖으로 내보낸다. 그 성분은 인간의 땀과 비슷하다.
+It habitually mimics foes. Once mimicked, the foe cannot take its eyes off this Pokémon.
+번화한 시장에 불쑥 모습을 드러내서 어린아이처럼 남을 흉내 내고는 눈빛을 반짝이며 인간의 반응을 살핀다.
+It loves round white things. It carries an egg-shaped rock in imitation of Chansey.
+하얗고 둥근 돌을 알이라고 생각하고는 소중히 가지고 있다. 말려 있는 머리 모양을 신경 쓰고 있다.
+It can learn and speak human words. If they gather, they all learn the same saying.
+정교하게 인간의 말을 모사하는 재주꾼. 나이가 들어 경험이 쌓인 개체는 그 말의 의미까지 이해한다고 한다.
+A Pokémon that was formed by 108 spirits. It is bound to a fissure in an odd keystone.
+108개의 영혼으로 되어 있다. 두 번 다시 나쁜 짓을 하지 못하게 쐐기돌에 묶여 있다.
+It nests in small, horizontal holes in cave walls. It pounces to catch prey that stray too close.
+동굴의 조그만 구멍을 보금자리로 쓴다. 먹이가 가까이 다가오면 재빠르게 뛰쳐나가 붙잡는다.
+There is a long-held belief that medicine made from its scales will heal even incurable illnesses.
+거처를 넓힐 때 땅속에서 나온 보석의 원석을 거처에 모아 두는 습성을 가졌다.
+When it folds up its body and extends its wings, it looks like a jet plane. It flies at sonic speed.
+제트기와 맞먹는 스피드로 하늘을 난다. 노린 먹이는 놓치지 않는다.
+It wolfs down its weight in food once a day, swallowing food whole with almost no chewing.
+먹이를 먹는 데 열중한 나머지 몸의 털 밑에 숨겨 놓은 먹이에 대한 것은 잊어버리고 만다.
+The aura that emanates from its body intensifies to alert others if it is afraid or sad.
+몸에서 발산되는 파동은 무서울 때나 슬플 때에 강해져 동료에게 위기를 알린다.
+It has the ability to sense the auras of all things. It understands human speech.
+모든 존재가 내는 파동을 읽어 내어 1km 앞에 있는 상대의 마음도 이해할 수 있다.
+It lives in arid places. Instead of perspiration, it expels grainy sand from its body.
+전신에 모래를 둘러서 세균으로부터 몸을 보호한다. 물에 젖는 것을 싫어한다.
+It blasts internally stored sand from ports on its body to create a towering twister for attack.
+체내에 모아 둔 모래를 몸의 구멍에서 뿜어내 거대한 회오리를 만들어 공격한다.
+It grips prey with its tail claws and injects poison. It tenaciously hangs on until the poison takes.
+예리한 집게에 독까지 갖춘 실로 위험한 포켓몬이다. 하지만 추위에는 약한 듯하다.
+It has the power in its clawed arms to make scrap of a car. The tips of its claws release poison.
+흉포하고도 영악한 성질을 가졌다. 검도 튕겨 내는 튼튼한 갑각과 강한 힘으로 마구 날뛰며 해를 입힌다.
+Its cheeks hold poison sacs. It tries to catch foes off guard to jab them with toxic fingers.
+정정당당하게 싸우는 일은 드물지만 그것도 살아남기 위함이다. 마스코트로서 인기가 높다.
+Its knuckle claws secrete a toxin so vile that even a scratch could prove fatal.
+목 주변에 독주머니를 지녔다. 목을 울리면 모아 둔 독이 잘 섞여서 강력해진다.
+It attracts prey with its sweet-smelling saliva, then chomps down. It takes a whole day to eat prey.
+초목의 포켓몬임에도 불구하고 탐욕스럽고도 난폭한 성질을 가졌다. 큰 입을 벌리고는 먹이를 공격한다.
+After long exposure to sunlight, the patterns on its tail fins shine vividly when darkness arrives.
+핑크색의 가죽 부분은 태양광을 모아서 빛을 낸다. 위장하기 위해서라고 전해진다.
+It lives on the deep-sea floor. It attracts prey by flashing the patterns on its four tail fins.
+깊은 바다의 밑바닥에서 빛나는 네오라이트는 마치 밤하늘에 반짝이는 별처럼 보인다.
+A friendly Pokémon that captures the subtle flows of seawater using its two antennae.
+구슬처럼 생겼으나 헤엄의 달인이다. 총어 무리와의 잦은 교류가 진화로 이어지게 되는 것으로 밝혀졌다.
+It lives on snowy mountains. Having had little contact with humans, it is boldly inquisitive.
+봄이 되면 아이스바와 같은 식감의 나무열매가 배의 주위에 열린다.
+It whips up blizzards in mountains that are always buried in snow. It is the abominable snowman.
+블리자드를 발생시켜 주변 일대를 새하얗게 만든다. 별명은 아이스 몬스터다.
+They live in cold regions, forming groups of four or five that hunt prey with impressive coordination.
+4~5마리의 그룹으로 행동한다. 바위나 나무에 표시를 남겨 연계 플레이로 먹이를 잡는다.
+It evolved from exposure to a special magnetic field. Three units generate magnetism.
+특수한 자기장으로 레어코일의 분자 구조가 재구성되어 자포코일로 진화했다.
+It wraps things with its extensible tongue. Getting too close to it will leave you soaked with drool.
+혀는 자유자재로 늘어나서 자신의 키의 10배 이상으로 늘일 수 있다. 타액에 용해 성분이 포함되어 있어 주의해야 한다.
+It puts rocks in holes in its palms and uses its muscles to shoot them. Geodude are shot at rare times.
+뇌는 코뿌리보다도 작지만 그만큼 에너지를 모조리 전투에 사용하기 때문에 강하다.
+It ensnares prey by extending arms made of vines. Losing arms to predators does not trouble it.
+기다란 덩굴에 감겨 있는 모습은 풀숲과도 같다. 뭉쳐진 덩굴을 팔처럼 휘둘러 먹이를 휘감은 다음 그대로 포박한다.
+It pushes the tips of its two tails against the foe, then lets loose with over 20,000 volts of power.
+상대에게 꼬리 끝을 밀어붙여 순식간에 2만 볼트 이상의 고압 전류를 흘려보낸다.
+It blasts fireballs of over 3,600 degrees F from the ends of its arms. It lives in volcanic craters.
+화산의 화구에 산다. 1개의 화산에는 암수 한 쌍의 마그마번밖에 없다고 한다.
+It will never appear where there is strife. Its sightings have become rare recently.
+목격된 사례가 거의 없다. 남아 있는 문헌에 의하면 천하가 태평할 때 모습을 드러내어 만날 수 있게 된다고 한다.
+By churning its wings, it creates shock waves that inflict critical internal injuries to foes.
+턱의 힘은 엄청나다. 고속으로 날아서 스치는 순간 상대를 물어뜯는 것이 특기다.
+Just like a plant, it uses photosynthesis. As a result, it is always enveloped in clear air.
+식물처럼 광합성을 하기 때문에 리피아의 주위는 맑은 공기로 둘러싸여 있다.
+As a protective technique, it can completely freeze its fur to make its hairs stand like needles.
+체온을 컨트롤하는 것으로 주위의 공기를 얼려서 다이아몬드더스트를 날린다.
+It observes prey while hanging inverted from branches. When the chance presents itself, it swoops!
+날갯소리를 내지 않고 하늘을 난다. 긴 꼬리로 먹이를 잡아 송곳니로 급소를 공격한다.
+Its impressive tusks are made of ice. The population thinned when it turned warm after the ice age.
+1만 년 전의 땅에서 얼어붙은 맘모꾸리가 발견되었고 눈까지 떴기에 소동이 벌어졌다.
+Additional software was installed to make it a better Pokémon. It began acting oddly, however.
+다른 차원에서도 활약할 수 있도록 프로그램을 수정했지만 바라는 대로는 되지 않았다.
+A master of courtesy and swordsmanship, it fights using extending swords on its elbows.
+늘었다 줄었다 하는 팔꿈치의 칼날로 싸운다. 칼 뽑기의 명수이며 예의가 바른 포켓몬이다.
+It exudes strong magnetism from all over. It controls three small units called Mini-Noses.
+강한 자력을 뿜어내기 때문에 가까이 있는 전기 제품은 망가져 버리고 만다.
+The antenna on its head captures radio waves from the world of spirits that command it to take people there.
+이승과 저승을 오가며 헤매는 영혼을 흡수해 옮긴다고 하여 사람들이 두려워한다.
+It freezes foes with an icy breath nearly -60 degrees F. What seems to be its body is actually hollow.
+마이너스 50도의 냉기를 뿜어 상대를 얼려 버린다. 몸통 같은 부분은 실제로는 빈 공간이다.
+Its body is composed of plasma. It is known to infiltrate electronic devices and wreak havoc.
+특수한 모터를 움직이는 동력원으로서 긴 시간 동안 연구되었던 포켓몬이다.
+Known as "The Being of Knowledge." It is said that it can wipe out the memory of those who see its eyes.
+악한 자의 기억을 빼앗는다 하여 경외시되는 포켓몬. 지식을 관장한다는 기록이 발견되었다.
+Known as "The Being of Emotion." It taught humans the nobility of sorrow, pain, and joy.
+감정의 신이라는 이명을 가졌다. 불경한 자의 감정을 어지럽힌다는 전승이 있어서 두려움을 사는 포켓몬이다.
+Known as "The Being of Willpower." It sleeps at the bottom of a lake to keep the world in balance.
+의지의 신으로 경외시되는 포켓몬. 적대하는 자의 의지를 조종하여 꼭두각시로 만든다는 전설이 있다.
+It has the power to control time. It appears in Sinnoh-region myths as an ancient deity.
+신으로서 숭배되어 온 전설이 히스이 땅에 남아 있다. 이 포켓몬이 탄생하면서 세상의 시간이 큰 강물처럼 흘러가기 시작했다고 한다.
+It has the ability to distort space. It is described as a deity in Sinnoh-region mythology.
+신으로서 숭배되어 온 전설이 히스이 땅에 남아 있다. 이 포켓몬이 탄생하면서 세상의 벽이 허물어지고 끝없이 펼쳐진 공간이 나타났다고 한다.
+It dwells in volcanic caves. It digs in with its cross-shaped feet to crawl on ceilings and walls.
+천관산 내부의 끓어오르는 용암에서 태어났다는 전승이 있다. 녹아내린 강철의 몸은 그 정체를 알기 어렵다.
+There is an enduring legend that states this Pokémon towed continents with ropes.
+밧줄에 묶인 대륙을 끌어서 히스이 땅을 만들어 냈다는 전설이 있다. 의심스럽긴 하나 사실인 부분이 일부 존재할지도 모른다.
+A Pokémon that is said to live in a world on the reverse side of ours. It appears in an ancient cemetery.
+히스이 땅에는 이런 구절이 전해 내려오고 있다. “강한 빛은 짙은 그림자를 만들어 낸다.” 이 포켓몬이야말로 그 짙은 그림자를 연상케 한다.
+Shiny particles are released from its wings like a veil. It is said to represent the crescent moon.
+초승달을 떠올리게 하는 포켓몬. 밤하늘을 날 때 한 줄기 빛을 선명하게 남긴다. 그 모습이 마치 은하수를 그리는 선녀 같다.
+A Pokémon that lives in warm seas. It inflates the flotation sac on its head to drift and search for food.
+바다의 수온이 오르는 계절에 해안 부근에서 떠도는 모습이 보인다. 바다색을 닮은 파란 몸이 천적으로부터 몸을 보호해 준다.
+Born on a cold seafloor, it will swim great distances to return to its birthplace.
+대양을 떠돌다 매우 드물게 히스이 근해를 찾아온다는 소문이 있다. 피오네를 닮았으나 차이점이 많고, 정확한 관계가 밝혀지지 않았다.
+It can lull people to sleep and make them dream. It is active during nights of the new moon.
+달이 없는 밤. 마을 사람 전원이 악몽을 꾼 사건이 있었다. 악몽 속에 나타난 포켓몬이 이 포켓몬이라는 마을 사람들의 증언이 있다.
+It lives in flower patches and avoids detection by curling up to look like a flowering plant.
+엄동설한의 계절이 끝난 것에 기뻐하여 하늘에 감사를 드릴 때, 이 포켓몬이 나타나 말라 버린 대지를 꽃으로 가득 채운다.
+It is described in mythology as the Pokémon that shaped the universe with its 1,000 arms.
+천상에서 히스이 땅을 비추는 빛의 근원. 밝은 빛으로 포켓몬을 인도하고 수호한다. 히스이 신화에는 만물의 창조주라고 기록되어 있다.
+This Pokémon brings victory. It is said that Trainers with Victini always win, regardless of the type of encounter.
+비크티니가 무한히 만들어내는 에너지를 나누어 받으면 전신에 파워가 넘친다.
+They photosynthesize by bathing their tails in sunlight. When they are not feeling well, their tails droop.
+무리를 짓는 것을 선호하지 않는다. 짧은 팔 대신 덩굴을 능숙하게 다뤄서 생활하고 있다.
+They avoid attacks by sinking into the shadows of thick foliage. They retaliate with masterful whipping techniques.
+지나치게 높은 자존심이 옥에 티다. 다른 포켓몬과 연계하기까지 많은 시간이 걸린다.
+They raise their heads to intimidate opponents, but only give it their all when fighting a powerful opponent.
+상대를 움츠러들게 하는 눈빛과 위풍당당한 자태로 인해 숲의 군주라고 불리고 있다.
+It blows fire through its nose. When it catches a cold, the fire becomes pitch-black smoke instead.
+적의 공격을 가볍게 피하고 코로 불덩이를 쏘아 댄다. 불꽃으로 나무열매를 구워 먹는다.
+Whatever it eats becomes fuel for the flame in its stomach. When it is angered, the intensity of the flame increases.
+먹을수록 태울 것이 많아져 위 속의 불꽃이 강해지고 파워도 점점 넘치게 된다.
+It can throw a fire punch by setting its fists on fire with its fiery chin. It cares deeply about its friends.
+불꽃 턱수염을 기르고 있다. 파워와 스피드를 겸비한 격투 기술을 익히고 있다.
+The scalchop on its stomach is made from the same elements as claws. It detaches the scalchop for use as a blade.
+사람이 숫돌을 사용하는 모습을 흉내 내어 강가의 돌로 가리비칼을 손질하게 되었다고 전해진다.
+Scalchop techniques differ from one Dewott to another. It never neglects maintaining its scalchops.
+근면하고 성실한 성격을 가졌다. 착실한 반복 연습을 통해 가리비칼을 다루는 기술을 체득한다.
+Part of the armor on its anterior legs becomes a giant sword. Its cry alone is enough to intimidate most enemies.
+무리를 통솔하며 규율을 지키지 않는 이는 자비 없이 응징하는 엄격한 성격을 가졌다.
+Extremely cautious, they take shifts to maintain a constant watch of their nest. They feel insecure without a lookout.
+볼의 주머니에 먹이를 모아 두고 며칠이고 망보기를 계속한다. 꼬리로 동료에게 신호한다.
+They make the patterns on their bodies shine in order to threaten predators. Keen eyesight lets them see in the dark.
+체내의 발광 물질로 눈이나 몸을 빛나게 하여 습격해 온 상대를 풀이 죽게 만든다.
+The long hair around its face provides an amazing radar that lets it sense subtle changes in its surroundings.
+또래의 아이보다 훨씬 영리하다. 사랑받은 것도 혼난 것도 잊지 않는다.
+It loyally follows its Trainer's orders. For ages, they have helped Trainers raise Pokémon.
+몸을 뒤덮은 검은 털은 두껍고 탄력이 있다. 날카로운 이빨도 튕겨낸다.
+This extremely wise Pokémon excels at rescuing people stranded at sea or in the mountains.
+훌륭한 수염이 특징인 포켓몬이다. 그 길이로 동료들과 우열을 가린다고 한다.
+Its cute act is a ruse. When victims let down their guard, they find their items taken. It attacks with sharp claws.
+귀여운 동작으로 방심시키고 상대가 다가오면 갑자기 발톱으로 할퀴고는 웃는다.
+Stealthily, it sneaks up on its target, striking from behind before its victim has a chance to react.
+폭슬라이와 영역을 두고 다툰다. 소리를 전혀 내지 않고 먹이의 배후에 접근한다.
+It shares the leaf on its head with weary-looking Pokémon. These leaves are known to relieve stress.
+기운이 없는 포켓몬에게 머리의 잎사귀를 나눠 준다. 피로를 풀어 주는 효과가 있다.
+Ill tempered, it fights by swinging its barbed tail around wildly. The leaf growing on its head is very bitter.
+기질이 격하며 가시가 돋친 꼬리를 휘둘러서 싸운다. 머리의 잎사귀는 매우 쓰다.
+This Pokémon lives in caves in volcanoes. The fire within the tuft on its head can reach 600º F.
+지능이 높고 나무열매는 구운 뒤 먹는 습성이 있다. 사람 도와주기를 좋아한다.
+A flame burns inside its body. It scatters embers from its head and tail to sear its opponents.
+흥분하면 머리나 꼬리에서 불티가 날아올라 뜨거워진다. 왜인지 달콤한 것을 매우 좋아한다.
+It does not thrive in dry environments. It keeps itself damp by shooting water stored in its head tuft from its tail.
+머리털에 모은 물에는 영양이 듬뿍 담겨 있다. 꼬리를 사용해서 그 물을 초목에 뿌린다.
+The high-pressure water expelled from its tail is so powerful, it can destroy a concrete wall.
+물이 깨끗한 장소를 좋아한다. 머리에 모아 둔 물이 줄어들면 꼬리로 빨아올려 보충한다.
+It eats the dreams of people and Pokémon. When it eats a pleasant dreams, it expels pink-colored mist.
+꿈을 먹고 연기를 내뿜는다. 즐거운 꿈이면 핑크색이고 악몽이면 거무스름하다.
+With the mist from its forehead, it can create shapes of things from dreams it has eaten.
+언제나 선잠을 자며 꿈을 꾼다. 잠에서 깨면 매우 불쾌해하므로 가만히 내버려 두자.
+These Pokémon live in cities. They are accustomed to people. Flocks often gather in parks and plazas.
+건망증이 심하고 영리하지 않지만 사람을 잘 따르고 착실해서 귀여워하는 트레이너가 많다.
+Many people believe that, deep in the forest where Tranquill live, there is a peaceful place where there is no war.
+영리하고 기억력이 좋다. 배달원이 파트너로 선택하는 경우가 많다.
+Males have plumage on their heads. They will never let themselves feel close to anyone other than their Trainers.
+영리한 만큼 프라이드도 높다. 켄호로우의 트레이너가 되면 모두에게 실력을 인정받는다.
+When thunderclouds cover the sky, it will appear. It can catch lightning with its mane and store the electricity.
+벼락이 많이 떨어지는 곳을 선호한다. 갈기로 벼락을 받아 내서 몸에 전기를 비축한다.
+This ill-tempered Pokémon is dangerous because when it's angry, it shoots lightning from its mane in all directions.
+우렛소리를 들으면 무리의 줄뮤마가 벼락을 통해 충전할 수 있게 무리 지어 뇌운을 뒤쫓는다.
+They were discovered a hundred years ago in an earthquake fissure. Inside each one is an energy core.
+소리에 반응해 움직인다. 에너지 코어의 영향으로 만지면 조금 따듯하다.
+Because its energy was too great to be contained, the energy leaked and formed orange crystals.
+소리로 주위 상황을 살핀다. 화나게 하면 몸의 방향을 바꾸지 않은 채로 쫓아온다.
+The solar energy absorbed by its body's orange crystals is magnified internally and fired from its mouth.
+맑은 날에만 쏠 수 있지만 에너지탄의 파괴력은 덤프트럭도 날려버릴 정도다.
+Suction from its nostrils enables it to stick to cave walls during sleep. It leaves a heart-shaped mark behind.
+초음파를 발산하면서 흔들흔들 날아다닌다. 먹이인 벌레포켓몬을 찾고 있다.
+Anyone who comes into contact with the ultrasonic waves emitted by a courting male experiences a positive mood shift.
+코의 모양이 복스럽다고 행복을 부르는 상징으로 여기는 지역도 있다고 한다.
+It makes its way swiftly through the soil by putting both claws together and rotating at high speed.
+몸을 스핀시켜서 시속 50km의 스피드를 유지하며 똑바로 땅을 파서 나아간다.
+More than 300 feet below the surface, they build mazelike nests. Their activity can be destructive to subway tunnels.
+땅 밑 100m에 미로 같은 굴을 만든다. 지하철 터널에 구멍을 뚫어 버린다.
+Its auditory sense is astounding. It has a radar-like ability to understand its surrounding through slight sounds.
+귀의 더듬이가 상대에게 닿으면 심장 소리를 듣고 몸 상태나 기분을 알 수 있다.
+These Pokémon appear at building sites and help out with construction. They always carry squared logs.
+각목을 휘두르며 싸운다. 무거운 각목도 어렵지 않게 들 수 있으면 곧 진화한다는 뜻이다.
+They strengthen their bodies by carrying steel beams. They show off their big muscles to their friends.
+단련을 거듭한 근육덩어리 몸은 프로레슬러가 단체로 공격해도 꿈쩍도 하지 않는다.
+They use concrete pillars as walking canes. They know moves that enable them to swing the pillars freely in battle.
+힘에 의지하지 않고 원심력을 잘 활용하여 콘크리트를 휘두르는 기술을 구사한다.
+By vibrating its cheeks, it emits sound waves imperceptible to humans. It uses the rhythm of these sounds to talk.
+음파로 동료와 연락한다. 경계하는 울음소리는 사람이나 다른 포켓몬에게 들리지 않는다.
+It lives in the water and on land. It uses its long, sticky tongue to capture prey.
+고운 목소리로 울 때도 있다. 몸의 돌기가 클수록 넓은 음역으로 울 수 있다.
+It increases the power of its punches by vibrating the bumps on its fists. It can turn a boulder to rubble with one punch.
+혹이 일으키는 바이브레이션이 마사지에 좋다고 노인에게 인기가 높은 포켓몬이다.
+When they encounter foes bigger than themselves, they try to throw them. They always travel in packs of five.
+5마리의 무리가 수련한다. 수련에 뒤떨어지면 띠를 버리고 무리를 떠난다.
+Tying their belts gets them pumped and makes their punches more destructive. Disturbing their training angers them.
+단련하고 단련한 타격귀가 사용하는 필살 태권당수는 바다도 가를 정도의 파괴력을 지녔다.
+This Pokémon makes clothes for itself. It chews up leaves and sews them with sticky thread extruded from its mouth.
+머리에 난 혹은 감각 기관이다. 두르보끼리 만나면 혹을 비비는 것으로 인사를 한다.
+It protects itself from the cold by wrapping up in leaves. It stays on the move, eating leaves in forests.
+잎사귀를 둘러서 몸을 보호한다. 공기의 흐름을 머리의 잎으로 감지해서 주위를 살핀다.
+It keeps its eggs warm with heat from fermenting leaves. It also uses leaves to make warm wrappings for Sewaddle.
+잎사귀를 꿰매서 옷을 만든다. 온화하지만 어린 포켓몬을 노리는 적에게는 자비가 없다.
+It discovers what is going on around it by using the feelers on its head and tail. It is brutally aggresive.
+물어서 맹독을 퍼뜨린다. 천적인 커다란 새포켓몬도 몸이 마비돼서 움직일 수 없다.
+It is usually motionless, but when attacked, it rotates at high speed and then crashes into its opponent.
+단단한 껍질로 보호되고 있다. 타이어처럼 회전하여 상대에게 격렬히 몸통박치기를 날린다.
+Highly aggressive, it uses the claws near its neck to dig into its opponents and poison them.
+먹이를 목의 가시에 끼워 넣어 움직이지 못하게 한 후 맹독을 퍼뜨려 마무리한다.
+They go wherever the wind takes them. On rainy days, their bodies are heavier, so they take shelter beneath big trees.
+공격당하면 몸에서 솜을 날린다. 상대가 솜을 소미안으로 착각하고 있는 동안 도망친다.
+Riding whirlwinds, they appear. These Pokémon sneak through gaps into houses and cause all sorts of mischief.
+바람을 타고 민가에 침입한다. 방 안을 솜투성이로 만들고 싱글벙글 웃으며 떠난다.
+Since they prefer moist, nutrient-rich soil, the areas where Petilil live are known to be good for growing plants.
+가끔 잎을 손질해 주면 둥글둥글하게 훌륭한 모습으로 자라난다.
+The fragrance of the garland on its head has a relaxing effect. It withers if a Trainer does not take good care of it.
+아무리 시간과 돈을 들여도 사람 손으로 피우는 것보다 야생에서 피는 꽃이 더 아름답다.
+Savage, violent Pokémon, red and blue Basculin are always fighting each other over territory.
+호수의 불량배라 불릴 정도로 난폭하지만, 어써러셔나 떨구새의 목표가 되곤 한다.
+It moves along below the sand's surface, except for its nose and eyes. A dark membrane shields its eyes from the sun.
+모래 속에 파고들어 눈과 코를 밖에 내놓고 이동한다. 검은 막이 눈을 보호한다.
+The special membrane covering its eyes can sense the heat of objects, so it can see its surroundings, even in darkness.
+눈을 감싼 특수한 막이 물체의 열을 감지해서 어두워도 주변을 볼 수 있다.
+It can expand the focus of its eyes, enabling it to see objects in the far distance as if it were using binoculars.
+마주친 먹이는 놓치지 않는다. 자동차 몸체를 물어뜯을 만큼 강력한 턱을 가지고 있다.
+Darumaka's droppings are hot, so people used to put them in their clothes to keep themselves warm.
+자고 있을 때는 밀어도 당겨도 절대 쓰러지지 않는다. 길조의 모티브로 인기가 높다.
+When weakened in battle, it transforms into a stone statue. Then it sharpens its mind and fights on mentally.
+체내의 불꽃이 타오를수록 파워가 올라간다. 그 온도는 1400도를 넘기도 한다.
+Arid regions are their habitat. They move rhythmically, making a sound similar to maracas.
+일 년에 한 번 씨를 뿌린다. 꽃의 씨는 영양이 매우 풍부해 사막의 귀중한 식량이다.
+It makes a hole in a suitable rock. If that rock breaks, the Pokémon remains agitated until it locates a replacement.
+집으로 삼기 딱 좋은 돌멩이를 발견하지 못하면 하마돈의 구멍에 살기도 한다.
+It possesses legs of enormous strength, enabling it to carry heavy slabs for many days, even when crossing arid land.
+두꺼운 발톱이 최고의 무기다. 거대코뿌리의 프로텍터조차 금이 갈 정도로 딱딱하다.
+It immediately headbutts anyone that makes eye contact with it. Its skull is massively thick.
+가죽을 목까지 늘려서 방어 자세를 취한다. 고무 같은 탄력을 이용해 데미지를 줄인다.
+It can smash concrete blocks with its kicking attacks. The one with the biggest crest is the group leader.
+탈피한 가죽을 끌어 올려 데미지를 줄이면서 킥! 볏이 클수록 거만하다.
+The guardians of an ancient city, they use their psychic power to attack enemies that invade their territory.
+심보러가 나는 사막 아래를 조사해 보니 고대 도시로 여겨지는 자취가 발견되었다.
+These Pokémon arose from the spirits of people interred in graves in past ages. Each retains memories of its former life.
+고대인의 영혼이 포켓몬이 되어 태어났다. 자신의 얼굴을 아는 사람을 찾아 유적을 떠돈다.
+They pretend to be elaborate coffins to teach lessons to grave robbers. Their bodies are covered in pure gold.
+오래된 묘지의 벽을 보면 왕의 부를 드러내고자 그려져 있는 경우가 많다.
+About 100 million years ago, these Pokémon swam in oceans. It is thought they also went on land to attack prey.
+많은 거북포켓몬의 선조로 여겨지고 있는 포켓몬이다. 화석에서 복원되었다.
+Incredible jaw strength enables them to chew up steel beams and rocks along with their prey.
+물속과 비교하면 움직임이 둔하지만 먹이를 찾아 육지에서도 활동한다.
+Revived from a fossil, this Pokémon is thought to be the ancestor of all bird Pokémon.
+새포켓몬의 선조로 불린다. 나무 위에서 살며 나무열매나 벌레포켓몬을 먹는다.
+It runs better than it flies. It catches prey by running at speeds comparable to those of an automobile.
+비행도 가능하지만 지상에서 먹이를 사냥하는 일을 훨씬 더 잘하는 듯하다.
+The combination of garbage bags and industrial waste caused the chemical reaction that crated this Pokémon.
+쓰레기봉투가 산업 폐기물과 화학적 변화를 일으켜서 포켓몬으로 다시 태어났다.
+They absorb garbage and make it part of their bodies. They shoot a poisonous liquid from their right-hand fingertips.
+쓰레기를 흡수하여 체내에서 새로운 종류의 독가스나 독성 액체를 만들어 낸다.
+To protect themselves from danger, they hide their true identities by transforming into people and Pokémon.
+사람이나 다른 포켓몬으로 둔갑한다. 자신의 정체를 감추어 위험으로부터 몸을 지키는 것이다.
+Each has the ability to fool a large group of people simultaneously. They protect their lair with illusory scenery.
+한 번에 많은 사람을 속이는 힘을 가졌다. 환영의 경치를 보여 줘서 거처를 지킨다.
+These Pokémon prefer a tidy habitat. They are always sweeping and dusting, using their tails as brooms.
+깨끗한 것을 좋아하는 포켓몬이다. 꼬리를 빗자루 대신 써서 항상 거처의 먼지를 쓸어 낸다.
+Their white fur feels amazing to touch. Their fur repels dust and prevents static electricity from building up.
+전신에서 배어 나오는 기름은 매우 부드럽다. 거친 피부가 고민인 사람에게도 효과적이다.
+They intently observe both Trainers and Pokémon. Apparently, they are looking at something that only Gothita can see.
+사이코 파워를 제어하는 리본형 기관을 만지면 마구 울어 대므로 주의해야 한다.
+Starlight is the source of their power. At night, they mark star positions by using psychic power to float stones.
+사이코 파워로 조약돌을 움직여서 별자리를 만든다. 우주에서 왔다고 여기는 사람도 있다.
+They can predict the future from the placement and movement of the stars. They can see Trainers' life spans.
+별을 보고 미래를 예지한다. 어딘가 차가운 태도를 보이는 것은 모든 것의 결말을 알고 있기 때문이다.
+Because their bodies are enveloped in a special liquid, they can survive in any environment.
+사이코 파워를 방출하여 달려드는 상대를 물리친다. 텔레파시로 동료와 대화한다.
+When their brains, now divided in two, are thinking the same thoughts, these Pokémon exhibit their maximum power.
+둘로 분열된 뇌가 같은 것을 생각했을 때 최대 파워가 발휘된다.
+These remarkably intelligent Pokémon fight by controlling arms that can grip with rock-crushing power.
+란쿨루스끼리 악수를 하면 뇌가 네트워크처럼 연결되어 사이코 파워가 증폭된다.
+When attacked, it uses its feathers to splash water, escaping under cover of the spray.
+먹이인 이끼를 찾아 연못의 깊은 곳을 헤엄치면서 몸을 단련하고 있다.
+It administers sharp, powerful pecks with its bill. It whips its long neck to deliver forceful repeated strikes.
+새벽녘에 추는 아름다운 춤에 많은 예술가들이 영감을 얻었다고 전해진다.
+This Pokémon formed from icicles bathed in energy from the morning sun. It sleeps buried in snow.
+마이너스 50도의 숨결을 내뱉는다. 눈 결정을 만들어 주변에 눈이 내리게 한다.
+It conceals itself from enemy eyes by creating many small ice particles and hiding among them.
+주변 공기를 차갑게 해서 발생시킨 얼음 알갱이로 상대의 몸을 얼려 버린다.
+If both heads get angry simultaneously, this Pokémon expels a blizzard, burying everything in snow.
+두 개의 머리가 동시에 화를 내면 뿔에서 강한 눈보라가 뿜어져 나온다. 주변을 많은 눈으로 묻어 버린다.
+The turning of the seasons changes the color and scent of this Pokémon's fur. People use it to mark the seasons.
+겉모습은 귀엽지만 초목의 새싹을 즐겨 먹기 때문에 농가 사람들은 꺼려 한다.
+The plants growing on its horns change according to the season. The leaders of the herd possess magnificent horns.
+애호가가 많은 포켓몬. 뿔에 핀 분홍색 꽃의 색이 옅을수록 아름다운 것으로 여겨진다.
+They live on treetops and glide using the inside of a cape-like membrane while discharging electricity.
+볼의 전기 주머니에서 만든 전기를 막 안쪽에 모아 활공하며 전기를 발산한다.
+When they feel threatened, they spit an acidic liquid to drive attackers away. This Pokémon targets Shelmet.
+입에서 내뿜는 액체로 쪼마리의 껍질을 녹여서 내용물만 먹어 치운다.
+These Pokémon evolve by wearing the shell covering of a Shelmet. The steel armor protects their whole body.
+창을 겨누고 적에게 돌격한다. 창파나이트와의 결투를 그린 그림이 유명하다.
+For some reason, this Pokémon resembles a Poké Ball. They release poison spores to repel those who try to catch them.
+습한 땅을 좋아한다. 독 포자를 뿜어내서 다가오는 적을 쫓아낸다.
+They show off their Poké Ball caps to lure prey, but very few Pokémon are fooled by this.
+몬스터볼로 위장하고 있지만 포켓몬에게 효과가 있는지에 대해서는 알려진 것이 없다.
+They paralyze prey with poison, then drag them down to their lairs, five miles below the surface.
+해저에 가라앉은 고대 도시의 주민이 포켓몬이 되었다는 전설이 남아 있다.
+They propel themselves by expelling absorbed seawater from their bodies. Their favorite food is life energy.
+보름달이 뜨면 무리를 거느리고 해수면에 모습을 드러낸다. 먹이가 오기를 기다리는 것이다.
+Floating in the open sea is how they live. When they find a wounded Pokémon, they embrace it and bring it to shore.
+넓은 바다를 떠돌아다니며 산다. 맘복치 주변에는 많은 물포켓몬들이 모여든다.
+They attach themselves to large-bodied Pokémon and absorb static electricity, which they store in an electric pouch.
+스스로 전기를 만들 수 없어 다른 큰 포켓몬에 달라붙어 정전기를 흡수한다.
+They employ an electrically charged web to trap their prey. While it is immobilized by shock, they leisurely consume it.
+상대에게 공격당하면 전기를 띤 실을 무수히 뿜어내서 전기 배리어를 만든다.
+They stick their spikes into cave walls and absorb the minerals they find in the rock.
+이끼 낀 동굴을 좋아한다. 이끼에 함유된 효소가 가시를 크고 튼튼하게 만들어준다.
+They attach themselves to cave ceilings, firing steel spikes at targets passing beneath them.
+강철보다 견고한 가시를 갖고 있다. 촉수 가시를 찔러서 바위 벽을 기어 다니며 이동한다.
+Interlocking two bodies and spinning around generates the energy they need to live.
+먼 옛날에 기어르를 본 사람이 톱니바퀴의 구조를 고안했다고 전해진다.
+Spinning minigears are rotated at high speed and repeatedly fired away. It is dangerous if the gears don't return.
+공업 기술의 상징으로 많은 가라르의 회사에서 기업 로고로 채용하고 있다.
+The gear with the red core is rotated at high speed for a rapid energy charge.
+3개의 기어가 고속 회전한다. 가시가 달려 있는 새로 생긴 기어는 생물이 아니다.
+These Pokémon move in schools. They have an electricity-generating organ, so they discharge electricity if in danger.
+약한 전기밖에 낼 수 없기 때문에 많은 저리어가 모여서 강력한 전기를 발산한다.
+These Pokémon have a big appetite. When they spot their prey, they attack it and paralyze it with electricity.
+상대를 휘감고 동그란 반점에서 전기를 흘려 보내 마비시킨 뒤 통째로 문다.
+With their sucker mouths, they suck in prey. Then they use their fangs to shock the prey with electricity.
+흡반 같은 입으로 먹이에 달라붙은 후 박아 넣은 이빨을 통해 전기를 흘려 감전시킨다.
+This Pokémon had never been seen until it appeared from far in the desert 50 years ago.
+약 50년 전에 발견된 포켓몬이다. 크게 발달한 뇌로 사이코 파워를 조종한다.
+It uses psychic power to control an opponent's brain and tamper with its memories.
+상대의 기억을 조작할 수 있다. 보리밭 위를 떠도는 모습이 가끔 목격된다.
+While shining a light and pretending to be a guide, it leeches off the life force of any who follow it.
+불켜미가 밝히는 빛은 사람과 포켓몬의 생명력을 빨아들여 불타고 있는 것이다.
+It arrives near the moment of death and steals spirit from the body.
+임종 때 나타나서 영혼이 육체를 떠나면 재빨리 빨아들여 버린다.
+Being consumed in Chandelure's flame burns up the spirit, leaving the body behind.
+샹델라의 불꽃에 둘러싸이면 영혼이 빨려 가 불타 버리고 빈 껍데기인 몸만 남는다.
+They mark their territory by leaving gashes in trees with their tusks. If a tusk breaks, a new one grows in quickly.
+바위나 나무에서 독특한 이빨 자국을 발견했다면 근처에 터검니가 살고 있는 것이다.
+Their tusks can shatter rocks. Territory battles between Fraxure can be intensely violent.
+굵은 어금니를 사용해 먹이를 깔끔하게 손질하여 먹을 것과 보관할 것을 나눈다.
+Their sturdy tusks will stay sharp even if used to cut steel beams. These Pokémon are covered in hard armor.
+자랑스러운 어금니로 상대를 압도한다. 철탑을 단칼에 베어 버리는 예리함을 자랑한다.
+Its nose is always running. It sniffs the snot back up because the mucus provides the raw material for its moves.
+재채기하기 시작했다면 조심해야 한다. 냉기를 두른 콧물에 닿으면 동상을 입게 되기 때문이다.
+It freezes its breath to create fangs and claws of ice to fight with. Cold northern areas are its habitat.
+북쪽 나라에서는 하얀 악마라 불리며 공포의 대상으로 여겨진다. 냉기를 두른 손톱과 이빨로 먹이를 공격한다.
+They are born in snow clouds. They use chains made of ice crystals to capture prey.
+얼음으로 된 사슬로 상대를 휘감은 다음 그대로 단숨에 얼려 버린다.
+It evolves when bathed in an electric-like energy along with Karrablast. The reason is still unknown.
+전기 에너지에 반응하는 신비한 체질을 지녔다. 딱정곤과 함께 있으면 무슨 이유인지 진화한다.
+Having removed its heavy shell, it becomes very light and can fight with ninja-like movements.
+껍질을 벗어 몸이 가벼워졌다. 띠 형태의 점막을 몸에 둘러 건조해지는 것을 방지한다.
+It conceals itself in the mud of the seashore. Then it waits. When prey touch it, it delivers a jolt of energy.
+바닷가 펄 속에 묻혀 먹이를 기다린다. 먹이가 몸에 닿으면 전기를 발산해서 마비시킨다.
+They have mastered elegant combos. As they concentrate, their battle moves become swifter and more precise.
+산속에 들어가 무리의 동료와 수행에 힘쓴다. 무리에 따라 킥이나 촙의 방식이 다르다.
+They use the long fur on their arms as a whip to strike their opponents.
+양손의 털을 채찍처럼 능숙하게 다뤄 연속 공격을 시작하면 아무도 멈출 수 없다.
+It races through narrow caves, using its sharp claws to catch prey. Then skin on its face is harder than a rock.
+난폭하고 교활하다. 다른 포켓몬이 파낸 굴을 빼앗아 거처로 삼는다.
+These Pokémon are thought to have been created by the science of an ancient and mysterious civilization.
+수수께끼의 에너지로 활동한다. 고대부터 계속 움직였기 때문에 슬슬 파워가 다할 때가 됐을지도 모른다.
+It is said that Golurk were ordered to protect people and Pokémon by the ancient people who made them.
+포켓몬이나 사람을 지키기 위해 고대인에 의해 만들어졌다. 의문의 에너지로 활동한다.
+They fight at Bisharp's command. They cling to their prey and inflict damage by sinking their blades into it.
+칼날의 이가 빠지는 것은 목숨과도 직결된다. 싸움이 끝나면 마음에 드는 숫돌로 정성스럽게 손질한다.
+Bisharp pursues prey in the company of a large group of Pawniard. Then Bisharp finishes off the prey.
+온몸에 달린 예리한 칼날로 자비 없이 상대를 베어 버린다. 이기기 위해서라면 수단을 가리지 않는다.
+They charge wildly and headbutt everything. They headbutts have enough destructive force to derail a train.
+20마리 정도가 무리 지어 산다. 무리를 배신한 버프론은 어째서인지 머리털이 빠진다.
+They will challenge anything, even strong opponents, without fear. Their frequent fights help them become stronger.
+뾰족한 발톱을 사냥감에게 꽂고 쪼아 먹는다. 나무열매도 먹지만 기본적으로 육식 포켓몬이다.
+The more scars they have, the more respect these brave soldiers of the sky get from their peers.
+동료를 위해서라면 아무리 상처를 입더라도 싸움을 포기하지 않는 드넓은 하늘의 용감한 전사.
+They tend to guard their posteriors with suitable bones they have found. They pursue weak Pokémon.
+한창 먹고 자랄 때다. 몸의 성장에 맞춰서 해골을 몇 번이고 갈아입는다.
+Watching from the sky, they swoop to strike weakened Pokémon on the ground. They decorate themselves with bones.
+하늘에서 지상을 관찰하다 쇠약해진 먹이를 덮친다. 뼈로 몸치장하는 습성이 있다.
+Using their very hot, flame-covered tongues, they burn through Durant's steel bodies and consume their insides.
+불꽃을 혀처럼 사용한다. 아이앤트의 단단한 외골격을 조금씩 녹여 먹어 치운다.
+Durant dig nests in mountains. They build their complicated, interconnected tunnels in mazes.
+큰 턱은 암석도 깨물어 부순다. 사다이사로부터 알을 지키기 위해 무리 지어 싸운다.
+They cannot see, so they tackle and bite to learn about their surroundings. Their bodies are covered in wounds.
+동굴 깊숙한 곳을 거처로 삼는다. 먹이가 적기 때문에 움직이는 것이라면 무작정 달려들어 먹으려고 한다.
+Since their two heads do not get along and compete with each other for food, they always eat too much.
+두 개의 머리는 취향이 서로 다르다. 머리끼리 벌이는 싸움을 통해 남의 힘을 빌리지 않고도 점점 강해진다.
+The heads on their arms do not have brains. They use all three heads to consume and destroy everything.
+옛날 사람들이 사악 그 자체라며 거듭해서 배척하고 공격했기 때문에 흉포해진 것이라 전해지고 있다.
+The base of volcanoes is where they make their homes. They shoot fire from their five horns to repel attacking enemies.
+먼 옛날에는 태양의 사자라며 떠받들어졌으나, 여러 차례 산불을 일으킨 까닭에 멀리하게 되었다.
+A sea of fire engulfs the surroundings of their battles, since they use their six wings to scatter their ember scales.
+불꽃의 인분을 흩뿌린다. 이것이 위험한 이유는 고열보다 주위의 산소가 사라지기 때문이다.
+It has a body and heart of steel. Its glare is sufficient to make even an unruly Pokémon obey it.
+태어나면서부터 리더의 품격을 몸에 지녔다. 흉포한 상대도 코바르온의 앞에서는 온순하다.
+Its charge is strong enough to break through a giant castle wall in one blow. This Pokémon is spoken of in legends.
+포켓몬을 지키기 위해 사람에게 승부를 걸었다는 전설이 하나지방에 남아 있다.
+Its head sprouts horns as sharp as blades. Using whirlwind-like movements, it confounds and swiftly cuts opponents.
+회오리바람처럼 재빠른 몸동작으로 적을 농락하고 예리한 뿔로 가차 없이 베어버린다.
+Tornadus expels massive energy from its tail, causing severe storms. Its power is great enough to blow houses away.
+폭풍을 일으키는 포켓몬. 대기를 순환시켜서 계절을 바꾼다고 전해진다. 사람을 닮은 것은 진짜 모습이 아닌 것으로 추측된다.
+The spikes on its tail discharge immense bolts of lightning. It flies around the Unova region firing off lightning bolts.
+뇌격을 날리며 숙적인 토네로스와 오래전부터 싸워 왔다고 전해진다. 대지를 꿰뚫는 벼락으로 토양을 비옥하게 한다.
+When Reshiram's tail flares, the heat energy moves the atmosphere and changes the world's weather.
+사람이 진실을 모른 체하고 욕심으로 가득 차면 불꽃으로 나라를 태워버린다는 신화가 있다.
+This Pokémon appears in legends. In its tail, it has a giant generator that creates electricity.
+사람이 올바른 마음을 잃으면 격렬한 천둥으로 나라를 멸망시킨다는 신화가 있다.
+The energy that comes pouring from its tail increases the nutrition in the soil, making crops grow to great size.
+선풍과 뇌격의 화신이 싸울 때 나타나 이들을 진정시킨다. 폭풍과 벼락이 물러간 뒤 풍요를 약속하는 대지가 찾아오는 것이다.
+It generates a powerful, freezing energy inside itself, but its body became frozen when the energy leaked out.
+세포 조직을 안정시키기 위해 자신이 발생시킨 냉기로 몸을 얼어붙게 한 듯하다.
+It crosses the world, running over the surfaces of oceans and rivers. It appears at scenic waterfronts.
+혹독한 싸움을 이겨내고 이마의 뿔이 단련되면 진정한 힘이 각성한다고 한다.
+Many famous songs have been inspired by the melodies that Meloetta plays.
+특수한 발성법으로 노래하는 멜로디는 노래를 들은 자의 감정을 자유자재로 조종한다.
+This ancient bug Pokémon was altered by Team Plasma. They upgraded the cannon on its back.
+3억 년 전에 있었던 포켓몬. 플라스마단에게 개조당해 등에 대포가 붙여졌다.
+The quills on its head are usually soft. When it flexes them, the points become so hard and sharp that they can pierce rock.
+머리의 가시는 평소에는 부드럽지만 힘을 주면 뾰족하고 날카로워지며 바위를 뚫어 버릴 정도로 단단해진다.
+They strengthen their lower bodies by running into one another. They are very kind and won't start fights.
+동료끼리 몸을 서로 부딪쳐 하반신을 단련한다. 자신이 먼저 싸움을 걸지 않는 온순한 성격이다.
+Its Tackle is forceful enough to flip a 50-ton tank. It shields its allies from danger with its own body.
+몸통박치기로 50톤 전차를 뒤집는 파워를 지녔다. 자신이 방패가 되어 동료를 지킨다.
+As it walks, it munches on a twig in place of a snack. It intimidates opponents by puffing hot air out of its ears.
+잔가지를 먹으면 힘이 나서 섭씨 200도가 넘는 열기를 커다란 귀에서 내뿜는다.
+When the twig is plucked from its tail, friction sets the twig alight. The flame is used to send signals to its allies.
+나뭇가지를 꼬리에 꽂고 있다. 꼬리털의 마찰열로 가지에 불을 붙여 싸운다.
+It gazes into the flame at the tip of its branch to achieve a focused state, which allows it to see into the future.
+섭씨 3000도의 불꽃 소용돌이를 초능력으로 조종한다. 적을 소용돌이로 감싸 불태운다.
+It protects its skin by covering its body in delicate bubbles. Beneath its happy-go-lucky air, it keeps a watchful eye on its surroundings.
+섬세한 거품으로 몸을 감싸 피부를 보호한다. 태평한 척하면서 빈틈없이 주위를 살핀다.
+It can throw bubble-covered pebbles with precise control, hitting empty cans up to a hundred feet away.
+누구보다도 몸놀림이 가볍다. 600m를 넘는 타워의 꼭대기까지 1분이면 올라간다.
+It appears and vanishes with a ninja's grace. It toys with its enemies using swift movements, while slicing them with throwing stars of sharpest water.
+물을 압축시켜 수리검을 만들어 낸다. 고속으로 회전시키며 던지면 금속도 두 동강이 난다.
+It has ears like shovels. Digging holes strengthens its ears so much that they can sever thick roots effortlessly.
+커다란 귀로 땅을 파고 보금자리를 만든다. 하룻밤 동안 쉬지 않고 계속 팔 수 있다.
+As powerful as an excavator, its ears can reduce dense bedrock to rubble. When it's finished digging, it lounges lazily.
+커다란 귀에는 1톤이 넘는 무게의 바위를 가뿐히 들어 올릴 만한 파워가 있다. 공사 현장에서 대활약한다.
+These friendly Pokémon send signals to one another with beautiful chirps and tail-feather movements.
+아름다운 소리로 지저귀지만 자신의 영역에 들어온 상대를 용서하지 않는 난폭한 성격이다.
+From its beak, it expels embers that set the tall grass on fire. Then it pounces on the bewildered prey that pop out of the grass.
+배에 있는 불꽃 주머니의 화력이 강해질수록 빨리 날 수 있지만 점화할 때까지 시간이 걸린다.
+In the fever of an exciting battle, it showers embers from the gaps between its feathers and takes to the air.
+격렬한 싸움으로 흥분하게 되면 온몸의 깃털 사이에서 불꽃을 뿜어내며 비행한다.
+When under attack from bird Pokémon, it spews a poisonous black powder that causes paralysis on contact.
+몸을 덮은 가루가 체온을 조절하고 있어 어떤 기후나 풍토의 지역에서도 살 수 있다.
+It lives hidden within thicket shadows. When predators attack, it quickly bristles the fur covering its body in an effort to threaten them.
+수풀의 그늘에 숨어 산다. 적에게 공격당하면 몸의 털을 뾰족하게 곤두세우며 위협한다.
+Vivillon with many different patterns are found all over the world. These patterns are affected by the climate of their habitat.
+태어난 땅의 기후나 풍토에 영향을 받아 모양이 달라진다. 혹한의 땅에서의 모습이다.
+They set off on their own from their pride and live by themselves to become stronger. These hot-blooded Pokémon are quick to fight.
+강해지기 위해 무리를 벗어나 홀로 생활하게 된다. 혈기 왕성하여 쉽게 싸우려 든다.
+With fiery breath of more than 6,000 degrees Celsius, they viciously threaten any challenger. The females protect the pride's cubs.
+무리 중에서 가장 커다란 불꽃 갈기를 지닌 수컷이 리더로서 동료들을 이끈다.
+When it finds a flower it likes, it dwells on that flower its whole life long. It floats in the wind's embrace with an untroubled heart.
+들판에 핀 꽃에 숨겨진 힘을 끌어내는 능력을 가지고 있다. 특히 빨간 꽃을 좋아한다.
+It flutters around fields of flowers and cares for flowers that are starting to wilt. It draws out the power of flowers to battle.
+자신의 에너지를 빨간 파장에 실어 꽃에 보내는 것으로 잠재 능력을 끌어올린다.
+It claims exquisite flower gardens as its territory, and it obtains power from basking in the energy emitted by flowering plants.
+플라제스가 만든 화원은 몸과 마음을 치유하는 힘이 끊임없이 나온다고 전해진다.
+If it has sunshine and water, it doesn't need to eat, because it can generate energy from the leaves on its back.
+물과 태양이 있으면 등에 있는 잎으로 에너지를 만들 수 있어서 먹이를 먹지 않아도 괜찮다.
+It can tell how its trainer is feeling by subtle shifts in the grip on its horns. This empathetic sense lets them run as if one being.
+뿔을 잡을 때 느껴지는 작은 차이로 트레이너의 마음을 읽어 내기 때문에 하나가 되어 달릴 수 있는 것이다.
+It does its best to be taken seriously by its enemies, but its glare is not sufficiently intimidating. Chewing on a leaf is its trademark.
+무서운 얼굴로 열심히 상대를 노려보지만 머리를 쓰다듬어 주면 금방 해죽거린다.
+It charges ahead and bashes its opponents like a berserker, uncaring about any hits it might take. Its arms are mighty enough to snap a telephone pole.
+성질이 거칠어 툭하면 싸우려 들지만 약자를 괴롭히는 일은 용서하지 않는다. 잎사귀로 적의 움직임을 읽는다.
+Trimming its fluffy fur not only makes it more elegant but also increases the swiftness of its movements.
+먼 옛날 칼로스지방에서 왕을 호위하는 역할을 맡았던 포켓몬이다.
+The organ that emits its intense psychic power is sheltered by its ears to keep power from leaking out.
+강력한 사이코 파워가 새어 나가지 않도록 방출되는 기관을 귀로 막고 있다.
+Revealing the eyelike patterns on the insides of its ears will unleash its psychic powers. It normally keeps the patterns hidden, however.
+위험이 다가오면 귀를 들어 올리고 10톤 트럭을 눌러 부술 정도의 사이코 파워를 방출한다.
+Apparently this Pokémon is born when a departed spirit inhabits a sword. It attaches itself to people and drinks their life force.
+죽은 자의 혼이 고대의 검에 깃들어 태어났다고 한다. 사람에게 씌어 생명을 빨아들인다.
+The complex attack patterns of its two swords are unstoppable, even for an opponent greatly accomplished at swordplay.
+진화하여 2자루로 분열되었다. 텔레파시로 서로 대화하며 연계 공격으로 적을 조각낸다.
+In this defensive stance, Aegislash uses its steel body and a force field of spectral power to reduce the damage of any attack.
+왕의 기질을 가진 인간을 간파하는 듯하다. 인정받은 자는 이윽고 왕이 된다고 한다.
+It emits a scent that enraptures those who smell it. This fragrance changes depending on what it has eaten.
+옛 귀부인들은 향수 대신에 좋아하는 향을 내는 슈쁘를 데리고 다녔다고 한다.
+It devises various scents, pleasant and unpleasant, and emits scents that its enemies dislike in order to gain an edge in battle.
+향기가 지나치게 강하기 때문에 어지간히 좋아하는 트레이너가 아니면 데리고 다니기 힘들다.
+To entangle its opponents in battle, it extrudes white threads as sweet and sticky as cotton candy.
+솜사탕 같은 달고 끈적끈적한 하얀 실을 내뿜어서 상대를 휘감아 움직이지 못하게 한다.
+It can distinguish the faintest of scents. It puts its sensitive sense of smell to use by helping pastry chefs in their work.
+아주 약간의 냄새도 구별할 수 있는 민감한 후각을 살려 파티시에를 돕고 있다.
+It flashes the light-emitting spots on its body, which drains its opponent's will to fight. It takes the opportunity to scuttle away and hide.
+빛을 깜박여서 덮쳐 온 적이 전의를 잃게 한다. 그 틈에 모습을 감춘다.
+It lures prey close with hypnotic motions, then wraps its tentacles around it before finishing it off with digestive fluids.
+포켓몬 중에서 가장 강력한 최면술을 쓴다. 상대를 자기 마음대로 조종해 버린다.
+They stretch and then contract, yanking their rocks along with them in bold hops. They eat seaweed that washes up on the shoreline.
+2마리의 거북손손이 하나의 바위에서 산다. 서로 싸우면 한쪽이 다른 바위로 옮겨 간다.
+Barbaracle's legs and hands have minds of their own, and they will move independently. But they usually follow the head's orders.
+손과 발에도 뇌가 있어 멋대로 움직일 수 있지만 보통은 머리인 거북손데스의 명령에 따른다.
+Camouflaged as rotten kelp, they spray liquid poison on prey that approaches unawares and then finish it off.
+썩은 해조로 위장한다. 눈치채지 못하고 가까이 다가온 사냥감에 독액을 끼얹어 잡는다.
+Their poison is strong enough to eat through the hull of a tanker, and they spit it indiscriminately at anything that enters their territory.
+유조선의 선체를 썩게 할 정도의 맹독을 영역 안에 들어온 것에 무턱대고 끼얹는다.
+Through controlled expulsions of internal gas, it can expel water like a pistol shot. At close distances, it can shatter rock.
+커다란 집게발로 압축한 물을 권총처럼 쏘아 날고 있는 사냥감을 떨어뜨린다.
+By expelling water from the nozzle in the back of its claw, it can move at a speed of 60 knots.
+집게 뒤의 노즐에서 물을 뿜어내서 얻은 추진력을 이용해 60노트의 스피드로 나아간다.
+They make their home in deserts. They can generate their energy from basking in the sun, so eating food is not a requirement.
+머리의 양측 주름에는 태양의 빛을 쐬면 발전하는 세포가 있다.
+They flare their frills and generate energy. A single Heliolisk can generate sufficient electricity to power a skyscraper.
+목의 깃을 펼쳐 발전한다. 일레도리자드 1마리로 고층 빌딩에 필요한 전기를 만들어 낼 수 있다.
+Its immense jaws have enough destructive force that it can chew up an automobile. It lived 100 million years ago.
+화석에서 부활한 포켓몬이다. 마음에 들지 않는 일이 있으면 짜증을 내며 난동을 부린다.
+Thanks to its gargantuan jaws, which could shred thick metal plates as if they were paper, it was invincible in the ancient world it once inhabited.
+1억 년 전 세계에서는 무적을 뽐내며 왕처럼 행동하던 포켓몬이다.
+This ancient Pokémon was restored from part of its body that had been frozen in ice for over 100 million years.
+1억 년 전부터 빙하로 뒤덮여 있던 몸의 일부에서 부활한 고대의 포켓몬이다.
+Using its diamond-shaped crystals, it can instantly create a wall of ice to block an opponent's attack.
+마이너스 150도의 냉기를 마름모꼴의 결정에서 내뿜어 적을 감싸 얼어붙게 한다.
+Its ribbonlike feelers give off an aura that weakens hostility in its prey, causing them to let down their guard. Then it attacks.
+좋아하는 트레이너의 팔에 리본 모양의 더듬이를 감고 함께 걷는다.
+With its wings, it controls its position in the air. It likes to attack from above, a maneuver that is difficult to defend against.
+날개를 사용해 공중에서 자세를 컨트롤한다. 막기 어려운 머리 위에서부터 공격해 온다.
+Its whiskers serve as antennas. By sending and receiving electrical waves, it can communicate with others over vast distances.
+수염이 안테나의 역할을 한다. 전파를 송수신해서 멀리 떨어진 동료와 서로 연락을 취한다.
+Born from the high temperatures and pressures deep underground, it defends itself by firing beams from the jewel part of its body.
+지하 깊은 곳에 있는 고온, 고압의 환경에서 태어났다. 머리의 돌에서 에너지를 방출한다.
+Its source of protection is its slimy, germ-laden mucous membrane. Anyone who touches it needs some thorough hand-washing.
+미끌미끌한 점막으로 덮여 있는 몸은 적의 펀치나 킥을 매끄럽게 미끄러뜨린다.
+This Pokémon's mucous can dissolve anything. Toothless, it sprays mucous on its prey. Once they're nicely dissolved, it slurps them up.
+4개의 뿔은 고성능의 레이더이다. 귀나 코를 대신해서 소리나 냄새를 느낀다.
+It gets picked on because it's meek. But then, whoever teased it gets to feel the full force of its horns and a good swatting from its thick tail.
+사람을 잘 따르는 드래곤포켓몬이다. 좋아하는 트레이너에게 달려들어 미끈미끈한 점액투성이로 만들어 버린다.
+It never lets go of a key that it likes, so people give it the keys to vaults and safes as a way to prevent crime.
+마음에 든 열쇠는 절대로 손에서 놓지 않아서 방범을 위해 금고 열쇠를 지니게 한다.
+These Pokémon are stumps possessed by the spirits of children who died in the forest. Their cries sound like eerie screams.
+숲에서 헤매다 죽은 아이의 영혼이 나무 그루터기에 씌어 포켓몬이 되었다고 한다.
+Through its roots, it exerts control over other trees. A deadly curse falls upon anyone cutting down trees in forests where Trevenant dwell.
+뿌리를 신경 대신으로 삼아 숲의 나무를 조종한다. 몸에 자리 잡은 포켓몬에게는 친절하다.
+When taking spirits to the afterlife, small Pumpkaboo prefer the spirits of children to those of adults.
+몸집뿐만 아니라 데려가는 영혼의 사이즈도 다른 별도의 품종인 것으로 최근에 밝혀졌다.
+Small Gourgeist pretend to be children to fool adults. Anyone who falls for the act gets carried away to the hereafter.
+초승달이 뜬 밤에 기분 나쁜 목소리로 노래를 부르며 마을 안을 돌아다닌다. 그 노래를 들으면 저주를 받는다.
+It blocks opponents' attacks with the ice that shields its body. It uses cold air to repair any cracks with new ice.
+몸을 둘러싼 얼음이 적의 공격을 막는다. 깨져도 냉기로 재빨리 얼음을 얼린다.
+Its ice-covered body is as hard as steel. Its cumbersome frame crushes anything that stands in its way.
+얼어붙은 몸은 강철처럼 단단하다. 앞을 가로막는 것을 커다란 몸으로 파괴하며 이동한다.
+Even a robust wrestler will become dizzy and unable to stand when exposed to its 200,000-hertz ultrasonic waves.
+20만 Hz의 초음파를 맞으면 막강한 레슬러도 현기증이 나 서 있을 수 없다.
+They fly around on moonless nights and attack careless prey. Nothing can beat them in a battle in the dark.
+달빛조차 없는 어둠 속을 날며 방심하고 있는 사냥감을 덮친다. 어둠 속의 싸움에서는 무적이다.
+Legends say it can share eternal life. It slept for a thousand years in the form of a tree before its revival.
+머리의 뿔이 일곱 빛깔로 빛날 때 영원한 생명을 나눠 준다고 전해진다.
+When its life comes to an end, it absorbs the life energy of every living thing and turns into a cocoon once more.
+수명이 다할 때 모든 생명의 목숨을 빨아들이고 고치의 모습으로 돌아간다고 한다.
+It's thought to be monitoring the ecosystem. There are rumors that even greater power lies hidden within it.
+동굴 깊은 곳에서 지내면서 생태계를 파괴하는 자를 감시하고 있다고 전해진다.
+A sudden transformation of Carbink, its pink, glimmering body is said to be the loveliest sight in the whole world.
+멜리시의 돌연변이다. 분홍빛으로 빛나는 몸은 세계에서 가장 아름답다고 일컬어진다.
+This troublemaker sends anything and everything to faraway places using its loop, which can warp space.
+6개의 링과 6개의 거대한 팔로 수많은 것들을 빼앗는다고 전해진다. 힘이 봉인되어 작은 모습으로 변했다.
+It lets out billows of steam and disappears into the dense fog. It's said to live in mountains where humans do not tread.
+등에 있는 팔로 체내의 수증기를 분사한다. 산 하나를 날려버릴 정도의 위력이다.
+It sends its feathers, which are as sharp as blades, flying in attack. Its legs are strong, so its kicks are also formidable.
+좁고 어두운 곳을 편안해한다. 트레이너의 품이나 가방을 둥지로 삼을 때도 있다.
+A bit of a dandy, it spends its free time preening its wings. Its preoccupation with any dirt on its plumage can leave it unable to battle.
+칼날깃이라고 불리는 날카로운 깃털을 적이나 먹잇감에 날린다. 거의 백발백중이다.
+It fires arrow quills from its wings with such precision, they can pierce a pebble at distances over a hundred yards.
+살깃을 시위에 메겨서 상대에게 날린다. 반드시 명중시켜야 할 때는 머리의 시위를 더욱 당겨 집중한다.
+Its coat regrows twice a year. When the time comes, Litten sets its own body on fire and burns away the old fur.
+혀로 털을 정리할 때 배 속에 쌓이는 빠진 털을 태워서 불을 뿜는다. 털을 뱉어 내는 방법에 따라 불꽃도 변한다.
+It can act spoiled if it grows close to its Trainer. A powerful Pokémon, its sharp claws can leave its Trainer's whole body covered in scratches.
+친해지면 트레이너에게도 응석 부리지만, 힘이 강하고 발톱도 날카롭기 때문에 온몸을 상처투성이로 만들 위험이 있다.
+Although it's rough mannered and egotistical, it finds beating down unworthy opponents boring. It gets motivated for stronger opponents.
+강렬한 펀치와 킥을 가한 후 배꼽 부근에서 불꽃을 뿜어내 마무리한다.
+This Pokémon snorts body fluids from its nose, blowing balloons to smash into its foes. It's famous for being a hard worker.
+코로 부풀리는 벌룬은 매일 연습을 반복하면서 조금씩 커진다.
+It gets excited when it sees a dance it doesn't know. This hard worker practices diligently until it can learn that dance.
+동료를 생각하는 마음이 강하다. 트레이너가 풀이 죽어 있으면 춤을 추며 격려해 주려 한다.
+It controls its water balloons with song. The melody is learned from others of its kind and is passed down from one generation to the next.
+가희라는 별명을 가졌다. 달이 뜨는 밤에 무리를 이끌고 노래하는 모습은 환상적이다.
+It pecks at trees with its hard beak. You can get some idea of its mood or condition from the rhythm of its pecking.
+머리를 격렬하게 흔들어도 강한 목 근육 덕분에 전혀 데미지를 입지 않는다.
+It eats berries and stores their seeds in its beak. When it encounters enemies or prey, it fires off all the seeds in a burst.
+적과 마주치면 부리에 모아 둔 무수한 나무열매 씨앗을 방사형으로 발사한다.
+They smack beaks with others of their kind to communicate. The strength and number of hits tell each other how they feel.
+짝을 이룬 왕큰부리는 부리의 온도를 높여서 서로를 따뜻하게 하기에 친화의 상징으로 여겨지고 있다.
+Its stomach takes up most of its long torso. It's a big eater, so the amount Trainers have to spend on its food is no laughing matter.
+일어나 있는 동안에는 계속해서 먹이를 찾아다닌다. 배가 고프면 흉포함이 더해진다.
+When it finds a trace of its prey, it patiently stakes out the location... but it's always snoozing by nightfall.
+먹잇감의 흔적을 집요하게 쫓는 것이 특기지만, 탐리스는 너무 단순해서 마음에 들어 하지 않는 것 같다.
+It spits a sticky thread to stop opponents in their tracks, and then it grabs them in its sharp, sturdy mandibles to take them down.
+끈적끈적한 실을 뿜어서 나뭇가지에 휘감은 다음, 진자 운동으로 나무 사이를 가볍게 날아다닌다.
+It buries itself in fallen leaves and barely moves, munching away on humus. If you accidentally step on one, you'll get a shock!
+먹은 낙엽을 소화할 때 전기를 만들어서 비축한다. 턱 끝을 통해 방전한다.
+It zips around, on sharp lookout for an opening. It concentrates electrical energy within its large jaws and uses it to zap its enemies.
+전지충이를 들고 전기를 공급받으며 큰턱을 통해 강력한 전자 빔을 발사한다.
+It punches so much, its pincers often come off from overuse, but they grow back quickly. What little meat they contain is rich and delicious.
+집게는 떨어져도 금방 다시 자란다. 껍데기에서 좋은 육수가 나오기 때문에 파에야의 재료로 인기가 좋다.
+It aimed for the top but got lost and ended up on a snowy mountain. Being forced to endure the cold, this Pokémon evolved and grew fur.
+펀치는 강력하지만 움직임이 둔하다. 입에서 얼음 거품을 뿜어서 상대의 움직임을 저지한다.
+It beats its wings together to create fire. As it moves in the steps of its beautiful dance, it bathes opponents in intense flames.
+다홍꿀을 빨아들인 모습. 정열적인 스텝을 밟으며 격렬한 불꽃을 일으킨다.
+It feeds on the nectar and pollen of flowers. Because it's able to sense auras, it can identify which flowers are about to bloom.
+긴 주둥이로 꽃가루나 꿀을 빨아들인다. 먹다 남은 꽃가루는 털 사이사이에 비축해 둔다.
+Rain makes pollen damp, so Ribombee hates rain. When it sees ominous clouds, it finds a hollow in a tree, where it waits stock-still.
+명인으로 불리는 에리본이 만든 꽃가루경단은 피로가 싹 풀리는 인기 상품이다.
+This Pokémon has lived with people since times long ago. It can sense when its Trainer is in the dumps and will stick close by its Trainer's side.
+다 클 때까지 무리 지어 행동한다. 기분이 나쁘면 목에 달린 바위로 땅을 두드리기 시작한다.
+Its quick movements confuse its enemies. Well equipped with claws and fangs, it also uses the sharp rocks in its mane as weapons.
+냉정하고 침착한 성격. 재빠르게 먹잇감에 접근한 다음 갈기의 바위로 베어 가른다.
+It's awfully weak and notably tasty, so everyone is always out to get it. As it happens, anyone trying to bully it receives a painful lesson.
+위험을 느끼면 눈물을 글썽인다. 눈물의 빛은 그들만의 신호로 신호를 받고 많은 동료가 모인다.
+It plunges the poison spike on its head into its prey. When the prey has weakened, Mareanie deals the finishing blow with its 10 tentacles.
+재생력이 매우 강하다. 뜯어진 다리는 쓴맛과 떫은맛이 강해서 식재료로는 적합하지 않다.
+Those attacked by Toxapex's poison will suffer intense pain for three days and three nights. Post-recovery, there will be some aftereffects.
+따뜻한 해류가 흐르는 장소를 떠돌며 치갈기와 격렬하게 싸우지만 이쪽이 불리하다.
+It loves playing in the mud. If it isn't showered with mud on a daily basis, it gets stressed out and stops listening to its Trainer.
+걸음걸이는 느리지만 힘이 장사다. 체중의 50배나 되는 짐을 짊어지고도 걷는 속도에는 변화가 없다.
+It remains calm and unmoving no matter the situation. It mixes dirt with the saliva in its mouth to make a special kind of mud.
+진흙이 굳어진 다리는 바위보다 단단하여 발차기 한 방에 대형 트럭을 고철더미로 만들어 버린다.
+When two Dewpider meet, they display their water bubbles to each other. Then the one with the smaller bubble gets out of the other's way.
+머리를 감싸고 있는 수포를 세 개의 다리로 지탱하고 있다. 가끔씩 몰래 새것으로 바꾼다.
+It delivers headbutts with the water bubble on its head. Small Pokémon get sucked into the bubble, where they drown.
+끈적끈적한 수포를 발사한다. 안에 갇힌 적이 정신을 잃으면 큰턱으로 깨물어 부순다.
+When the sun rises, Fomantis spreads its four leaves and bathes in the sunlight. The tip of its head has a pleasant aroma.
+조용히 일광욕을 할 수 있도록 짜랑랑 전용 화분을 마련하는 트레이너도 많다.
+It requires a lot of effort to maintain Lurantis's vivid coloring, but some collectors enjoy this work and treat it as their hobby.
+꽃의 선명함을 유지하려면 많은 수고가 들기 때문에 트레이너의 세심함이 요구되는 포켓몬이다.
+It scatters its shining spores around itself. Even though they're dangerous, nighttime tours of forests where Morelull live are popular.
+낮에도 어두운 숲에서 생활한다. 점멸하면서 빛나는 포자를 흩뿌려 적을 잠들게 한다.
+It puts its prey to sleep and siphons off their vitality through the tip of its arms. If one of its kind is weakened, it helps by sending it vitality.
+한밤중에 숲속에서 빛을 발견하더라도 다가가면 안 된다. 마셰이드가 잠들어 버리게 한다.
+It burns its bodily fluids to create a poisonous gas. When its enemies become disoriented from inhaling the gas, it attacks them.
+암컷만이 페로몬을 발산하는 가스를 만들 수 있다. 무기력해진 수컷은 암컷이 시키는 대로 움직이게 된다.
+Filled with pheromones, its poisonous gas can be diluted to use in the production of luscious perfumes.
+염뉴트 무리가 마주치게 되면 페로몬 가스로 수컷을 쟁탈하는 싸움이 일어난다.
+Despite its adorable appearance, when it gets angry and flails about, its arms and legs could knock a pro wrestler sprawling.
+앞발을 바둥바둥 흔들어 몸을 지키는 모습은 귀엽지만 큰 나무도 꺾을 정도의 위력이 있다.
+It waves its hands wildly in intimidation and warning. Life is over for anyone who doesn't run away as fast as possible.
+격투가가 무색할 정도의 기술로 먹이를 잡아 양쪽 겨드랑이에 끼우고 거처로 갖고 간다.
+Because of its sweet, delicious aroma, bird Pokémon are always after it, but it's not intelligent enough to care.
+달콤한 향기에 이끌려 찾아온 요씽리스가 나무열매와 같이 꼬리에 싸서 데려갈 때도 있다.
+It's protected by its hard sepals, so it plays with bird Pokémon without worry. They peck it relentlessly, but it doesn't care.
+숲을 활기차게 뛰어다닌다. 떨어진 껍질을 갈아 으깨면 복통을 치료하는 약이 된다.
+A Pokémon with an aggressive personality and a mastery of kicking, it cackles every time it kicks an opponent.
+늘씬하게 뻗은 다리로 우아하면서도 맹렬한 발차기 기술을 선보인다. 웨이니발을 적으로 여기고 있다.
+Baths prepared with the flowers from its vine have a relaxing effect, so this Pokémon is a hit with many people.
+꽃을 달고 있으면 기뻐져서 치유 효과를 발휘한다. 꽃이 많은 곳을 선호한다.
+It normally spends its time meditating in the treetops. It throws Poké Balls and gives other Pokémon orders as it pleases.
+숲속 깊은 곳에서 조용히 지낸다. 망토처럼 생긴 보랏빛 털은 나이를 먹을수록 점점 길어진다.
+Berries are its weapons as well as the staple of its diet. The one that can throw a berry the farthest is the boss of the troop.
+보스가 고른 10마리로 사냥을 나가 모아 온 먹이를 무리의 동료들과 공평하게 나눠 먹는다.
+This Pokémon is a coward. As it desperately dashes off, the flailing of its many legs leaves a sparkling clean path in its wake.
+무리가 모여 다니며 항상 주위를 경계한다. 적의 기척을 느끼면 뿔뿔이 흩어져 도망간다.
+It battles skillfully with its six arms, but spends most of its time peacefully meditating in caves deep beneath the sea.
+해저의 굴이나 침몰선이 거처다. 케오퍼스와 싸워서 진 쪽이 먹이가 된다.
+It likes the shovel on its head, so Sandygast will get serious and fight any children who come to take it back.
+모래로 먹잇감의 눈을 멀게 하고 그 틈에 접근하려 하지만 움직임이 느려서 놓치고 만다.
+Buried beneath the castle are masses of dried-up bones from those whose vitality it has drained.
+생명 에너지를 흡수하여 바싹 마른 자들의 뼈를 팔의 움푹한 부분을 통해 발사한다.
+It lives in shallow seas, such as areas near a beach. It can eject its internal organs, which it uses to engulf its prey or battle enemies.
+보습 효과가 뛰어난 점액이 피부를 감싸고 있어 며칠을 육지에 있어도 마르지 않는다.
+The heavy control mask it wears suppresses its intrinsic capabilities. This Pokémon has some hidden special power.
+신화 속 포켓몬을 모델로 만들었지만 힘이 폭주하는 것을 억제하는 마스크를 쓰고 있다.
+Its trust in its partner is what awakens it. This Pokémon is capable of changing its type, a flexibility that is well displayed in battle.
+본래의 힘을 해방하게 하는 마지막 요소는 신뢰하는 트레이너와의 유대였다.
+Originally making its home in the ozone layer, it hurtles to the ground when the shell enclosing its body grows too heavy.
+만지거나 부르면 뭔가 반응을 보이기는 하나 자신의 의사에 의한 것인지는 불분명하다.
+It remains asleep from birth to death as a result of the sedative properties of the leaves that form its diet.
+자말라의 침을 희석하면 강력한 마취약이 된다. 옛날에는 수술에 사용했다.
+It lives in volcanoes and eats sulfur and other minerals. Materials from the food it eats form the basis of its explosive shell.
+화산에서 살며 먹은 유황이 등껍질에 있는 폭약의 원료가 된다. 위험하게도 배설물 역시 폭발물이다.
+The long hairs on its back act as lightning rods. The bolts of lightning it attracts are stored as energy in its electric sac.
+위기에 처하면 몸을 둥글게 말고 등의 가시를 곤두세워 마구잡이로 전격을 쏘아댄다.
+A lonely Pokémon, it conceals its terrifying appearance beneath an old rag so it can get closer to people and other Pokémon.
+최근에야 포켓몬으로 인식되기 시작했다. 그전까지는 천을 뒤집어쓴 유령으로만 여겨졌었다.
+When it unleashes its psychic power from the protuberance on its head, the grating sound of grinding teeth echoes through the area.
+이를 갈 때 발생하는 파문에 햇빛이 반사되면 주위의 물이 눈부시게 반짝인다.
+This Pokémon is friendly to people and loves children most of all. It comes from deep in the mountains to play with children it likes in town.
+마음이 따뜻하고 착하다. 하지만 한번 화에 사로잡히면 거친 숨결로 주변을 파괴해 버린다.
+The soul of seaweed adrift in the waves became reborn as this Pokémon. It maintains itself with new infusions of seabed detritus and seaweed.
+바다에 닻을 내려 먹이를 기다린다. 몸집이 큰 고래왕을 잡아 생기를 빨아들인다.
+It expresses its feelings by smacking its scales. Metallic sounds echo through the tall mountains where Jangmo-o lives.
+비늘을 두들기는 소리로 동료와 커뮤니케이션을 취한다. 무리 지어 있으면 매우 시끄럽다.
+It sheds and regrows its scales on a continuous basis. The scales become harder and sharper each time they're regrown.
+비늘을 힘차게 두들기며 춤을 춰서 자신의 기운을 북돋는다. 우렁찬 외침은 싸움을 알리는 신호다.
+Its rigid scales function as offense and defense. In the past, its scales were processed and used to make weapons and other commodities.
+비늘을 두들기며 상대의 배짱을 시험한다. 약한 자는 그 소리에 겁을 먹고 도망쳐 버린다.
+Although it's called a guardian deity, if a person or Pokémon puts it in a bad mood, it will become a malevolent deity and attack.
+번개를 조종하는 멜레멜레의 수호신. 호기심이 왕성해서 가끔 사람들 앞에 나타난다.
+As it flutters about, it scatters its strangely glowing scales. Touching them is said to restore good health on the spot.
+수호신으로 불리지만 천진난만하면서 잔혹한 성질도 겸비한 자연의 화신이라 할 수 있는 존재다.
+It pulls large trees up by the roots and swings them around. It causes vegetation to grow, and then it absorbs energy from the growth.
+꼬리로 소리를 내어 위치를 알림으로써 불필요한 싸움을 피한다. 초목을 조종하는 울라울라의 수호신.
+The dense fog it creates brings the downfall and destruction of its confused enemies. Ocean currents are the source of its energy.
+수호신으로 불리지만 무턱대고 다가오는 상대에게는 무서운 재앙을 가져다주는 일도 있다.
+Whether or not it's a Pokémon from this world is a mystery. When it's in a jam, it warps away to a safe place to hide.
+경계심이 없고 호기심이 왕성해 위험한 상황에 맞닥뜨리는 경우가 많다. 위기에 처하면 워프해서 도망친다.
+Motionless as if dead, its body is faintly warm to the touch. In the distant past, it was called the cocoon of the stars.
+대기의 티끌을 굉장한 기세로 빨아들여 진화 에너지를 코어에서 열심히 만들고 있다.
+It is said to live in another world. The intense light it radiates from the surface of its body can make the darkest of nights light up like midday.
+태양을 삼키는 짐승이라고 불렸다. 굉장한 양의 빛 에너지를 방출한다.
+Said to live in another world, this Pokémon devours light, drawing the moonless dark veil of night over the brightness of day.
+주위의 빛을 모두 빼앗아 자신 스스로 만월의 모습이 되어 밤하늘에 빛을 발산한다.
+One of several mysterious Ultra Beasts. People on the street report observing those infested by it suddenly becoming violent.
+울트라홀을 통해 이 세계에 나타났다. 포켓몬이나 인간에게 기생해서 사는 듯하다.
+This Ultra Beast appeared from another world. It shows off its body, but whether that display is a boast or a threat remains unclear.
+이상할 정도로 팽창하는 근육을 자랑한다. 울트라비스트의 일종.
+One of the Ultra Beasts. It refuses to touch anything, perhaps because it senses some uncleanness in this world.
+이 세계와는 성질이 다르고 위험하지만 원래 살던 세계에서는 흔히 볼 수 있는 생물인 듯하다.
+One of the mysterious life-forms known as Ultra Beasts. Astonishing electric shocks emanate from its entire body, according to witnesses.
+울트라비스트라고 불린다. 나무처럼 땅에 손발을 꽂고 움직이지 않는 것도 있다.
+One kind of Ultra Beast. Witnesses have seen it burn down a forest by expelling gas from its two arms.
+이 세계와는 성질이 다르고 위험하지만 원래 살던 세계에서는 흔히 볼 수 있는 생물인 듯하다.
+One of the Ultra Beast life-forms, it was observed cutting down a gigantic steel tower with one stroke of its blade.
+이 세계와는 성질이 다르고 위험하지만 원래 살던 세계에서는 흔히 볼 수 있는 생물인 듯하다.
+A dangerous Ultra Beast, it appears to be eating constantly, but for some reason its droppings have never been found.
+UB라고 불리는 미지의 생명체. 늘 배가 고픈 상태인 것인지 계속해서 무언가를 먹고 있다.
+Light is apparently the source of its energy. It has an extraordinarily vicious disposition and is constantly firing off laser beams.
+살기 위해 빛을 찾아 날뛰며 돌아다닌다. 레이저 광선을 쏘아 온갖 것을 산산조각 낸다.
+This artificial Pokémon, constructed more than 500 years ago, can understand human speech but cannot itself speak.
+약 500년 전 과학자에 의해 만들어졌다. 소울하트라고 불리는 파츠가 본체다.
+Able to conceal itself in shadows, it never appears before humans, so its very existence was the stuff of myth.
+모든 그림자 안에 숨어들 수 있는 능력을 갖고 있어 오랫동안 누구에게도 발견되지 않았다.
+An Ultra Beast that lives in a different world, it cackles wildly as it sprays its opponents with poison from the needles on its head.
+다른 세계에 사는 울트라비스트. 머리의 독침에서 나온 독액을 상대에게 끼얹고 깔깔 웃는다.
+One kind of Ultra Beast, it fires a glowing, venomous liquid from its needles. This liquid is also immensely adhesive.
+울트라비스트의 일종. 독침에서 점도가 높고 빛나는 독액을 발사한다.
+When stone walls started moving and attacking, the brute's true identity was this mysterious life-form, which brings to mind an Ultra Beast.
+UB 같은 수수께끼의 생명체. 갑자기 움직이기 시작해서 덮쳐온 돌담의 정체는 이 녀석이다.
+It slithers toward people. Then, without warning, it triggers the explosion of its own head. It's apparently one kind of Ultra Beast.
+울트라홀에서 나타난 UB. 폭발로 상대를 놀라게 하고 그 틈에 생기를 빼앗는다.
+It approaches its enemies at the speed of lightning, then tears them limb from limb with its sharp claws.
+손발의 볼록살에서 전기를 내보낸다. 제라오라가 달려나가면 번개가 치고 우렛소리가 울려 퍼진다.
+It melts particles of iron and other metals found in the subsoil, so it can absorb them into its body of molten steel.
+무리 지어 생활하지만 때가 되면 1마리의 강한 멜탄이 동료들을 흡수해 진화한다.
+Revered long ago for its capacity to create iron from nothing, for some reason it has come back to life after 3,000 years.
+원심력으로 힘을 더해서 날리는 묵직한 너트 펀치는 포켓몬 중 최강이라고 전해진다.
+When it uses its special stick to strike up a beat, the sound waves produced carry revitalizing energy to the plants and flowers in the area.
+온갖 것들을 스틱으로 때리다 보면 점점 흥이 나서 리듬감도 더 좋아진다.
+When it's drumming out rapid beats in battle, it gets so caught up in the rhythm that it won't even notice that it's already knocked out its opponent.
+격렬한 비트를 내는 데 열중한 나머지 트레이너의 지시를 듣지 못할 때도 있다.
+By drumming, it taps into the power of its special tree stump. The roots of the stump follow its direction in battle.
+보스에게 도전하는 이가 나타나면 드럼 배틀이 시작되며 이긴 쪽이 무리의 보스가 된다.
+A warm-up of running around gets fire energy coursing through this Pokémon's body. Once that happens, it's ready to fight at full power.
+불꽃 에너지가 집중되는 발의 볼록살은 고온이 되어 상대에게 큰 데미지를 준다.
+It kicks berries right off the branches of trees and then juggles them with its feet, practicing its footwork.
+다채로운 킥 기술을 자랑하지만 불꽃에 의해 뜨거워진 이마로 부딪치는 박치기도 상당히 강력하다.
+It juggles a pebble with its feet, turning it into a burning soccer ball. Its shots strike opponents hard and leave them scorched.
+불꽃으로 만든 볼을 움직여 상대를 견제하거나 눈속임에 사용하거나 한다.
+When scared, this Pokémon cries. Its tears pack the chemical punch of 100 onions, and attackers won't be able to resist weeping.
+경계심이 강하다. 반드시 싸워야만 할 때는 모습을 감춘 다음 공격한다.
+A clever combatant, this Pokémon battles using water balloons created with moisture secreted from its palms.
+만사를 귀찮아하는 성격이지만 지능이 높아 함정을 설치해서 자신의 거처를 지킨다.
+It has many hidden capabilities, such as fingertips that can shoot water and a membrane on its back that it can use to glide through the air.
+신사적인 태도를 보이지만 근본은 여전히 게으르기 때문에 트레이너가 보지 않을 때는 농땡이를 피운다.
+It eats berries nonstop—a habit that has made it more resilient than it looks. It'll show up on farms, searching for yet more berries.
+아무리 배불리 먹어도 나중에 배가 고파질 것이 불안해서 볼과 꼬리에 나무열매를 비축한다.
+It stashes berries in its tail - so many berries that they fall out constantly. But this Pokémon is a bit slow-witted, so it doesn't notice the loss.
+몸 길이의 약 2배나 되는 꼬리로 나무에서 떨어진 나무열매를 몽땅 싸서 가져가 버린다.
+Jumping nimbly about, this small-bodied Pokémon takes advantage of even the slightest opportunity to disorient larger opponents.
+암컷은 수컷보다 신경질적이다. 깃털이 더러워지면 불같이 화를 내며 부리로 쪼고 다닌다.
+Smart enough to use tools in battle, these Pokémon have been seen picking up rocks and flinging them or using ropes to wrap up enemies.
+머리가 좋아서 부리와 발로 다룰 수 있는 도구라면 간단하게 사용법을 익힌다.
+This Pokémon reigns supreme in the skies. The black luster of its steel body could drive terror into the heart of any foe.
+깃털의 일부가 강철로 변화했다. 무거운 날개에도 아랑곳하지 않고 넓은 하늘을 유유히 날아다닌다.
+Often found in gardens, this Pokémon has hairs on its body that it uses to assess its surroundings.
+밭에서 자주 보이는 포켓몬이다. 몸에 난 털로 주위에서 일어나는 일을 감지한다.
+It barely moves, but it's still alive. Hiding in its shell without food or water seems to have awakened its psychic powers.
+껍질 안에서 성장 중이다. 사이코 파워로 밖의 상태를 살피며 진화에 대비하고 있다.
+It's famous for its high level of intelligence, and the large size of its brain is proof that it also possesses immense psychic power.
+사이코 파워를 발산해 주위를 조사한다. 관측 범위는 주변 10km에 달한다.
+Aided by the soft pads on its feet, it silently raids the food stores of other Pokémon. It survives off its ill-gotten gains.
+조심성이 많고 교활하다. 먹이를 훔치고는 꼬리로 발자국을 지우며 도망간다.
+It secretly marks potential targets with a scent. By following the scent, it stalks its targets and steals from them when they least expect it.
+가벼운 몸과 날카로운 발톱으로 먹이나 알을 훔치며 돌아다닌다. 펄스멍이 천적이다.
+It anchors itself in the ground with its single leg, then basks in the sun. After absorbing enough sunlight, its petals spread as it blooms brilliantly.
+산들바람에 빙글빙글 돌면서 즐겁게 노래하는 귀여운 모습에 반해서 키우는 사람이 많다.
+The seeds attached to its cotton fluff are full of nutrients. It spreads them on the wind so that plants and other Pokémon can benefit from them.
+머리의 솜털로 만든 실은 윤이 나고 매우 아름답다. 가라르지방의 특산품이다.
+Its curly fleece is such an effective cushion that this Pokémon could fall off a cliff and stand right back up at the bottom, unharmed.
+털이 많이 자라면 움직이지 못한다. 우르의 털로 짠 천은 놀라울 정도로 튼튼하다.
+Its majestic horns are meant only to impress the opposite gender. They never see use in battle.
+늠름하게 자란 뿔은 이성에게 어필하기 위한 것이다. 무기로는 사용하지 않는다.
+It starts off battles by attacking with its rock-hard horn, but as soon as the opponent flinches, this Pokémon bites down and never lets go.
+깨물부기가 물고 있는 나뭇가지를 들어 올려 버티는 시간을 겨루는 놀이가 아이들 사이에서 인기다.
+With jaws that can shear through steel rods, this highly aggressive Pokémon chomps down on its unfortunate prey.
+물가에 숨어 있다가 먹잇감이 물을 마시러 오면 목을 길게 늘여서 덥석 물어 버린다.
+This gluttonous Pokémon only assists people with their work because it wants treats. As it runs, it crackles with electricity.
+간식에 끌려 사람의 일을 돕는 먹보다. 탁탁 튀는 전기를 두르고 계속 달린다.
+This Pokémon generates electricity and channels it into its legs to keep them going strong. Boltund can run nonstop for three full days.
+전기의 힘으로 다릿심을 강하게 키운다. 최고 속도는 시속 90km를 가볍게 넘긴다.
+Most of its body has the same composition as coal. Fittingly, this Pokémon was first discovered in coal mines about 400 years ago.
+오래되어 떨어진 몸의 표면은 석탄을 대신하는 연료로 사용되어 왔다.
+By rapidly rolling its legs, it can travel at over 18 mph. The temperature of the flames it breathes exceeds 1,000 degrees Celsius.
+등의 석탄 더미 안에는 콜타르가 만들어져 있어서 고속으로 달려도 무너지지 않는다.
+While it's engaged in battle, its mountain of coal will burn bright red, sending off sparks that scorch the surrounding area.
+성질은 온화하나 화가 나면 무섭다. 1500도의 타오르는 몸으로 압박한 다음 불태워 버린다.
+It spends its entire life inside an apple. It hides from its natural enemies, bird Pokémon, by pretending it's just an apple and nothing more.
+사과 안에 살고 있다. 사과가 없어지면 몸의 수분이 빠져나와 약해진다.
+It ate a sour apple, and that induced its evolution. In its cheeks, it stores an acid capable of causing chemical burns.
+체액으로 사과를 보수한다. 많은 싸움을 거듭한 강자의 사과는 전체적으로 찰흙빛이다.
+Its body is covered in sweet nectar, and the skin on its back is especially yummy. Children used to have it as a snack.
+등에 흐르는 달콤한 꿀을 핥으러 다가오는 맛보돈에게 끈끈한 꿀을 뱉어서 내쫓는다.
+It spews sand from its nostrils. While the enemy is blinded, it burrows into the ground to hide.
+커다란 콧구멍은 모래를 분사하는 일에 특화되어 있어 냄새를 맡고 구별하는 것은 서툴다.
+Its unique style of coiling allows it to blast sand out of its sand sac more efficiently.
+뿜어내는 모래에 섞여 있는 날카롭고 뾰족한 자갈은 침에 의해 모래가 이상하게 굳어진 것이다.
+It's so strong that it can knock out some opponents in a single hit, but it also may forget what it's battling midfight.
+기억력이 아주 나쁘다. 뇌에 사용할 에너지를 최소한으로 남기고 나머지는 싸움에 활용하기 때문이다.
+If it sees any movement around it, this Pokémon charges for it straightaway, leading with its sharply pointed jaw. It's very proud of that jaw.
+단단하고 뾰족한 턱으로 돌격하여 먹잇감을 해치운다. 시력이 좋지 않아서 성공률은 낮다.
+This Pokémon has a jaw that's as sharp as a spear and as strong as steel. Apparently Barraskewda's flesh is surprisingly tasty, too.
+100노트를 넘는 속도로 헤엄친다. 맨돌핀 무리와 먹이를 두고 치열하게 싸운다.
+It manipulates the chemical makeup of its poison to produce electricity. The voltage is weak, but it can cause a tingling paralysis.
+제멋대로에 엄청난 응석꾸러기다. 체내에 있는 2개의 주머니에 독과 전기를 나눠서 비축하고 있다.
+When this Pokémon sounds as if it's strumming a guitar, it's actually clawing at the protrusions on its chest to generate electricity.
+거칠게 가슴팍의 돌기를 긁어서 발산하는 전격은 15000볼트를 가볍게 뛰어넘는다.
+It stores flammable gas in its body and uses it to generate heat. The yellow sections on its belly get particularly hot.
+발열된 몸으로 먹이를 세게 조른다. 알맞게 구워지면 우적우적 먹어버린다.
+While its burning body is already dangerous on its own, this excessively hostile Pokémon also has large and very sharp fangs.
+공격적인 성질을 가졌다. 탄 몸도 위험하지만 큰 이빨도 날카롭다.
+It's very curious, but its means of investigating things is to try to punch them with its tentacles. The search for food is what brings it onto land.
+세 살 아이 정도의 지능을 가졌다. 촉수는 잘 끊어지지만 재생되기 때문에 신경 쓰지 않는다.
+A body made up of nothing but muscle makes the grappling moves this Pokémon performs with its tentacles tremendously powerful.
+자신의 실력을 시험하기 위해 육지로 올라가 대전 상대를 찾는다. 싸움이 끝나면 바다로 돌아간다.
+The teacup in which this Pokémon makes its home is a famous piece of antique tableware. Many forgeries are in circulation.
+마시면 몸 안으로 침투하여 안에서부터 생체 에너지를 빼앗는다. 맛은 없는 편이다.
+This species lives in antique teapots. Most pots are forgeries, but on rare occasions, an authentic work is found.
+찻주전자에 숨어들고는 마시다 만 홍차 안에 자신을 주입해서 수를 늘린다.
+Via the protrusion on its head, it senses other creatures' emotions. If you don't have a calm disposition, it will never warm up to you.
+생물의 기분을 감지한다. 강한 감정을 계속해서 느끼면 지쳐 버리기 때문에 주의가 필요하다.
+Using the braids on its head, it pummels foes to get them to quiet down. One blow from those braids would knock out a professional boxer.
+강한 감정을 발산하는 것을 발견하면 머리의 술로 곧장 때려눕혀서 의식을 빼앗아 조용하게 만든다.
+It emits psychic power strong enough to cause headaches as a deterrent to the approach of others.
+생명체의 기척이 느껴지지 않는 숲은 주의해야 한다. 브리무음의 영역을 침범한 것일 수도 있다.
+Through its nose, it sucks in the emanations produced by people and Pokémon when they feel annoyed. It thrives off this negative energy.
+무리를 만들어 지내면서 서로에게 장난을 치거나 짓궂은 짓을 하며 실력을 갈고닦는다.
+With sly cunning, it tries to lure people into the woods. Some believe it to have the power to make crops grow.
+부정한 감정을 흡수해서 에너지로 삼는 포켓몬. 매사에 부정적인 사람들에게 인기가 좋다.
+Its hairs work like muscle fibers. When its hairs unfurl, they latch on to opponents, ensnaring them as tentacles would.
+깊은 숲속에 살고 있다. 늠름하게 진화했어도 실없는 장난과 나쁜 짓을 멈추지 않는다.
+It evolved after experiencing numerous fights. While crossing its arms, it lets out a shout that would make any opponent flinch.
+싸움을 반복하면서 진화한다. 팔을 크로스하고 우렁차게 외치면 어떤 상대라도 풀죽게 된다.
+What appears to be an iron helmet is actually hardened hair. This Pokémon lives for the thrill of battle.
+싸움에 열중해 진화한 결과 펴면 단검으로 변하는 위험한 발톱을 얻었다.
+Its shell is overflowing with its heightened otherworldly energy. The ectoplasm serves as protection for this Pokémon's core spirit.
+혼을 감싸는 영체의 몸은 주의가 필요하다. 만지면 돌처럼 움직일 수 없게 된다.
+After deflecting attacks with its hard leaf shield, it strikes back with its sharp leek stalk. The leek stalk is both weapon and food.
+단단한 파잎으로 공격을 받아넘기고 날카로운 줄기로 반격한다. 파는 무기인 동시에 식재료다.
+Its amusing movements make it very popular. It releases its psychic power from the pattern on its belly.
+유머러스한 움직임으로 모두에게 인기가 높다. 배의 무늬에서 사이코 파워를 방출한다.
+A powerful curse was woven into an ancient painting. After absorbing the spirit of a Yamask, the painting began to move.
+그림자 같은 몸을 만지면 안 된다. 그림에 새겨진 무서운 기억을 보게 되기 때문이다.
+This Pokémon was born from sweet-smelling particles in the air. Its body is made of cream.
+적에게 공격을 받으면 몸통박치기를 한다. 상대가 크림 범벅이 되어 앞이 보이지 않거나 달콤한 맛에 놀란 틈을 타서 도망친다.
+When Alcremie is content, the cream it secretes from its hands becomes sweeter and richer.
+정성껏 보살핌을 받은 마휘핑이 만든 크림은 맛이 일품이라 다정하게 키우는 트레이너들이 많다.
+The six of them work together as one Pokémon. Teamwork is also their battle strategy, and they constantly change their formation as they fight.
+리더라고 불리는 1마리와 멤버라고 불리는 5마리로 이루어져 있다. 리더의 명령은 절대적이다.
+It stores electricity in each spine. Even if one gets broken off, it still continues to emit electricity for at least three hours.
+해초가 닿기만 해도 놀라서 방전해 버릴 정도로 겁쟁이다. 입술은 전기가 통하지 않는다.
+It spits out thread imbued with a frigid sort of energy and uses it to tie its body to branches, disguising itself as an icicle while it sleeps.
+먹은 눈을 통해 얻은 냉기를 체내 기관에서 증폭시켜서 고드름 같은 가시를 만든다.
+It shows no mercy to any who desecrate fields and mountains. It will fly around on its icy wings, causing a blizzard to chase offenders away.
+냉기를 발산하는 커다란 날개로 날아다니며 눈보라를 일으킨다. 눈이 녹은 깨끗한 물을 좋아한다.
+Once a year, on a specific date and at a specific time, they gather out of nowhere and form up in a circle.
+해가 기우는 것을 바라보며 지낸다. 200kg이 넘는 바위로 된 다리로 초원을 유유히 활보한다.
+It drifted in on the flow of ocean waters from a frigid place. It keeps its head iced constantly to make sure it stays nice and cold.
+얼굴의 얼음을 핥아 보면 살짝 짜다. 멀리 떨어진 추운 땅에서 해류를 타고 왔다.
+It uses the horns on its head to sense the emotions of others. Males will act as valets for those they serve, looking after their every need.
+항상 트레이너의 곁에 있다. 사이코 파워로 행동을 예지하여 일상적인 일에 도움을 준다.
+As it eats the seeds stored up in its pocket-like pouches, this Pokémon is not just satisfying its constant hunger. It's also generating electricity.
+위가 작아서 주머니에 넣어 둔 씨앗을 계속 먹지 않으면 금방 배가 고파진다.
+It digs up the ground with its trunk. It's also very strong, being able to carry loads of over five tons without any problem at all.
+5t의 짐을 들어 올릴 수 있다. 아침이 되면 무리 지어 동굴에 가서 먹이로 쓸 광석을 찾는다.
+These Pokémon live in herds. Their trunks have incredible grip strength, strong enough to crush giant rocks into powder.
+자존심이 강하고 성미가 까다롭다. 선명한 녹색 피부를 띠는 개체일수록 동료들에게 존경받는다.
+In ancient times, it was unbeatable thanks to its powerful lower body, but it went extinct anyway after it depleted all its plant-based food sources.
+꼬리의 억센 근육으로 발전한다. 하반신에 비해 상반신이 너무 작다.
+The shaking of its freezing upper half is what generates its electricity. It has a hard time walking around.
+고대의 해변에 살며 먹이를 몸의 얼음으로 보존시켰지만 움직임이 둔해 멸종하였다.
+Powerful legs and jaws made it the apex predator of its time. Its own overhunting of its prey was what drove it to extinction.
+특유의 다릿심으로 시속 60km 이상으로 달릴 수 있지만 물속에서만 호흡할 수 있다.
+Though it's able to capture prey by freezing its surroundings, it has trouble eating the prey afterward because its mouth is on top of its head.
+어떤 공격에도 상처 입지 않는 얼굴 가죽을 가졌지만 호흡이 자유롭지 않았던 탓에 멸종하였다.
+Its body resembles polished metal, and it's both lightweight and strong. The only drawback is that it rusts easily.
+금속으로 된 몸은 튼튼하지만 열을 잘 받기 때문에 꼬리의 슬릿을 통해 열을 내보낸다.
+After being reborn as a ghost Pokémon, Dreepy wanders the areas it used to inhabit back when it was alive in prehistoric seas.
+먹지도 않으면서 완철포를 물려고 하는 것은 살아 있었을 당시의 습관이 남아 있기 때문이라고 한다.
+It's capable of flying faster than 120 mph. It battles alongside Dreepy and dotes on them until they successfully evolve.
+폐에 에너지를 모아 발사한다. 드라꼰이 훌륭히 자랄 때까지 함께 싸우며 돌본다.
+When it isn't battling, it keeps Dreepy in the holes on its horns. Once a fight starts, it launches the Dreepy like supersonic missiles.
+무리에서 가장 빠른 개체는 언제나 음속 비행을 하고 싶어 하는 드라꼰에게 둘러싸여 있다.
+Known as a legendary hero, this Pokémon absorbs metal particles, transforming them into a weapon it uses to battle.
+오랜 세월 잠들어 있던 자마젠타의 형제자매 또는 라이벌로 불리는 포켓몬이다.
+This Pokémon slept for aeons while in the form of a statue. It was asleep for so long, people forgot that it ever existed.
+석상 같은 모습으로 잊혀질 정도의 세월 동안 잠들어 있던 포켓몬이다.
+The core on its chest absorbs energy emanating from the lands of the Galar region. This energy is what allows Eternatus to stay active.
+2만 년 전에 떨어진 운석 안에 있었다. 다이맥스의 수수께끼와 관련이 있는 듯하다.
+Kubfu trains hard to perfect its moves. The moves it masters will determine which form it takes when it evolves.
+머리의 하얗고 긴 털을 잡아당기면 기세가 고조되어 단전에서 파워가 끓어오른다.
+Inhabiting the mountains of a distant region, this Pokémon races across sheer cliffs, training its legs and refining its moves.
+먼 지방의 산악지대에 산다. 낭떠러지 절벽을 달리며 하체를 단련하고 기술을 연마한다.
+Once the vines on Zarude's body tear off, they become nutrients in the soil. This helps the plants of the forest grow.
+몸에 난 덩굴이 끊어지면 토양에 영양분이 되어 숲의 식물들을 성장시킨다.
+This Pokémon is a cluster of electrical energy. It's said that removing the rings on Regieleki's body will unleash the Pokémon's latent power.
+온몸이 전기 에너지를 만드는 기관이다. 가라르 전 지역에서 사용하는 양의 전기를 만들어 낼 수 있다.
+Its body is composed of crystallized dragon energy. Regidrago is said to have the powers of every dragon Pokémon.
+온몸이 드래곤 에너지의 결정체다. 모든 드래곤포켓몬의 힘을 가지고 있는 듯하다.
+Glastrier has tremendous physical strength, and the mask of ice covering its face is 100 times harder than diamond.
+굉장한 괴력을 가졌다. 얼굴을 덮는 얼음 마스크는 다이아몬드보다 100배 단단하다.
+As it dashes through the night, Spectrier absorbs the life-force of sleeping creatures. It craves silence and solitude.
+어두운 밤을 달리며 잠든 자의 생명 에너지를 흡수한다. 고독과 정적을 좋아한다.
+Calyrex is a merciful Pokémon, capable of providing healing and blessings. It reigned over the Galar region in times of yore.
+먼 옛날 가라르를 지배했던 전설의 왕. 마음을 치유하고 초목을 싹 트게 하는 능력이 있다.
+In order to support its flower, which has grown larger due to Mega Evolution, its back and legs have become stronger.
+In order to support its flower, which has grown larger due to Mega Evolution, its back and legs have become stronger.
+The overwhelming power that fills its entire body causes it to turn black and create intense blue flames.
+The overwhelming power that fills its entire body causes it to turn black and create intense blue flames.
+Its bond with its Trainer is the source of its power. It boasts speed and maneuverability greater than that of a jet fighter.
+Its bond with its Trainer is the source of its power. It boasts speed and maneuverability greater than that of a jet fighter.
+The cannon on its back is as powerful as a tank gun. Its tough legs and back enable it to withstand the recoil from firing the cannon.
+The cannon on its back is as powerful as a tank gun. Its tough legs and back enable it to withstand the recoil from firing the cannon.
+Its legs have become poison stingers. It stabs its prey repeatedly with the stingers on its limbs, dealing the final blow with the stinger on its rear.
+Its legs have become poison stingers. It stabs its prey repeatedly with the stingers on its limbs, dealing the final blow with the stinger on its rear.
+With its muscular strength now greatly increased, it can fly continuously for two weeks without resting.
+With its muscular strength now greatly increased, it can fly continuously for two weeks without resting.
+With its incisors, it gnaws through doors and infiltrates people's homes. Then, with a twitch of its whiskers, it steals whatever food it finds.
+With its incisors, it gnaws through doors and infiltrates people's homes. Then, with a twitch of its whiskers, it steals whatever food it finds.
+It forms a group of Rattata, which it assumes command of. Each group has its own territory, and disputes over food happen often.
+It forms a group of Rattata, which it assumes command of. Each group has its own territory, and disputes over food happen often.
+It uses psychokinesis to control electricity. It hops aboard its own tail, using psychic power to lift the tail and move about while riding it.
+It uses psychokinesis to control electricity. It hops aboard its own tail, using psychic power to lift the tail and move about while riding it.
+The skin on its back is as hard as steel. Predators go after its soft belly, so it clings to the ground desperately.
+The skin on its back is as hard as steel. Predators go after its soft belly, so it clings to the ground desperately.
+It runs across snow-covered plains at high speeds. It developed thick, sharp claws to plow through the snow.
+It runs across snow-covered plains at high speeds. It developed thick, sharp claws to plow through the snow.
+In hot weather, this Pokémon makes ice shards with its six tails and sprays them around to cool itself off.
+In hot weather, this Pokémon makes ice shards with its six tails and sprays them around to cool itself off.
+It lives on mountains perpetually covered in snow and is revered as a deity incarnate. It appears draped in a blizzard.
+It lives on mountains perpetually covered in snow and is revered as a deity incarnate. It appears draped in a blizzard.
+Its head sports an altered form of whiskers made of metal. When in communication with its comrades, its whiskers wobble to and fro.
+Its head sports an altered form of whiskers made of metal. When in communication with its comrades, its whiskers wobble to and fro.
+Its shining gold hair provides it with protection. It's reputed that keeping any of its fallen hairs will bring bad luck.
+Its shining gold hair provides it with protection. It's reputed that keeping any of its fallen hairs will bring bad luck.
+It's impulsive, selfish, and fickle. It's very popular with some Trainers who like giving it the attention it needs.
+It's impulsive, selfish, and fickle. It's very popular with some Trainers who like giving it the attention it needs.
+Living with a savage, seafaring people has toughened this Pokémon's body so much that parts of it have turned to iron.
+Living with a savage, seafaring people has toughened this Pokémon's body so much that parts of it have turned to iron.
+Its round face is a symbol of wealth. Persian that have bigger, plumper faces are considered more beautiful.
+Its round face is a symbol of wealth. Persian that have bigger, plumper faces are considered more beautiful.
+Having traded away its muscles, Alakazam's true power has been unleashed. With its psychic powers, it can foresee all things.
+Having traded away its muscles, Alakazam's true power has been unleashed. With its psychic powers, it can foresee all things.
+Geodude compete against each other with headbutts. The iron sand on their heads will stick to whichever one has stronger magnetism.
+Geodude compete against each other with headbutts. The iron sand on their heads will stick to whichever one has stronger magnetism.
+They eat rocks and often get into a scrap over them. The shock of Graveler smashing together causes a flash of light and a booming noise.
+They eat rocks and often get into a scrap over them. The shock of Graveler smashing together causes a flash of light and a booming noise.
+It fires rocks charged with electricity. Even if the rock isn't fired that accurately, just grazing an opponent will cause numbness and fainting.
+It fires rocks charged with electricity. Even if the rock isn't fired that accurately, just grazing an opponent will cause numbness and fainting.
+Its small horn hides a healing power. With a few rubs from this Pokémon's horn, any slight wound you have will be healed.
+Its small horn hides a healing power. With a few rubs from this Pokémon's horn, any slight wound you have will be healed.
+Little can stand up to its psycho cut. Unleashed from this Pokémon's horn, the move will punch a hole right through a thick metal sheet.
+Little can stand up to its psycho cut. Unleashed from this Pokémon's horn, the move will punch a hole right through a thick metal sheet.
+Although this Pokémon is normally zoned out, its expression abruptly sharpens on occasion. The cause for this seems to lie in Slowpoke's diet.
+Although this Pokémon is normally zoned out, its expression abruptly sharpens on occasion. The cause for this seems to lie in Slowpoke's diet.
+If this Pokémon squeezes the tongue of the Shellder biting it, the Shellder will launch a toxic liquid from the tip of its shell.
+If this Pokémon squeezes the tongue of the Shellder biting it, the Shellder will launch a toxic liquid from the tip of its shell.
+Having been swallowed whole by Shellder, Slowbro now has an iron defense. It's pretty comfortable in there, too.
+Having been swallowed whole by Shellder, Slowbro now has an iron defense. It's pretty comfortable in there, too.
+The stalks of leeks are thicker and longer in the Galar region. Farfetch'd that adapted to these stalks took on a unique form.
+The stalks of leeks are thicker and longer in the Galar region. Farfetch'd that adapted to these stalks took on a unique form.
+A Grimer, which had been brought in to solve a problem with garbage, developed over time into this form.
+A Grimer, which had been brought in to solve a problem with garbage, developed over time into this form.
+The garbage it eats causes continuous chemical changes in its body, which produce its exceedingly vivid coloration.
+The garbage it eats causes continuous chemical changes in its body, which produce its exceedingly vivid coloration.
+The energy of Mega Evolution awakened it. It sinks into another dimension, where it keeps a patient watch for its chance to attack.
+The energy of Mega Evolution awakened it. It sinks into another dimension, where it keeps a patient watch for its chance to attack.
+As it grew taller and taller, it outgrew its reliance on psychic powers, while within it awakened the power of the sleeping dragon.
+As it grew taller and taller, it outgrew its reliance on psychic powers, while within it awakened the power of the sleeping dragon.
+Its custom is to mourn its lost companions. Mounds of dirt by the side of the road mark the graves of the Marowak.
+Its custom is to mourn its lost companions. Mounds of dirt by the side of the road mark the graves of the Marowak.
+This Pokémon consumes particles that contaminate the air. Instead of leaving droppings, it expels clean air.
+This Pokémon consumes particles that contaminate the air. Instead of leaving droppings, it expels clean air.
+The explosive energy the child is bathed in causes temporary growth. The mother is beside herself with worry about it.
+The explosive energy the child is bathed in causes temporary growth. The mother is beside herself with worry about it.
+Its talent is tap-dancing. It can also manipulate temperatures to create a floor of ice, which this Pokémon can kick up to use as a barrier.
+Its talent is tap-dancing. It can also manipulate temperatures to create a floor of ice, which this Pokémon can kick up to use as a barrier.
+It zips around at blistering speeds, looking for an opening to skewer its opponent on its giant pincers.
+It zips around at blistering speeds, looking for an opening to skewer its opponent on its giant pincers.
+It zooms out of the water at Mach speeds. Even large ships caught in its path are split cleanly in two!
+It zooms out of the water at Mach speeds. Even large ships caught in its path are split cleanly in two!
+When it Mega Evolves, it becomes more vicious than ever before. Some say that's because its excess of power is causing it pain.
+When it Mega Evolves, it becomes more vicious than ever before. Some say that's because its excess of power is causing it pain.
+Its feather-like blades are composed of psychic energy and can shear through thick iron sheets as if they were paper.
+Its feather-like blades are composed of psychic energy and can shear through thick iron sheets as if they were paper.
+When its feathers rub together, they produce a crackling sound like the zapping of electricity. That's why this Pokémon is called Zapdos.
+When its feathers rub together, they produce a crackling sound like the zapping of electricity. That's why this Pokémon is called Zapdos.
+This Pokémon's sinister, flame-like aura will consume the spirit of any creature it hits. Victims become burned-out shadows of themselves.
+This Pokémon's sinister, flame-like aura will consume the spirit of any creature it hits. Victims become burned-out shadows of themselves.
+Psychic power has augmented its muscles. It has a grip strength of one ton and can sprint a hundred meters in two seconds flat!
+Psychic power has augmented its muscles. It has a grip strength of one ton and can sprint a hundred meters in two seconds flat!
+Despite its diminished size, its mental power has grown phenomenally. With a mere thought, it can smash a skyscraper to smithereens.
+Despite its diminished size, its mental power has grown phenomenally. With a mere thought, it can smash a skyscraper to smithereens.
+Massive amounts of energy intensely stimulated Ampharos's cells, apparently awakening its long-sleeping dragon's blood.
+Massive amounts of energy intensely stimulated Ampharos's cells, apparently awakening its long-sleeping dragon's blood.
+While chanting strange spells, this Pokémon combines its internal toxins with what it's eaten, creating strange potions.
+While chanting strange spells, this Pokémon combines its internal toxins with what it's eaten, creating strange potions.
+It's better at beating things than grasping them. When it battles for a long time, the weight of its pincers becomes too much to bear.
+It's better at beating things than grasping them. When it battles for a long time, the weight of its pincers becomes too much to bear.
+A tremendous influx of energy builds it up, but when Mega Evolution ends, Heracross is bothered by terrible soreness in its muscles.
+A tremendous influx of energy builds it up, but when Mega Evolution ends, Heracross is bothered by terrible soreness in its muscles.
+Sudden climate change wiped out this ancient kind of Corsola. This Pokémon absorbs others' life-force through its branches.
+Sudden climate change wiped out this ancient kind of Corsola. This Pokémon absorbs others' life-force through its branches.
+Its red claws and the tips of its tail are melting from high internal temperatures that are painful to Houndoom itself.
+Its red claws and the tips of its tail are melting from high internal temperatures that are painful to Houndoom itself.
+Due to the colossal power poured into it, this Pokémon's back split right open. Its destructive instincts are the only thing keeping it moving.
+Due to the colossal power poured into it, this Pokémon's back split right open. Its destructive instincts are the only thing keeping it moving.
+Its restlessness has it constantly running around. If it sees another Pokémon, it will purposely run into them in order to start a fight.
+Its restlessness has it constantly running around. If it sees another Pokémon, it will purposely run into them in order to start a fight.
+It uses its long tongue to taunt opponents. Once the opposition is enraged, this Pokémon hurls itself at the opponent, tackling them forcefully.
+It uses its long tongue to taunt opponents. Once the opposition is enraged, this Pokémon hurls itself at the opponent, tackling them forcefully.
+Supporting a giant heavy jewel, it can't change direction very nimbly and is vulnerable to attack from behind.
+Supporting a giant heavy jewel, it can't change direction very nimbly and is vulnerable to attack from behind.
+Its two sets of jaws thrash about violently as if they each had a will of their own. One gnash from them can turn a boulder to dust.
+Its two sets of jaws thrash about violently as if they each had a will of their own. One gnash from them can turn a boulder to dust.
+Too much electricity has built up in its body, irritating Manectric. Its explosive speed is equal to that of a lightning bolt.
+Too much electricity has built up in its body, irritating Manectric. Its explosive speed is equal to that of a lightning bolt.
+The yellow patterns it bears are old scars. The energy from Mega Evolution runs through them, causing it sharp pain and suffering.
+The yellow patterns it bears are old scars. The energy from Mega Evolution runs through them, causing it sharp pain and suffering.
+This is the form Castform takes on the brightest of days. Its skin is unexpectedly hot to the touch, so approach with care.
+This is the form Castform takes on the brightest of days. Its skin is unexpectedly hot to the touch, so approach with care.
+This is the form Castform takes when soaked with rain. When its body is compressed, water will seep out as if from a sponge.
+This is the form Castform takes when soaked with rain. When its body is compressed, water will seep out as if from a sponge.
+This is the form Castform takes when covered in snow. Its body becomes an ice-like material, with a temperature near -5 degrees Celsius.
+This is the form Castform takes when covered in snow. Its body becomes an ice-like material, with a temperature near -5 degrees Celsius.
+Extraordinary energy amplifies its cursing power to such an extent that it can't help but curse its own Trainer.
+Extraordinary energy amplifies its cursing power to such an extent that it can't help but curse its own Trainer.
+When this Pokémon whips the winglike fur on its back as though beating its wings, it sends an intimidating aura flying at its opponents.
+When this Pokémon whips the winglike fur on its back as though beating its wings, it sends an intimidating aura flying at its opponents.
+It envelops prey in its mouth, freezing them instantly. But its jaw is dislocated, so it's unable to eat them.
+It envelops prey in its mouth, freezing them instantly. But its jaw is dislocated, so it's unable to eat them.
+It puts its forelegs inside its shell to streamline itself for flight. Salamence flies at high speeds over all kinds of topographical features.
+It puts its forelegs inside its shell to streamline itself for flight. Salamence flies at high speeds over all kinds of topographical features.
+Its intellect surpasses its previous level, resulting in battles so cruel, they'll make you want to cover your eyes.
+Its intellect surpasses its previous level, resulting in battles so cruel, they'll make you want to cover your eyes.
+After absorbing plenty of sunlight, Cherrim takes this form. It's full of energy while it's like this, and its liveliness will go on until sundown.
+After absorbing plenty of sunlight, Cherrim takes this form. It's full of energy while it's like this, and its liveliness will go on until sundown.
+Its appearance changes depending on the environment. One theory suggests that living in cold seas causes Shellos to take on this form.
+Its appearance changes depending on the environment. One theory suggests that living in cold seas causes Shellos to take on this form.
+Its body is covered in a sticky slime. It's very susceptible to dehydration, so it can't spend too much time on land.
+Its body is covered in a sticky slime. It's very susceptible to dehydration, so it can't spend too much time on land.
+It swings its ears like whips and strikes its enemies with them. It has an intensely combative disposition.
+It swings its ears like whips and strikes its enemies with them. It has an intensely combative disposition.
+Its vaunted wings become scythes, sending it mad with rage. It swings its scythes wildly and slices the ground to pieces.
+Its vaunted wings become scythes, sending it mad with rage. It swings its scythes wildly and slices the ground to pieces.
+It readies itself to face its enemies by focusing its mental energies. Its fighting style can be summed up in a single word: heartless.
+It readies itself to face its enemies by focusing its mental energies. Its fighting style can be summed up in a single word: heartless.
+This Rotom has possessed a convection microwave oven that uses a special motor. It also has a flair for manipulating flames.
+This Rotom has possessed a convection microwave oven that uses a special motor. It also has a flair for manipulating flames.
+This form of Rotom enjoys coming up with water-based pranks. Be careful with it if you don't want your room flooded.
+This form of Rotom enjoys coming up with water-based pranks. Be careful with it if you don't want your room flooded.
+Rotom assumes this form when it takes over a refrigerator powered by a special motor. It battles by spewing cold air.
+Rotom assumes this form when it takes over a refrigerator powered by a special motor. It battles by spewing cold air.
+In this form, Rotom applies its new power over wind to its love of pranks. It will happily blow away any important documents it can find.
+In this form, Rotom applies its new power over wind to its love of pranks. It will happily blow away any important documents it can find.
+This is Rotom after it's seized control of a lawn mower that has a special motor. As it mows down grass, it scatters the clippings everywhere.
+This is Rotom after it's seized control of a lawn mower that has a special motor. As it mows down grass, it scatters the clippings everywhere.
+Even Basculin, which devours everything it can with its huge jaws, is nothing more than food to organisms stronger than itself.
+Even Basculin, which devours everything it can with its huge jaws, is nothing more than food to organisms stronger than itself.
+The colder they get, the more energetic they are. They freeze their breath to make snowballs, using them as ammo for playful snowball fights.
+The colder they get, the more energetic they are. They freeze their breath to make snowballs, using them as ammo for playful snowball fights.
+When wounded, it stops moving. It goes as still as stone to meditate, sharpening its mind and spirit.
+When wounded, it stops moving. It goes as still as stone to meditate, sharpening its mind and spirit.
+On days when blizzards blow through, it comes down to where people live. It stashes food in the snowball on its head, taking it home for later.
+On days when blizzards blow through, it comes down to where people live. It stashes food in the snowball on its head, taking it home for later.
+Anger has reignited its atrophied flame sac. This Pokémon spews fire everywhere as it rampages indiscriminately.
+Anger has reignited its atrophied flame sac. This Pokémon spews fire everywhere as it rampages indiscriminately.
+A clay slab with cursed engravings took possession of a Yamask. The slab is said to be absorbing the Yamask's dark power.
+A clay slab with cursed engravings took possession of a Yamask. The slab is said to be absorbing the Yamask's dark power.
+Its conspicuous lips lure prey in as it lies in wait in the mud. When prey gets close, Stunfisk clamps its jagged steel fins down on them.
+Its conspicuous lips lure prey in as it lies in wait in the mud. When prey gets close, Stunfisk clamps its jagged steel fins down on them.
+It has foreseen that a world of truth will arrive for people and Pokémon. It strives to protect that future.
+It has foreseen that a world of truth will arrive for people and Pokémon. It strives to protect that future.
+It's said that this Pokémon battles in order to protect the ideal world that will exist in the future for people and Pokémon.
+It's said that this Pokémon battles in order to protect the ideal world that will exist in the future for people and Pokémon.
+The power that lay hidden in its body now covers its horn, turning it into a sword that can slice through anything.
+The power that lay hidden in its body now covers its horn, turning it into a sword that can slice through anything.
+The flower it's holding can no longer be found blooming anywhere. It's also thought to contain terrifying power.
+The flower it's holding can no longer be found blooming anywhere. It's also thought to contain terrifying power.
+Females are a bit more selfish and aggressive than males. If they don't get what they want, they will torment you with their psychic abilities.
+Females are a bit more selfish and aggressive than males. If they don't get what they want, they will torment you with their psychic abilities.
+Once upon a time, a king with an Aegislash reigned over the land. His Pokémon eventually drained him of life, and his kingdom fell with him.
+Once upon a time, a king with an Aegislash reigned over the land. His Pokémon eventually drained him of life, and his kingdom fell with him.
+Spirits that wander this world are placed into Pumpkaboo's body. They're then moved on to the afterlife.
+Spirits that wander this world are placed into Pumpkaboo's body. They're then moved on to the afterlife.
+When taking spirits to the afterlife, large Pumpkaboo prefer the spirits of adults to those of children.
+When taking spirits to the afterlife, large Pumpkaboo prefer the spirits of adults to those of children.
+Massive Pumpkaboo are said to be the product of areas where a great number of lost souls lingered.
+Massive Pumpkaboo are said to be the product of areas where a great number of lost souls lingered.
+Eerie cries emanate from its body in the dead of night. The sounds are said to be the wails of spirits who are suffering in the afterlife.
+Eerie cries emanate from its body in the dead of night. The sounds are said to be the wails of spirits who are suffering in the afterlife.
+Large Gourgeist put on the guise of adults, taking the hands of children to lead them to the afterlife.
+Large Gourgeist put on the guise of adults, taking the hands of children to lead them to the afterlife.
+Supersized Gourgeist aren't picky. They will forcefully drag anyone off to the afterlife.
+Supersized Gourgeist aren't picky. They will forcefully drag anyone off to the afterlife.
+This is Zygarde when about 10% of its pieces have been assembled. It leaps at its opponent's chest and sinks its sharp fangs into them.
+This is Zygarde when about 10% of its pieces have been assembled. It leaps at its opponent's chest and sinks its sharp fangs into them.
+This is Zygarde's perfected form. From the orifice on its chest, it radiates high-powered energy that eliminates everything.
+This is Zygarde's perfected form. From the orifice on its chest, it radiates high-powered energy that eliminates everything.
+It creates an electric charge by rubbing its feathers together. It dances over to its enemies and delivers shocking electrical punches.
+It creates an electric charge by rubbing its feathers together. It dances over to its enemies and delivers shocking electrical punches.
+This Oricorio relaxes by swaying gently. This increases its psychic energy, which it then fires at its enemies.
+This Oricorio relaxes by swaying gently. This increases its psychic energy, which it then fires at its enemies.
+It summons the dead with its dreamy dancing. From their malice, it draws power with which to curse its enemies.
+It summons the dead with its dreamy dancing. From their malice, it draws power with which to curse its enemies.
+It goads its enemies into attacking, withstands the hits, and in return, delivers a headbutt, crushing their bones with its rocky mane.
+It goads its enemies into attacking, withstands the hits, and in return, delivers a headbutt, crushing their bones with its rocky mane.
+Bathed in the setting sun of evening, Lycanroc has undergone a special kind of evolution. An intense fighting spirit underlies its calmness.
+Bathed in the setting sun of evening, Lycanroc has undergone a special kind of evolution. An intense fighting spirit underlies its calmness.
+Weak Wishiwashi school together to concentrate their power. Their united force makes them the demon of the sea, feared near and far.
+Weak Wishiwashi school together to concentrate their power. Their united force makes them the demon of the sea, feared near and far.
+If its core stays exposed, it will soon die off. It's possible that it may survive if it's put into a Poké Ball quickly enough.
+If its core stays exposed, it will soon die off. It's possible that it may survive if it's put into a Poké Ball quickly enough.
+Sad that its true identity may be exposed, Mimikyu will mercilessly seek revenge on any opponent that breaks its neck.
+Sad that its true identity may be exposed, Mimikyu will mercilessly seek revenge on any opponent that breaks its neck.
+This is Necrozma's form while it's absorbing the power of Solgaleo, making it extremely ferocious and impossible to control.
+This is Necrozma's form while it's absorbing the power of Solgaleo, making it extremely ferocious and impossible to control.
+Lunala no longer has a will of its own. Now under the control of Necrozma, it continuously expels all of its energy.
+Lunala no longer has a will of its own. Now under the control of Necrozma, it continuously expels all of its energy.
+The light pouring out from all over its body affects living things and nature, impacting them in various ways.
+The light pouring out from all over its body affects living things and nature, impacting them in various ways.
+This gorgeous Magearna looks as it did at the time of its invention. Its luxurious decoration pleased the king's daughter.
+This gorgeous Magearna looks as it did at the time of its invention. Its luxurious decoration pleased the king's daughter.
+Cramorant's gluttony led it to try to swallow an Arrokuda whole, which in turn led to Cramorant getting an Arrokuda stuck in its throat.
+Cramorant's gluttony led it to try to swallow an Arrokuda whole, which in turn led to Cramorant getting an Arrokuda stuck in its throat.
+This Cramorant has accidentally gotten a Pikachu lodged in its gullet. Cramorant is choking a little, but it isn't really bothered.
+This Cramorant has accidentally gotten a Pikachu lodged in its gullet. Cramorant is choking a little, but it isn't really bothered.
+Capable of generating 15,000 volts of electricity, this Pokémon looks down on all that would challenge it.
+Capable of generating 15,000 volts of electricity, this Pokémon looks down on all that would challenge it.
+The swirl pattern in this Pokémon's body is its weakness. If it gets stirred, the swirl loses its shape, and Sinistea gets dizzy.
+The swirl pattern in this Pokémon's body is its weakness. If it gets stirred, the swirl loses its shape, and Sinistea gets dizzy.
+Trainers Polteageist trusts will be allowed to experience its distinctive flavor and aroma firsthand by sampling just a tiny bit of its tea.
+Trainers Polteageist trusts will be allowed to experience its distinctive flavor and aroma firsthand by sampling just a tiny bit of its tea.
+The cells that compose its cream fluctuated suddenly during evolution, giving the cream a sweet and tart flavor.
+The cells that compose its cream fluctuated suddenly during evolution, giving the cream a sweet and tart flavor.
+The cells that compose its cream fluctuated suddenly during evolution, giving the cream an aromatic flavor.
+The cells that compose its cream fluctuated suddenly during evolution, giving the cream an aromatic flavor.
+The cells that compose its cream fluctuated suddenly during evolution, giving the cream a refreshing flavor.
+The cells that compose its cream fluctuated suddenly during evolution, giving the cream a refreshing flavor.
+The cells that compose its cream fluctuated suddenly during evolution, giving the cream a sour flavor.
+The cells that compose its cream fluctuated suddenly during evolution, giving the cream a sour flavor.
+The cells that compose its cream fluctuated suddenly during evolution, giving the cream a salty flavor.
+The cells that compose its cream fluctuated suddenly during evolution, giving the cream a salty flavor.
+The cells that compose its cream fluctuated suddenly during evolution, giving the cream a mixed flavor.
+The cells that compose its cream fluctuated suddenly during evolution, giving the cream a mixed flavor.
+The cells that compose its cream fluctuated suddenly during evolution, giving the cream a bitter flavor.
+The cells that compose its cream fluctuated suddenly during evolution, giving the cream a bitter flavor.
+The cells that compose its cream fluctuated suddenly during evolution, giving the cream a complex flavor.
+The cells that compose its cream fluctuated suddenly during evolution, giving the cream a complex flavor.
+The ice covering this Pokémon's face has shattered, revealing a slightly worried expression that many people are enamored with.
+The ice covering this Pokémon's face has shattered, revealing a slightly worried expression that many people are enamored with.
+They diligently serve people and Pokémon so they can gather feelings of gratitude. The females are particularly good at babysitting.
+They diligently serve people and Pokémon so they can gather feelings of gratitude. The females are particularly good at babysitting.
+Hunger hormones affect its temperament. Until its hunger is appeased, it gets up to all manner of evil deeds.
+Hunger hormones affect its temperament. Until its hunger is appeased, it gets up to all manner of evil deeds.
+Able to cut down anything with a single strike, it became known as the Fairy King's Sword, and it inspired awe in friend and foe alike.
+Able to cut down anything with a single strike, it became known as the Fairy King's Sword, and it inspired awe in friend and foe alike.
+Its ability to deflect any attack led to it being known as the Fighting Master's Shield. It was feared and respected by all.
+Its ability to deflect any attack led to it being known as the Fighting Master's Shield. It was feared and respected by all.
+It's believed that this Pokémon modeled its fighting style on the flow of a river—sometimes rapid, sometimes calm.
+It's believed that this Pokémon modeled its fighting style on the flow of a river—sometimes rapid, sometimes calm.
+According to lore, this Pokémon showed no mercy to those who got in its way, yet it would heal its opponents' wounds after battle.
+According to lore, this Pokémon showed no mercy to those who got in its way, yet it would heal its opponents' wounds after battle.
+Legend says that by using its power to see all events from past to future, this Pokémon saved the creatures of a forest from a meteorite strike.
+Legend says that by using its power to see all events from past to future, this Pokémon saved the creatures of a forest from a meteorite strike.

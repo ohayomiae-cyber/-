@@ -1,0 +1,100 @@
+﻿# To localize this text for a particular language, please
+# translate every second line of this file.
+#-------------------------------
+[TRAINER_TYPE_NAMES]
+Pokémon Trainer
+포켓몬 트레이너
+Rival
+라이벌
+Aroma Lady
+아로마아가씨
+Beauty
+아가씨
+Biker
+폭주족
+Bird Keeper
+새조련사
+Bug Catcher
+곤충채집소년
+Burglar
+도둑
+Channeler
+기도사
+Cue Ball
+빡빡이
+Engineer
+엔지니어
+Fisherman
+낚시꾼
+Gambler
+갬블러
+Gentleman
+신사
+Hiker
+등산가
+Juggler
+저글러
+Lady
+아가씨
+Painter
+화가
+Poké Maniac
+포켓몬 마니아
+Pokémon Breeder
+Pokémon Breeder
+Professor
+Professor
+Rocker
+로커
+Ruin Maniac
+유적 마니아
+Sailor
+뱃사람
+Scientist
+과학자
+Super Nerd
+괴짜
+Tamer
+조련사
+Black Belt
+태권왕
+Crush Girl
+격투소녀
+Camper
+캠프보이
+Picnicker
+피크닉걸
+Cool Trainer
+엘리트트레이너
+Youngster
+반바지 꼬마
+Lass
+짧은치마
+Pokémon Ranger
+포켓몬 레인저
+Psychic
+초능력자
+Swimmer
+수영팬티 소년
+Tuber
+Tuber
+Cool Couple
+엘리트 커플
+Crush Kin
+Crush Kin
+Sis and Bro
+오누이
+Twins
+쌍둥이
+Young Couple
+젊은 부부
+Team Rocket
+로켓단
+Rocket Boss
+Rocket Boss
+Gym Leader
+체육관 관장
+Elite Four
+사천왕
+Champion
+챔피언

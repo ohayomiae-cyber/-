@@ -1,0 +1,4087 @@
+[
+ {
+  "id": "ROWAN_P1_FIRST",
+  "type": "SAO_ROWAN1",
+  "name": "로언",
+  "chapter": 1,
+  "status": "confirmed",
+  "branch": "FROAKIE",
+  "party": [
+   {
+    "source_name": "나무지기",
+    "species": "TREECKO",
+    "form": 0,
+    "level": 5,
+    "ability": "OVERGROW",
+    "item": null,
+    "moves": [
+     "POUND",
+     "LEER"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "ROWAN_P1_FIRST",
+  "type": "SAO_ROWAN1",
+  "name": "로언",
+  "chapter": 1,
+  "status": "confirmed",
+  "branch": "SCORBUNNY",
+  "party": [
+   {
+    "source_name": "개구마르",
+    "species": "FROAKIE",
+    "form": 0,
+    "level": 5,
+    "ability": "TORRENT",
+    "item": null,
+    "moves": [
+     "POUND",
+     "GROWL"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   }
+  ],
+  "version": 1
+ },
+ {
+  "id": "ROWAN_P1_FIRST",
+  "type": "SAO_ROWAN1",
+  "name": "로언",
+  "chapter": 1,
+  "status": "confirmed",
+  "branch": "TREECKO",
+  "party": [
+   {
+    "source_name": "염버니",
+    "species": "SCORBUNNY",
+    "form": 0,
+    "level": 5,
+    "ability": "BLAZE",
+    "item": null,
+    "moves": [
+     "TACKLE",
+     "GROWL"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   }
+  ],
+  "version": 2
+ },
+ {
+  "id": "ROWAN_P1_EXPEDITION",
+  "type": "SAO_ROWAN1",
+  "name": "로언",
+  "chapter": 1,
+  "status": "confirmed",
+  "branch": "FROAKIE",
+  "party": [
+   {
+    "source_name": "파크로우",
+    "species": "CORVISQUIRE",
+    "form": 0,
+    "level": 36,
+    "ability": "KEENEYE",
+    "item": "EVIOLITE",
+    "moves": [
+     "PLUCK",
+     "HONECLAWS",
+     "TAUNT",
+     "UTURN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "가디안",
+    "species": "GARDEVOIR",
+    "form": 0,
+    "level": 36,
+    "ability": "TRACE",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "PSYCHIC",
+     "DAZZLINGGLEAM",
+     "THUNDERWAVE",
+     "DRAININGKISS"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "갈가부기",
+    "species": "DREDNAW",
+    "form": 0,
+    "level": 37,
+    "ability": "STRONGJAW",
+    "item": "HARDSTONE",
+    "moves": [
+     "RAZORSHELL",
+     "ROCKTOMB",
+     "BITE",
+     "ICEFANG"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "나무킹",
+    "species": "SCEPTILE",
+    "form": 0,
+    "level": 38,
+    "ability": "OVERGROW",
+    "item": "MIRACLESEED",
+    "moves": [
+     "LEAFBLADE",
+     "DUALCHOP",
+     "QUICKATTACK",
+     "AGILITY"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   }
+  ],
+  "version": 3
+ },
+ {
+  "id": "ROWAN_P1_EXPEDITION",
+  "type": "SAO_ROWAN1",
+  "name": "로언",
+  "chapter": 1,
+  "status": "confirmed",
+  "branch": "SCORBUNNY",
+  "party": [
+   {
+    "source_name": "파크로우",
+    "species": "CORVISQUIRE",
+    "form": 0,
+    "level": 36,
+    "ability": "KEENEYE",
+    "item": "EVIOLITE",
+    "moves": [
+     "PLUCK",
+     "HONECLAWS",
+     "TAUNT",
+     "UTURN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "가디안",
+    "species": "GARDEVOIR",
+    "form": 0,
+    "level": 36,
+    "ability": "TRACE",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "PSYCHIC",
+     "DAZZLINGGLEAM",
+     "THUNDERWAVE",
+     "DRAININGKISS"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "갈가부기",
+    "species": "DREDNAW",
+    "form": 0,
+    "level": 37,
+    "ability": "STRONGJAW",
+    "item": "HARDSTONE",
+    "moves": [
+     "RAZORSHELL",
+     "ROCKTOMB",
+     "BITE",
+     "ICEFANG"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "개굴닌자",
+    "species": "GRENINJA",
+    "form": 0,
+    "level": 38,
+    "ability": "TORRENT",
+    "item": "MYSTICWATER",
+    "moves": [
+     "WATERPULSE",
+     "DARKPULSE",
+     "ICEBEAM",
+     "DOUBLETEAM"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   }
+  ],
+  "version": 4
+ },
+ {
+  "id": "ROWAN_P1_EXPEDITION",
+  "type": "SAO_ROWAN1",
+  "name": "로언",
+  "chapter": 1,
+  "status": "confirmed",
+  "branch": "TREECKO",
+  "party": [
+   {
+    "source_name": "파크로우",
+    "species": "CORVISQUIRE",
+    "form": 0,
+    "level": 36,
+    "ability": "KEENEYE",
+    "item": "EVIOLITE",
+    "moves": [
+     "PLUCK",
+     "HONECLAWS",
+     "TAUNT",
+     "UTURN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "가디안",
+    "species": "GARDEVOIR",
+    "form": 0,
+    "level": 36,
+    "ability": "TRACE",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "PSYCHIC",
+     "DAZZLINGGLEAM",
+     "THUNDERWAVE",
+     "DRAININGKISS"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "갈가부기",
+    "species": "DREDNAW",
+    "form": 0,
+    "level": 37,
+    "ability": "STRONGJAW",
+    "item": "HARDSTONE",
+    "moves": [
+     "RAZORSHELL",
+     "ROCKTOMB",
+     "BITE",
+     "ICEFANG"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "에이스번",
+    "species": "CINDERACE",
+    "form": 0,
+    "level": 38,
+    "ability": "BLAZE",
+    "item": "CHARCOAL",
+    "moves": [
+     "PYROBALL",
+     "DOUBLEKICK",
+     "QUICKATTACK",
+     "FLAMECHARGE"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   }
+  ],
+  "version": 5
+ },
+ {
+  "id": "ROWAN_P2_ESCAPE",
+  "type": "SAO_ROWAN2",
+  "name": "로언",
+  "chapter": 2,
+  "status": "confirmed",
+  "branch": "FROAKIE",
+  "party": [
+   {
+    "source_name": "아머까오",
+    "species": "CORVIKNIGHT",
+    "form": 0,
+    "level": 60,
+    "ability": "MIRRORARMOR",
+    "item": "ROCKYHELMET",
+    "moves": [
+     "BRAVEBIRD",
+     "BODYPRESS",
+     "ROOST",
+     "UTURN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "가디안",
+    "species": "GARDEVOIR",
+    "form": 0,
+    "level": 60,
+    "ability": "TRACE",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "PSYCHIC",
+     "MOONBLAST",
+     "THUNDERBOLT",
+     "CALMMIND"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "갈가부기",
+    "species": "DREDNAW",
+    "form": 0,
+    "level": 61,
+    "ability": "STRONGJAW",
+    "item": "HARDSTONE",
+    "moves": [
+     "LIQUIDATION",
+     "ROCKSLIDE",
+     "CRUNCH",
+     "ICEFANG"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "창파나이트",
+    "species": "SIRFETCHD",
+    "form": 0,
+    "level": 61,
+    "ability": "SCRAPPY",
+    "item": "LEEK",
+    "moves": [
+     "CLOSECOMBAT",
+     "LEAFBLADE",
+     "KNOCKOFF",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "나무킹",
+    "species": "SCEPTILE",
+    "form": 0,
+    "level": 62,
+    "ability": "OVERGROW",
+    "item": "MIRACLESEED",
+    "moves": [
+     "GIGADRAIN",
+     "DRAGONPULSE",
+     "FOCUSBLAST",
+     "SUBSTITUTE"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": true,
+    "creative": false
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "ROWAN_P2_ESCAPE",
+  "type": "SAO_ROWAN2",
+  "name": "로언",
+  "chapter": 2,
+  "status": "confirmed",
+  "branch": "SCORBUNNY",
+  "party": [
+   {
+    "source_name": "아머까오",
+    "species": "CORVIKNIGHT",
+    "form": 0,
+    "level": 60,
+    "ability": "MIRRORARMOR",
+    "item": "ROCKYHELMET",
+    "moves": [
+     "BRAVEBIRD",
+     "BODYPRESS",
+     "ROOST",
+     "UTURN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "가디안",
+    "species": "GARDEVOIR",
+    "form": 0,
+    "level": 60,
+    "ability": "TRACE",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "PSYCHIC",
+     "MOONBLAST",
+     "THUNDERBOLT",
+     "CALMMIND"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "갈가부기",
+    "species": "DREDNAW",
+    "form": 0,
+    "level": 61,
+    "ability": "STRONGJAW",
+    "item": "HARDSTONE",
+    "moves": [
+     "LIQUIDATION",
+     "ROCKSLIDE",
+     "CRUNCH",
+     "ICEFANG"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "창파나이트",
+    "species": "SIRFETCHD",
+    "form": 0,
+    "level": 61,
+    "ability": "SCRAPPY",
+    "item": "LEEK",
+    "moves": [
+     "CLOSECOMBAT",
+     "LEAFBLADE",
+     "KNOCKOFF",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "개굴닌자",
+    "species": "GRENINJA",
+    "form": 0,
+    "level": 62,
+    "ability": "TORRENT",
+    "item": "EXPERTBELT",
+    "moves": [
+     "SURF",
+     "DARKPULSE",
+     "ICEBEAM",
+     "UTURN"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": true,
+    "creative": false
+   }
+  ],
+  "version": 1
+ },
+ {
+  "id": "ROWAN_P2_ESCAPE",
+  "type": "SAO_ROWAN2",
+  "name": "로언",
+  "chapter": 2,
+  "status": "confirmed",
+  "branch": "TREECKO",
+  "party": [
+   {
+    "source_name": "아머까오",
+    "species": "CORVIKNIGHT",
+    "form": 0,
+    "level": 60,
+    "ability": "MIRRORARMOR",
+    "item": "ROCKYHELMET",
+    "moves": [
+     "BRAVEBIRD",
+     "BODYPRESS",
+     "ROOST",
+     "UTURN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "가디안",
+    "species": "GARDEVOIR",
+    "form": 0,
+    "level": 60,
+    "ability": "TRACE",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "PSYCHIC",
+     "MOONBLAST",
+     "THUNDERBOLT",
+     "CALMMIND"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "갈가부기",
+    "species": "DREDNAW",
+    "form": 0,
+    "level": 61,
+    "ability": "STRONGJAW",
+    "item": "HARDSTONE",
+    "moves": [
+     "LIQUIDATION",
+     "ROCKSLIDE",
+     "CRUNCH",
+     "ICEFANG"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "창파나이트",
+    "species": "SIRFETCHD",
+    "form": 0,
+    "level": 61,
+    "ability": "SCRAPPY",
+    "item": "LEEK",
+    "moves": [
+     "CLOSECOMBAT",
+     "LEAFBLADE",
+     "KNOCKOFF",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "에이스번",
+    "species": "CINDERACE",
+    "form": 0,
+    "level": 62,
+    "ability": "BLAZE",
+    "item": "HEAVYDUTYBOOTS",
+    "moves": [
+     "PYROBALL",
+     "HIGHJUMPKICK",
+     "UTURN",
+     "SUCKERPUNCH"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": true,
+    "creative": false
+   }
+  ],
+  "version": 2
+ },
+ {
+  "id": "ROWAN_P2_CHASE",
+  "type": "SAO_ROWAN2",
+  "name": "로언",
+  "chapter": 2,
+  "status": "optional",
+  "branch": "FROAKIE",
+  "party": [
+   {
+    "source_name": "아머까오",
+    "species": "CORVIKNIGHT",
+    "form": 0,
+    "level": 76,
+    "ability": "MIRRORARMOR",
+    "item": "ROCKYHELMET",
+    "moves": [
+     "BRAVEBIRD",
+     "BODYPRESS",
+     "ROOST",
+     "UTURN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "가디안",
+    "species": "GARDEVOIR",
+    "form": 0,
+    "level": 76,
+    "ability": "TRACE",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "PSYCHIC",
+     "MOONBLAST",
+     "THUNDERBOLT",
+     "CALMMIND"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "갈가부기",
+    "species": "DREDNAW",
+    "form": 0,
+    "level": 77,
+    "ability": "STRONGJAW",
+    "item": "HARDSTONE",
+    "moves": [
+     "LIQUIDATION",
+     "ROCKSLIDE",
+     "CRUNCH",
+     "ICEFANG"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "창파나이트",
+    "species": "SIRFETCHD",
+    "form": 0,
+    "level": 77,
+    "ability": "SCRAPPY",
+    "item": "LEEK",
+    "moves": [
+     "CLOSECOMBAT",
+     "LEAFBLADE",
+     "KNOCKOFF",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "윈디",
+    "species": "ARCANINE",
+    "form": 0,
+    "level": 77,
+    "ability": "INTIMIDATE",
+    "item": "HEAVYDUTYBOOTS",
+    "moves": [
+     "FLAREBLITZ",
+     "EXTREMESPEED",
+     "WILLOWISP",
+     "MORNINGSUN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "나무킹",
+    "species": "SCEPTILE",
+    "form": 0,
+    "level": 78,
+    "ability": "OVERGROW",
+    "item": "MIRACLESEED",
+    "moves": [
+     "GIGADRAIN",
+     "DRAGONPULSE",
+     "FOCUSBLAST",
+     "SUBSTITUTE"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": true,
+    "creative": false
+   }
+  ],
+  "version": 3
+ },
+ {
+  "id": "ROWAN_P2_CHASE",
+  "type": "SAO_ROWAN2",
+  "name": "로언",
+  "chapter": 2,
+  "status": "optional",
+  "branch": "SCORBUNNY",
+  "party": [
+   {
+    "source_name": "아머까오",
+    "species": "CORVIKNIGHT",
+    "form": 0,
+    "level": 76,
+    "ability": "MIRRORARMOR",
+    "item": "ROCKYHELMET",
+    "moves": [
+     "BRAVEBIRD",
+     "BODYPRESS",
+     "ROOST",
+     "UTURN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "가디안",
+    "species": "GARDEVOIR",
+    "form": 0,
+    "level": 76,
+    "ability": "TRACE",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "PSYCHIC",
+     "MOONBLAST",
+     "THUNDERBOLT",
+     "CALMMIND"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "갈가부기",
+    "species": "DREDNAW",
+    "form": 0,
+    "level": 77,
+    "ability": "STRONGJAW",
+    "item": "HARDSTONE",
+    "moves": [
+     "LIQUIDATION",
+     "ROCKSLIDE",
+     "CRUNCH",
+     "ICEFANG"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "창파나이트",
+    "species": "SIRFETCHD",
+    "form": 0,
+    "level": 77,
+    "ability": "SCRAPPY",
+    "item": "LEEK",
+    "moves": [
+     "CLOSECOMBAT",
+     "LEAFBLADE",
+     "KNOCKOFF",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "윈디",
+    "species": "ARCANINE",
+    "form": 0,
+    "level": 77,
+    "ability": "INTIMIDATE",
+    "item": "HEAVYDUTYBOOTS",
+    "moves": [
+     "FLAREBLITZ",
+     "EXTREMESPEED",
+     "WILLOWISP",
+     "MORNINGSUN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "개굴닌자",
+    "species": "GRENINJA",
+    "form": 0,
+    "level": 78,
+    "ability": "TORRENT",
+    "item": "EXPERTBELT",
+    "moves": [
+     "SURF",
+     "DARKPULSE",
+     "ICEBEAM",
+     "UTURN"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": true,
+    "creative": false
+   }
+  ],
+  "version": 4
+ },
+ {
+  "id": "ROWAN_P2_CHASE",
+  "type": "SAO_ROWAN2",
+  "name": "로언",
+  "chapter": 2,
+  "status": "optional",
+  "branch": "TREECKO",
+  "party": [
+   {
+    "source_name": "아머까오",
+    "species": "CORVIKNIGHT",
+    "form": 0,
+    "level": 76,
+    "ability": "MIRRORARMOR",
+    "item": "ROCKYHELMET",
+    "moves": [
+     "BRAVEBIRD",
+     "BODYPRESS",
+     "ROOST",
+     "UTURN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "가디안",
+    "species": "GARDEVOIR",
+    "form": 0,
+    "level": 76,
+    "ability": "TRACE",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "PSYCHIC",
+     "MOONBLAST",
+     "THUNDERBOLT",
+     "CALMMIND"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "갈가부기",
+    "species": "DREDNAW",
+    "form": 0,
+    "level": 77,
+    "ability": "STRONGJAW",
+    "item": "HARDSTONE",
+    "moves": [
+     "LIQUIDATION",
+     "ROCKSLIDE",
+     "CRUNCH",
+     "ICEFANG"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "창파나이트",
+    "species": "SIRFETCHD",
+    "form": 0,
+    "level": 77,
+    "ability": "SCRAPPY",
+    "item": "LEEK",
+    "moves": [
+     "CLOSECOMBAT",
+     "LEAFBLADE",
+     "KNOCKOFF",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "윈디",
+    "species": "ARCANINE",
+    "form": 0,
+    "level": 77,
+    "ability": "INTIMIDATE",
+    "item": "HEAVYDUTYBOOTS",
+    "moves": [
+     "FLAREBLITZ",
+     "EXTREMESPEED",
+     "WILLOWISP",
+     "MORNINGSUN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "에이스번",
+    "species": "CINDERACE",
+    "form": 0,
+    "level": 78,
+    "ability": "BLAZE",
+    "item": "HEAVYDUTYBOOTS",
+    "moves": [
+     "PYROBALL",
+     "HIGHJUMPKICK",
+     "UTURN",
+     "SUCKERPUNCH"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": true,
+    "creative": false
+   }
+  ],
+  "version": 5
+ },
+ {
+  "id": "ROWAN_P2_WITNESS",
+  "type": "SAO_ROWAN2",
+  "name": "로언",
+  "chapter": 2,
+  "status": "confirmed",
+  "branch": "FROAKIE",
+  "party": [
+   {
+    "source_name": "아머까오",
+    "species": "CORVIKNIGHT",
+    "form": 0,
+    "level": 80,
+    "ability": "MIRRORARMOR",
+    "item": "ROCKYHELMET",
+    "moves": [
+     "BRAVEBIRD",
+     "BODYPRESS",
+     "ROOST",
+     "UTURN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "가디안",
+    "species": "GARDEVOIR",
+    "form": 0,
+    "level": 80,
+    "ability": "TRACE",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "PSYCHIC",
+     "MOONBLAST",
+     "THUNDERBOLT",
+     "CALMMIND"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "갈가부기",
+    "species": "DREDNAW",
+    "form": 0,
+    "level": 81,
+    "ability": "STRONGJAW",
+    "item": "HARDSTONE",
+    "moves": [
+     "LIQUIDATION",
+     "ROCKSLIDE",
+     "CRUNCH",
+     "ICEFANG"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "창파나이트",
+    "species": "SIRFETCHD",
+    "form": 0,
+    "level": 81,
+    "ability": "SCRAPPY",
+    "item": "LEEK",
+    "moves": [
+     "CLOSECOMBAT",
+     "LEAFBLADE",
+     "KNOCKOFF",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "윈디",
+    "species": "ARCANINE",
+    "form": 0,
+    "level": 81,
+    "ability": "INTIMIDATE",
+    "item": "HEAVYDUTYBOOTS",
+    "moves": [
+     "FLAREBLITZ",
+     "EXTREMESPEED",
+     "WILLOWISP",
+     "MORNINGSUN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "나무킹",
+    "species": "SCEPTILE",
+    "form": 0,
+    "level": 82,
+    "ability": "OVERGROW",
+    "item": "MIRACLESEED",
+    "moves": [
+     "GIGADRAIN",
+     "DRAGONPULSE",
+     "FOCUSBLAST",
+     "SUBSTITUTE"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": true,
+    "creative": false
+   }
+  ],
+  "version": 6
+ },
+ {
+  "id": "ROWAN_P2_WITNESS",
+  "type": "SAO_ROWAN2",
+  "name": "로언",
+  "chapter": 2,
+  "status": "confirmed",
+  "branch": "SCORBUNNY",
+  "party": [
+   {
+    "source_name": "아머까오",
+    "species": "CORVIKNIGHT",
+    "form": 0,
+    "level": 80,
+    "ability": "MIRRORARMOR",
+    "item": "ROCKYHELMET",
+    "moves": [
+     "BRAVEBIRD",
+     "BODYPRESS",
+     "ROOST",
+     "UTURN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "가디안",
+    "species": "GARDEVOIR",
+    "form": 0,
+    "level": 80,
+    "ability": "TRACE",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "PSYCHIC",
+     "MOONBLAST",
+     "THUNDERBOLT",
+     "CALMMIND"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "갈가부기",
+    "species": "DREDNAW",
+    "form": 0,
+    "level": 81,
+    "ability": "STRONGJAW",
+    "item": "HARDSTONE",
+    "moves": [
+     "LIQUIDATION",
+     "ROCKSLIDE",
+     "CRUNCH",
+     "ICEFANG"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "창파나이트",
+    "species": "SIRFETCHD",
+    "form": 0,
+    "level": 81,
+    "ability": "SCRAPPY",
+    "item": "LEEK",
+    "moves": [
+     "CLOSECOMBAT",
+     "LEAFBLADE",
+     "KNOCKOFF",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "윈디",
+    "species": "ARCANINE",
+    "form": 0,
+    "level": 81,
+    "ability": "INTIMIDATE",
+    "item": "HEAVYDUTYBOOTS",
+    "moves": [
+     "FLAREBLITZ",
+     "EXTREMESPEED",
+     "WILLOWISP",
+     "MORNINGSUN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "개굴닌자",
+    "species": "GRENINJA",
+    "form": 0,
+    "level": 82,
+    "ability": "TORRENT",
+    "item": "EXPERTBELT",
+    "moves": [
+     "SURF",
+     "DARKPULSE",
+     "ICEBEAM",
+     "UTURN"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": true,
+    "creative": false
+   }
+  ],
+  "version": 7
+ },
+ {
+  "id": "ROWAN_P2_WITNESS",
+  "type": "SAO_ROWAN2",
+  "name": "로언",
+  "chapter": 2,
+  "status": "confirmed",
+  "branch": "TREECKO",
+  "party": [
+   {
+    "source_name": "아머까오",
+    "species": "CORVIKNIGHT",
+    "form": 0,
+    "level": 80,
+    "ability": "MIRRORARMOR",
+    "item": "ROCKYHELMET",
+    "moves": [
+     "BRAVEBIRD",
+     "BODYPRESS",
+     "ROOST",
+     "UTURN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "가디안",
+    "species": "GARDEVOIR",
+    "form": 0,
+    "level": 80,
+    "ability": "TRACE",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "PSYCHIC",
+     "MOONBLAST",
+     "THUNDERBOLT",
+     "CALMMIND"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "갈가부기",
+    "species": "DREDNAW",
+    "form": 0,
+    "level": 81,
+    "ability": "STRONGJAW",
+    "item": "HARDSTONE",
+    "moves": [
+     "LIQUIDATION",
+     "ROCKSLIDE",
+     "CRUNCH",
+     "ICEFANG"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "창파나이트",
+    "species": "SIRFETCHD",
+    "form": 0,
+    "level": 81,
+    "ability": "SCRAPPY",
+    "item": "LEEK",
+    "moves": [
+     "CLOSECOMBAT",
+     "LEAFBLADE",
+     "KNOCKOFF",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "윈디",
+    "species": "ARCANINE",
+    "form": 0,
+    "level": 81,
+    "ability": "INTIMIDATE",
+    "item": "HEAVYDUTYBOOTS",
+    "moves": [
+     "FLAREBLITZ",
+     "EXTREMESPEED",
+     "WILLOWISP",
+     "MORNINGSUN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "에이스번",
+    "species": "CINDERACE",
+    "form": 0,
+    "level": 82,
+    "ability": "BLAZE",
+    "item": "HEAVYDUTYBOOTS",
+    "moves": [
+     "PYROBALL",
+     "HIGHJUMPKICK",
+     "UTURN",
+     "SUCKERPUNCH"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": true,
+    "creative": false
+   }
+  ],
+  "version": 8
+ },
+ {
+  "id": "LUCIEN_P1_SARA",
+  "type": "SAO_LUCIEN",
+  "name": "뤼시앵",
+  "chapter": 1,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "심보러",
+    "species": "SIGILYPH",
+    "form": 0,
+    "level": 32,
+    "ability": "MAGICGUARD",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "PSYBEAM",
+     "AIRCUTTER",
+     "REFLECT",
+     "LIGHTSCREEN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "냐오닉스",
+    "species": "MEOWSTIC",
+    "form": 0,
+    "level": 32,
+    "ability": "PRANKSTER",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "PSYCHIC",
+     "REFLECT",
+     "LIGHTSCREEN",
+     "THUNDERWAVE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "키링키",
+    "species": "GIRAFARIG",
+    "form": 0,
+    "level": 33,
+    "ability": "INNERFOCUS",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "PSYBEAM",
+     "STOMP",
+     "AGILITY",
+     "BATONPASS"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "에써르",
+    "species": "INDEEDEE",
+    "form": 0,
+    "level": 34,
+    "ability": "PSYCHICSURGE",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "PSYCHIC",
+     "HYPERVOICE",
+     "DISARMINGVOICE",
+     "CALMMIND"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "LUCIEN_P3_TRAINING",
+  "type": "SAO_LUCIEN",
+  "name": "뤼시앵",
+  "chapter": 3,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "심보러",
+    "species": "SIGILYPH",
+    "form": 0,
+    "level": 89,
+    "ability": "MAGICGUARD",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "PSYCHIC",
+     "AIRSLASH",
+     "ROOST",
+     "REFLECT"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "냐오닉스",
+    "species": "MEOWSTIC",
+    "form": 0,
+    "level": 89,
+    "ability": "PRANKSTER",
+    "item": "LIGHTCLAY",
+    "moves": [
+     "REFLECT",
+     "LIGHTSCREEN",
+     "PSYCHIC",
+     "THUNDERWAVE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "키키링",
+    "species": "FARIGIRAF",
+    "form": 0,
+    "level": 90,
+    "ability": "ARMORTAIL",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "PSYCHIC",
+     "HYPERVOICE",
+     "THUNDERBOLT",
+     "CALMMIND"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "동탁군",
+    "species": "BRONZONG",
+    "form": 0,
+    "level": 90,
+    "ability": "LEVITATE",
+    "item": "LEFTOVERS",
+    "moves": [
+     "GYROBALL",
+     "EARTHQUAKE",
+     "REFLECT",
+     "STEALTHROCK"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "에써르",
+    "species": "INDEEDEE",
+    "form": 0,
+    "level": 91,
+    "ability": "PSYCHICSURGE",
+    "item": "TWISTEDSPOON",
+    "moves": [
+     "PSYCHIC",
+     "HYPERVOICE",
+     "MYSTICALFIRE",
+     "CALMMIND"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "엘레이드",
+    "species": "GALLADE",
+    "form": 0,
+    "level": 92,
+    "ability": "SHARPNESS",
+    "item": "LUMBERRY",
+    "moves": [
+     "PSYCHOCUT",
+     "SACREDSWORD",
+     "LEAFBLADE",
+     "SWORDSDANCE"
+    ],
+    "ace": true,
+    "gmax": true,
+    "gmax_candidate": false,
+    "creative": false
+   }
+  ],
+  "version": 1
+ },
+ {
+  "id": "GARRETH_P1_TEST",
+  "type": "SAO_GARRETH",
+  "name": "개러스",
+  "chapter": 1,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "갈모매",
+    "species": "WINGULL",
+    "form": 0,
+    "level": 16,
+    "ability": "HYDRATION",
+    "item": null,
+    "moves": [
+     "WATERGUN",
+     "WINGATTACK",
+     "QUICKATTACK",
+     "GROWL"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "우파",
+    "species": "WOOPER",
+    "form": 0,
+    "level": 17,
+    "ability": "WATERABSORB",
+    "item": null,
+    "moves": [
+     "WATERGUN",
+     "MUDSHOT",
+     "SLAM",
+     "TAILWHIP"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "윽우지",
+    "species": "CRAMORANT",
+    "form": 0,
+    "level": 18,
+    "ability": "GULPMISSILE",
+    "item": "ORANBERRY",
+    "moves": [
+     "WATERGUN",
+     "PLUCK",
+     "FURYATTACK",
+     "STOCKPILE"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "GARRETH_P2_BAU",
+  "type": "SAO_GARRETH",
+  "name": "개러스",
+  "chapter": 2,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "패리퍼",
+    "species": "PELIPPER",
+    "form": 0,
+    "level": 65,
+    "ability": "DRIZZLE",
+    "item": "DAMPROCK",
+    "moves": [
+     "SURF",
+     "HURRICANE",
+     "ROOST",
+     "UTURN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "누오",
+    "species": "QUAGSIRE",
+    "form": 0,
+    "level": 65,
+    "ability": "UNAWARE",
+    "item": "LEFTOVERS",
+    "moves": [
+     "EARTHQUAKE",
+     "WATERFALL",
+     "RECOVER",
+     "YAWN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "갈가부기",
+    "species": "DREDNAW",
+    "form": 0,
+    "level": 66,
+    "ability": "SWIFTSWIM",
+    "item": "LIFEORB",
+    "moves": [
+     "LIQUIDATION",
+     "ROCKSLIDE",
+     "CRUNCH",
+     "ICEFANG"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "블로스터",
+    "species": "CLAWITZER",
+    "form": 0,
+    "level": 67,
+    "ability": "MEGALAUNCHER",
+    "item": "ASSAULTVEST",
+    "moves": [
+     "WATERPULSE",
+     "AURASPHERE",
+     "DARKPULSE",
+     "ICEBEAM"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "윽우지 진화체 [창작]",
+    "species": "SAO_CRAMORANT_EVO",
+    "form": 0,
+    "level": 68,
+    "ability": "MEGALAUNCHER",
+    "item": "EXPERTBELT",
+    "moves": [
+     "SAOCANNONBARRAGE",
+     "HURRICANE",
+     "ICEBEAM",
+     "AURASPHERE"
+    ],
+    "ace": true,
+    "gmax": true,
+    "gmax_candidate": false,
+    "creative": true
+   }
+  ],
+  "version": 1
+ },
+ {
+  "id": "ELEANOR_P2_TURFF",
+  "type": "SAO_ELEANOR",
+  "name": "엘리너",
+  "chapter": 2,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "솜솜코",
+    "species": "JUMPLUFF",
+    "form": 0,
+    "level": 62,
+    "ability": "INFILTRATOR",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "LEECHSEED",
+     "ENCORE",
+     "ACROBATICS",
+     "UTURN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "애프룡",
+    "species": "FLAPPLE",
+    "form": 0,
+    "level": 63,
+    "ability": "RIPEN",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "GRAVAPPLE",
+     "DRAGONRUSH",
+     "SUCKERPUNCH",
+     "DRAGONDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "고고트",
+    "species": "GOGOAT",
+    "form": 0,
+    "level": 63,
+    "ability": "SAPSIPPER",
+    "item": "LEFTOVERS",
+    "moves": [
+     "HORNLEECH",
+     "EARTHQUAKE",
+     "ROCKSLIDE",
+     "BULKUP"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "대로트",
+    "species": "TREVENANT",
+    "form": 0,
+    "level": 64,
+    "ability": "HARVEST",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "HORNLEECH",
+     "SHADOWCLAW",
+     "WILLOWISP",
+     "LEECHSEED"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "순백모카 [창작]",
+    "species": "SAO_SUNBAEKMOCHA",
+    "form": 0,
+    "level": 65,
+    "ability": "REGENERATOR",
+    "item": "LEFTOVERS",
+    "moves": [
+     "GIGADRAIN",
+     "DAZZLINGGLEAM",
+     "LEECHSEED",
+     "SYNTHESIS"
+    ],
+    "ace": true,
+    "gmax": true,
+    "gmax_candidate": false,
+    "creative": true
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "CEDRIC_P2_ENGINE",
+  "type": "SAO_CEDRIC",
+  "name": "세드릭",
+  "chapter": 2,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "동탁군",
+    "species": "BRONZONG",
+    "form": 0,
+    "level": 69,
+    "ability": "LEVITATE",
+    "item": "LEFTOVERS",
+    "moves": [
+     "GYROBALL",
+     "EARTHQUAKE",
+     "REFLECT",
+     "STEALTHROCK"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "대왕끼리동",
+    "species": "COPPERAJAH",
+    "form": 0,
+    "level": 70,
+    "ability": "SHEERFORCE",
+    "item": "ASSAULTVEST",
+    "moves": [
+     "IRONHEAD",
+     "PLAYROUGH",
+     "POWERWHIP",
+     "EARTHQUAKE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "아머까오",
+    "species": "CORVIKNIGHT",
+    "form": 0,
+    "level": 70,
+    "ability": "MIRRORARMOR",
+    "item": "ROCKYHELMET",
+    "moves": [
+     "BRAVEBIRD",
+     "BODYPRESS",
+     "ROOST",
+     "UTURN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "석탄산",
+    "species": "COALOSSAL",
+    "form": 0,
+    "level": 71,
+    "ability": "FLAMEBODY",
+    "item": "HEAVYDUTYBOOTS",
+    "moves": [
+     "FLAMETHROWER",
+     "POWERGEM",
+     "RAPIDSPIN",
+     "STEALTHROCK"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "보스로라",
+    "species": "AGGRON",
+    "form": 0,
+    "level": 72,
+    "ability": "ROCKHEAD",
+    "item": "LUMBERRY",
+    "moves": [
+     "HEADSMASH",
+     "HEAVYSLAM",
+     "EARTHQUAKE",
+     "ROCKPOLISH"
+    ],
+    "ace": true,
+    "gmax": true,
+    "gmax_candidate": false,
+    "creative": false
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "BEATRICE_P2_LAB",
+  "type": "SAO_BEATRICE",
+  "name": "베아트리스",
+  "chapter": 2,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "찌르성게",
+    "species": "PINCURCHIN",
+    "form": 0,
+    "level": 72,
+    "ability": "ELECTRICSURGE",
+    "item": "TERRAINEXTENDER",
+    "moves": [
+     "DISCHARGE",
+     "SURF",
+     "RECOVER",
+     "SPIKES"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "자포코일",
+    "species": "MAGNEZONE",
+    "form": 0,
+    "level": 72,
+    "ability": "STURDY",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "THUNDERBOLT",
+     "FLASHCANNON",
+     "VOLTSWITCH",
+     "THUNDERWAVE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "스트린더",
+    "species": "TOXTRICITY",
+    "form": 0,
+    "level": 73,
+    "ability": "PUNKROCK",
+    "item": "THROATSPRAY",
+    "moves": [
+     "OVERDRIVE",
+     "BOOMBURST",
+     "SLUDGEBOMB",
+     "VOLTSWITCH"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "라이츄",
+    "species": "RAICHU",
+    "form": 0,
+    "level": 74,
+    "ability": "LIGHTNINGROD",
+    "item": "FOCUSSASH",
+    "moves": [
+     "THUNDERBOLT",
+     "GRASSKNOT",
+     "FOCUSBLAST",
+     "NUZZLE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "모르페코",
+    "species": "MORPEKO",
+    "form": 0,
+    "level": 75,
+    "ability": "HUNGERSWITCH",
+    "item": "FOCUSSASH",
+    "moves": [
+     "AURAWHEEL",
+     "SEEDBOMB",
+     "ICEFANG",
+     "PROTECT"
+    ],
+    "ace": true,
+    "gmax": true,
+    "gmax_candidate": false,
+    "creative": false
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "ROWENA_P2_LATERAL",
+  "type": "SAO_ROWENA",
+  "name": "로웨나",
+  "chapter": 2,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "루차불",
+    "species": "HAWLUCHA",
+    "form": 0,
+    "level": 76,
+    "ability": "UNBURDEN",
+    "item": "POWERHERB",
+    "moves": [
+     "SKYATTACK",
+     "ACROBATICS",
+     "CLOSECOMBAT",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "대여르",
+    "species": "FALINKS",
+    "form": 0,
+    "level": 76,
+    "ability": "DEFIANT",
+    "item": "LUMBERRY",
+    "moves": [
+     "NORETREAT",
+     "CLOSECOMBAT",
+     "IRONHEAD",
+     "THROATCHOP"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "부란다",
+    "species": "PANGORO",
+    "form": 0,
+    "level": 77,
+    "ability": "IRONFIST",
+    "item": "ASSAULTVEST",
+    "moves": [
+     "DRAINPUNCH",
+     "KNOCKOFF",
+     "ICEPUNCH",
+     "BULLETPUNCH"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "헤라크로스",
+    "species": "HERACROSS",
+    "form": 0,
+    "level": 78,
+    "ability": "GUTS",
+    "item": "FLAMEORB",
+    "moves": [
+     "CLOSECOMBAT",
+     "MEGAHORN",
+     "FACADE",
+     "ROCKBLAST"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "창파나이트",
+    "species": "SIRFETCHD",
+    "form": 0,
+    "level": 79,
+    "ability": "SCRAPPY",
+    "item": "LEEK",
+    "moves": [
+     "CLOSECOMBAT",
+     "LEAFBLADE",
+     "KNOCKOFF",
+     "SWORDSDANCE"
+    ],
+    "ace": true,
+    "gmax": true,
+    "gmax_candidate": false,
+    "creative": false
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "ALISTAIR_P2_NORTH",
+  "type": "SAO_ALISTAIR",
+  "name": "알리스터",
+  "chapter": 2,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "눈설왕",
+    "species": "ABOMASNOW",
+    "form": 0,
+    "level": 83,
+    "ability": "SNOWWARNING",
+    "item": "ICYROCK",
+    "moves": [
+     "BLIZZARD",
+     "GIGADRAIN",
+     "ICESHARD",
+     "AURORAVEIL"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "포푸니라",
+    "species": "WEAVILE",
+    "form": 0,
+    "level": 83,
+    "ability": "PRESSURE",
+    "item": "FOCUSSASH",
+    "moves": [
+     "ICICLECRASH",
+     "KNOCKOFF",
+     "ICESHARD",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "맘모꾸리",
+    "species": "MAMOSWINE",
+    "form": 0,
+    "level": 84,
+    "ability": "THICKFAT",
+    "item": "LIFEORB",
+    "moves": [
+     "EARTHQUAKE",
+     "ICICLECRASH",
+     "ICESHARD",
+     "STEALTHROCK"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "아마루르가",
+    "species": "AURORUS",
+    "form": 0,
+    "level": 85,
+    "ability": "SNOWWARNING",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "BLIZZARD",
+     "FREEZEDRY",
+     "EARTHPOWER",
+     "AURORAVEIL"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "고대 가라르 크레베이스 [창작]",
+    "species": "AVALUGG",
+    "form": 1,
+    "level": 86,
+    "ability": "STURDY",
+    "item": "LEFTOVERS",
+    "moves": [
+     "AVALANCHE",
+     "BODYPRESS",
+     "IRONDEFENSE",
+     "RECOVER"
+    ],
+    "ace": true,
+    "gmax": true,
+    "gmax_candidate": false,
+    "creative": true
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "HUGO_P2_PRISON",
+  "type": "SAO_HUGO",
+  "name": "휴고",
+  "chapter": 2,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "하마돈",
+    "species": "HIPPOWDON",
+    "form": 0,
+    "level": 58,
+    "ability": "SANDSTREAM",
+    "item": "SMOOTHROCK",
+    "moves": [
+     "EARTHQUAKE",
+     "STEALTHROCK",
+     "YAWN",
+     "SLACKOFF"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "만마드",
+    "species": "MUDSDALE",
+    "form": 0,
+    "level": 58,
+    "ability": "STAMINA",
+    "item": "ASSAULTVEST",
+    "moves": [
+     "EARTHQUAKE",
+     "HEAVYSLAM",
+     "BODYPRESS",
+     "ROCKSLIDE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "점토도리",
+    "species": "CLAYDOL",
+    "form": 0,
+    "level": 59,
+    "ability": "LEVITATE",
+    "item": "LIGHTCLAY",
+    "moves": [
+     "EARTHPOWER",
+     "PSYCHIC",
+     "REFLECT",
+     "LIGHTSCREEN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "몰드류",
+    "species": "EXCADRILL",
+    "form": 0,
+    "level": 59,
+    "ability": "SANDRUSH",
+    "item": "SOFTSAND",
+    "moves": [
+     "EARTHQUAKE",
+     "IRONHEAD",
+     "ROCKSLIDE",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "감옥 모래성이당 [창작]",
+    "species": "PALOSSAND",
+    "form": 1,
+    "level": 60,
+    "ability": "SANDVEIL",
+    "item": "LEFTOVERS",
+    "moves": [
+     "EARTHPOWER",
+     "SHADOWBALL",
+     "SANDTOMB",
+     "SHOREUP"
+    ],
+    "ace": true,
+    "gmax": true,
+    "gmax_candidate": false,
+    "creative": true
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "EDMUND_P1_TEST",
+  "type": "SAO_EDMUND",
+  "name": "애드먼드",
+  "chapter": 1,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "탐리스",
+    "species": "SKWOVET",
+    "form": 0,
+    "level": 10,
+    "ability": "CHEEKPOUCH",
+    "item": "ORANBERRY",
+    "moves": [
+     "TACKLE",
+     "BITE",
+     "TAILWHIP",
+     "STUFFCHEEKS"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "우르",
+    "species": "WOOLOO",
+    "form": 0,
+    "level": 11,
+    "ability": "FLUFFY",
+    "item": null,
+    "moves": [
+     "TACKLE",
+     "GROWL",
+     "DEFENSECURL",
+     "COPYCAT"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "요테리 리전폼 [창작]",
+    "species": "LILLIPUP",
+    "form": 1,
+    "level": 12,
+    "ability": "PICKUP",
+    "item": null,
+    "moves": [
+     "TACKLE",
+     "BITE",
+     "GROWL",
+     "POWDERSNOW"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": true
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "EDMUND_FINAL",
+  "type": "SAO_EDMUND",
+  "name": "애드먼드",
+  "chapter": 4,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "배우르 진화체 [창작]",
+    "species": "SAO_DUBWOOL_EVO",
+    "form": 0,
+    "level": 96,
+    "ability": "FLUFFY",
+    "item": "LEFTOVERS",
+    "moves": [
+     "BODYPRESS",
+     "COTTONGUARD",
+     "BODYSLAM",
+     "REST"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": true
+   },
+   {
+    "source_name": "버프론",
+    "species": "BOUFFALANT",
+    "form": 0,
+    "level": 96,
+    "ability": "RECKLESS",
+    "item": "SILKSCARF",
+    "moves": [
+     "HEADCHARGE",
+     "EARTHQUAKE",
+     "MEGAHORN",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "할비롱",
+    "species": "DRAMPA",
+    "form": 0,
+    "level": 97,
+    "ability": "BERSERK",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "HYPERVOICE",
+     "DRAGONPULSE",
+     "FLAMETHROWER",
+     "ROOST"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "잠만보",
+    "species": "SNORLAX",
+    "form": 0,
+    "level": 97,
+    "ability": "THICKFAT",
+    "item": "LEFTOVERS",
+    "moves": [
+     "BODYSLAM",
+     "CRUNCH",
+     "CURSE",
+     "REST"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "다투곰",
+    "species": "URSALUNA",
+    "form": 0,
+    "level": 98,
+    "ability": "GUTS",
+    "item": "FLAMEORB",
+    "moves": [
+     "FACADE",
+     "HEADLONGRUSH",
+     "CRUNCH",
+     "PROTECT"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "바랜드 리전폼 [창작]",
+    "species": "STOUTLAND",
+    "form": 1,
+    "level": 99,
+    "ability": "INTIMIDATE",
+    "item": "LUMBERRY",
+    "moves": [
+     "RETURN",
+     "ICICLECRASH",
+     "CRUNCH",
+     "WORKUP"
+    ],
+    "ace": true,
+    "gmax": true,
+    "gmax_candidate": false,
+    "creative": true
+   }
+  ],
+  "version": 1
+ },
+ {
+  "id": "BRIONY_FINAL",
+  "type": "SAO_BRIONY",
+  "name": "브라이오니",
+  "chapter": 4,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "코터스",
+    "species": "TORKOAL",
+    "form": 0,
+    "level": 93,
+    "ability": "DROUGHT",
+    "item": "HEATROCK",
+    "moves": [
+     "LAVAPLUME",
+     "EARTHPOWER",
+     "STEALTHROCK",
+     "RAPIDSPIN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "날쌩마",
+    "species": "RAPIDASH",
+    "form": 0,
+    "level": 93,
+    "ability": "FLASHFIRE",
+    "item": "HEAVYDUTYBOOTS",
+    "moves": [
+     "FLAREBLITZ",
+     "HIGHHORSEPOWER",
+     "WILDCHARGE",
+     "MORNINGSUN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "불비달마",
+    "species": "DARMANITAN",
+    "form": 0,
+    "level": 94,
+    "ability": "SHEERFORCE",
+    "item": "CHOICESCARF",
+    "moves": [
+     "FLAREBLITZ",
+     "ROCKSLIDE",
+     "EARTHQUAKE",
+     "UTURN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "화염레오",
+    "species": "PYROAR",
+    "form": 0,
+    "level": 94,
+    "ability": "UNNERVE",
+    "item": "THROATSPRAY",
+    "moves": [
+     "HYPERVOICE",
+     "FLAMETHROWER",
+     "SOLARBEAM",
+     "DARKPULSE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "카디나르마",
+    "species": "ARMAROUGE",
+    "form": 0,
+    "level": 95,
+    "ability": "FLASHFIRE",
+    "item": "LIFEORB",
+    "moves": [
+     "ARMORCANNON",
+     "PSYCHIC",
+     "ENERGYBALL",
+     "CALMMIND"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "파이어로",
+    "species": "TALONFLAME",
+    "form": 0,
+    "level": 96,
+    "ability": "GALEWINGS",
+    "item": "HEAVYDUTYBOOTS",
+    "moves": [
+     "BRAVEBIRD",
+     "FLAREBLITZ",
+     "ROOST",
+     "SWORDSDANCE"
+    ],
+    "ace": true,
+    "gmax": true,
+    "gmax_candidate": false,
+    "creative": false
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "VIVIAN_FINAL",
+  "type": "SAO_VIVIAN",
+  "name": "비비언",
+  "chapter": 4,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "클레피",
+    "species": "KLEFKI",
+    "form": 0,
+    "level": 94,
+    "ability": "PRANKSTER",
+    "item": "LIGHTCLAY",
+    "moves": [
+     "REFLECT",
+     "LIGHTSCREEN",
+     "THUNDERWAVE",
+     "PLAYROUGH"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "날쌩마 가라르폼",
+    "species": "RAPIDASH",
+    "form": 1,
+    "level": 94,
+    "ability": "PASTELVEIL",
+    "item": "EXPERTBELT",
+    "moves": [
+     "PLAYROUGH",
+     "PSYCHOCUT",
+     "HIGHHORSEPOWER",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "토게키스",
+    "species": "TOGEKISS",
+    "form": 0,
+    "level": 95,
+    "ability": "SERENEGRACE",
+    "item": "HEAVYDUTYBOOTS",
+    "moves": [
+     "AIRSLASH",
+     "AURASPHERE",
+     "ROOST",
+     "NASTYPLOT"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "마휘핑",
+    "species": "ALCREMIE",
+    "form": 0,
+    "level": 95,
+    "ability": "SWEETVEIL",
+    "item": "LEFTOVERS",
+    "moves": [
+     "DAZZLINGGLEAM",
+     "MYSTICALFIRE",
+     "RECOVER",
+     "CALMMIND"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "브리무음",
+    "species": "HATTERENE",
+    "form": 0,
+    "level": 96,
+    "ability": "MAGICBOUNCE",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "PSYCHIC",
+     "DAZZLINGGLEAM",
+     "MYSTICALFIRE",
+     "CALMMIND"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "고대 가라르 킬가르도 [창작]",
+    "species": "AEGISLASH",
+    "form": 2,
+    "level": 97,
+    "ability": "SAOSTANCEVARIANT",
+    "item": "LEFTOVERS",
+    "moves": [
+     "SHADOWBALL",
+     "FLASHCANNON",
+     "SACREDSWORD",
+     "SAOHOLYSHIELD"
+    ],
+    "ace": true,
+    "gmax": true,
+    "gmax_candidate": false,
+    "creative": true
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "RANDALL_FINAL",
+  "type": "SAO_RANDALL",
+  "name": "랜들",
+  "chapter": 4,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "미끄래곤",
+    "species": "GOODRA",
+    "form": 0,
+    "level": 95,
+    "ability": "SAPSIPPER",
+    "item": "ASSAULTVEST",
+    "moves": [
+     "DRAGONPULSE",
+     "FLAMETHROWER",
+     "THUNDERBOLT",
+     "SLUDGEBOMB"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "킹드라",
+    "species": "KINGDRA",
+    "form": 0,
+    "level": 95,
+    "ability": "SNIPER",
+    "item": "SCOPELENS",
+    "moves": [
+     "HYDROPUMP",
+     "DRACOMETEOR",
+     "ICEBEAM",
+     "FOCUSENERGY"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "음번",
+    "species": "NOIVERN",
+    "form": 0,
+    "level": 96,
+    "ability": "INFILTRATOR",
+    "item": "HEAVYDUTYBOOTS",
+    "moves": [
+     "DRACOMETEOR",
+     "FLAMETHROWER",
+     "UTURN",
+     "ROOST"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "한카리아스",
+    "species": "GARCHOMP",
+    "form": 0,
+    "level": 96,
+    "ability": "ROUGHSKIN",
+    "item": "ROCKYHELMET",
+    "moves": [
+     "EARTHQUAKE",
+     "DRAGONCLAW",
+     "STEALTHROCK",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "드래펄트",
+    "species": "DRAGAPULT",
+    "form": 0,
+    "level": 97,
+    "ability": "INFILTRATOR",
+    "item": "CHOICESPECS",
+    "moves": [
+     "DRACOMETEOR",
+     "SHADOWBALL",
+     "FLAMETHROWER",
+     "UTURN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "삼삼드래",
+    "species": "HYDREIGON",
+    "form": 0,
+    "level": 98,
+    "ability": "LEVITATE",
+    "item": "LIFEORB",
+    "moves": [
+     "DARKPULSE",
+     "DRAGONPULSE",
+     "FLASHCANNON",
+     "NASTYPLOT"
+    ],
+    "ace": true,
+    "gmax": true,
+    "gmax_candidate": false,
+    "creative": false
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "OSWIN_FINAL",
+  "type": "SAO_OSWIN",
+  "name": "오스윈",
+  "chapter": 4,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "아머까오",
+    "species": "CORVIKNIGHT",
+    "form": 0,
+    "level": 100,
+    "ability": "MIRRORARMOR",
+    "item": "ROCKYHELMET",
+    "moves": [
+     "BRAVEBIRD",
+     "BODYPRESS",
+     "ROOST",
+     "DEFOG"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "윈디",
+    "species": "ARCANINE",
+    "form": 0,
+    "level": 100,
+    "ability": "INTIMIDATE",
+    "item": "HEAVYDUTYBOOTS",
+    "moves": [
+     "FLAREBLITZ",
+     "EXTREMESPEED",
+     "WILLOWISP",
+     "MORNINGSUN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "대왕끼리동",
+    "species": "COPPERAJAH",
+    "form": 0,
+    "level": 100,
+    "ability": "SHEERFORCE",
+    "item": "ASSAULTVEST",
+    "moves": [
+     "IRONHEAD",
+     "PLAYROUGH",
+     "POWERWHIP",
+     "EARTHQUAKE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "밀로틱",
+    "species": "MILOTIC",
+    "form": 0,
+    "level": 100,
+    "ability": "MARVELSCALE",
+    "item": "LEFTOVERS",
+    "moves": [
+     "SCALD",
+     "ICEBEAM",
+     "RECOVER",
+     "HAZE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "오롱털",
+    "species": "GRIMMSNARL",
+    "form": 0,
+    "level": 100,
+    "ability": "PRANKSTER",
+    "item": "LIGHTCLAY",
+    "moves": [
+     "REFLECT",
+     "LIGHTSCREEN",
+     "SPIRITBREAK",
+     "PARTINGSHOT"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "고대 가라르 견고라스 [창작]",
+    "species": "TYRANTRUM",
+    "form": 1,
+    "level": 100,
+    "ability": "ROCKHEAD",
+    "item": "LUMBERRY",
+    "moves": [
+     "HEADSMASH",
+     "DRAGONCLAW",
+     "EARTHQUAKE",
+     "DRAGONDANCE"
+    ],
+    "ace": true,
+    "gmax": true,
+    "gmax_candidate": false,
+    "creative": true
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "ARMAND_P1_SANCHAE",
+  "type": "SAO_ARMAND",
+  "name": "아르망",
+  "chapter": 1,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "암트르",
+    "species": "BOLDORE",
+    "form": 0,
+    "level": 25,
+    "ability": "STURDY",
+    "item": "ORANBERRY",
+    "moves": [
+     "ROCKBLAST",
+     "BULLDOZE",
+     "IRONDEFENSE",
+     "STEALTHROCK"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "거북손손",
+    "species": "BINACLE",
+    "form": 0,
+    "level": 26,
+    "ability": "TOUGHCLAWS",
+    "item": null,
+    "moves": [
+     "RAZORSHELL",
+     "ROCKTOMB",
+     "FURYCUTTER",
+     "HONECLAWS"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "돌헨진",
+    "species": "STONJOURNER",
+    "form": 0,
+    "level": 27,
+    "ability": "POWERSPOT",
+    "item": "HARDSTONE",
+    "moves": [
+     "ROCKSLIDE",
+     "STOMP",
+     "BULLDOZE",
+     "ROCKPOLISH"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "ARMAND_P3_OPTIONAL",
+  "type": "SAO_ARMAND",
+  "name": "아르망",
+  "chapter": 3,
+  "status": "optional",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "기가이어스",
+    "species": "GIGALITH",
+    "form": 0,
+    "level": 87,
+    "ability": "SANDSTREAM",
+    "item": "SMOOTHROCK",
+    "moves": [
+     "STONEEDGE",
+     "EARTHQUAKE",
+     "STEALTHROCK",
+     "BODYPRESS"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "거북손데스",
+    "species": "BARBARACLE",
+    "form": 0,
+    "level": 88,
+    "ability": "TOUGHCLAWS",
+    "item": "WHITEHERB",
+    "moves": [
+     "SHELLSMASH",
+     "LIQUIDATION",
+     "STONEEDGE",
+     "EARTHQUAKE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "거대코뿌리",
+    "species": "RHYPERIOR",
+    "form": 0,
+    "level": 88,
+    "ability": "SOLIDROCK",
+    "item": "ASSAULTVEST",
+    "moves": [
+     "EARTHQUAKE",
+     "ROCKBLAST",
+     "ICEPUNCH",
+     "MEGAHORN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "아마루르가",
+    "species": "AURORUS",
+    "form": 0,
+    "level": 89,
+    "ability": "REFRIGERATE",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "HYPERVOICE",
+     "FREEZEDRY",
+     "EARTHPOWER",
+     "THUNDERWAVE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "돌헨진 진화체 [창작]",
+    "species": "SAO_STONJOURNER_EVO",
+    "form": 0,
+    "level": 90,
+    "ability": "SOLIDROCK",
+    "item": "LUMBERRY",
+    "moves": [
+     "STONEEDGE",
+     "BODYPRESS",
+     "EARTHQUAKE",
+     "IRONDEFENSE"
+    ],
+    "ace": true,
+    "gmax": true,
+    "gmax_candidate": false,
+    "creative": true
+   }
+  ],
+  "version": 1
+ },
+ {
+  "id": "ELOISE_P1_BIIK",
+  "type": "SAO_ELOISE",
+  "name": "엘로이즈",
+  "chapter": 1,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "솜솜코",
+    "species": "JUMPLUFF",
+    "form": 0,
+    "level": 40,
+    "ability": "INFILTRATOR",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "TAILWIND",
+     "LEECHSEED",
+     "ACROBATICS",
+     "UTURN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "루차불",
+    "species": "HAWLUCHA",
+    "form": 0,
+    "level": 41,
+    "ability": "LIMBER",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "FLYINGPRESS",
+     "ACROBATICS",
+     "ROCKTOMB",
+     "ROOST"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "파이어로",
+    "species": "TALONFLAME",
+    "form": 0,
+    "level": 42,
+    "ability": "GALEWINGS",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "BRAVEBIRD",
+     "FLAREBLITZ",
+     "ROOST",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "고대 칼로스 무장조 [창작]",
+    "species": "SKARMORY",
+    "form": 1,
+    "level": 43,
+    "ability": "STURDY",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "BRAVEBIRD",
+     "IRONHEAD",
+     "ROOST",
+     "IRONDEFENSE"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": true
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "ELOISE_P3_OPTIONAL",
+  "type": "SAO_ELOISE",
+  "name": "엘로이즈",
+  "chapter": 3,
+  "status": "optional",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "솜솜코",
+    "species": "JUMPLUFF",
+    "form": 0,
+    "level": 87,
+    "ability": "INFILTRATOR",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "TAILWIND",
+     "LEECHSEED",
+     "ACROBATICS",
+     "UTURN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "루차불",
+    "species": "HAWLUCHA",
+    "form": 0,
+    "level": 88,
+    "ability": "UNBURDEN",
+    "item": "POWERHERB",
+    "moves": [
+     "SKYATTACK",
+     "ACROBATICS",
+     "CLOSECOMBAT",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "파이어로",
+    "species": "TALONFLAME",
+    "form": 0,
+    "level": 88,
+    "ability": "GALEWINGS",
+    "item": "HEAVYDUTYBOOTS",
+    "moves": [
+     "BRAVEBIRD",
+     "FLAREBLITZ",
+     "ROOST",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "음번",
+    "species": "NOIVERN",
+    "form": 0,
+    "level": 89,
+    "ability": "INFILTRATOR",
+    "item": "HEAVYDUTYBOOTS",
+    "moves": [
+     "DRACOMETEOR",
+     "FLAMETHROWER",
+     "UTURN",
+     "ROOST"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "고대 칼로스 무장조 [창작]",
+    "species": "SKARMORY",
+    "form": 1,
+    "level": 90,
+    "ability": "STURDY",
+    "item": "ROCKYHELMET",
+    "moves": [
+     "BRAVEBIRD",
+     "IRONHEAD",
+     "ROOST",
+     "IRONDEFENSE"
+    ],
+    "ace": true,
+    "gmax": true,
+    "gmax_candidate": false,
+    "creative": true
+   }
+  ],
+  "version": 1
+ },
+ {
+  "id": "GAUTIER_P1_CASTLE",
+  "type": "SAO_GAUTIER",
+  "name": "고티에",
+  "chapter": 1,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "데스니칸",
+    "species": "COFAGRIGUS",
+    "form": 0,
+    "level": 44,
+    "ability": "MUMMY",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "SHADOWBALL",
+     "WILLOWISP",
+     "HEX",
+     "PAINSPLIT"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "대로트",
+    "species": "TREVENANT",
+    "form": 0,
+    "level": 45,
+    "ability": "HARVEST",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "HORNLEECH",
+     "SHADOWCLAW",
+     "WILLOWISP",
+     "LEECHSEED"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "야느와르몽",
+    "species": "DUSKNOIR",
+    "form": 0,
+    "level": 46,
+    "ability": "PRESSURE",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "SHADOWPUNCH",
+     "ICEPUNCH",
+     "WILLOWISP",
+     "PAINSPLIT"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "고대 칼로스 샹델라 [창작]",
+    "species": "CHANDELURE",
+    "form": 1,
+    "level": 47,
+    "ability": "INFILTRATOR",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "SHADOWBALL",
+     "PSYCHIC",
+     "WILLOWISP",
+     "CALMMIND"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": true
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "GAUTIER_P3_OPTIONAL",
+  "type": "SAO_GAUTIER",
+  "name": "고티에",
+  "chapter": 3,
+  "status": "optional",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "데스니칸",
+    "species": "COFAGRIGUS",
+    "form": 0,
+    "level": 88,
+    "ability": "MUMMY",
+    "item": "LEFTOVERS",
+    "moves": [
+     "SHADOWBALL",
+     "WILLOWISP",
+     "HEX",
+     "PAINSPLIT"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "대로트",
+    "species": "TREVENANT",
+    "form": 0,
+    "level": 88,
+    "ability": "HARVEST",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "HORNLEECH",
+     "SHADOWCLAW",
+     "WILLOWISP",
+     "LEECHSEED"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "야느와르몽",
+    "species": "DUSKNOIR",
+    "form": 0,
+    "level": 89,
+    "ability": "PRESSURE",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "SHADOWPUNCH",
+     "ICEPUNCH",
+     "WILLOWISP",
+     "PAINSPLIT"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "화강돌",
+    "species": "SPIRITOMB",
+    "form": 0,
+    "level": 89,
+    "ability": "INFILTRATOR",
+    "item": "LEFTOVERS",
+    "moves": [
+     "DARKPULSE",
+     "SHADOWBALL",
+     "WILLOWISP",
+     "CALMMIND"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "고대 칼로스 샹델라 [창작]",
+    "species": "CHANDELURE",
+    "form": 1,
+    "level": 91,
+    "ability": "INFILTRATOR",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "SHADOWBALL",
+     "PSYCHIC",
+     "WILLOWISP",
+     "CALMMIND"
+    ],
+    "ace": true,
+    "gmax": true,
+    "gmax_candidate": false,
+    "creative": true
+   }
+  ],
+  "version": 1
+ },
+ {
+  "id": "SYLVAIN_P1_ARCHIVE",
+  "type": "SAO_SYLVAIN",
+  "name": "실뱅",
+  "chapter": 1,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "크로뱃",
+    "species": "CROBAT",
+    "form": 0,
+    "level": 48,
+    "ability": "INFILTRATOR",
+    "item": "BLACKSLUDGE",
+    "moves": [
+     "BRAVEBIRD",
+     "CROSSPOISON",
+     "UTURN",
+     "TAUNT"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "염뉴트",
+    "species": "SALAZZLE",
+    "form": 0,
+    "level": 49,
+    "ability": "CORROSION",
+    "item": "BLACKSLUDGE",
+    "moves": [
+     "TOXIC",
+     "FLAMETHROWER",
+     "SLUDGEWAVE",
+     "SUBSTITUTE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "독개굴",
+    "species": "TOXICROAK",
+    "form": 0,
+    "level": 50,
+    "ability": "DRYSKIN",
+    "item": "BLACKBELT",
+    "moves": [
+     "DRAINPUNCH",
+     "POISONJAB",
+     "SUCKERPUNCH",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "드라피독스 [창작]",
+    "species": "SAO_DRAPIDOGS",
+    "form": 0,
+    "level": 51,
+    "ability": "TOUGHCLAWS",
+    "item": "BLACKSLUDGE",
+    "moves": [
+     "POISONJAB",
+     "DRAGONCLAW",
+     "CRUNCH",
+     "SWORDSDANCE"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": true
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "ABYSS_P1_CASTLE",
+  "type": "SAO_ABYSS",
+  "name": "아바이스",
+  "chapter": 1,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "레파르다스",
+    "species": "LIEPARD",
+    "form": 0,
+    "level": 51,
+    "ability": "PRANKSTER",
+    "item": "FOCUSSASH",
+    "moves": [
+     "FAKEOUT",
+     "ENCORE",
+     "KNOCKOFF",
+     "THUNDERWAVE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "칼라마네로",
+    "species": "MALAMAR",
+    "form": 0,
+    "level": 52,
+    "ability": "CONTRARY",
+    "item": "LEFTOVERS",
+    "moves": [
+     "SUPERPOWER",
+     "KNOCKOFF",
+     "PSYCHOCUT",
+     "REST"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "픽시",
+    "species": "CLEFABLE",
+    "form": 0,
+    "level": 53,
+    "ability": "MAGICGUARD",
+    "item": "LEFTOVERS",
+    "moves": [
+     "MOONBLAST",
+     "FLAMETHROWER",
+     "MOONLIGHT",
+     "CALMMIND"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "헬가",
+    "species": "HOUNDOOM",
+    "form": 0,
+    "level": 54,
+    "ability": "FLASHFIRE",
+    "item": "CHARCOAL",
+    "moves": [
+     "DARKPULSE",
+     "FLAMETHROWER",
+     "SLUDGEBOMB",
+     "NASTYPLOT"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "조로아크",
+    "species": "ZOROARK",
+    "form": 0,
+    "level": 55,
+    "ability": "ILLUSION",
+    "item": "FOCUSSASH",
+    "moves": [
+     "DARKPULSE",
+     "FLAMETHROWER",
+     "FOCUSBLAST",
+     "NASTYPLOT"
+    ],
+    "ace": true,
+    "gmax": true,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "대도각참",
+    "species": "KINGAMBIT",
+    "form": 0,
+    "level": 53,
+    "ability": "SUPREMEOVERLORD",
+    "item": "BLACKGLASSES",
+    "moves": [
+     "KOWTOWCLEAVE",
+     "IRONHEAD",
+     "SUCKERPUNCH",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "ABYSS_P3_MANOR",
+  "type": "SAO_ABYSS",
+  "name": "아바이스",
+  "chapter": 3,
+  "status": "provisional",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "레파르다스",
+    "species": "LIEPARD",
+    "form": 0,
+    "level": 90,
+    "ability": "PRANKSTER",
+    "item": "FOCUSSASH",
+    "moves": [
+     "FAKEOUT",
+     "ENCORE",
+     "KNOCKOFF",
+     "THUNDERWAVE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "칼라마네로",
+    "species": "MALAMAR",
+    "form": 0,
+    "level": 91,
+    "ability": "CONTRARY",
+    "item": "LEFTOVERS",
+    "moves": [
+     "SUPERPOWER",
+     "KNOCKOFF",
+     "PSYCHOCUT",
+     "REST"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "픽시",
+    "species": "CLEFABLE",
+    "form": 0,
+    "level": 91,
+    "ability": "MAGICGUARD",
+    "item": "LEFTOVERS",
+    "moves": [
+     "MOONBLAST",
+     "FLAMETHROWER",
+     "MOONLIGHT",
+     "CALMMIND"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "헬가",
+    "species": "HOUNDOOM",
+    "form": 0,
+    "level": 92,
+    "ability": "FLASHFIRE",
+    "item": "CHARCOAL",
+    "moves": [
+     "DARKPULSE",
+     "FLAMETHROWER",
+     "SLUDGEBOMB",
+     "NASTYPLOT"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "대도각참",
+    "species": "KINGAMBIT",
+    "form": 0,
+    "level": 93,
+    "ability": "SUPREMEOVERLORD",
+    "item": "BLACKGLASSES",
+    "moves": [
+     "KOWTOWCLEAVE",
+     "IRONHEAD",
+     "SUCKERPUNCH",
+     "SWORDSDANCE"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   }
+  ],
+  "version": 1
+ },
+ {
+  "id": "ZEPHYR_P3_FIRST",
+  "type": "SAO_ZEPHYR",
+  "name": "아스터 제피르",
+  "chapter": 3,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "코터스",
+    "species": "TORKOAL",
+    "form": 0,
+    "level": 91,
+    "ability": "DROUGHT",
+    "item": "HEATROCK",
+    "moves": [
+     "LAVAPLUME",
+     "EARTHPOWER",
+     "STEALTHROCK",
+     "RAPIDSPIN"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "심보러",
+    "species": "SIGILYPH",
+    "form": 0,
+    "level": 91,
+    "ability": "MAGICGUARD",
+    "item": "SITRUSBERRY",
+    "moves": [
+     "PSYCHIC",
+     "AIRSLASH",
+     "ROOST",
+     "REFLECT"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "대코파스",
+    "species": "PROBOPASS",
+    "form": 0,
+    "level": 92,
+    "ability": "STURDY",
+    "item": "LEFTOVERS",
+    "moves": [
+     "POWERGEM",
+     "FLASHCANNON",
+     "EARTHPOWER",
+     "VOLTSWITCH"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "갸라도스",
+    "species": "GYARADOS",
+    "form": 0,
+    "level": 92,
+    "ability": "INTIMIDATE",
+    "item": "LUMBERRY",
+    "moves": [
+     "WATERFALL",
+     "CRUNCH",
+     "EARTHQUAKE",
+     "DRAGONDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "고대 칼로스 골루그 [창작]",
+    "species": "GOLURK",
+    "form": 1,
+    "level": 93,
+    "ability": "IRONFIST",
+    "item": "EXPERTBELT",
+    "moves": [
+     "SHADOWPUNCH",
+     "DRAINPUNCH",
+     "ICEPUNCH",
+     "HIGHHORSEPOWER"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": true
+   },
+   {
+    "source_name": "플라제스",
+    "species": "FLORGES",
+    "form": 0,
+    "level": 94,
+    "ability": "FLOWERVEIL",
+    "item": "LEFTOVERS",
+    "moves": [
+     "MOONBLAST",
+     "PSYCHIC",
+     "SYNTHESIS",
+     "CALMMIND"
+    ],
+    "ace": true,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "AZ_P3_SECOND",
+  "type": "SAO_AZ",
+  "name": "AZ",
+  "chapter": 3,
+  "status": "confirmed",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "영원의 꽃 플라엣테",
+    "species": "FLOETTE",
+    "form": 5,
+    "level": 100,
+    "ability": "FLOWERVEIL",
+    "item": "EXPERTBELT",
+    "moves": [
+     "LIGHTOFRUIN",
+     "PSYCHIC",
+     "ENERGYBALL",
+     "MOONBLAST"
+    ],
+    "ace": true,
+    "gmax": true,
+    "gmax_candidate": false,
+    "creative": false
+   }
+  ],
+  "version": 0
+ },
+ {
+  "id": "MERION_HIDDEN",
+  "type": "SAO_MERION",
+  "name": "메리온",
+  "chapter": 0,
+  "status": "provisional",
+  "branch": null,
+  "party": [
+   {
+    "source_name": "전툴라",
+    "species": "GALVANTULA",
+    "form": 0,
+    "level": 91,
+    "ability": "COMPOUNDEYES",
+    "item": "FOCUSSASH",
+    "moves": [
+     "STICKYWEB",
+     "THUNDER",
+     "BUGBUZZ",
+     "VOLTSWITCH"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "단단지",
+    "species": "SHUCKLE",
+    "form": 0,
+    "level": 90,
+    "ability": "STURDY",
+    "item": "LEFTOVERS",
+    "moves": [
+     "INFESTATION",
+     "TOXIC",
+     "REST",
+     "PROTECT"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "핫삼",
+    "species": "SCIZOR",
+    "form": 0,
+    "level": 91,
+    "ability": "TECHNICIAN",
+    "item": "METALCOAT",
+    "moves": [
+     "BULLETPUNCH",
+     "UTURN",
+     "CLOSECOMBAT",
+     "SWORDSDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "불카모스",
+    "species": "VOLCARONA",
+    "form": 0,
+    "level": 92,
+    "ability": "FLAMEBODY",
+    "item": "HEAVYDUTYBOOTS",
+    "moves": [
+     "FIERYDANCE",
+     "BUGBUZZ",
+     "GIGADRAIN",
+     "QUIVERDANCE"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "갑주무사",
+    "species": "GOLISOPOD",
+    "form": 0,
+    "level": 92,
+    "ability": "EMERGENCYEXIT",
+    "item": "HEAVYDUTYBOOTS",
+    "moves": [
+     "FIRSTIMPRESSION",
+     "LIQUIDATION",
+     "LEECHLIFE",
+     "AQUAJET"
+    ],
+    "ace": false,
+    "gmax": false,
+    "gmax_candidate": false,
+    "creative": false
+   },
+   {
+    "source_name": "비퀸",
+    "species": "VESPIQUEN",
+    "form": 0,
+    "level": 94,
+    "ability": "PRESSURE",
+    "item": "HEAVYDUTYBOOTS",
+    "moves": [
+     "ATTACKORDER",
+     "AIRSLASH",
+     "ROOST",
+     "TOXIC"
+    ],
+    "ace": true,
+    "gmax": true,
+    "gmax_candidate": false,
+    "creative": false
+   }
+  ],
+  "version": 0
+ }
+]

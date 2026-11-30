@@ -1,0 +1,818 @@
+[
+ {
+  "id": "STORY-01",
+  "page": 12,
+  "title": "가라르 전체 지도",
+  "file": "reference/story/STORY-01.jpg",
+  "role": "본편 수록 지도",
+  "status": "reference"
+ },
+ {
+  "id": "STORY-02",
+  "page": 36,
+  "title": "수정 가라르 약도",
+  "file": "reference/story/STORY-02.jpg",
+  "role": "본편 수록 지도",
+  "status": "reference"
+ },
+ {
+  "id": "STORY-03",
+  "page": 37,
+  "title": "고향과 출항항",
+  "file": "reference/story/STORY-03.jpg",
+  "role": "본편 수록 지도",
+  "status": "reference"
+ },
+ {
+  "id": "STORY-04",
+  "page": 38,
+  "title": "슛 왕도와 왕궁",
+  "file": "reference/story/STORY-04.jpg",
+  "role": "본편 수록 지도",
+  "status": "reference"
+ },
+ {
+  "id": "STORY-05",
+  "page": 39,
+  "title": "칼로스 전체 지도와 왕궁",
+  "file": "reference/story/STORY-05.jpg",
+  "role": "본편 수록 지도",
+  "status": "reference"
+ },
+ {
+  "id": "STORY-06",
+  "page": 40,
+  "title": "바우 앞바다의 유적 연결",
+  "file": "reference/story/STORY-06.jpg",
+  "role": "본편 수록 지도",
+  "status": "reference"
+ },
+ {
+  "id": "STORY-07",
+  "page": 41,
+  "title": "남부 폐광 연결",
+  "file": "reference/story/STORY-07.jpg",
+  "role": "본편 수록 지도",
+  "status": "reference"
+ },
+ {
+  "id": "STORY-08",
+  "page": 42,
+  "title": "천공의 폐허 연결",
+  "file": "reference/story/STORY-08.jpg",
+  "role": "본편 수록 지도",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-MAP-01",
+  "page": 46,
+  "title": "가라르 전체 지도",
+  "file": "reference/story/CHAR-MAP-01.jpg",
+  "role": "본편 수록 지도",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-ROWAN_1",
+  "page": 49,
+  "title": "로언 애시포드",
+  "file": "reference/characters/CHAR-ROWAN_1.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-ROWAN_2",
+  "page": 49,
+  "title": "로언 애시포드",
+  "file": "reference/characters/CHAR-ROWAN_2.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-LUCIEN",
+  "page": 54,
+  "title": "뤼시앵 드 발루아",
+  "file": "reference/characters/CHAR-LUCIEN.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-GARRETH",
+  "page": 56,
+  "title": "개러스 솔트미어",
+  "file": "reference/characters/CHAR-GARRETH.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-ELEANOR",
+  "page": 58,
+  "title": "엘리너 휘트필드",
+  "file": "reference/characters/CHAR-ELEANOR.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-CEDRIC",
+  "page": 60,
+  "title": "세드릭 콜드웰",
+  "file": "reference/characters/CHAR-CEDRIC.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-BEATRICE",
+  "page": 62,
+  "title": "베아트리스 펜윅",
+  "file": "reference/characters/CHAR-BEATRICE.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-ROWENA",
+  "page": 64,
+  "title": "로웨나 손브룩",
+  "file": "reference/characters/CHAR-ROWENA.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-ALISTAIR",
+  "page": 66,
+  "title": "알리스터 프로스트펠",
+  "file": "reference/characters/CHAR-ALISTAIR.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-HUGO",
+  "page": 68,
+  "title": "휴고 펜브리지",
+  "file": "reference/characters/CHAR-HUGO.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-EDMUND_1",
+  "page": 70,
+  "title": "애드먼드 애시필드",
+  "file": "reference/characters/CHAR-EDMUND_1.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-EDMUND_2",
+  "page": 70,
+  "title": "애드먼드 애시필드",
+  "file": "reference/characters/CHAR-EDMUND_2.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-BRIONY",
+  "page": 72,
+  "title": "브라이오니 레드메인",
+  "file": "reference/characters/CHAR-BRIONY.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-VIVIAN",
+  "page": 74,
+  "title": "비비언 실버미어",
+  "file": "reference/characters/CHAR-VIVIAN.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-RANDALL",
+  "page": 76,
+  "title": "랜들 블랙손",
+  "file": "reference/characters/CHAR-RANDALL.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-OSWIN",
+  "page": 78,
+  "title": "오스윈 크라운워드",
+  "file": "reference/characters/CHAR-OSWIN.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-ARMAND",
+  "page": 80,
+  "title": "아르망 드 벨로슈",
+  "file": "reference/characters/CHAR-ARMAND.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-ELOISE",
+  "page": 82,
+  "title": "엘로이즈 드 몽클레르",
+  "file": "reference/characters/CHAR-ELOISE.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-GAUTIER",
+  "page": 84,
+  "title": "고티에 드 모르네",
+  "file": "reference/characters/CHAR-GAUTIER.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-SYLVAIN",
+  "page": 86,
+  "title": "실뱅 드 모르벨",
+  "file": "reference/characters/CHAR-SYLVAIN.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-ABYSS",
+  "page": 88,
+  "title": "아스터 아바이스",
+  "file": "reference/characters/CHAR-ABYSS.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-MERION",
+  "page": 93,
+  "title": "메리온 골드윅",
+  "file": "reference/characters/CHAR-MERION.jpg",
+  "role": "인물 디자인 참고",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-MAP-02",
+  "page": 102,
+  "title": "가라르 인물 활동 약도",
+  "file": "reference/story/CHAR-MAP-02.jpg",
+  "role": "본편 수록 지도",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-MAP-03",
+  "page": 103,
+  "title": "애드먼드와 초반 인물의 무대",
+  "file": "reference/story/CHAR-MAP-03.jpg",
+  "role": "본편 수록 지도",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-MAP-04",
+  "page": 104,
+  "title": "왕실 인물의 최종장 무대",
+  "file": "reference/story/CHAR-MAP-04.jpg",
+  "role": "본편 수록 지도",
+  "status": "reference"
+ },
+ {
+  "id": "CHAR-MAP-05",
+  "page": 105,
+  "title": "칼로스 인물과 최종병기",
+  "file": "reference/story/CHAR-MAP-05.jpg",
+  "role": "본편 수록 지도",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-001",
+  "page": 108,
+  "title": "12-6 · 고목내–삼채 땅이음의 동굴 지도",
+  "file": "reference/maps/MAP-001.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-002",
+  "page": 109,
+  "title": "14번 도로, 안개 숲으로",
+  "file": "reference/maps/MAP-002.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-003",
+  "page": 110,
+  "title": "15번 도로 · 남부 평야대로",
+  "file": "reference/maps/MAP-003.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-004",
+  "page": 111,
+  "title": "1번 도로 · 북동부 해안 고갯길",
+  "file": "reference/maps/MAP-004.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-005",
+  "page": 112,
+  "title": "2번 도로 · 북부 산악대로 지도",
+  "file": "reference/maps/MAP-005.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-006",
+  "page": 113,
+  "title": "3번 도로: 너클–터프 수송로 지도",
+  "file": "reference/maps/MAP-006.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-007",
+  "page": 114,
+  "title": "4번 도로 · 들녘 군량길",
+  "file": "reference/maps/MAP-007.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-008",
+  "page": 115,
+  "title": "6번 도로 · 엔진과 너클 사이",
+  "file": "reference/maps/MAP-008.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-009",
+  "page": 116,
+  "title": "8번 도로 · 아라베스크 숲길",
+  "file": "reference/maps/MAP-009.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-010",
+  "page": 117,
+  "title": "가라르 지방 · 약도",
+  "file": "reference/maps/MAP-010.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-011",
+  "page": 118,
+  "title": "검과 맹세 7번 도로 · 서부 산악로",
+  "file": "reference/maps/MAP-011.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-012",
+  "page": 119,
+  "title": "검과 맹세 · 가라르 전체 지도",
+  "file": "reference/maps/MAP-012.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-013",
+  "page": 120,
+  "title": "검과 맹세 · 바우·개러스 영지 지도",
+  "file": "reference/maps/MAP-013.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-014",
+  "page": 121,
+  "title": "검과 맹세 · 지역 05",
+  "file": "reference/maps/MAP-014.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-015",
+  "page": 122,
+  "title": "검과 맹세: 남부 평야 탐험 지도",
+  "file": "reference/maps/MAP-015.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-016",
+  "page": 123,
+  "title": "고목내 영지와 고성 지도",
+  "file": "reference/maps/MAP-016.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-017",
+  "page": 124,
+  "title": "고목내–아바이스 성 숲길 연결 지도",
+  "file": "reference/maps/MAP-017.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-018",
+  "page": 125,
+  "title": "귀족 회합 저택 지도",
+  "file": "reference/maps/MAP-018.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-019",
+  "page": 126,
+  "title": "꾸벅졸음숲 검과 방패의 시련 지도",
+  "file": "reference/maps/MAP-019.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-020",
+  "page": 127,
+  "title": "남부 폐광 심층 탐험 지도",
+  "file": "reference/maps/MAP-020.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-021",
+  "page": 128,
+  "title": "너클 성채와 왕립 감옥 지역 지도",
+  "file": "reference/maps/MAP-021.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-022",
+  "page": 129,
+  "title": "너클 시가지·성채 내부 보완 지도",
+  "file": "reference/maps/MAP-022.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-023",
+  "page": 130,
+  "title": "무한다이노 최종전 왕궁 전장 지도",
+  "file": "reference/maps/MAP-023.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-024",
+  "page": 131,
+  "title": "미르 왕궁과 최종병기",
+  "file": "reference/maps/MAP-024.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-025",
+  "page": 132,
+  "title": "미르 왕도와 왕궁 진입로",
+  "file": "reference/maps/MAP-025.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-026",
+  "page": 133,
+  "title": "미르–고목내 강변 옛길 연결 지도",
+  "file": "reference/maps/MAP-026.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-027",
+  "page": 134,
+  "title": "보랏빛 그림자 없는 감옥 안뜰 지도",
+  "file": "reference/maps/MAP-027.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-028",
+  "page": 135,
+  "title": "북동부 고향·애드먼드 영지 지도",
+  "file": "reference/maps/MAP-028.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-029",
+  "page": 136,
+  "title": "비익 영지의 계단식 정원 지도",
+  "file": "reference/maps/MAP-029.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-030",
+  "page": 137,
+  "title": "삼채 영지와 상륙항 상세 지도",
+  "file": "reference/maps/MAP-030.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-031",
+  "page": 138,
+  "title": "삼채–가라마을 남부 해안길 지도",
+  "file": "reference/maps/MAP-031.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-032",
+  "page": 139,
+  "title": "삼채–옥유 해안 거석길 지도",
+  "file": "reference/maps/MAP-032.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-033",
+  "page": 140,
+  "title": "삼채–회합 저택 포도밭길 연결 지도",
+  "file": "reference/maps/MAP-033.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-034",
+  "page": 141,
+  "title": "설산 북부 왕도길 지도",
+  "file": "reference/maps/MAP-034.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-035",
+  "page": 142,
+  "title": "설산에서 스파이크로 이어지는 10번 도로",
+  "file": "reference/maps/MAP-035.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-036",
+  "page": 143,
+  "title": "숲과 설산을 잇는 9번 도로",
+  "file": "reference/maps/MAP-036.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-037",
+  "page": 144,
+  "title": "슛 왕도 왕궁 최종장 동선도",
+  "file": "reference/maps/MAP-037.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-038",
+  "page": 145,
+  "title": "스파이크 관문성 동부 방어지도",
+  "file": "reference/maps/MAP-038.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-039",
+  "page": 146,
+  "title": "스파이크–바우 동부 해안길 지도",
+  "file": "reference/maps/MAP-039.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-040",
+  "page": 147,
+  "title": "아라베스크 숲 내부 보완 지도",
+  "file": "reference/maps/MAP-040.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-041",
+  "page": 148,
+  "title": "아바이스 성 외곽 탐방 지도",
+  "file": "reference/maps/MAP-041.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-042",
+  "page": 149,
+  "title": "엔진-바우 강변 교역로 지도",
+  "file": "reference/maps/MAP-042.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-043",
+  "page": 150,
+  "title": "엔진·세드릭 영지 탐사 지도",
+  "file": "reference/maps/MAP-043.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-044",
+  "page": 151,
+  "title": "왕도 대피와 구출 지도",
+  "file": "reference/maps/MAP-044.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-045",
+  "page": 152,
+  "title": "왕립 연구 시설 베아트리스 지도",
+  "file": "reference/maps/MAP-045.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-046",
+  "page": 153,
+  "title": "전령의 증언, 래터럴 영지 지도",
+  "file": "reference/maps/MAP-046.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-047",
+  "page": 154,
+  "title": "키르쿠스 설산 영지 지도",
+  "file": "reference/maps/MAP-047.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "MAP-048",
+  "page": 155,
+  "title": "터프·엘리너 영지 세부 지도",
+  "file": "reference/maps/MAP-048.jpg",
+  "role": "지도 참고(지형·배치)",
+  "status": "reference"
+ },
+ {
+  "id": "ART-001",
+  "page": 157,
+  "title": "Floette_Gmax_natural_256",
+  "file": "reference/art/ART-001.png",
+  "role": "포켓몬 외형 참고",
+  "status": "reference"
+ },
+ {
+  "id": "ART-002",
+  "page": 158,
+  "title": "거다이맥스 견고라스 레트로 배틀 스프라이트",
+  "file": "reference/art/ART-002.jpg",
+  "role": "포켓몬 외형 참고",
+  "status": "reference"
+ },
+ {
+  "id": "ART-003",
+  "page": 159,
+  "title": "거다이맥스 레지기가스 픽셀 스프라이트",
+  "file": "reference/art/ART-003.jpg",
+  "role": "포켓몬 외형 참고",
+  "status": "reference"
+ },
+ {
+  "id": "ART-004",
+  "page": 160,
+  "title": "거다이맥스 레지아이스의 빙산 변신",
+  "file": "reference/art/ART-004.jpg",
+  "role": "포켓몬 외형 참고",
+  "status": "reference"
+ },
+ {
+  "id": "ART-005",
+  "page": 161,
+  "title": "거다이맥스 레쿠쟈 32×32 도트 스프라이트",
+  "file": "reference/art/ART-005.jpg",
+  "role": "포켓몬 외형 참고",
+  "status": "reference"
+ },
+ {
+  "id": "ART-006",
+  "page": 162,
+  "title": "거다이맥스 마스카나, 거대한 잎망토 마술",
+  "file": "reference/art/ART-006.jpg",
+  "role": "포켓몬 외형 참고",
+  "status": "reference"
+ },
+ {
+  "id": "ART-007",
+  "page": 163,
+  "title": "거다이맥스 조로아크 도트 스프라이트",
+  "file": "reference/art/ART-007.jpg",
+  "role": "포켓몬 외형 참고",
+  "status": "reference"
+ },
+ {
+  "id": "ART-008",
+  "page": 164,
+  "title": "거다이맥스 창파나이트의 나뭇잎 갑옷",
+  "file": "reference/art/ART-008.jpg",
+  "role": "포켓몬 외형 참고",
+  "status": "reference"
+ },
+ {
+  "id": "ART-009",
+  "page": 165,
+  "title": "거대한 날개를 펼친 거다이맥스 모크나이퍼",
+  "file": "reference/art/ART-009.jpg",
+  "role": "포켓몬 외형 참고",
+  "status": "reference"
+ },
+ {
+  "id": "ART-010",
+  "page": 166,
+  "title": "거대한 뿔의 털복숭이 램 포켓몬",
+  "file": "reference/art/ART-010.jpg",
+  "role": "포켓몬 외형 참고",
+  "status": "reference"
+ },
+ {
+  "id": "ART-011",
+  "page": 167,
+  "title": "깃털 왕관을 쓴 독수리 포켓몬",
+  "file": "reference/art/ART-011.jpg",
+  "role": "포켓몬 외형 참고",
+  "status": "reference"
+ },
+ {
+  "id": "ART-012",
+  "page": 168,
+  "title": "민들레 씨앗꽃 식물 포켓몬",
+  "file": "reference/art/ART-012.jpg",
+  "role": "포켓몬 외형 참고",
+  "status": "reference"
+ },
+ {
+  "id": "ART-013",
+  "page": 169,
+  "title": "보랏빛 집게 전갈 포켓몬",
+  "file": "reference/art/ART-013.jpg",
+  "role": "포켓몬 외형 참고",
+  "status": "reference"
+ },
+ {
+  "id": "ART-014",
+  "page": 170,
+  "title": "부유하는 돌기둥의 바위 골렘 포켓몬",
+  "file": "reference/art/ART-014.jpg",
+  "role": "포켓몬 외형 참고",
+  "status": "reference"
+ },
+ {
+  "id": "ART-015",
+  "page": 171,
+  "title": "살짝 돌아본 거다이맥스 조로아크",
+  "file": "reference/art/ART-015.jpg",
+  "role": "포켓몬 외형 참고",
+  "status": "reference"
+ },
+ {
+  "id": "ART-016",
+  "page": 172,
+  "title": "자이언트맥스 바랜드의 위엄",
+  "file": "reference/art/ART-016.jpg",
+  "role": "포켓몬 외형 참고",
+  "status": "reference"
+ },
+ {
+  "id": "ART-017",
+  "page": 173,
+  "title": "정교해진 얼굴의 거다이맥스 어흥염",
+  "file": "reference/art/ART-017.jpg",
+  "role": "포켓몬 외형 참고",
+  "status": "reference"
+ },
+ {
+  "id": "ART-018",
+  "page": 174,
+  "title": "해적 대포부리 새 포켓몬",
+  "file": "reference/art/ART-018.jpg",
+  "role": "포켓몬 외형 참고",
+  "status": "reference"
+ },
+ {
+  "id": "ART-019",
+  "page": 175,
+  "title": "황금 검방패 유령기사 포켓몬",
+  "file": "reference/art/ART-019.jpg",
+  "role": "포켓몬 외형 참고",
+  "status": "reference"
+ }
+]

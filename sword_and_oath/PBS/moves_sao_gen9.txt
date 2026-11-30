@@ -1,0 +1,37 @@
+# 9세대 기술 보충 (9세대 데이터 플러그인 사용 시 삭제)
+#-------------------------------
+[KOWTOWCLEAVE]
+Name = 도각참
+Type = DARK
+Category = Physical
+Power = 85
+Accuracy = 0
+TotalPP = 10
+Target = NearOther
+FunctionCode = None
+Flags = Contact,CanProtect,CanMirrorMove,Slicing
+Description = 머리를 숙여 상대를 방심시키고 벤다. 반드시 명중한다.
+#-------------------------------
+[HEADLONGRUSH]
+Name = 들이받기
+Type = GROUND
+Category = Physical
+Power = 120
+Accuracy = 100
+TotalPP = 5
+Target = NearOther
+FunctionCode = LowerUserDefSpDef1
+Flags = Contact,CanProtect,CanMirrorMove,Punching
+Description = 온몸으로 들이받는다. 자신의 방어와 특수방어가 떨어진다.
+#-------------------------------
+[ARMORCANNON]
+Name = 아머캐논
+Type = FIRE
+Category = Special
+Power = 120
+Accuracy = 100
+TotalPP = 5
+Target = NearOther
+FunctionCode = LowerUserDefSpDef1
+Flags = CanProtect,CanMirrorMove
+Description = 갑옷을 불꽃 탄환으로 쏜다. 자신의 방어와 특수방어가 떨어진다.

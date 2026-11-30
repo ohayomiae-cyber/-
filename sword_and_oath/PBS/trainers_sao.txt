@@ -1,0 +1,984 @@
+# 레전드 소드 엔드 오스 - 트레이너 편성 (자동 생성: tools/gen_trainers.py)
+# 원본: 통합 개발 명세서 06부 전투표(11월 11일 추천 세트). 기술·특성·도구는 "추천" 상태 그대로.
+# 창작 개체(†/‡)의 종족값·타입은 pokemon_sao.txt / pokemon_forms_sao.txt 의 임시값을 사용한다.
+#-------------------------------
+# ROWAN_P1_FIRST / 플레이어 스타팅 FROAKIE / 상태: confirmed
+[SAO_ROWAN1,로언,0]
+LoseText = ……다음엔 내가 이긴다.
+Pokemon = TREECKO,5
+    Moves = POUND,LEER
+    Ability = OVERGROW   # ★에이스
+#-------------------------------
+# ROWAN_P1_FIRST / 플레이어 스타팅 SCORBUNNY / 상태: confirmed
+[SAO_ROWAN1,로언,1]
+LoseText = ……다음엔 내가 이긴다.
+Pokemon = FROAKIE,5
+    Moves = POUND,GROWL
+    Ability = TORRENT   # ★에이스
+#-------------------------------
+# ROWAN_P1_FIRST / 플레이어 스타팅 TREECKO / 상태: confirmed
+[SAO_ROWAN1,로언,2]
+LoseText = ……다음엔 내가 이긴다.
+Pokemon = SCORBUNNY,5
+    Moves = TACKLE,GROWL
+    Ability = BLAZE   # ★에이스
+#-------------------------------
+# ROWAN_P1_EXPEDITION / 플레이어 스타팅 FROAKIE / 상태: confirmed
+[SAO_ROWAN1,로언,3]
+LoseText = 판단이 빨라졌군. 인정한다.
+Pokemon = CORVISQUIRE,36
+    Moves = PLUCK,HONECLAWS,TAUNT,UTURN
+    Ability = KEENEYE
+    Item = EVIOLITE
+Pokemon = GARDEVOIR,36
+    Moves = PSYCHIC,DAZZLINGGLEAM,THUNDERWAVE,DRAININGKISS
+    Ability = TRACE
+    Item = SITRUSBERRY
+Pokemon = DREDNAW,37
+    Moves = RAZORSHELL,ROCKTOMB,BITE,ICEFANG
+    Ability = STRONGJAW
+    Item = HARDSTONE
+Pokemon = SCEPTILE,38
+    Moves = LEAFBLADE,DUALCHOP,QUICKATTACK,AGILITY
+    Ability = OVERGROW
+    Item = MIRACLESEED   # ★에이스
+#-------------------------------
+# ROWAN_P1_EXPEDITION / 플레이어 스타팅 SCORBUNNY / 상태: confirmed
+[SAO_ROWAN1,로언,4]
+LoseText = 판단이 빨라졌군. 인정한다.
+Pokemon = CORVISQUIRE,36
+    Moves = PLUCK,HONECLAWS,TAUNT,UTURN
+    Ability = KEENEYE
+    Item = EVIOLITE
+Pokemon = GARDEVOIR,36
+    Moves = PSYCHIC,DAZZLINGGLEAM,THUNDERWAVE,DRAININGKISS
+    Ability = TRACE
+    Item = SITRUSBERRY
+Pokemon = DREDNAW,37
+    Moves = RAZORSHELL,ROCKTOMB,BITE,ICEFANG
+    Ability = STRONGJAW
+    Item = HARDSTONE
+Pokemon = GRENINJA,38
+    Moves = WATERPULSE,DARKPULSE,ICEBEAM,DOUBLETEAM
+    Ability = TORRENT
+    Item = MYSTICWATER   # ★에이스
+#-------------------------------
+# ROWAN_P1_EXPEDITION / 플레이어 스타팅 TREECKO / 상태: confirmed
+[SAO_ROWAN1,로언,5]
+LoseText = 판단이 빨라졌군. 인정한다.
+Pokemon = CORVISQUIRE,36
+    Moves = PLUCK,HONECLAWS,TAUNT,UTURN
+    Ability = KEENEYE
+    Item = EVIOLITE
+Pokemon = GARDEVOIR,36
+    Moves = PSYCHIC,DAZZLINGGLEAM,THUNDERWAVE,DRAININGKISS
+    Ability = TRACE
+    Item = SITRUSBERRY
+Pokemon = DREDNAW,37
+    Moves = RAZORSHELL,ROCKTOMB,BITE,ICEFANG
+    Ability = STRONGJAW
+    Item = HARDSTONE
+Pokemon = CINDERACE,38
+    Moves = PYROBALL,DOUBLEKICK,QUICKATTACK,FLAMECHARGE
+    Ability = BLAZE
+    Item = CHARCOAL   # ★에이스
+#-------------------------------
+# ROWAN_P2_ESCAPE / 플레이어 스타팅 FROAKIE / 상태: confirmed
+[SAO_ROWAN2,로언,0]
+LoseText = ……부하들의 상태부터 확인하겠다. 다음 추격로는 정해져 있다.
+Pokemon = CORVIKNIGHT,60
+    Moves = BRAVEBIRD,BODYPRESS,ROOST,UTURN
+    Ability = MIRRORARMOR
+    Item = ROCKYHELMET
+Pokemon = GARDEVOIR,60
+    Moves = PSYCHIC,MOONBLAST,THUNDERBOLT,CALMMIND
+    Ability = TRACE
+    Item = SITRUSBERRY
+Pokemon = DREDNAW,61
+    Moves = LIQUIDATION,ROCKSLIDE,CRUNCH,ICEFANG
+    Ability = STRONGJAW
+    Item = HARDSTONE
+Pokemon = SIRFETCHD,61
+    Moves = CLOSECOMBAT,LEAFBLADE,KNOCKOFF,SWORDSDANCE
+    Ability = SCRAPPY
+    Item = LEEK
+Pokemon = SCEPTILE,62
+    Moves = GIGADRAIN,DRAGONPULSE,FOCUSBLAST,SUBSTITUTE
+    Ability = OVERGROW
+    Item = MIRACLESEED   # ★에이스 ◇거다이맥스 후보
+#-------------------------------
+# ROWAN_P2_ESCAPE / 플레이어 스타팅 SCORBUNNY / 상태: confirmed
+[SAO_ROWAN2,로언,1]
+LoseText = ……부하들의 상태부터 확인하겠다. 다음 추격로는 정해져 있다.
+Pokemon = CORVIKNIGHT,60
+    Moves = BRAVEBIRD,BODYPRESS,ROOST,UTURN
+    Ability = MIRRORARMOR
+    Item = ROCKYHELMET
+Pokemon = GARDEVOIR,60
+    Moves = PSYCHIC,MOONBLAST,THUNDERBOLT,CALMMIND
+    Ability = TRACE
+    Item = SITRUSBERRY
+Pokemon = DREDNAW,61
+    Moves = LIQUIDATION,ROCKSLIDE,CRUNCH,ICEFANG
+    Ability = STRONGJAW
+    Item = HARDSTONE
+Pokemon = SIRFETCHD,61
+    Moves = CLOSECOMBAT,LEAFBLADE,KNOCKOFF,SWORDSDANCE
+    Ability = SCRAPPY
+    Item = LEEK
+Pokemon = GRENINJA,62
+    Moves = SURF,DARKPULSE,ICEBEAM,UTURN
+    Ability = TORRENT
+    Item = EXPERTBELT   # ★에이스 ◇거다이맥스 후보
+#-------------------------------
+# ROWAN_P2_ESCAPE / 플레이어 스타팅 TREECKO / 상태: confirmed
+[SAO_ROWAN2,로언,2]
+LoseText = ……부하들의 상태부터 확인하겠다. 다음 추격로는 정해져 있다.
+Pokemon = CORVIKNIGHT,60
+    Moves = BRAVEBIRD,BODYPRESS,ROOST,UTURN
+    Ability = MIRRORARMOR
+    Item = ROCKYHELMET
+Pokemon = GARDEVOIR,60
+    Moves = PSYCHIC,MOONBLAST,THUNDERBOLT,CALMMIND
+    Ability = TRACE
+    Item = SITRUSBERRY
+Pokemon = DREDNAW,61
+    Moves = LIQUIDATION,ROCKSLIDE,CRUNCH,ICEFANG
+    Ability = STRONGJAW
+    Item = HARDSTONE
+Pokemon = SIRFETCHD,61
+    Moves = CLOSECOMBAT,LEAFBLADE,KNOCKOFF,SWORDSDANCE
+    Ability = SCRAPPY
+    Item = LEEK
+Pokemon = CINDERACE,62
+    Moves = PYROBALL,HIGHJUMPKICK,UTURN,SUCKERPUNCH
+    Ability = BLAZE
+    Item = HEAVYDUTYBOOTS   # ★에이스 ◇거다이맥스 후보
+#-------------------------------
+# ROWAN_P2_CHASE / 플레이어 스타팅 FROAKIE / 상태: optional
+[SAO_ROWAN2,로언,3]
+LoseText = 이번에도 놓쳤군. 하지만 명령은 끝나지 않았다.
+Pokemon = CORVIKNIGHT,76
+    Moves = BRAVEBIRD,BODYPRESS,ROOST,UTURN
+    Ability = MIRRORARMOR
+    Item = ROCKYHELMET
+Pokemon = GARDEVOIR,76
+    Moves = PSYCHIC,MOONBLAST,THUNDERBOLT,CALMMIND
+    Ability = TRACE
+    Item = SITRUSBERRY
+Pokemon = DREDNAW,77
+    Moves = LIQUIDATION,ROCKSLIDE,CRUNCH,ICEFANG
+    Ability = STRONGJAW
+    Item = HARDSTONE
+Pokemon = SIRFETCHD,77
+    Moves = CLOSECOMBAT,LEAFBLADE,KNOCKOFF,SWORDSDANCE
+    Ability = SCRAPPY
+    Item = LEEK
+Pokemon = ARCANINE,77
+    Moves = FLAREBLITZ,EXTREMESPEED,WILLOWISP,MORNINGSUN
+    Ability = INTIMIDATE
+    Item = HEAVYDUTYBOOTS
+Pokemon = SCEPTILE,78
+    Moves = GIGADRAIN,DRAGONPULSE,FOCUSBLAST,SUBSTITUTE
+    Ability = OVERGROW
+    Item = MIRACLESEED   # ★에이스 ◇거다이맥스 후보
+#-------------------------------
+# ROWAN_P2_CHASE / 플레이어 스타팅 SCORBUNNY / 상태: optional
+[SAO_ROWAN2,로언,4]
+LoseText = 이번에도 놓쳤군. 하지만 명령은 끝나지 않았다.
+Pokemon = CORVIKNIGHT,76
+    Moves = BRAVEBIRD,BODYPRESS,ROOST,UTURN
+    Ability = MIRRORARMOR
+    Item = ROCKYHELMET
+Pokemon = GARDEVOIR,76
+    Moves = PSYCHIC,MOONBLAST,THUNDERBOLT,CALMMIND
+    Ability = TRACE
+    Item = SITRUSBERRY
+Pokemon = DREDNAW,77
+    Moves = LIQUIDATION,ROCKSLIDE,CRUNCH,ICEFANG
+    Ability = STRONGJAW
+    Item = HARDSTONE
+Pokemon = SIRFETCHD,77
+    Moves = CLOSECOMBAT,LEAFBLADE,KNOCKOFF,SWORDSDANCE
+    Ability = SCRAPPY
+    Item = LEEK
+Pokemon = ARCANINE,77
+    Moves = FLAREBLITZ,EXTREMESPEED,WILLOWISP,MORNINGSUN
+    Ability = INTIMIDATE
+    Item = HEAVYDUTYBOOTS
+Pokemon = GRENINJA,78
+    Moves = SURF,DARKPULSE,ICEBEAM,UTURN
+    Ability = TORRENT
+    Item = EXPERTBELT   # ★에이스 ◇거다이맥스 후보
+#-------------------------------
+# ROWAN_P2_CHASE / 플레이어 스타팅 TREECKO / 상태: optional
+[SAO_ROWAN2,로언,5]
+LoseText = 이번에도 놓쳤군. 하지만 명령은 끝나지 않았다.
+Pokemon = CORVIKNIGHT,76
+    Moves = BRAVEBIRD,BODYPRESS,ROOST,UTURN
+    Ability = MIRRORARMOR
+    Item = ROCKYHELMET
+Pokemon = GARDEVOIR,76
+    Moves = PSYCHIC,MOONBLAST,THUNDERBOLT,CALMMIND
+    Ability = TRACE
+    Item = SITRUSBERRY
+Pokemon = DREDNAW,77
+    Moves = LIQUIDATION,ROCKSLIDE,CRUNCH,ICEFANG
+    Ability = STRONGJAW
+    Item = HARDSTONE
+Pokemon = SIRFETCHD,77
+    Moves = CLOSECOMBAT,LEAFBLADE,KNOCKOFF,SWORDSDANCE
+    Ability = SCRAPPY
+    Item = LEEK
+Pokemon = ARCANINE,77
+    Moves = FLAREBLITZ,EXTREMESPEED,WILLOWISP,MORNINGSUN
+    Ability = INTIMIDATE
+    Item = HEAVYDUTYBOOTS
+Pokemon = CINDERACE,78
+    Moves = PYROBALL,HIGHJUMPKICK,UTURN,SUCKERPUNCH
+    Ability = BLAZE
+    Item = HEAVYDUTYBOOTS   # ★에이스 ◇거다이맥스 후보
+#-------------------------------
+# ROWAN_P2_WITNESS / 플레이어 스타팅 FROAKIE / 상태: confirmed
+[SAO_ROWAN2,로언,6]
+LoseText = ……전령을 직접 심문하겠다. 문서와 날짜를 대조하지.
+Pokemon = CORVIKNIGHT,80
+    Moves = BRAVEBIRD,BODYPRESS,ROOST,UTURN
+    Ability = MIRRORARMOR
+    Item = ROCKYHELMET
+Pokemon = GARDEVOIR,80
+    Moves = PSYCHIC,MOONBLAST,THUNDERBOLT,CALMMIND
+    Ability = TRACE
+    Item = SITRUSBERRY
+Pokemon = DREDNAW,81
+    Moves = LIQUIDATION,ROCKSLIDE,CRUNCH,ICEFANG
+    Ability = STRONGJAW
+    Item = HARDSTONE
+Pokemon = SIRFETCHD,81
+    Moves = CLOSECOMBAT,LEAFBLADE,KNOCKOFF,SWORDSDANCE
+    Ability = SCRAPPY
+    Item = LEEK
+Pokemon = ARCANINE,81
+    Moves = FLAREBLITZ,EXTREMESPEED,WILLOWISP,MORNINGSUN
+    Ability = INTIMIDATE
+    Item = HEAVYDUTYBOOTS
+Pokemon = SCEPTILE,82
+    Moves = GIGADRAIN,DRAGONPULSE,FOCUSBLAST,SUBSTITUTE
+    Ability = OVERGROW
+    Item = MIRACLESEED   # ★에이스 ◇거다이맥스 후보
+#-------------------------------
+# ROWAN_P2_WITNESS / 플레이어 스타팅 SCORBUNNY / 상태: confirmed
+[SAO_ROWAN2,로언,7]
+LoseText = ……전령을 직접 심문하겠다. 문서와 날짜를 대조하지.
+Pokemon = CORVIKNIGHT,80
+    Moves = BRAVEBIRD,BODYPRESS,ROOST,UTURN
+    Ability = MIRRORARMOR
+    Item = ROCKYHELMET
+Pokemon = GARDEVOIR,80
+    Moves = PSYCHIC,MOONBLAST,THUNDERBOLT,CALMMIND
+    Ability = TRACE
+    Item = SITRUSBERRY
+Pokemon = DREDNAW,81
+    Moves = LIQUIDATION,ROCKSLIDE,CRUNCH,ICEFANG
+    Ability = STRONGJAW
+    Item = HARDSTONE
+Pokemon = SIRFETCHD,81
+    Moves = CLOSECOMBAT,LEAFBLADE,KNOCKOFF,SWORDSDANCE
+    Ability = SCRAPPY
+    Item = LEEK
+Pokemon = ARCANINE,81
+    Moves = FLAREBLITZ,EXTREMESPEED,WILLOWISP,MORNINGSUN
+    Ability = INTIMIDATE
+    Item = HEAVYDUTYBOOTS
+Pokemon = GRENINJA,82
+    Moves = SURF,DARKPULSE,ICEBEAM,UTURN
+    Ability = TORRENT
+    Item = EXPERTBELT   # ★에이스 ◇거다이맥스 후보
+#-------------------------------
+# ROWAN_P2_WITNESS / 플레이어 스타팅 TREECKO / 상태: confirmed
+[SAO_ROWAN2,로언,8]
+LoseText = ……전령을 직접 심문하겠다. 문서와 날짜를 대조하지.
+Pokemon = CORVIKNIGHT,80
+    Moves = BRAVEBIRD,BODYPRESS,ROOST,UTURN
+    Ability = MIRRORARMOR
+    Item = ROCKYHELMET
+Pokemon = GARDEVOIR,80
+    Moves = PSYCHIC,MOONBLAST,THUNDERBOLT,CALMMIND
+    Ability = TRACE
+    Item = SITRUSBERRY
+Pokemon = DREDNAW,81
+    Moves = LIQUIDATION,ROCKSLIDE,CRUNCH,ICEFANG
+    Ability = STRONGJAW
+    Item = HARDSTONE
+Pokemon = SIRFETCHD,81
+    Moves = CLOSECOMBAT,LEAFBLADE,KNOCKOFF,SWORDSDANCE
+    Ability = SCRAPPY
+    Item = LEEK
+Pokemon = ARCANINE,81
+    Moves = FLAREBLITZ,EXTREMESPEED,WILLOWISP,MORNINGSUN
+    Ability = INTIMIDATE
+    Item = HEAVYDUTYBOOTS
+Pokemon = CINDERACE,82
+    Moves = PYROBALL,HIGHJUMPKICK,UTURN,SUCKERPUNCH
+    Ability = BLAZE
+    Item = HEAVYDUTYBOOTS   # ★에이스 ◇거다이맥스 후보
+#-------------------------------
+# LUCIEN_P1_SARA / 상태: confirmed
+[SAO_LUCIEN,뤼시앵,0]
+LoseText = ……네가 받은 명령, 내가 받은 명령과 다르군.
+Pokemon = SIGILYPH,32
+    Moves = PSYBEAM,AIRCUTTER,REFLECT,LIGHTSCREEN
+    Ability = MAGICGUARD
+    Item = SITRUSBERRY
+Pokemon = MEOWSTIC,32
+    Moves = PSYCHIC,REFLECT,LIGHTSCREEN,THUNDERWAVE
+    Ability = PRANKSTER
+    Item = SITRUSBERRY
+Pokemon = GIRAFARIG,33
+    Moves = PSYBEAM,STOMP,AGILITY,BATONPASS
+    Ability = INNERFOCUS
+    Item = SITRUSBERRY
+Pokemon = INDEEDEE,34
+    Moves = PSYCHIC,HYPERVOICE,DISARMINGVOICE,CALMMIND
+    Ability = PSYCHICSURGE
+    Item = SITRUSBERRY   # ★에이스
+#-------------------------------
+# LUCIEN_P3_TRAINING / 상태: confirmed
+[SAO_LUCIEN,뤼시앵,1]
+LoseText = 준비는 끝났다. 원정에서도 이렇게 싸워 주십시오.
+Pokemon = SIGILYPH,89
+    Moves = PSYCHIC,AIRSLASH,ROOST,REFLECT
+    Ability = MAGICGUARD
+    Item = SITRUSBERRY
+Pokemon = MEOWSTIC,89
+    Moves = REFLECT,LIGHTSCREEN,PSYCHIC,THUNDERWAVE
+    Ability = PRANKSTER
+    Item = LIGHTCLAY
+Pokemon = FARIGIRAF,90
+    Moves = PSYCHIC,HYPERVOICE,THUNDERBOLT,CALMMIND
+    Ability = ARMORTAIL
+    Item = SITRUSBERRY
+Pokemon = BRONZONG,90
+    Moves = GYROBALL,EARTHQUAKE,REFLECT,STEALTHROCK
+    Ability = LEVITATE
+    Item = LEFTOVERS
+Pokemon = INDEEDEE,91
+    Moves = PSYCHIC,HYPERVOICE,MYSTICALFIRE,CALMMIND
+    Ability = PSYCHICSURGE
+    Item = TWISTEDSPOON
+Pokemon = GALLADE,92
+    Moves = PSYCHOCUT,SACREDSWORD,LEAFBLADE,SWORDSDANCE
+    Ability = SHARPNESS
+    Item = LUMBERRY   # ★에이스 ◆거다이맥스
+#-------------------------------
+# GARRETH_P1_TEST / 상태: confirmed
+[SAO_GARRETH,개러스,0]
+LoseText = 좋아, 합격이다! 배에 오를 자격이 있군.
+Pokemon = WINGULL,16
+    Moves = WATERGUN,WINGATTACK,QUICKATTACK,GROWL
+    Ability = HYDRATION
+Pokemon = WOOPER,17
+    Moves = WATERGUN,MUDSHOT,SLAM,TAILWHIP
+    Ability = WATERABSORB
+Pokemon = CRAMORANT,18
+    Moves = WATERGUN,PLUCK,FURYATTACK,STOCKPILE
+    Ability = GULPMISSILE
+    Item = ORANBERRY   # ★에이스
+#-------------------------------
+# GARRETH_P2_BAU / 상태: confirmed
+[SAO_GARRETH,개러스,1]
+LoseText = 항구의 기록을 보여 주지. 따라오게.
+Pokemon = PELIPPER,65
+    Moves = SURF,HURRICANE,ROOST,UTURN
+    Ability = DRIZZLE
+    Item = DAMPROCK
+Pokemon = QUAGSIRE,65
+    Moves = EARTHQUAKE,WATERFALL,RECOVER,YAWN
+    Ability = UNAWARE
+    Item = LEFTOVERS
+Pokemon = DREDNAW,66
+    Moves = LIQUIDATION,ROCKSLIDE,CRUNCH,ICEFANG
+    Ability = SWIFTSWIM
+    Item = LIFEORB
+Pokemon = CLAWITZER,67
+    Moves = WATERPULSE,AURASPHERE,DARKPULSE,ICEBEAM
+    Ability = MEGALAUNCHER
+    Item = ASSAULTVEST
+Pokemon = SAO_CRAMORANT_EVO,68
+    Moves = SAOCANNONBARRAGE,HURRICANE,ICEBEAM,AURASPHERE
+    Ability = MEGALAUNCHER
+    Item = EXPERTBELT   # ★에이스 ◆거다이맥스 창작:윽우지 진화체 [창작]
+#-------------------------------
+# ELEANOR_P2_TURFF / 상태: confirmed
+[SAO_ELEANOR,엘리너,0]
+LoseText = ...잘 싸웠다.
+Pokemon = JUMPLUFF,62
+    Moves = LEECHSEED,ENCORE,ACROBATICS,UTURN
+    Ability = INFILTRATOR
+    Item = SITRUSBERRY
+Pokemon = FLAPPLE,63
+    Moves = GRAVAPPLE,DRAGONRUSH,SUCKERPUNCH,DRAGONDANCE
+    Ability = RIPEN
+    Item = SITRUSBERRY
+Pokemon = GOGOAT,63
+    Moves = HORNLEECH,EARTHQUAKE,ROCKSLIDE,BULKUP
+    Ability = SAPSIPPER
+    Item = LEFTOVERS
+Pokemon = TREVENANT,64
+    Moves = HORNLEECH,SHADOWCLAW,WILLOWISP,LEECHSEED
+    Ability = HARVEST
+    Item = SITRUSBERRY
+Pokemon = SAO_SUNBAEKMOCHA,65
+    Moves = GIGADRAIN,DAZZLINGGLEAM,LEECHSEED,SYNTHESIS
+    Ability = REGENERATOR
+    Item = LEFTOVERS   # ★에이스 ◆거다이맥스 창작:순백모카 [창작]
+#-------------------------------
+# CEDRIC_P2_ENGINE / 상태: confirmed
+[SAO_CEDRIC,세드릭,0]
+LoseText = ...잘 싸웠다.
+Pokemon = BRONZONG,69
+    Moves = GYROBALL,EARTHQUAKE,REFLECT,STEALTHROCK
+    Ability = LEVITATE
+    Item = LEFTOVERS
+Pokemon = COPPERAJAH,70
+    Moves = IRONHEAD,PLAYROUGH,POWERWHIP,EARTHQUAKE
+    Ability = SHEERFORCE
+    Item = ASSAULTVEST
+Pokemon = CORVIKNIGHT,70
+    Moves = BRAVEBIRD,BODYPRESS,ROOST,UTURN
+    Ability = MIRRORARMOR
+    Item = ROCKYHELMET
+Pokemon = COALOSSAL,71
+    Moves = FLAMETHROWER,POWERGEM,RAPIDSPIN,STEALTHROCK
+    Ability = FLAMEBODY
+    Item = HEAVYDUTYBOOTS
+Pokemon = AGGRON,72
+    Moves = HEADSMASH,HEAVYSLAM,EARTHQUAKE,ROCKPOLISH
+    Ability = ROCKHEAD
+    Item = LUMBERRY   # ★에이스 ◆거다이맥스
+#-------------------------------
+# BEATRICE_P2_LAB / 상태: confirmed
+[SAO_BEATRICE,베아트리스,0]
+LoseText = ...잘 싸웠다.
+Pokemon = PINCURCHIN,72
+    Moves = DISCHARGE,SURF,RECOVER,SPIKES
+    Ability = ELECTRICSURGE
+    Item = TERRAINEXTENDER
+Pokemon = MAGNEZONE,72
+    Moves = THUNDERBOLT,FLASHCANNON,VOLTSWITCH,THUNDERWAVE
+    Ability = STURDY
+    Item = SITRUSBERRY
+Pokemon = TOXTRICITY,73
+    Moves = OVERDRIVE,BOOMBURST,SLUDGEBOMB,VOLTSWITCH
+    Ability = PUNKROCK
+    Item = THROATSPRAY
+Pokemon = RAICHU,74
+    Moves = THUNDERBOLT,GRASSKNOT,FOCUSBLAST,NUZZLE
+    Ability = LIGHTNINGROD
+    Item = FOCUSSASH
+Pokemon = MORPEKO,75
+    Moves = AURAWHEEL,SEEDBOMB,ICEFANG,PROTECT
+    Ability = HUNGERSWITCH
+    Item = FOCUSSASH   # ★에이스 ◆거다이맥스
+#-------------------------------
+# ROWENA_P2_LATERAL / 상태: confirmed
+[SAO_ROWENA,로웨나,0]
+LoseText = ...잘 싸웠다.
+Pokemon = HAWLUCHA,76
+    Moves = SKYATTACK,ACROBATICS,CLOSECOMBAT,SWORDSDANCE
+    Ability = UNBURDEN
+    Item = POWERHERB
+Pokemon = FALINKS,76
+    Moves = NORETREAT,CLOSECOMBAT,IRONHEAD,THROATCHOP
+    Ability = DEFIANT
+    Item = LUMBERRY
+Pokemon = PANGORO,77
+    Moves = DRAINPUNCH,KNOCKOFF,ICEPUNCH,BULLETPUNCH
+    Ability = IRONFIST
+    Item = ASSAULTVEST
+Pokemon = HERACROSS,78
+    Moves = CLOSECOMBAT,MEGAHORN,FACADE,ROCKBLAST
+    Ability = GUTS
+    Item = FLAMEORB
+Pokemon = SIRFETCHD,79
+    Moves = CLOSECOMBAT,LEAFBLADE,KNOCKOFF,SWORDSDANCE
+    Ability = SCRAPPY
+    Item = LEEK   # ★에이스 ◆거다이맥스
+#-------------------------------
+# ALISTAIR_P2_NORTH / 상태: confirmed
+[SAO_ALISTAIR,알리스터,0]
+LoseText = ...잘 싸웠다.
+Pokemon = ABOMASNOW,83
+    Moves = BLIZZARD,GIGADRAIN,ICESHARD,AURORAVEIL
+    Ability = SNOWWARNING
+    Item = ICYROCK
+Pokemon = WEAVILE,83
+    Moves = ICICLECRASH,KNOCKOFF,ICESHARD,SWORDSDANCE
+    Ability = PRESSURE
+    Item = FOCUSSASH
+Pokemon = MAMOSWINE,84
+    Moves = EARTHQUAKE,ICICLECRASH,ICESHARD,STEALTHROCK
+    Ability = THICKFAT
+    Item = LIFEORB
+Pokemon = AURORUS,85
+    Moves = BLIZZARD,FREEZEDRY,EARTHPOWER,AURORAVEIL
+    Ability = SNOWWARNING
+    Item = SITRUSBERRY
+Pokemon = AVALUGG,86
+    Form = 1
+    Moves = AVALANCHE,BODYPRESS,IRONDEFENSE,RECOVER
+    Ability = STURDY
+    Item = LEFTOVERS   # ★에이스 ◆거다이맥스 창작:고대 가라르 크레베이스 [창작]
+#-------------------------------
+# HUGO_P2_PRISON / 상태: confirmed
+[SAO_HUGO,휴고,0]
+LoseText = ...잘 싸웠다.
+Pokemon = HIPPOWDON,58
+    Moves = EARTHQUAKE,STEALTHROCK,YAWN,SLACKOFF
+    Ability = SANDSTREAM
+    Item = SMOOTHROCK
+Pokemon = MUDSDALE,58
+    Moves = EARTHQUAKE,HEAVYSLAM,BODYPRESS,ROCKSLIDE
+    Ability = STAMINA
+    Item = ASSAULTVEST
+Pokemon = CLAYDOL,59
+    Moves = EARTHPOWER,PSYCHIC,REFLECT,LIGHTSCREEN
+    Ability = LEVITATE
+    Item = LIGHTCLAY
+Pokemon = EXCADRILL,59
+    Moves = EARTHQUAKE,IRONHEAD,ROCKSLIDE,SWORDSDANCE
+    Ability = SANDRUSH
+    Item = SOFTSAND
+Pokemon = PALOSSAND,60
+    Form = 1
+    Moves = EARTHPOWER,SHADOWBALL,SANDTOMB,SHOREUP
+    Ability = SANDVEIL
+    Item = LEFTOVERS   # ★에이스 ◆거다이맥스 창작:감옥 모래성이당 [창작]
+#-------------------------------
+# EDMUND_P1_TEST / 상태: confirmed
+[SAO_EDMUND,애드먼드,0]
+LoseText = 열매와 방어의 의미를 잊지 마라.
+Pokemon = SKWOVET,10
+    Moves = TACKLE,BITE,TAILWHIP,STUFFCHEEKS
+    Ability = CHEEKPOUCH
+    Item = ORANBERRY
+Pokemon = WOOLOO,11
+    Moves = TACKLE,GROWL,DEFENSECURL,COPYCAT
+    Ability = FLUFFY
+Pokemon = LILLIPUP,12
+    Form = 1
+    Moves = TACKLE,BITE,GROWL,POWDERSNOW
+    Ability = PICKUP   # ★에이스 창작:요테리 리전폼 [창작]
+#-------------------------------
+# EDMUND_FINAL / 상태: confirmed
+[SAO_EDMUND,애드먼드,1]
+LoseText = 가거라. 이제 폐하를 뵈어라.
+Pokemon = SAO_DUBWOOL_EVO,96
+    Moves = BODYPRESS,COTTONGUARD,BODYSLAM,REST
+    Ability = FLUFFY
+    Item = LEFTOVERS   # 창작:배우르 진화체 [창작]
+Pokemon = BOUFFALANT,96
+    Moves = HEADCHARGE,EARTHQUAKE,MEGAHORN,SWORDSDANCE
+    Ability = RECKLESS
+    Item = SILKSCARF
+Pokemon = DRAMPA,97
+    Moves = HYPERVOICE,DRAGONPULSE,FLAMETHROWER,ROOST
+    Ability = BERSERK
+    Item = SITRUSBERRY
+Pokemon = SNORLAX,97
+    Moves = BODYSLAM,CRUNCH,CURSE,REST
+    Ability = THICKFAT
+    Item = LEFTOVERS
+Pokemon = URSALUNA,98
+    Moves = FACADE,HEADLONGRUSH,CRUNCH,PROTECT
+    Ability = GUTS
+    Item = FLAMEORB
+Pokemon = STOUTLAND,99
+    Form = 1
+    Moves = RETURN,ICICLECRASH,CRUNCH,WORKUP
+    Ability = INTIMIDATE
+    Item = LUMBERRY   # ★에이스 ◆거다이맥스 창작:바랜드 리전폼 [창작]
+#-------------------------------
+# BRIONY_FINAL / 상태: confirmed
+[SAO_BRIONY,브라이오니,0]
+LoseText = ...잘 싸웠다.
+Pokemon = TORKOAL,93
+    Moves = LAVAPLUME,EARTHPOWER,STEALTHROCK,RAPIDSPIN
+    Ability = DROUGHT
+    Item = HEATROCK
+Pokemon = RAPIDASH,93
+    Moves = FLAREBLITZ,HIGHHORSEPOWER,WILDCHARGE,MORNINGSUN
+    Ability = FLASHFIRE
+    Item = HEAVYDUTYBOOTS
+Pokemon = DARMANITAN,94
+    Moves = FLAREBLITZ,ROCKSLIDE,EARTHQUAKE,UTURN
+    Ability = SHEERFORCE
+    Item = CHOICESCARF
+Pokemon = PYROAR,94
+    Moves = HYPERVOICE,FLAMETHROWER,SOLARBEAM,DARKPULSE
+    Ability = UNNERVE
+    Item = THROATSPRAY
+Pokemon = ARMAROUGE,95
+    Moves = ARMORCANNON,PSYCHIC,ENERGYBALL,CALMMIND
+    Ability = FLASHFIRE
+    Item = LIFEORB
+Pokemon = TALONFLAME,96
+    Moves = BRAVEBIRD,FLAREBLITZ,ROOST,SWORDSDANCE
+    Ability = GALEWINGS
+    Item = HEAVYDUTYBOOTS   # ★에이스 ◆거다이맥스
+#-------------------------------
+# VIVIAN_FINAL / 상태: confirmed
+[SAO_VIVIAN,비비언,0]
+LoseText = ...잘 싸웠다.
+Pokemon = KLEFKI,94
+    Moves = REFLECT,LIGHTSCREEN,THUNDERWAVE,PLAYROUGH
+    Ability = PRANKSTER
+    Item = LIGHTCLAY
+Pokemon = RAPIDASH,94
+    Form = 1
+    Moves = PLAYROUGH,PSYCHOCUT,HIGHHORSEPOWER,SWORDSDANCE
+    Ability = PASTELVEIL
+    Item = EXPERTBELT
+Pokemon = TOGEKISS,95
+    Moves = AIRSLASH,AURASPHERE,ROOST,NASTYPLOT
+    Ability = SERENEGRACE
+    Item = HEAVYDUTYBOOTS
+Pokemon = ALCREMIE,95
+    Moves = DAZZLINGGLEAM,MYSTICALFIRE,RECOVER,CALMMIND
+    Ability = SWEETVEIL
+    Item = LEFTOVERS
+Pokemon = HATTERENE,96
+    Moves = PSYCHIC,DAZZLINGGLEAM,MYSTICALFIRE,CALMMIND
+    Ability = MAGICBOUNCE
+    Item = SITRUSBERRY
+Pokemon = AEGISLASH,97
+    Form = 2
+    Moves = SHADOWBALL,FLASHCANNON,SACREDSWORD,SAOHOLYSHIELD
+    Ability = SAOSTANCEVARIANT
+    Item = LEFTOVERS   # ★에이스 ◆거다이맥스 창작:고대 가라르 킬가르도 [창작]
+#-------------------------------
+# RANDALL_FINAL / 상태: confirmed
+[SAO_RANDALL,랜들,0]
+LoseText = ...잘 싸웠다.
+Pokemon = GOODRA,95
+    Moves = DRAGONPULSE,FLAMETHROWER,THUNDERBOLT,SLUDGEBOMB
+    Ability = SAPSIPPER
+    Item = ASSAULTVEST
+Pokemon = KINGDRA,95
+    Moves = HYDROPUMP,DRACOMETEOR,ICEBEAM,FOCUSENERGY
+    Ability = SNIPER
+    Item = SCOPELENS
+Pokemon = NOIVERN,96
+    Moves = DRACOMETEOR,FLAMETHROWER,UTURN,ROOST
+    Ability = INFILTRATOR
+    Item = HEAVYDUTYBOOTS
+Pokemon = GARCHOMP,96
+    Moves = EARTHQUAKE,DRAGONCLAW,STEALTHROCK,SWORDSDANCE
+    Ability = ROUGHSKIN
+    Item = ROCKYHELMET
+Pokemon = DRAGAPULT,97
+    Moves = DRACOMETEOR,SHADOWBALL,FLAMETHROWER,UTURN
+    Ability = INFILTRATOR
+    Item = CHOICESPECS
+Pokemon = HYDREIGON,98
+    Moves = DARKPULSE,DRAGONPULSE,FLASHCANNON,NASTYPLOT
+    Ability = LEVITATE
+    Item = LIFEORB   # ★에이스 ◆거다이맥스
+#-------------------------------
+# OSWIN_FINAL / 상태: confirmed
+[SAO_OSWIN,오스윈,0]
+LoseText = 그대가 이겼다고 해서, 죽은 이들이 돌아오는 것은 아니다.
+Pokemon = CORVIKNIGHT,100
+    Moves = BRAVEBIRD,BODYPRESS,ROOST,DEFOG
+    Ability = MIRRORARMOR
+    Item = ROCKYHELMET
+Pokemon = ARCANINE,100
+    Moves = FLAREBLITZ,EXTREMESPEED,WILLOWISP,MORNINGSUN
+    Ability = INTIMIDATE
+    Item = HEAVYDUTYBOOTS
+Pokemon = COPPERAJAH,100
+    Moves = IRONHEAD,PLAYROUGH,POWERWHIP,EARTHQUAKE
+    Ability = SHEERFORCE
+    Item = ASSAULTVEST
+Pokemon = MILOTIC,100
+    Moves = SCALD,ICEBEAM,RECOVER,HAZE
+    Ability = MARVELSCALE
+    Item = LEFTOVERS
+Pokemon = GRIMMSNARL,100
+    Moves = REFLECT,LIGHTSCREEN,SPIRITBREAK,PARTINGSHOT
+    Ability = PRANKSTER
+    Item = LIGHTCLAY
+Pokemon = TYRANTRUM,100
+    Form = 1
+    Moves = HEADSMASH,DRAGONCLAW,EARTHQUAKE,DRAGONDANCE
+    Ability = ROCKHEAD
+    Item = LUMBERRY   # ★에이스 ◆거다이맥스 창작:고대 가라르 견고라스 [창작]
+#-------------------------------
+# ARMAND_P1_SANCHAE / 상태: confirmed
+[SAO_ARMAND,아르망,0]
+LoseText = ...잘 싸웠다.
+Pokemon = BOLDORE,25
+    Moves = ROCKBLAST,BULLDOZE,IRONDEFENSE,STEALTHROCK
+    Ability = STURDY
+    Item = ORANBERRY
+Pokemon = BINACLE,26
+    Moves = RAZORSHELL,ROCKTOMB,FURYCUTTER,HONECLAWS
+    Ability = TOUGHCLAWS
+Pokemon = STONJOURNER,27
+    Moves = ROCKSLIDE,STOMP,BULLDOZE,ROCKPOLISH
+    Ability = POWERSPOT
+    Item = HARDSTONE   # ★에이스
+#-------------------------------
+# ARMAND_P3_OPTIONAL / 상태: optional
+[SAO_ARMAND,아르망,1]
+LoseText = ...잘 싸웠다.
+Pokemon = GIGALITH,87
+    Moves = STONEEDGE,EARTHQUAKE,STEALTHROCK,BODYPRESS
+    Ability = SANDSTREAM
+    Item = SMOOTHROCK
+Pokemon = BARBARACLE,88
+    Moves = SHELLSMASH,LIQUIDATION,STONEEDGE,EARTHQUAKE
+    Ability = TOUGHCLAWS
+    Item = WHITEHERB
+Pokemon = RHYPERIOR,88
+    Moves = EARTHQUAKE,ROCKBLAST,ICEPUNCH,MEGAHORN
+    Ability = SOLIDROCK
+    Item = ASSAULTVEST
+Pokemon = AURORUS,89
+    Moves = HYPERVOICE,FREEZEDRY,EARTHPOWER,THUNDERWAVE
+    Ability = REFRIGERATE
+    Item = SITRUSBERRY
+Pokemon = SAO_STONJOURNER_EVO,90
+    Moves = STONEEDGE,BODYPRESS,EARTHQUAKE,IRONDEFENSE
+    Ability = SOLIDROCK
+    Item = LUMBERRY   # ★에이스 ◆거다이맥스 창작:돌헨진 진화체 [창작]
+#-------------------------------
+# ELOISE_P1_BIIK / 상태: confirmed
+[SAO_ELOISE,엘로이즈,0]
+LoseText = ...잘 싸웠다.
+Pokemon = JUMPLUFF,40
+    Moves = TAILWIND,LEECHSEED,ACROBATICS,UTURN
+    Ability = INFILTRATOR
+    Item = SITRUSBERRY
+Pokemon = HAWLUCHA,41
+    Moves = FLYINGPRESS,ACROBATICS,ROCKTOMB,ROOST
+    Ability = LIMBER
+    Item = SITRUSBERRY
+Pokemon = TALONFLAME,42
+    Moves = BRAVEBIRD,FLAREBLITZ,ROOST,SWORDSDANCE
+    Ability = GALEWINGS
+    Item = SITRUSBERRY
+Pokemon = SKARMORY,43
+    Form = 1
+    Moves = BRAVEBIRD,IRONHEAD,ROOST,IRONDEFENSE
+    Ability = STURDY
+    Item = SITRUSBERRY   # ★에이스 창작:고대 칼로스 무장조 [창작]
+#-------------------------------
+# ELOISE_P3_OPTIONAL / 상태: optional
+[SAO_ELOISE,엘로이즈,1]
+LoseText = ...잘 싸웠다.
+Pokemon = JUMPLUFF,87
+    Moves = TAILWIND,LEECHSEED,ACROBATICS,UTURN
+    Ability = INFILTRATOR
+    Item = SITRUSBERRY
+Pokemon = HAWLUCHA,88
+    Moves = SKYATTACK,ACROBATICS,CLOSECOMBAT,SWORDSDANCE
+    Ability = UNBURDEN
+    Item = POWERHERB
+Pokemon = TALONFLAME,88
+    Moves = BRAVEBIRD,FLAREBLITZ,ROOST,SWORDSDANCE
+    Ability = GALEWINGS
+    Item = HEAVYDUTYBOOTS
+Pokemon = NOIVERN,89
+    Moves = DRACOMETEOR,FLAMETHROWER,UTURN,ROOST
+    Ability = INFILTRATOR
+    Item = HEAVYDUTYBOOTS
+Pokemon = SKARMORY,90
+    Form = 1
+    Moves = BRAVEBIRD,IRONHEAD,ROOST,IRONDEFENSE
+    Ability = STURDY
+    Item = ROCKYHELMET   # ★에이스 ◆거다이맥스 창작:고대 칼로스 무장조 [창작]
+#-------------------------------
+# GAUTIER_P1_CASTLE / 상태: confirmed
+[SAO_GAUTIER,고티에,0]
+LoseText = ...잘 싸웠다.
+Pokemon = COFAGRIGUS,44
+    Moves = SHADOWBALL,WILLOWISP,HEX,PAINSPLIT
+    Ability = MUMMY
+    Item = SITRUSBERRY
+Pokemon = TREVENANT,45
+    Moves = HORNLEECH,SHADOWCLAW,WILLOWISP,LEECHSEED
+    Ability = HARVEST
+    Item = SITRUSBERRY
+Pokemon = DUSKNOIR,46
+    Moves = SHADOWPUNCH,ICEPUNCH,WILLOWISP,PAINSPLIT
+    Ability = PRESSURE
+    Item = SITRUSBERRY
+Pokemon = CHANDELURE,47
+    Form = 1
+    Moves = SHADOWBALL,PSYCHIC,WILLOWISP,CALMMIND
+    Ability = INFILTRATOR
+    Item = SITRUSBERRY   # ★에이스 창작:고대 칼로스 샹델라 [창작]
+#-------------------------------
+# GAUTIER_P3_OPTIONAL / 상태: optional
+[SAO_GAUTIER,고티에,1]
+LoseText = ...잘 싸웠다.
+Pokemon = COFAGRIGUS,88
+    Moves = SHADOWBALL,WILLOWISP,HEX,PAINSPLIT
+    Ability = MUMMY
+    Item = LEFTOVERS
+Pokemon = TREVENANT,88
+    Moves = HORNLEECH,SHADOWCLAW,WILLOWISP,LEECHSEED
+    Ability = HARVEST
+    Item = SITRUSBERRY
+Pokemon = DUSKNOIR,89
+    Moves = SHADOWPUNCH,ICEPUNCH,WILLOWISP,PAINSPLIT
+    Ability = PRESSURE
+    Item = SITRUSBERRY
+Pokemon = SPIRITOMB,89
+    Moves = DARKPULSE,SHADOWBALL,WILLOWISP,CALMMIND
+    Ability = INFILTRATOR
+    Item = LEFTOVERS
+Pokemon = CHANDELURE,91
+    Form = 1
+    Moves = SHADOWBALL,PSYCHIC,WILLOWISP,CALMMIND
+    Ability = INFILTRATOR
+    Item = SITRUSBERRY   # ★에이스 ◆거다이맥스 창작:고대 칼로스 샹델라 [창작]
+#-------------------------------
+# SYLVAIN_P1_ARCHIVE / 상태: confirmed
+[SAO_SYLVAIN,실뱅,0]
+LoseText = ……시간은 충분히 벌었습니다.
+Pokemon = CROBAT,48
+    Moves = BRAVEBIRD,CROSSPOISON,UTURN,TAUNT
+    Ability = INFILTRATOR
+    Item = BLACKSLUDGE
+Pokemon = SALAZZLE,49
+    Moves = TOXIC,FLAMETHROWER,SLUDGEWAVE,SUBSTITUTE
+    Ability = CORROSION
+    Item = BLACKSLUDGE
+Pokemon = TOXICROAK,50
+    Moves = DRAINPUNCH,POISONJAB,SUCKERPUNCH,SWORDSDANCE
+    Ability = DRYSKIN
+    Item = BLACKBELT
+Pokemon = SAO_DRAPIDOGS,51
+    Moves = POISONJAB,DRAGONCLAW,CRUNCH,SWORDSDANCE
+    Ability = TOUGHCLAWS
+    Item = BLACKSLUDGE   # ★에이스 창작:드라피독스 [창작]
+#-------------------------------
+# ABYSS_P1_CASTLE / 상태: confirmed
+[SAO_ABYSS,아바이스,0]
+LoseText = ...잘 싸웠다.
+Pokemon = LIEPARD,51
+    Moves = FAKEOUT,ENCORE,KNOCKOFF,THUNDERWAVE
+    Ability = PRANKSTER
+    Item = FOCUSSASH
+Pokemon = MALAMAR,52
+    Moves = SUPERPOWER,KNOCKOFF,PSYCHOCUT,REST
+    Ability = CONTRARY
+    Item = LEFTOVERS
+Pokemon = CLEFABLE,53
+    Moves = MOONBLAST,FLAMETHROWER,MOONLIGHT,CALMMIND
+    Ability = MAGICGUARD
+    Item = LEFTOVERS
+Pokemon = HOUNDOOM,54
+    Moves = DARKPULSE,FLAMETHROWER,SLUDGEBOMB,NASTYPLOT
+    Ability = FLASHFIRE
+    Item = CHARCOAL
+Pokemon = ZOROARK,55
+    Moves = DARKPULSE,FLAMETHROWER,FOCUSBLAST,NASTYPLOT
+    Ability = ILLUSION
+    Item = FOCUSSASH   # ★에이스 ◆거다이맥스
+Pokemon = KINGAMBIT,53
+    Moves = KOWTOWCLEAVE,IRONHEAD,SUCKERPUNCH,SWORDSDANCE
+    Ability = SUPREMEOVERLORD
+    Item = BLACKGLASSES
+#-------------------------------
+# ABYSS_P3_MANOR / 상태: provisional
+[SAO_ABYSS,아바이스,1]
+LoseText = ...잘 싸웠다.
+Pokemon = LIEPARD,90
+    Moves = FAKEOUT,ENCORE,KNOCKOFF,THUNDERWAVE
+    Ability = PRANKSTER
+    Item = FOCUSSASH
+Pokemon = MALAMAR,91
+    Moves = SUPERPOWER,KNOCKOFF,PSYCHOCUT,REST
+    Ability = CONTRARY
+    Item = LEFTOVERS
+Pokemon = CLEFABLE,91
+    Moves = MOONBLAST,FLAMETHROWER,MOONLIGHT,CALMMIND
+    Ability = MAGICGUARD
+    Item = LEFTOVERS
+Pokemon = HOUNDOOM,92
+    Moves = DARKPULSE,FLAMETHROWER,SLUDGEBOMB,NASTYPLOT
+    Ability = FLASHFIRE
+    Item = CHARCOAL
+Pokemon = KINGAMBIT,93
+    Moves = KOWTOWCLEAVE,IRONHEAD,SUCKERPUNCH,SWORDSDANCE
+    Ability = SUPREMEOVERLORD
+    Item = BLACKGLASSES   # ★에이스
+#-------------------------------
+# ZEPHYR_P3_FIRST / 상태: confirmed
+[SAO_ZEPHYR,아스터 제피르,0]
+LoseText = ...잘 싸웠다.
+Pokemon = TORKOAL,91
+    Moves = LAVAPLUME,EARTHPOWER,STEALTHROCK,RAPIDSPIN
+    Ability = DROUGHT
+    Item = HEATROCK
+Pokemon = SIGILYPH,91
+    Moves = PSYCHIC,AIRSLASH,ROOST,REFLECT
+    Ability = MAGICGUARD
+    Item = SITRUSBERRY
+Pokemon = PROBOPASS,92
+    Moves = POWERGEM,FLASHCANNON,EARTHPOWER,VOLTSWITCH
+    Ability = STURDY
+    Item = LEFTOVERS
+Pokemon = GYARADOS,92
+    Moves = WATERFALL,CRUNCH,EARTHQUAKE,DRAGONDANCE
+    Ability = INTIMIDATE
+    Item = LUMBERRY
+Pokemon = GOLURK,93
+    Form = 1
+    Moves = SHADOWPUNCH,DRAINPUNCH,ICEPUNCH,HIGHHORSEPOWER
+    Ability = IRONFIST
+    Item = EXPERTBELT   # 창작:고대 칼로스 골루그 [창작]
+Pokemon = FLORGES,94
+    Moves = MOONBLAST,PSYCHIC,SYNTHESIS,CALMMIND
+    Ability = FLOWERVEIL
+    Item = LEFTOVERS   # ★에이스
+#-------------------------------
+# AZ_P3_SECOND / 상태: confirmed
+[SAO_AZ,AZ,0]
+LoseText = ...잘 싸웠다.
+Pokemon = FLOETTE,100
+    Form = 5
+    Moves = LIGHTOFRUIN,PSYCHIC,ENERGYBALL,MOONBLAST
+    Ability = FLOWERVEIL
+    Item = EXPERTBELT   # ★에이스 ◆거다이맥스
+#-------------------------------
+# MERION_HIDDEN / 상태: provisional
+[SAO_MERION,메리온,0]
+LoseText = 하하, 졌네. 좋아, 특별한 물건을 보여 주지.
+Pokemon = GALVANTULA,91
+    Moves = STICKYWEB,THUNDER,BUGBUZZ,VOLTSWITCH
+    Ability = COMPOUNDEYES
+    Item = FOCUSSASH
+Pokemon = SHUCKLE,90
+    Moves = INFESTATION,TOXIC,REST,PROTECT
+    Ability = STURDY
+    Item = LEFTOVERS
+Pokemon = SCIZOR,91
+    Moves = BULLETPUNCH,UTURN,CLOSECOMBAT,SWORDSDANCE
+    Ability = TECHNICIAN
+    Item = METALCOAT
+Pokemon = VOLCARONA,92
+    Moves = FIERYDANCE,BUGBUZZ,GIGADRAIN,QUIVERDANCE
+    Ability = FLAMEBODY
+    Item = HEAVYDUTYBOOTS
+Pokemon = GOLISOPOD,92
+    Moves = FIRSTIMPRESSION,LIQUIDATION,LEECHLIFE,AQUAJET
+    Ability = EMERGENCYEXIT
+    Item = HEAVYDUTYBOOTS
+Pokemon = VESPIQUEN,94
+    Moves = ATTACKORDER,AIRSLASH,ROOST,TOXIC
+    Ability = PRESSURE
+    Item = HEAVYDUTYBOOTS   # ★에이스 ◆거다이맥스

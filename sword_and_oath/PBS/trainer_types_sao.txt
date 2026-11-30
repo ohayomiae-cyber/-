@@ -1,0 +1,162 @@
+# 레전드 소드 엔드 오스 - 트레이너 타입. Name 은 배틀에서 "이명 이름" 형태로 표시된다.
+# 배틀 그림: Graphics/Trainers/<ID>.png  /  필드 그림: Graphics/Characters/trainer_<ID>.png (임시 그림 동봉)
+#-------------------------------
+# 로언 애시포드 1부
+[SAO_ROWAN1]
+Name = 견습 기사
+Gender = Male
+BaseMoney = 40
+#-------------------------------
+# 로언 애시포드 2부 이후 (왕실 기사)
+[SAO_ROWAN2]
+Name = 맹세의 검
+Gender = Male
+BaseMoney = 80
+SkillLevel = 100
+#-------------------------------
+# 뤼시앵 드 발루아
+[SAO_LUCIEN]
+Name = 고요한 지휘자
+Gender = Male
+BaseMoney = 80
+SkillLevel = 100
+#-------------------------------
+# 개러스 솔트미어
+[SAO_GARRETH]
+Name = 바다의 파수꾼
+Gender = Male
+BaseMoney = 80
+SkillLevel = 100
+#-------------------------------
+# 엘리너 휘트필드
+[SAO_ELEANOR]
+Name = 황금 들녘의 주인
+Gender = Female
+BaseMoney = 80
+SkillLevel = 100
+#-------------------------------
+# 세드릭 콜드웰
+[SAO_CEDRIC]
+Name = 젊은 쇠망치
+Gender = Male
+BaseMoney = 80
+SkillLevel = 100
+#-------------------------------
+# 베아트리스 펜윅
+[SAO_BEATRICE]
+Name = 잠들지 않는 호기심
+Gender = Female
+BaseMoney = 80
+SkillLevel = 100
+#-------------------------------
+# 로웨나 손브룩
+[SAO_ROWENA]
+Name = 가시숲의 맹세
+Gender = Female
+BaseMoney = 80
+SkillLevel = 100
+#-------------------------------
+# 알리스터 프로스트펠
+[SAO_ALISTAIR]
+Name = 겨울의 성벽
+Gender = Male
+BaseMoney = 80
+SkillLevel = 100
+#-------------------------------
+# 휴고 펜브리지 (간수장)
+[SAO_HUGO]
+Name = 풀리지 않는 족쇄
+Gender = Male
+BaseMoney = 80
+SkillLevel = 100
+#-------------------------------
+# 애드먼드 애시필드
+[SAO_EDMUND]
+Name = 잿빛 노기사
+Gender = Male
+BaseMoney = 80
+SkillLevel = 100
+#-------------------------------
+# 브라이오니 레드메인 (사천왕 1)
+[SAO_BRIONY]
+Name = 붉은 선봉
+Gender = Female
+BaseMoney = 100
+SkillLevel = 100
+#-------------------------------
+# 비비언 실버미어 (사천왕 2, 왕비) - 이명 잠정
+[SAO_VIVIAN]
+Name = 은빛 서약
+Gender = Female
+BaseMoney = 100
+SkillLevel = 100
+#-------------------------------
+# 랜들 블랙손 (사천왕 3)
+[SAO_RANDALL]
+Name = 왕좌 앞의 흑룡
+Gender = Male
+BaseMoney = 100
+SkillLevel = 100
+#-------------------------------
+# 오스윈 크라운워드 (가라르 왕)
+[SAO_OSWIN]
+Name = 물러서지 않는 왕
+Gender = Male
+BaseMoney = 120
+SkillLevel = 100
+#-------------------------------
+# 아르망 드 벨로슈
+[SAO_ARMAND]
+Name = 파도 위의 성주
+Gender = Male
+BaseMoney = 80
+SkillLevel = 100
+#-------------------------------
+# 엘로이즈 드 몽클레르
+[SAO_ELOISE]
+Name = 국경 없는 날개
+Gender = Female
+BaseMoney = 80
+SkillLevel = 100
+#-------------------------------
+# 고티에 드 모르네
+[SAO_GAUTIER]
+Name = 빛바랜 영광
+Gender = Male
+BaseMoney = 80
+SkillLevel = 100
+#-------------------------------
+# 실뱅 드 모르벨
+[SAO_SYLVAIN]
+Name = 소리 없는 독니
+Gender = Male
+BaseMoney = 80
+SkillLevel = 100
+#-------------------------------
+# 아스터 아바이스
+[SAO_ABYSS]
+Name = 왕관의 그림자
+Gender = Male
+BaseMoney = 100
+SkillLevel = 100
+#-------------------------------
+# 아스터 제피르 (최종병기 발사 전 표기)
+[SAO_ZEPHYR]
+Name = 칼로스 국왕
+Gender = Male
+BaseMoney = 120
+SkillLevel = 100
+#-------------------------------
+# AZ (최종병기 발사 후 표기) - 이명 잠정
+[SAO_AZ]
+Name = 꽃을 기다리는 왕
+Gender = Male
+BaseMoney = 120
+SkillLevel = 100
+#-------------------------------
+# 메리온 골드윅 (방랑상인·상단주)
+[SAO_MERION]
+Name = 빈틈없는 장사꾼
+Gender = Female
+BaseMoney = 100
+SkillLevel = 100

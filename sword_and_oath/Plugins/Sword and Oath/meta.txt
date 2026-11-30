@@ -1,0 +1,5 @@
+Name       = Legend Sword and Oath
+Version    = 0.1.0
+Essentials = 21.1
+Website    = https://github.com/ohayomiae-cyber/-
+Credits    = Legend Sword and Oath design document,Pokémon Essentials team (Maruno17 et al.),Galmuri font by Minseo Lee (OFL)

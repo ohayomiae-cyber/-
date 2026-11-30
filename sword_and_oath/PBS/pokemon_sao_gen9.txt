@@ -1,0 +1,94 @@
+# v21.1 기본 데이터에 없는 9세대·레전드 아르세우스 포켓몬 (전투표에 등장).
+# "Generation 9 Pack" 같은 9세대 데이터 플러그인을 설치했다면 이 파일 3개(pokemon/moves/abilities _sao_gen9)를 지운다.
+# 레벨업 기술은 전투표에 필요한 최소한만 넣었다.
+#-------------------------------
+[URSALUNA]
+Name = 다투곰
+Types = GROUND,NORMAL
+BaseStats = 130,140,105,50,45,80
+GenderRatio = Female50Percent
+GrowthRate = Medium
+BaseExp = 275
+EVs = ATTACK,3
+CatchRate = 45
+Happiness = 50
+Abilities = GUTS,BULLETPROOF
+HiddenAbilities = UNNERVE
+Moves = 1,TACKLE,1,SCRATCH,22,SLASH,35,HEADLONGRUSH,48,FACADE,56,HAMMERARM
+EggGroups = Field
+HatchSteps = 5120
+Height = 2.4
+Weight = 290.0
+Color = Brown
+Shape = BipedalTail
+Category = 이탄
+Pokedex = 진흙을 단련해 몸에 두른 고대의 곰 포켓몬.
+Generation = 8
+#-------------------------------
+[KINGAMBIT]
+Name = 대도각참
+Types = DARK,STEEL
+BaseStats = 100,135,120,50,60,85
+GenderRatio = Female50Percent
+GrowthRate = Medium
+BaseExp = 275
+EVs = ATTACK,3
+CatchRate = 45
+Happiness = 50
+Abilities = DEFIANT,SUPREMEOVERLORD
+HiddenAbilities = PRESSURE
+Moves = 1,METALCLAW,1,SCRATCH,25,NIGHTSLASH,35,IRONHEAD,45,KOWTOWCLEAVE,55,SWORDSDANCE
+EggGroups = Humanlike
+HatchSteps = 5120
+Height = 2.0
+Weight = 120.0
+Color = Black
+Shape = Bipedal
+Category = 대도
+Pokedex = 많은 부하를 거느리는 무리의 우두머리.
+Generation = 9
+#-------------------------------
+[ARMAROUGE]
+Name = 카디나르마
+Types = FIRE,PSYCHIC
+BaseStats = 85,60,100,75,125,80
+GenderRatio = Female50Percent
+GrowthRate = Slow
+BaseExp = 263
+EVs = SPECIAL_ATTACK,2
+CatchRate = 45
+Happiness = 50
+Abilities = FLASHFIRE
+Moves = 1,EMBER,1,ASTONISH,20,PSYBEAM,30,FLAMETHROWER,40,ARMORCANNON,50,CALMMIND
+EggGroups = Humanlike
+HatchSteps = 5120
+Height = 1.5
+Weight = 85.0
+Color = Red
+Shape = Bipedal
+Category = 불꽃전사
+Pokedex = 옛 영웅의 갑옷을 몸에 두른 포켓몬.
+Generation = 9
+#-------------------------------
+[FARIGIRAF]
+Name = 키키링
+Types = NORMAL,PSYCHIC
+BaseStats = 120,90,70,60,110,70
+GenderRatio = Female50Percent
+GrowthRate = Medium
+BaseExp = 260
+EVs = HP,3
+CatchRate = 45
+Happiness = 50
+Abilities = ARMORTAIL
+HiddenAbilities = SAPSIPPER
+Moves = 1,TACKLE,1,GROWL,20,PSYBEAM,30,STOMP,40,HYPERVOICE,50,PSYCHIC
+EggGroups = Field
+HatchSteps = 5120
+Height = 3.2
+Weight = 160.0
+Color = Brown
+Shape = Quadruped
+Category = 긴목
+Pokedex = 꼬리의 머리가 몸을 지킨다.
+Generation = 9

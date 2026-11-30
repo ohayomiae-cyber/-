@@ -1,0 +1,60 @@
+# 레전드 소드 엔드 오스 - 리전폼·고대폼 (트레이너 전용: trainers_sao.txt 의 Form = N 으로 지정)
+# 야생·선물로 쓰려면 플러그인 MultipleForms 처리 추가가 필요하다.
+#-------------------------------
+[PALOSSAND,1]
+FormName = 감옥의 모습
+Abilities = SANDVEIL
+Pokedex = [임시 데이터] 왕립 감옥의 모래를 오래 머금은 개체. 체내에 다이맥스 에너지를 축적했다. 휴고의 에이스.
+#-------------------------------
+[LILLIPUP,1]
+FormName = 리전폼
+Types = NORMAL,ICE
+Abilities = PICKUP
+Pokedex = [임시 데이터] 타입·종족값은 명세서상 미정. 원종 수치를 임시 사용한다. 애드먼드의 첫 시험 에이스(눈싸라기 사용).
+#-------------------------------
+[STOUTLAND,1]
+FormName = 리전폼
+Types = NORMAL,ICE
+Abilities = INTIMIDATE
+Pokedex = [임시 데이터] 타입·종족값은 명세서상 미정. 원종 수치를 임시 사용한다. 애드먼드의 최종장 에이스. 외형 참고: 자이언트맥스 바랜드.
+#-------------------------------
+[AVALUGG,1]
+FormName = 고대 가라르의 모습
+Types = ICE,STEEL
+Abilities = STURDY
+Pokedex = [임시 데이터] 타입·종족값은 명세서상 미정. 원종 수치를 임시 사용한다. 알리스터의 에이스.
+#-------------------------------
+[AEGISLASH,2]
+FormName = 고대 가라르의 모습
+Types = STEEL,GHOST
+BaseStats = 70,50,130,70,130,50
+Abilities = SAOSTANCEVARIANT
+Pokedex = 실드폼. 명세서 수치(실드 70/50/130/130/50/70) 반영. 외형 참고: 황금 검방패 유령기사. 비비언의 에이스.
+#-------------------------------
+[AEGISLASH,3]
+FormName = 고대 가라르의 모습(블레이드)
+Types = STEEL,GHOST
+BaseStats = 70,130,50,70,130,50
+Abilities = SAOSTANCEVARIANT
+Pokedex = 블레이드폼. 명세서 수치(블레이드 70/130/50/130/50/70) 반영.
+#-------------------------------
+[TYRANTRUM,1]
+FormName = 고대 가라르의 모습
+Abilities = ROCKHEAD
+Pokedex = [임시 데이터] 타입·종족값은 명세서상 미정. 원종 수치를 임시 사용한다. 오스윈의 에이스. 외형 참고: 거다이맥스 견고라스.
+#-------------------------------
+[SKARMORY,1]
+FormName = 고대 칼로스의 모습
+Abilities = STURDY
+Pokedex = [임시 데이터] 타입·종족값은 명세서상 미정. 원종 수치를 임시 사용한다. 엘로이즈의 에이스. 외형 참고: 깃털 왕관을 쓴 독수리.
+#-------------------------------
+[CHANDELURE,1]
+FormName = 고대 칼로스의 모습
+Types = GHOST,PSYCHIC
+Abilities = INFILTRATOR
+Pokedex = [임시 데이터] 타입·종족값은 명세서상 미정. 원종 수치를 임시 사용한다. 고티에의 에이스.
+#-------------------------------
+[GOLURK,1]
+FormName = 고대 칼로스의 모습
+Abilities = IRONFIST
+Pokedex = [임시 데이터] 타입·종족값은 명세서상 미정. 원종 수치를 임시 사용한다. 아스터 제피르의 1차전 편성.

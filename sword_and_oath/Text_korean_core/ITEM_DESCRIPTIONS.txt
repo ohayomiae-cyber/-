@@ -1,0 +1,1334 @@
+﻿# To localize this text for a particular language, please
+# translate every second line of this file.
+#-------------------------------
+[ITEM_DESCRIPTIONS]
+An item that prevents weak wild Pokémon from appearing for 100 steps after its use.
+사용하면 잠시 동안 약한 야생 포켓몬이 전혀 나오지 않게 된다.
+An item that prevents weak wild Pokémon from appearing for 200 steps after its use.
+약한 야생 포켓몬이 전혀 나오지 않게 된다. 벌레회피스프레이보다 효과가 오래간다.
+An item that prevents weak wild Pokémon from appearing for 250 steps after its use.
+약한 야생 포켓몬이 전혀 나오지 않게 된다. 실버스프레이보다 효과가 오래간다.
+A black flute made from blown glass. Its melody makes wild Pokémon less likely to appear.
+검은 유리로 만들어진 피리. 사용한 장소에서 강한 포켓몬과 만나기 쉬워진다.
+A white flute made from blown glass. Its melody makes wild Pokémon more likely to appear.
+하얀 유리로 만들어진 피리. 사용한 장소에서 약한 포켓몬과 만나기 쉬워진다.
+A sweet honey with a lush aroma that attracts wild Pokémon when used in tall grass, in caves, or elsewhere.
+포켓몬이 모은 달콤한 냄새가 나는 꿀. 상점에서 싸게 팔린다.
+A small red shard. It appears to be from some sort of implement made long ago.
+빨간 작은 조각. 옛날에 만들어진 어떤 도구의 일부인 듯하다.
+A small yellow shard. It appears to be from some sort of implement made long ago.
+노란 작은 조각. 옛날에 만들어진 어떤 도구의 일부인 듯하다.
+A small blue shard. It appears to be from some sort of implement made long ago.
+파란 작은 조각. 옛날에 만들어진 어떤 도구의 일부인 듯하다.
+A small green shard. It appears to be from some sort of implement made long ago.
+초록색 작은 조각. 옛날에 만들어진 어떤 도구의 일부인 듯하다.
+A peculiar stone that makes certain species of Pokémon evolve. It is colored orange.
+어느 특정 포켓몬을 진화시키는 이상한 돌. 주황색을 띠고 있다.
+A peculiar stone that makes certain species of Pokémon evolve. It has a thunderbolt pattern.
+어느 특정 포켓몬을 진화시키는 이상한 돌. 천둥번개 무늬가 있다.
+A peculiar stone that makes certain species of Pokémon evolve. It is a clear, light blue.
+어느 특정 포켓몬을 진화시키는 이상한 돌. 투명한 푸른색을 띠고 있다.
+A peculiar stone that makes certain species of Pokémon evolve. It has a leaf pattern.
+어느 특정 포켓몬을 진화시키는 이상한 돌. 잎사귀 무늬가 있다.
+A peculiar stone that makes certain species of Pokémon evolve. It is as black as the night sky.
+어느 특정 포켓몬을 진화시키는 이상한 돌. 밤하늘처럼 까맣다.
+A peculiar stone that makes certain species of Pokémon evolve. It is as red as the sun.
+어느 특정 포켓몬을 진화시키는 이상한 돌. 태양처럼 빨갛다.
+A peculiar stone that makes certain species of Pokémon evolve. It is as dark as dark can be.
+어느 특정 포켓몬을 진화시키는 이상한 돌. 칠흑처럼 어둡다.
+A peculiar stone that makes certain species of Pokémon evolve. It sparkles like eyes.
+어느 특정 포켓몬을 진화시키는 이상한 돌. 눈동자처럼 아름답다.
+A peculiar stone that makes certain species of Pokémon evolve. It shines with a dazzling light.
+어느 특정 포켓몬을 진화시키는 이상한 돌. 빛처럼 눈부시다.
+A peculiar stone that makes certain species of Pokémon evolve. It has a snowflake pattern.
+어느 특정 포켓몬을 진화시키는 이상한 돌. 눈송이 무늬가 있다.
+A peculiar apple that can make a certain species of Pokémon evolve. It's exceptionally sweet.
+어느 특정 포켓몬을 진화시키는 이상한 사과. 엄청나게 달다.
+A peculiar apple that can make a certain species of Pokémon evolve. It's exceptionally tart.
+어느 특정 포켓몬을 진화시키는 이상한 사과. 엄청나게 새콤하다.
+A peculiar cracked teapot that can make a certain species of Pokémon evolve. It makes delicious tea.
+어느 특정 포켓몬을 진화시키는 이상한 포트. 깨졌지만 차는 맛있어진다.
+A peculiar chipped teapot that can make a certain species of Pokémon evolve. It makes delicious tea.
+어느 특정 포켓몬을 진화시키는 이상한 포트. 이가 빠졌지만 차는 맛있어진다.
+A cuff made from woven-together Galarica Twigs. Giving it to a Galarian Slowpoke would make it very happy.
+가라두구가지를 엮어서 만든 팔찌. 가라르지방의 야돈에게 채워 주면 기뻐한다.
+A wreath made from woven-together Galarica Twigs. A Galarian Slowpoke wearing this would be very happy.
+가라두구가지를 엮어서 만든 머리 장식. 가라르지방의 야돈에게 씌워 주면 기뻐한다.
+A red Apricorn. It assails your nostrils.
+빨간색의 규토리. 코를 톡 쏘는 향기가 난다.
+A yellow Apricorn. It has an invigorating scent.
+노란색의 규토리. 산뜻한 향기가 난다.
+A blue Apricorn. It smells a bit like grass.
+파란색의 규토리. 약간 풋내가 난다.
+A green Apricorn. It has a mysterious, aromatic scent.
+초록색의 규토리. 이상하게도 고소한 향기가 난다.
+A pink Apricorn. It has a nice, sweet scent.
+담홍색의 규토리. 달콤한 듯한 좋은 향기가 난다.
+A white Apricorn. It doesn't smell like anything.
+하얀색의 규토리. 어떠한 향기도 나지 않는다.
+A black Apricorn. It has an indescribable scent.
+검은색의 규토리. 말로는 표현할 수 없는 향기가 난다.
+A fossil of an ancient Pokémon that lived in the sea. It appears to be part of a seashell.
+오랜 옛날 바다에 살았던 고대 포켓몬의 화석. 조개껍질의 일부인 듯하다.
+A fossil of an ancient Pokémon that lived in the sea. It appears to be part of a shell.
+오랜 옛날 바다에 살았던 고대 포켓몬의 화석. 등껍질의 일부인 듯하다.
+A piece of amber that contains the genes of an ancient Pokémon. It is clear with a reddish tint.
+고대 포켓몬의 유전자가 갇혀 있는 호박. 붉은 기가 돌면서 약간 투명하다.
+A fossil of an ancient Pokémon that lived in the sea. It appears to be part of a plant root.
+오랜 옛날 바다에 살았던 고대 포켓몬의 화석. 뿌리의 일부인 듯하다.
+A fossil of an ancient Pokémon that lived in the sea. It appears to be part of a claw.
+오랜 옛날 바다에 살았던 고대 포켓몬의 화석. 발톱의 일부인 듯하다.
+A fossil from a prehistoric Pokémon that lived on the land. It appears to be part of a head.
+오랜 옛날 지상에서 살았던 고대 포켓몬의 화석. 머리의 일부인 듯하다.
+A fossil from a prehistoric Pokémon that lived on the land. It appears to be part of a collar.
+오랜 옛날 지상에서 살았던 고대 포켓몬의 화석. 깃 장식의 일부인 듯하다.
+A fossil of an ancient Pokémon that lived in the sea in ancient times. It appears to be part of its back.
+오랜 옛날 바다에 살았던 고대 포켓몬의 화석. 등의 일부인 듯하다.
+A fossil of an ancient Pokémon that flew in the sky in ancient times. It appears to be part of its wing.
+새포켓몬의 조상이라 불리는 고대 포켓몬의 화석. 날개의 일부인 듯하다.
+A fossil from a prehistoric Pokémon that once lived on the land. It appears to be part of a large jaw.
+오랜 옛날 지상에서 살았던 고대 포켓몬의 화석. 커다란 턱의 일부인 듯하다.
+A fossil from a prehistoric Pokémon that once lived on the land. It looks like the impression from a skin sail.
+오랜 옛날 지상에서 살았던 고대 포켓몬의 화석. 목지느러미의 일부인 듯하다.
+The fossil of an ancient Pokémon that once soared through the sky. What it looked like is a mystery.
+오랜 옛날 하늘을 날던 고대 포켓몬 화석의 일부. 어떤 모습이었는지는 수수께끼다.
+The fossil of an ancient Pokémon that once lived in the sea. What it looked like is a mystery.
+오랜 옛날 바다에 살았던 고대 포켓몬 화석의 일부. 어떤 모습이었는지는 수수께끼다.
+The fossil of an ancient Pokémon that once roamed the land. What it looked like is a mystery.
+오랜 옛날 육지에 살았던 고대 포켓몬 화석의 일부. 어떤 모습이었는지는 수수께끼다.
+Though this feather is beautiful, it's just a regular feather and has no effect on Pokémon.
+아름답기만 할 뿐 아무 효과도 없는 지극히 평범한 깃털.
+A small and rare mushroom. It is sought after by collectors.
+작고 진귀한 버섯. 일부 마니아 사이에서는 매우 인기가 높다.
+A large and rare mushroom. It is sought after by collectors.
+크고 진귀한 버섯. 일부 마니아 사이에서는 매우 인기가 높다.
+A rare mushroom which gives off a nice fragrance. A maniac will buy it for a high price.
+주변 일대에 좋은 향기가 퍼지는 희귀한 버섯. 상점에서 비싸게 팔린다.
+A somewhat-small pearl that sparkles in a pretty silver color. It can be sold cheaply to shops.
+예쁜 은색으로 빛나는 자그마한 진주. 상점에서 싸게 팔린다.
+A quite-large pearl that sparkles in a pretty silver color. It can be sold at a high price to shops.
+예쁜 은색으로 빛나는 상당히 큰 낱알의 진주. 상점에서 비싸게 팔린다.
+Very large pearls that sparkle in a pretty silver color. A maniac will buy them for a high price.
+예쁜 은색으로 빛나는 매우 큰 낱알의 진주. 상점에서 비싸게 팔린다.
+Lovely, red-colored sand with a loose, silky feel. It can be sold at a high price to shops.
+감촉이 보슬보슬한 빨갛고 예쁜 모래. 상점에서 싸게 팔린다.
+A shard of a pretty gem that sparkles in a red color. It can be sold at a high price to shops.
+반짝반짝 빨갛게 빛나는 예쁜 보석 조각. 상점에서 비싸게 팔린다.
+A shard which fell to the ground when a comet approached. A maniac will buy it for a high price.
+혜성이 가까워졌을 때 지표면에 떨어진 조각. 상점에서 비싸게 팔린다.
+A nugget of pure gold that gives off a lustrous gleam. It can be sold at a high price to shops.
+금색으로 반짝반짝 빛나는 순금으로 만들어진 구슬. 상점에서 비싸게 팔린다.
+A big nugget of pure gold that gives off a lustrous gleam. A maniac will buy it for a high price.
+금색으로 반짝반짝 빛나는 순금으로 만들어진 큰 구슬. 상점에서 비싸게 팔린다.
+A pretty, heart-shaped scale that is extremely rare. It glows faintly in the colors of the rainbow.
+예쁜 하트 모양의 무척 진귀한 비늘. 받으면 좋아하는 사람도 있다.
+A very tasty tail of something. It can be sold at a high price to shops.
+매우 맛있는 무언가의 꼬리. 가게에서 비싸게 팔린다.
+A bone that is extremely valuable for Pokémon archaeology. It can be sold for a high price to shops.
+포켓몬 고고학에 있어 매우 귀중한 뼈. 상점에서 비싸게 팔린다.
+A copper coin used in a civilization about 3,000 years ago. A maniac will buy it for a high price.
+3000년 정도 된 오랜 문명에서 사용된 동화.
+A silver coin used in a civilization about 3,000 years ago. A maniac will buy it for a high price.
+3000년 정도 된 오랜 문명에서 사용된 은화.
+A gold coin used in a civilization about 3,000 years ago. A maniac will buy it for a high price.
+3000년 정도 된 오랜 문명에서 사용된 금화.
+A vase made in a civilization about 3,000 years ago. A maniac will buy it for a high price.
+3000년 정도 된 오랜 문명에서 만들어진 항아리.
+A bracelet made in a civilization about 3,000 years ago. A maniac will buy it for a high price.
+3000년 정도 된 오랜 문명에서 만들어진 팔찌.
+A stone figure made in a civilization about 3,000 years ago. A maniac will buy it for a high price.
+3000년 정도 된 오랜 문명에서 만들어진 석상.
+A crown made in a civilization about 3,000 years ago. A maniac will buy it for a high price.
+3000년 정도 된 오랜 문명에서 만들어진 왕관.
+A fertilizer to be spread on soft soil in regions where Berries are grown. A maniac will buy it for a high price.
+나무열매를 키울 때 사용하는 비료. 그러나 호연지방의 흙에는 전혀 맞지 않기에 효과가 없다.
+Pure salt that can be discovered deep inside the Shoal Cave. A maniac will buy it for a high price.
+여울의 동굴에서 발견한 소금.
+A pretty seashell that can be found deep inside the Shoal Cave. A maniac will buy it for a high price.
+여울의 동굴에서 발견한 조개껍질.
+A vital item that is needed to keep a stone tower from collapsing. Voices can be heard from it occasionally.
+이것이 없으면 돌탑이 무너져 버리는 중요한 돌. 가끔 돌에서 목소리가 들린다.
+A flower nectar obtained at Ula'ula Meadow. It changes the form of certain species of Pokémon.
+다홍색 꽃의 꿀. 특정 포켓몬의 모습을 바꾼다.
+A flower nectar obtained at Melemele Meadow. It changes the form of certain species of Pokémon.
+진노랑색 꽃의 꿀. 특정 포켓몬의 모습을 바꾼다.
+A flower nectar obtained from shrubs on Royal Avenue. It changes the form of certain species of Pokémon.
+연분홍색 꽃의 꿀. 특정 포켓몬의 모습을 바꾼다.
+A flower nectar obtained at Poni Meadow. It changes the form of certain species of Pokémon.
+보라색 꽃의 꿀. 특정 포켓몬의 모습을 바꾼다.
+An item to be held by a Pokémon. The holder will float in the air until hit. Once hit, this item will burst.
+포켓몬에게 지니게 하면 포켓몬이 허공에 뜬다. 공격을 받으면 터져 버린다.
+An item to be held by a Pokémon. It casts a tricky glare that lowers the opponent's accuracy.
+반짝반짝 빛나는 가루. 지니게 하면 빛이 상대를 혼란시켜 기술이 명중되기 어려워진다.
+A mysterious evolutionary lump. When held, it raises the Defense and Sp. Def if the holder can still evolve.
+진화의 이상한 덩어리. 지니게 하면 진화 전 포켓몬의 방어와 특수방어가 올라간다.
+A very light stone. It reduces the weight of a Pokémon when held.
+매우 가벼운 돌. 지니게 하면 포켓몬의 체중이 가벼워진다.
+A long, thin, bright-red string to be held by a Pokémon. If the holder becomes infatuated, so does the foe.
+가늘고 긴 새빨간 실. 지니게 하면 자신이 헤롱헤롱해졌을 때 상대도 헤롱헤롱해지게 된다.
+If the holder of this item takes damage, the attacker will also be damaged upon contact.
+포켓몬에게 지니게 하면 상대가 공격으로 접촉했을 때 데미지를 준다.
+An item to be held by a Pokémon. This offensive vest raises Sp. Def but prevents the use of status moves.
+공격적으로 변하는 조끼. 지니게 하면 특수방어가 올라가지만 변화 기술을 쓸 수 없게 된다.
+An item to be held by a Pokémon. They protect the holder from weather-related damage and powder.
+모래바람에 데미지를 받지 않고, 가루나 포자의 영향도 받지 않게 해 주는 고글.
+An item to be held by a Pokémon. They protect the holder from effects caused by making contact.
+공격하는 상대와 접촉해서 받게 되는 효과를 받지 않게 한다.
+These boots prevent the effects of traps set on the battlefield.
+발밑에 설치된 함정 등의 영향을 받지 않게 된다.
+An item to be held by a Pokémon. This sturdy umbrella protects the holder from the effects of rain and sun.
+지니게 한 포켓몬은 비와 햇살이 강할 때의 영향을 받지 않게 된다.
+If the holder is hit by an attack, it will switch with another Pokémon in your party.
+지니게 하고 기술에 데미지를 받으면 배틀에서 탈출하여 지닌 포켓몬과 교체할 수 있다.
+An item to be held by a Pokémon. When the holder's stats are lowered, it will be switched out of battle.
+지니게 한 포켓몬의 능력이 떨어지면 지닌 포켓몬과 교체한다.
+A card with a mysterious power. When the holder is struck by a foe, the attacker is removed from battle.
+이상한 힘이 있는 카드. 지니게 하면 데미지를 준 상대를 퇴장시킬 수 있다.
+An item to be held by a Pokémon. This discarded carapace lets the holder switch out of battle without fail.
+튼튼하고 단단한 허물. 지니게 한 포켓몬은 교대 포켓몬과 반드시 교체할 수 있다.
+An item to be held by a Pokémon. It enables the holder to flee from any wild Pokémon without fail.
+지니게 한 포켓몬은 야생 포켓몬과의 배틀에서 반드시 도망칠 수 있다.
+An item to be held by a Pokémon. It is an egg filled with happiness that earns extra Exp. Points in battle.
+행복이 가득한 알. 지니게 한 포켓몬은 받을 수 있는 경험치가 조금 늘어난다.
+An item to be held by a Pokémon. The holder gets a share of a battle's Exp. Points without battling.
+스위치를 켜면 지닌 포켓몬 모두가 경험치를 받을 수 있는 장치.
+An item to be held by a Pokémon. It doubles a battle's prize money if the holding Pokémon joins in.
+지니게 한 포켓몬이 한 번이라도 배틀에 나가면 돈을 2배로 받을 수 있다.
+An item to be held by a Pokémon. The comforting chime of this bell calms the holder, making it friendly.
+기분 좋은 소리의 방울. 지니게 한 포켓몬은 마음이 편안해져 친밀해지기 쉬워진다.
+An item to be held by a Pokémon. It helps keep wild Pokémon away if the holder is the first one in the party.
+맨 앞의 포켓몬에게 지니게 하면 야생 포켓몬이 나타날 확률이 낮아진다.
+An item to be held by a Pokémon. This headband ups Attack, but allows the use of only one move.
+기술을 구애받는 머리띠. 지니게 하면 공격은 올라가지만 똑같은 기술밖에 쓰지 못한다.
+An item to be held by a Pokémon. These curious glasses boost Sp. Atk but allows the use of only one move.
+기술을 구애받는 안경. 지니게 하면 특수공격이 올라가지만 같은 기술밖에 쓸 수 없다.
+An item to be held by a Pokémon. This scarf boosts Speed but allows the use of only one move.
+기술을 구애받는 스카프. 지니게 하면 스피드는 올라가지만 같은 기술밖에 쓸 수 없다.
+A Pokémon held item that extends the duration of the move Sunny Day used by the holder.
+지니게 한 포켓몬이 햇살이 강한 날씨로 만들면 여느 때보다 쾌청의 지속 시간이 길어진다.
+A Pokémon held item that extends the duration of the move Rain Dance used by the holder.
+지니게 한 포켓몬이 날씨를 비로 만들면 여느 때보다 비의 지속 시간이 길어진다.
+A Pokémon held item that extends the duration of the move Sandstorm used by the holder.
+지니게 한 포켓몬이 날씨를 모래바람으로 만들면 여느 때보다 모래바람의 지속 시간이 길어진다.
+A Pokémon held item that extends the duration of the move Hail used by the holder.
+지니게 한 포켓몬이 날씨를 눈으로 만들면 여느 때보다 눈의 지속 시간이 길어진다.
+An item to be held by a Pokémon. It extends the duration of the terrain caused by the holder.
+지니게 한 포켓몬이 기술이나 특성으로 필드를 사용했을 때 여느 때보다 긴 시간 동안 지속된다.
+An item to be held by a Pokémon. Protective moves like Light Screen and Reflect will be effective longer.
+지니게 한 포켓몬이 빛의장막이나 리플렉터를 사용했을 때 여느 때보다 긴 시간 동안 지속된다.
+A Pokémon held item that extends the duration of multiturn attacks like Bind and Wrap.
+지니게 하면 조이기나 김밥말이 등 데미지를 계속 주는 기술의 턴 수가 늘어난다.
+A band that increases the power of binding moves when held.
+조이기 기술을 보조하는 밴드. 지니게 하면 조이기 기술의 위력이 강해진다.
+A Pokémon held item that boosts the power of HP-stealing moves to let the holder recover more HP.
+지니게 하면 HP 흡수 기술을 썼을 때 자신의 HP를 여느 때보다 많이 회복할 수 있다.
+A held item that gradually restores the HP of Poison-type Pokémon. It inflicts damage on all other types.
+지니게 하면 독타입의 포켓몬은 조금씩 HP를 회복한다. 그 이외의 타입은 HP가 줄어 버린다.
+An item to be held by a Pokémon. The holder's HP is gradually restored during battle.
+지니게 하면 포켓몬의 HP가 조금씩 회복된다.
+An item to be held by a Pokémon. The holder's HP is restored a little every time it inflicts damage.
+지니게 한 포켓몬이 공격하여 상대에게 데미지를 주었을 때 HP를 조금 회복할 수 있다.
+An item to be held by a Pokémon. It snaps the holder out of infatuation. It can be used only once.
+지니게 한 포켓몬은 헤롱헤롱 상태가 되었을 때 한 번만 회복한다.
+An item to be held by a Pokémon. It restores any lowered stat in battle. It can be used only once.
+지니게 한 포켓몬의 능력이 떨어졌을 때 한 번만 원래 상태로 돌아온다.
+A single-use item to be held by a Pokémon. It allows the immediate use of a move that charges up first.
+지니게 한 포켓몬은 한 번만 1턴째에 힘을 모으는 기술을 바로 사용할 수가 있다.
+A consumable bulb. If the holder is hit by a Water-type move, its Sp. Atk will rise.
+단 한 번 쓰면 없어지는 구근. 지니게 하고 물 기술에 데미지를 받으면 특수공격이 올라간다.
+A consumable battery. If the holder is hit by an Electric-type move, its Attack will rise.
+단 한 번 쓰면 없어지는 충전지. 지니게 하고 전기 기술에 데미지를 받으면 공격이 올라간다.
+An item to be held by a Pokémon. It boosts Sp. Def if hit by a Water-type attack. It can only be used once.
+단 한 번 쓰면 없어지는 빛이끼. 지니게 하고 물 기술에 데미지를 받으면 특수방어가 올라간다.
+An item to be held by a Pokémon. It boosts Attack if hit by an Ice-type attack. It can only be used once.
+단 한 번 쓰면 없어지는 눈덩이. 지니게 하고 얼음 기술에 데미지를 받으면 공격이 올라간다.
+An item to be held by a Pokémon. The holder's Attack and Sp. Atk sharply increase if hit by a move it's weak to.
+약점을 공격당했을 때 한동안 자신의 공격과 특수공격이 올라간다.
+Raises Speed sharply when a Pokémon misses with a move because of accuracy.
+명중률에 의해 기술이 빗나갔을 때 스피드가 크게 올라간다.
+Raises Sp. Atk when a Pokémon uses a sound-based move.
+소리 기술을 사용하면 특수공격이 올라간다.
+An item to be held by a Pokémon. It boosts Speed when intimidated. It can be used only once.
+포켓몬에게 지니게 하면 위협을 받았을 때 스피드가 올라간다.
+An item to be held by a Pokémon. Lowers Speed when Trick Room takes effect.
+포켓몬에게 지니게 하면 트릭룸일 때 사용하여 스피드가 떨어진다.
+An item to be held by a Pokémon. It boosts Defense on Electric Terrain. It can only be used once.
+포켓몬에게 지니게 하면 일렉트릭필드일 때 사용하여 방어가 올라간다.
+An item to be held by a Pokémon. It boosts Defense on Grassy Terrain. It can only be used once.
+포켓몬에게 지니게 하면 그래스필드일 때 사용하여 방어가 올라간다.
+An item to be held by a Pokémon. It boosts Sp. Def on Misty Terrain. It can only be used once.
+포켓몬에게 지니게 하면 미스트필드일 때 사용하여 특수방어가 올라간다.
+An item to be held by a Pokémon. It boosts Sp. Def on Psychic Terrain. It can only be used once.
+포켓몬에게 지니게 하면 사이코필드일 때 사용하여 특수방어가 올라간다.
+An item to be held by a Pokémon. It boosts the power of moves, but at the cost of some HP on each hit.
+지니게 하면 공격할 때마다 HP가 조금씩 줄지만 기술의 위력이 올라간다.
+An item to be held by a Pokémon. It is a well-worn belt that slightly boosts the power of supereffective moves.
+오래 사용한 까만 띠. 지니게 하면 효과가 굉장할 때 기술의 위력이 조금 올라간다.
+A Pokémon held item that boosts a move used consecutively. Its effect is reset if another move is used.
+지니게 하면 똑같은 기술을 연속으로 사용했을 때 위력이 올라간다. 그만두면 위력이 되돌아간다.
+An item to be held by a Pokémon. It is a headband that slightly boosts the power of physical moves.
+힘이 끓어오르는 머리띠. 지니게 하면 물리 기술의 위력이 조금 올라간다.
+An item to be held by a Pokémon. It is a thick pair of glasses that slightly boosts the power of special moves.
+두꺼운 렌즈를 붙인 안경. 지니게 하면 특수 기술의 위력이 조금 올라간다.
+An item to be held by a Pokémon. It is a sharply hooked claw that ups the holder's critical-hit ratio.
+날카롭고 뾰족한 손톱. 지니게 하면 기술이 급소에 맞기 쉬워진다.
+An item to be held by a Pokémon. It is a lens that boosts the holder's critical-hit ratio.
+약점이 보이는 렌즈. 지니게 한 포켓몬의 기술이 급소에 맞기 쉬워진다.
+An item to be held by a Pokémon. It is a magnifying lens that slightly boosts the accuracy of moves.
+물건이 크게 보이는 렌즈. 지니게 하면 기술의 명중률이 조금 올라간다.
+An item to be held by a Pokémon. If the holder moves after its target, its accuracy will be boosted.
+지니게 한 포켓몬이 상대보다도 행동하는 것이 늦을 때 기술이 명중하기 쉬워진다.
+An item to be held by a Pokémon. When the holder inflicts damage, the target may flinch.
+지니게 하면 공격하여 데미지를 주었을 때 상대를 풀죽게 만들 때가 있다.
+An item to be held by a Pokémon. It may make foes and allies flinch when the holder inflicts damage.
+날카롭고 뾰족한 이빨. 지니게 하면 데미지를 줬을 때 풀죽게 하기도 한다.
+An item to be held by a Pokémon. It is tremendously heavy and makes the holder move slower than usual.
+매우 무거운 무언가의 꼬리. 지니게 하면 여느 때보다 행동이 느려진다.
+An item to be held by a Pokémon. A light, sharp claw that lets the bearer move first occasionally.
+가볍고 날카로운 손톱. 포켓몬에게 지니게 하면 기술을 빠르게 사용할 때가 있다.
+An item to be held by a Pokémon. The holder may endure a potential KO attack, leaving it with just 1 HP.
+지니게 하면 기절할 듯한 기술로 공격받아도 HP를 1 남겨서 견디기도 한다.
+An item to be held by a Pokémon. If it has full HP, the holder will endure one potential KO attack, leaving 1 HP.
+지니게 하면 HP가 꽉 찼을 때 기절할 듯한 기술로 공격받아도 HP 1로 한 번은 버틴다.
+An item to be held by a Pokémon. It is a bizarre orb that inflicts a burn on the holder in battle.
+만지면 열을 내는 이상한 구슬. 지니게 하면 배틀 중에 화상 상태가 된다.
+An item to be held by a Pokémon. It is a bizarre orb that badly poisons the holder in battle.
+만지면 독을 발산하는 이상한 구슬. 지니게 하면 배틀 중에 맹독 상태가 된다.
+A held item that damages the holder on every turn. It may latch on to Pokémon that touch the holder.
+지니게 하면 매 턴 데미지를 입는다. 자신에게 접촉해 온 상대에게 들러붙기도 한다.
+A Pokémon held item that cuts Speed. It makes Flying-type and levitating holders susceptible to Ground moves.
+지니게 하면 스피드가 떨어진다. 비행타입이나 부유포켓몬은 땅 기술에 맞아 버린다.
+Moves that would otherwise have no effect will land on the Pokémon that holds it.
+포켓몬 타입의 상성 때문에 무효였던 기술이 맞게 되어 버린다.
+An item to be held by a Pokémon. It is a stiff, heavy brace that promotes strong growth but lowers Speed.
+단단하고 무거운 깁스. 지니게 하면 배틀 중 스피드는 떨어지지만 여느 때보다 강하게 키우기 쉽다.
+A Pokémon held item that promotes HP gain on leveling, but reduces the Speed stat.
+지니게 하면 배틀 중 스피드가 떨어지지만 여느 때보다 포켓몬의 HP를 올리면서 키우기가 쉽다.
+A Pokémon held item that promotes Attack gain on leveling, but reduces the Speed stat.
+지니게 하면 배틀 중 스피드가 떨어지지만 여느 때보다 포켓몬의 공격을 올리면서 키우기가 쉽다.
+A Pokémon held item that promotes Defense gain on leveling, but reduces the Speed stat.
+지니게 하면 배틀 중 스피드가 떨어지지만 여느 때보다 포켓몬의 방어를 올리면서 키우기가 쉽다.
+A Pokémon held item that promotes Sp. Atk gain on leveling, but reduces the Speed stat.
+지니게 하면 배틀 중 스피드가 떨어지지만 여느 때보다 포켓몬의 특수공격을 올리면서 키우기가 쉽다.
+A Pokémon held item that promotes Sp. Def gain on leveling, but reduces the Speed stat.
+지니게 하면 배틀 중 스피드가 떨어지지만 여느 때보다 포켓몬의 특수방어를 올리면서 키우기가 쉽다.
+A Pokémon held item that promotes Speed gain on leveling, but reduces the Speed stat.
+지니게 하면 배틀 중 스피드가 떨어지지만 여느 때보다 포켓몬의 스피드를 올리면서 키우기가 쉽다.
+An item to be held by a Pokémon. The tricky aroma of this incense may make attacks miss the holder.
+지니게 하면 향로의 이상한 향기가 상대를 혼란시켜 기술이 명중하기 어려워진다.
+An item to be held by a Pokémon. This exotic-smelling incense makes the holder bloated and slow moving.
+이상한 향기의 향로. 지니게 한 포켓몬은 여느 때보다 행동이 느려진다.
+An item to be held by a Pokémon. It has a curious aroma that boosts the power of Water-type moves.
+이상한 향기의 향로. 지니게 하면 물타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. This exotic-smelling incense boosts the power of Grass-type moves.
+이상한 향기의 향로. 지니게 하면 풀타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. This exotic-smelling incense boosts the power of Psychic-type moves.
+이상한 향기의 향로. 지니게 하면 에스퍼타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. This exotic-smelling incense boosts the power of Rock-type moves.
+이상한 향기의 향로. 지니게 하면 바위타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. It is a combustible fuel that boosts the power of Fire-type moves.
+물건을 태우는 연료. 지니게 하면 불꽃타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. It is a teardrop-shaped gem that ups the power of Water-type moves.
+물방울 모양의 보석. 지니게 하면 물타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. It is a powerful magnet that boosts the power of Electric-type moves.
+강력한 자석. 지니게 하면 전기타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. It is a seed imbued with life that ups the power of Grass-type moves.
+생명이 깃든 씨앗. 지니게 하면 풀타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. It is a piece of ice that repels heat and boosts Ice-type moves.
+열을 물리치는 얼음. 지니게 하면 얼음타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. It is a belt that boosts determination and Fighting-type moves.
+마음을 긴장시키는 띠. 지니게 하면 격투타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. It is a small, poisonous barb that ups the power of Poison-type moves.
+독이 있는 작은 침. 지니게 하면 독타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. It is a loose, silky sand that boosts the power of Ground-type moves.
+만지면 보슬보슬한 모래. 지니게 하면 땅타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. It is a long, sharp beak that boosts the power of Flying-type moves.
+길고 뾰족한 부리. 지니게 하면 비행타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. It is a spoon imbued with telekinetic power that boosts Psychic-type moves.
+염동력을 담은 숟가락. 지니게 하면 에스퍼타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. It is a shiny, silver powder that ups the power of Bug-type moves.
+은색으로 반짝이는 가루. 지니게 하면 벌레타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. It is an unbreakable stone that ups the power of Rock-type moves.
+절대 깨지지 않는 돌. 지니게 하면 바위타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. It is a sinister, eerie tag that boosts the power of Ghost-type moves.
+괴상하고 으스스한 부적. 지니게 하면 고스트타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. It is a hard and sharp fang that ups the power of Dragon-type moves.
+단단하고 날카로운 이빨. 지니게 하면 드래곤타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. It is a shady-looking pair of glasses that boosts Dark-type moves.
+괴상하게 보이는 안경. 지니게 하면 악타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. It is a special metallic film that ups the power of Steel-type moves.
+특수한 금속 코팅제. 지니게 하면 강철타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. It is a sumptuous scarf that boosts the power of Normal-type moves.
+감촉이 좋은 스카프. 지니게 하면 노말타입 기술의 위력이 올라간다.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Fire-type moves.
+불꽃타입의 석판. 지니게 하면 불꽃타입 기술의 위력이 강해진다.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Water-type moves.
+물타입의 석판. 지니게 하면 물타입 기술의 위력이 강해진다.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Electric-type moves.
+전기타입의 석판. 지니게 하면 전기타입 기술의 위력이 강해진다.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Grass-type moves.
+풀타입의 석판. 지니게 하면 풀타입 기술의 위력이 강해진다.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Ice-type moves.
+얼음타입의 석판. 지니게 하면 얼음타입 기술의 위력이 강해진다.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Fighting-type moves.
+격투타입의 석판. 지니게 하면 격투타입 기술의 위력이 강해진다.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Poison-type moves.
+독타입의 석판. 지니게 하면 독타입 기술의 위력이 강해진다.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Ground-type moves.
+땅타입의 석판. 지니게 하면 땅타입 기술의 위력이 강해진다.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Flying-type moves.
+비행타입의 석판. 지니게 하면 비행타입 기술의 위력이 강해진다.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Psychic-type moves.
+에스퍼타입의 석판. 지니게 하면 에스퍼타입 기술의 위력이 강해진다.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Bug-type moves.
+벌레타입의 석판. 지니게 하면 벌레타입 기술의 위력이 강해진다.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Rock-type moves.
+바위타입의 석판. 지니게 하면 바위타입 기술의 위력이 강해진다.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Ghost-type moves.
+고스트타입의 석판. 지니게 하면 고스트타입 기술의 위력이 강해진다.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Dragon-type moves.
+드래곤타입의 석판. 지니게 하면 드래곤타입 기술의 위력이 강해진다.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Dark-type moves.
+악타입의 석판. 지니게 하면 악타입 기술의 위력이 강해진다.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Steel-type moves.
+강철타입의 석판. 지니게 하면 강철타입 기술의 위력이 강해진다.
+An item to be held by a Pokémon. It is a stone tablet that boosts the power of Fairy-type moves.
+페어리타입의 석판. 지니게 하면 페어리타입 기술의 위력이 강해진다.
+A gem with an essence of fire. When held, it strengthens the power of a Fire-type move only once.
+불꽃타입의 주얼. 지니게 하면 한 번만 불꽃 기술의 위력이 강해진다.
+A gem with an essence of water. When held, it strengthens the power of a Water-type move only once.
+물타입의 주얼. 지니게 하면 한 번만 물 기술의 위력이 강해진다.
+A gem with an essence of electricity. When held, it strengthens the power of an Electric-type move only once.
+전기타입의 주얼. 지니게 하면 한 번만 전기 기술의 위력이 강해진다.
+A gem with an essence of nature. When held, it strengthens the power of a Grass-type move only once.
+풀타입의 주얼. 지니게 하면 한 번만 풀 기술의 위력이 강해진다.
+A gem with an essence of ice. When held, it strengthens the power of an Ice-type move only once.
+얼음타입의 주얼. 지니게 하면 한 번만 얼음 기술의 위력이 강해진다.
+A gem with an essence of combat. When held, it strengthens the power of a Fighting-type move only once.
+격투타입의 주얼. 지니게 하면 한 번만 격투 기술의 위력이 강해진다.
+A gem with an essence of poison. When held, it strengthens the power of a Poison-type move only once.
+독타입의 주얼. 지니게 하면 한 번만 독 기술의 위력이 강해진다.
+A gem with an essence of land. When held, it strengthens the power of a Ground-type move only once.
+땅타입의 주얼. 지니게 하면 한 번만 땅 기술의 위력이 강해진다.
+A gem with an essence of air. When held, it strengthens the power of a Flying-type move only once.
+비행타입의 주얼. 지니게 하면 한 번만 비행 기술의 위력이 강해진다.
+A gem with an essence of the mind. When held, it strengthens the power of a Psychic-type move only once.
+에스퍼타입의 주얼. 지니게 하면 한 번만 에스퍼 기술의 위력이 강해진다.
+A gem with an insect-like essence. When held, it strengthens the power of a Bug-type move only once.
+벌레타입의 주얼. 지니게 하면 한 번만 벌레 기술의 위력이 강해진다.
+A gem with an essence of rock. When held, it strengthens the power of a Rock-type move only once.
+바위타입의 주얼. 지니게 하면 한 번만 바위 기술의 위력이 강해진다.
+A gem with a spectral essence. When held, it strengthens the power of a Ghost-type move only once.
+고스트타입의 주얼. 지니게 하면 한 번만 고스트 기술의 위력이 강해진다.
+A gem with a draconic essence. When held, it strengthens the power of a Dragon-type move only once.
+드래곤타입의 주얼. 지니게 하면 한 번만 드래곤 기술의 위력이 강해진다.
+A gem with an essence of darkness. When held, it strengthens the power of a Dark-type move only once.
+악타입의 주얼. 지니게 하면 한 번만 악 기술의 위력이 강해진다.
+A gem with an essence of steel. When held, it strengthens the power of a Steel-type move only once.
+강철타입의 주얼. 지니게 하면 한 번만 강철 기술의 위력이 강해진다.
+A gem with an essence of the fey. When held, it strengthens the power of a Fairy-type move only once.
+페어리타입의 주얼. 지니게 하면 한 번만 페어리 기술의 위력이 강해진다.
+A gem with an ordinary essence. When held, it strengthens the power of a Normal-type move only once.
+노말타입의 주얼. 지니게 하면 한 번만 노말타입 기술의 위력이 강해진다.
+An item to be held by Pikachu. It is a puzzling orb that raises the Attack and Sp. Atk stat.
+피카츄에게 지니게 하면 공격과 특수공격이 올라가는 이상한 구슬.
+An item to be held by Chansey. It is a pair of gloves that boosts Chansey's critical-hit ratio.
+행운을 부르는 글러브다. 럭키에게 지니게 하면 기술이 급소에 맞기 쉬워진다.
+An item to be held by Ditto. Extremely fine yet hard, this odd powder boosts the Defense stat.
+메타몽에게 지니게 하면 방어가 올라가는 이상한 가루. 매우 잘고 단단하다.
+An item to be held by Ditto. Extremely fine yet hard, this odd powder boosts the Speed stat.
+메타몽에게 지니게 하면 스피드가 올라가는 이상한 가루. 매우 잘고 단단하다.
+An item to be held by Cubone or Marowak. It is a hard bone of some sort that boosts the Attack stat.
+무언가의 단단한 뼈. 탕구리 혹은 텅구리에게 지니게 하면 공격이 올라간다.
+An item to be held by Farfetch'd. It is a very long and stiff stalk of leek that boosts the critical-hit ratio.
+매우 길고 단단한 줄기. 파오리 혹은 창파나이트에게 지니게 하면 기술이 급소에 맞기 쉬워진다.
+A wondrous orb to be held by either Latios or Latias. It raises the power of Psychic- and Dragon-type moves.
+라티오스나 라티아스에게 지니게 하면 에스퍼와 드래곤타입 기술의 위력이 올라가는 이상한 구슬.
+An item to be held by Clamperl. A fang that gleams a sharp silver, it raises the Sp. Atk stat.
+진주몽에게 지니게 하면 특수공격이 올라가는 이빨. 날카롭고 은색으로 빛난다.
+An item to be held by Clamperl. A scale that shines a faint pink, it raises the Sp. Def stat.
+진주몽에게 지니게 하면 특수방어가 올라가는 비늘. 연한 분홍색으로 빛난다.
+A brightly gleaming orb to be held by Dialga. It boosts the power of Dragon- and Steel-type moves.
+디아루가에게 지니게 하면 드래곤과 강철타입 기술의 위력이 올라가는 반짝반짝 빛나는 구슬.
+A beautifully glowing orb to be held by Palkia. It boosts the power of Dragon- and Water-type moves.
+펄기아에게 지니게 하면 드래곤과 물타입 기술의 위력이 올라가는 아름답게 반짝이는 구슬.
+A glowing orb to be held by Giratina. It boosts the power of Dragon- and Ghost-type moves.
+기라티나에게 지니게 하면 드래곤과 고스트타입 기술의 위력이 올라가는 반짝반짝 빛나는 구슬.
+It is said that a hero used this sword to halt a disaster in ancient times. But it's grown rusty and worn.
+먼 옛날의 영웅이 재앙을 막는 데 사용했다고 전해지는 검이지만 지금은 녹이 슬고 닳아 버렸다.
+It is said that a hero used this shield to halt a disaster in ancient times. But it's grown rusty and worn.
+먼 옛날의 영웅이 재앙을 막는 데 사용했다고 전해지는 방패지만 지금은 녹이 슬고 닳아 버렸다.
+A cassette to be held by Genesect. It changes Techno Blast to a Water-type move.
+게노세크트에게 지니게 하면 테크노버스터라는 기술이 물타입으로 바뀌는 카세트.
+A cassette to be held by Genesect. It changes Techno Blast to an Electric-type move.
+게노세크트에게 지니게 하면 테크노버스터라는 기술이 전기타입으로 바뀌는 카세트.
+A cassette to be held by Genesect. It changes Techno Blast to a Fire-type move.
+게노세크트에게 지니게 하면 테크노버스터라는 기술이 불꽃타입으로 바뀌는 카세트.
+A cassette to be held by Genesect. It changes Techno Blast to an Ice-type move.
+게노세크트에게 지니게 하면 테크노버스터라는 기술이 얼음타입으로 바뀌는 카세트.
+A memory disc containing Fire-type data. It changes the holder's type if held by a certain Pokémon.
+불꽃타입의 데이터가 들어 있는 메모리. 특정 포켓몬이 지니면 타입이 바뀐다.
+A memory disc containing Water-type data. It changes the holder's type if held by a certain Pokémon.
+물타입의 데이터가 들어 있는 메모리. 특정 포켓몬이 지니면 타입이 바뀐다.
+A memory disc containing Electric-type data. It changes the holder's type if held by a certain Pokémon.
+전기타입의 데이터가 들어 있는 메모리. 특정 포켓몬이 지니면 타입이 바뀐다.
+A memory disc containing Grass-type data. It changes the holder's type if held by a certain Pokémon.
+풀타입의 데이터가 들어 있는 메모리. 특정 포켓몬이 지니면 타입이 바뀐다.
+A memory disc containing Ice-type data. It changes the holder's type if held by a certain Pokémon.
+얼음타입의 데이터가 들어 있는 메모리. 특정 포켓몬이 지니면 타입이 바뀐다.
+A memory disc containing Fighting-type data. It changes the holder's type if held by a certain Pokémon.
+격투타입의 데이터가 들어 있는 메모리. 특정 포켓몬이 지니면 타입이 바뀐다.
+A memory disc containing Poison-type data. It changes the holder's type if held by a certain Pokémon.
+독타입의 데이터가 들어 있는 메모리. 특정 포켓몬이 지니면 타입이 바뀐다.
+A memory disc containing Ground-type data. It changes the holder's type if held by a certain Pokémon.
+땅타입의 데이터가 들어 있는 메모리. 특정 포켓몬이 지니면 타입이 바뀐다.
+A memory disc containing Flying-type data. It changes the holder's type if held by a certain Pokémon.
+비행타입의 데이터가 들어 있는 메모리. 특정 포켓몬이 지니면 타입이 바뀐다.
+A memory disc containing Psychic-type data. It changes the holder's type if held by a certain Pokémon.
+에스퍼타입의 데이터가 들어 있는 메모리. 특정 포켓몬이 지니면 타입이 바뀐다.
+A memory disc containing Bug-type data. It changes the holder's type if held by a certain Pokémon.
+벌레타입의 데이터가 들어 있는 메모리. 특정 포켓몬이 지니면 타입이 바뀐다.
+A memory disc containing Rock-type data. It changes the holder's type if held by a certain Pokémon.
+바위타입의 데이터가 들어 있는 메모리. 특정 포켓몬이 지니면 타입이 바뀐다.
+A memory disc containing Ghost-type data. It changes the holder's type if held by a certain Pokémon.
+고스트타입의 데이터가 들어 있는 메모리. 특정 포켓몬이 지니면 타입이 바뀐다.
+A memory disc containing Dragon-type data. It changes the holder's type if held by a certain Pokémon.
+드래곤타입의 데이터가 들어 있는 메모리. 특정 포켓몬이 지니면 타입이 바뀐다.
+A memory disc containing Dark-type data. It changes the holder's type if held by a certain Pokémon.
+악타입의 데이터가 들어 있는 메모리. 특정 포켓몬이 지니면 타입이 바뀐다.
+A memory disc containing Steel-type data. It changes the holder's type if held by a certain Pokémon.
+강철타입의 데이터가 들어 있는 메모리. 특정 포켓몬이 지니면 타입이 바뀐다.
+A memory disc containing Fairy-type data. It changes the holder's type if held by a certain Pokémon.
+페어리타입의 데이터가 들어 있는 메모리. 특정 포켓몬이 지니면 타입이 바뀐다.
+An item to be held by a Pokémon. The Pokémon holding this peculiar stone is prevented from evolving.
+포켓몬에게 지니게 하면 지닌 동안에는 진화하지 않게 되는 이상한 돌.
+A thick and tough scale. Dragon-type Pokémon may be holding this item when caught.
+단단하고 튼튼한 비늘. 드래곤타입의 포켓몬이 지니고 있는 경우가 있다.
+A transparent device filled with all sorts of data. It was produced by Silph Co.
+안에 여러 가지 정보가 가득한 투명한 기계다. 어떤 포켓몬이 좋아하는 물건이다.
+A transparent device overflowing with dubious data. Its producer is unknown.
+A transparent device overflowing with dubious data.  Its producer is unknown.
+A protective item of some sort. It is extremely stiff and heavy. It is loved by a certain Pokémon.
+무언가의 프로텍터. 매우 단단하고 무겁다. 어떤 포켓몬이 좋아하는 물건이다.
+A box packed with a tremendous amount of electric energy. It is loved by a certain Pokémon.
+엄청난 전기의 에너지가 비축되어 있는 상자. 어떤 포켓몬이 좋아하는 물건이다.
+A box packed with a tremendous amount of magma energy. It is loved by a certain Pokémon.
+엄청난 마그마의 에너지가 비축되어 있는 상자. 어떤 포켓몬이 좋아하는 물건이다.
+A cloth imbued with horrifyingly strong spiritual energy. It is loved by a certain Pokémon.
+무섭고 강한 영력이 담겨 있는 천. 어떤 포켓몬이 좋아하는 물건이다.
+A mysterious scale that evolves certain Pokémon. It shines in rainbow colors.
+어느 특정 포켓몬을 진화시키는 이상한 비늘. 무지갯빛으로 빛나고 있다.
+A peculiar stone that makes certain species of Pokémon evolve. It is shaped like an egg.
+어느 특정 포켓몬을 진화시키는 이상한 돌. 구슬처럼 둥글다.
+A soft and sweet treat made of fluffy, puffy and whirled cream. It's loved by a certain Pokémon.
+풍성하게 거품을 낸 살짝 달콤한 크림. 어떤 포켓몬이 좋아하는 물건이다.
+A sachet filled with slightly overwhelming fragrant perfumes. Yet it's loved by a certain Pokémon.
+살짝 강렬한 향기가 나는 향료를 채운 주머니. 어떤 포켓몬이 좋아하는 물건이다.
+A strawberry-shaped sweet. When a Milcery holds this, it will spin around happily.
+딸기 모양의 사탕공예. 마빌크에게 지니게 하면 빙빙 돌며 기뻐한다.
+A heart-shaped sweet. When a Milcery holds this, it spins around happily.
+하트 모양의 사탕공예. 마빌크에게 지니게 하면 빙빙 돌며 기뻐한다.
+A berry-shaped sweet. When a Milcery holds this, it spins around happily.
+베리 모양의 사탕공예. 마빌크에게 지니게 하면 빙빙 돌며 기뻐한다.
+A clover-shaped sweet. When a Milcery holds this, it spins around happily.
+네잎클로버 모양의 사탕공예. 마빌크에게 지니게 하면 빙빙 돌며 기뻐한다.
+A flower-shaped sweet. When a Milcery holds this, it spins around happily.
+꽃 모양의 사탕공예. 마빌크에게 지니게 하면 빙빙 돌며 기뻐한다.
+A star-shaped sweet. When a Milcery holds this, it spins around happily.
+별 모양의 사탕공예. 마빌크에게 지니게 하면 빙빙 돌며 기뻐한다.
+A ribbon-shaped sweet. When a Milcery holds this, it spins around happily.
+리본 모양의 사탕공예. 마빌크에게 지니게 하면 빙빙 돌며 기뻐한다.
+One of a variety of mysterious Mega Stones. Have Venusaur hold it, and it will be able to Mega Evolve.
+이상해꽃에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Charizard hold it, and it will be able to Mega Evolve.
+리자몽에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Blastoise hold it, and it will be able to Mega Evolve.
+거북왕에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Beedrill hold it, and it will be able to Mega Evolve.
+독침붕에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Pidgeot hold it, and it will be able to Mega Evolve.
+피죤투에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Alakazam hold it, and it will be able to Mega Evolve.
+후딘에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Slowbro hold it, and it will be able to Mega Evolve.
+야도란에게 지니게 하면 배틀할 때 메가진화할 수 있는 메가스톤의 일종. 가라르의 모습에게는 효과가 없다.
+One of a variety of mysterious Mega Stones. Have Gengar hold it, and it will be able to Mega Evolve.
+팬텀에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Kangaskhan hold it, and it will be able to Mega Evolve.
+캥카에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Pinsir hold it, and it will be able to Mega Evolve.
+쁘사이저에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Gyarados hold it, and it will be able to Mega Evolve.
+갸라도스에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Aerodactyl hold it, and it will be able to Mega Evolve.
+프테라에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Mewtwo hold it, and it will be able to Mega Evolve.
+뮤츠에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Ampharos hold it, and it will be able to Mega Evolve.
+전룡에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Steelix hold it, and it will be able to Mega Evolve.
+강철톤에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Scizor hold it, and it will be able to Mega Evolve.
+핫삼에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Heracross hold it, and it will be able to Mega Evolve.
+헤라크로스에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Houndoom hold it, and it will be able to Mega Evolve.
+헬가에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Tyranitar hold it, and it will be able to Mega Evolve.
+마기라스에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Sceptile hold it, and it will be able to Mega Evolve.
+나무킹에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Blaziken hold it, and it will be able to Mega Evolve.
+번치코에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Swampert hold it, and it will be able to Mega Evolve.
+대짱이에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Gardevoir hold it, and it will be able to Mega Evolve.
+가디안에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Sableye hold it, and it will be able to Mega Evolve.
+깜까미에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Mawile hold it, and it will be able to Mega Evolve.
+입치트에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Aggron hold it, and it will be able to Mega Evolve.
+보스로라에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Medicham hold it, and it will be able to Mega Evolve.
+요가램에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Manectric hold it, and it will be able to Mega Evolve.
+썬더볼트에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Sharpedo hold it, and it will be able to Mega Evolve.
+샤크니아에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Camerupt hold it, and it will be able to Mega Evolve.
+폭타에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Altaria hold it, and it will be able to Mega Evolve.
+파비코리에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Banette hold it, and it will be able to Mega Evolve.
+다크펫에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Absol hold it, and it will be able to Mega Evolve.
+앱솔에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Glalie hold it, and it will be able to Mega Evolve.
+얼음귀신에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Salamence hold it, and it will be able to Mega Evolve.
+보만다에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Metagross hold it, and it will be able to Mega Evolve.
+메타그로스에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Latias hold it, and it will be able to Mega Evolve.
+라티아스에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Latios hold it, and it will be able to Mega Evolve.
+라티오스에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Lopunny hold it, and it will be able to Mega Evolve.
+이어롭에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Garchomp hold it, and it will be able to Mega Evolve.
+한카리아스에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Lucario hold it, and it will be able to Mega Evolve.
+루카리오에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Abomasnow hold it, and it will be able to Mega Evolve.
+눈설왕에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Gallade hold it, and it will be able to Mega Evolve.
+엘레이드에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Audino hold it, and it will be able to Mega Evolve.
+다부니에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+One of a variety of mysterious Mega Stones. Have Diancie hold it, and it will be able to Mega Evolve.
+디안시에게 지니게 하면 배틀할 때 메가진화할 수 있는 신비한 메가스톤의 일종.
+A shiny red orb that is said to have a legend tied to it. It's known to be connected with the Hoenn region.
+호연지방의 전설과 깊은 연관이 있다고 전해지는 빨갛게 빛나는 구슬.
+A shiny blue orb that is said to have a legend tied to it. It's known to be connected with the Hoenn region.
+호연지방의 전설과 깊은 연관이 있다고 전해지는 파랗게 빛나는 구슬.
+A spray-type medicine for treating wounds. It can be used to restore 20 HP to a single Pokémon.
+스프레이식의 상처약. 포켓몬 1마리의 HP를 20만큼 회복한다.
+A spray-type medicine for treating wounds. It can be used to restore 60 HP to a single Pokémon.
+스프레이식의 상처약. 포켓몬 1마리의 HP를 60만큼 회복한다.
+A spray-type medicine for treating wounds. It can be used to restore 120 HP to a single Pokémon.
+스프레이식의 상처약. 포켓몬 1마리의 HP를 120만큼 회복한다.
+A spray-type medicine for treating wounds. It can completely restore the max HP of a single Pokémon.
+스프레이식의 상처약. 포켓몬 1마리의 HP를 모두 회복한다.
+A medicine that fully restores the HP and heals any status problems of a single Pokémon.
+포켓몬 1마리의 HP와 상태 이상을 모두 회복한다.
+It revives all fainted Pokémon. In doing so, it also fully restores their HP.
+기절해 버린 포켓몬 전원의 HP를 모두 회복한다.
+A spray-type medicine. It awakens a Pokémon from the clutches of sleep.
+스프레이식의 약. 포켓몬 1마리의 졸음 상태를 회복한다.
+A spray-type medicine. It lifts the effect of poison from one Pokémon.
+스프레이식의 약. 포켓몬 1마리의 독 상태를 회복한다.
+A spray-type medicine. It heals a single Pokémon that is suffering from a burn.
+스프레이식의 약. 포켓몬 1마리의 화상 상태를 회복한다.
+A spray-type medicine. It eliminates paralysis from a single Pokémon.
+스프레이식의 약. 포켓몬 1마리의 마비 상태를 회복한다.
+A spray-type medicine. It defrosts a Pokémon that has been frozen solid.
+스프레이식의 약. 포켓몬 1마리의 얼음 상태를 회복한다.
+A spray-type medicine. It heals all the status problems of a single Pokémon.
+스프레이식의 약. 포켓몬 1마리의 상태 이상을 모두 회복한다.
+Pewter City's famous crunchy snack. They can be used to heal all status conditions of a single Pokémon.
+회색시티의 명물인 강정. 포켓몬 1마리의 상태 이상을 모두 회복한다.
+Mahogany Town's famous candy. It can be used once to heal all the status conditions of a Pokémon.
+황토마을의 명물인 호두과자. 포켓몬 1마리의 상태 이상을 모두 회복한다.
+Lavaridge Town's local specialty. It heals all the status problems of one Pokémon.
+용암마을의 명물인 전병. 포켓몬 1마리의 상태 이상을 모두 회복한다.
+Old Chateau's hidden specialty. It heals all the status problems of a single Pokémon.
+영원시티의 숨은 명물. 포켓몬 1마리의 상태 이상을 모두 회복한다.
+Castelia City's specialty, soft-serve ice cream. It heals all the status problems of a single Pokémon.
+구름시티의 명물 아이스. 포켓몬 1마리의 상태 이상을 모두 회복한다.
+A popular treat in Lumiose City. It can be used once to heal all the status conditions of a Pokémon.
+미르시티에서 인기 있는 과자. 포켓몬 1마리의 상태 이상을 모두 회복한다.
+Shalour City's famous shortbread. It can be used once to heal all the status conditions of a Pokémon.
+사라시티의 명물 사블레. 포켓몬 1마리의 상태 이상을 모두 회복한다.
+The Alola region's specialty--fried bread. It can be used once to heal all the status conditions of a Pokémon.
+알로라의 명물인 튀긴 빵. 포켓몬 1마리의 상태 이상을 모두 회복한다.
+A medicine that revives a fainted Pokémon. It restores half the Pokémon's maximum HP.
+기절해 버린 포켓몬 1마리를 건강하게 하고 HP를 절반까지 회복한다.
+A medicine that revives a fainted Pokémon. It fully restores the Pokémon's HP.
+기절해 버린 포켓몬 1마리를 건강하게 하고 HP를 모두 회복한다.
+A 100% pure juice made of Berries. It restores the HP of one Pokémon by just 20 points.
+나무열매 100% 주스. 포켓몬 1마리의 HP를 20만큼 회복한다.
+Very sweet chocolate. It restores the HP of one Pokémon by only 20 points.
+지나칠 정도로 달콤한 초콜릿. 포켓몬 1마리의 HP를 20만큼 회복한다.
+Water with high mineral content. It can be used to restore 30 HP to a single Pokémon.
+미네랄이 가득한 물. 포켓몬 1마리의 HP를 30만큼 회복한다.
+A highly carbonated soda drink. It can be used to restore 50 HP to a single Pokémon.
+싸하고 톡 쏘는 사이다. 포켓몬 1마리의 HP를 50만큼 회복한다.
+A very sweet and refreshing drink. It can be used to restore 70 HP to a single Pokémon.
+매우 달콤한 주스. 포켓몬 1마리의 HP를 70만큼 회복한다.
+Milk with a very high nutrition content. It restores the HP of one Pokémon by 100 points.
+영양 만점의 우유. 포켓몬 1마리의 HP를 100만큼 회복한다.
+A very bitter medicinal powder. It can be used to restore 60 HP to a single Pokémon.
+매우 쓴 가루약. 포켓몬 1마리의 HP를 60만큼 회복한다.
+An extremely bitter medicinal root. It can be used to restore 120 HP to a single Pokémon.
+매우 쓴 뿌리. 포켓몬 1마리의 HP를 120만큼 회복한다.
+A very bitter medicine powder. It heals all the status problems of a single Pokémon.
+매우 쓴 가루약. 포켓몬 1마리의 상태 이상을 모두 회복한다.
+A very bitter medicinal herb. It revives a fainted Pokémon, fully restoring its HP.
+매우 쓴 약초. 기절한 포켓몬 1마리의 HP를 모두 회복한다.
+Honey that Dynamax Vespiquen produces. It has the same effect as a Max Revive.
+다이맥스한 비퀸이 만드는 꿀. 다이수프에 넣으면 부드러워진다. 기력의덩어리와 같은 효과도 있다.
+It restores the PP of a Pokémon's selected move by a maximum of 10 points.
+포켓몬이 기억하고 있는 기술 중 1개의 PP를 10만큼 회복한다.
+It fully restores the PP of a single selected move that has been learned by the target Pokémon.
+포켓몬이 기억하고 있는 기술 중 1개의 PP를 모두 회복한다.
+It restores the PP of all the moves learned by the targeted Pokémon by 10 points each.
+포켓몬이 기억하고 있는 4개 기술의 PP를 10씩 회복한다.
+It fully restores the PP of all the moves learned by the targeted Pokémon.
+포켓몬이 기억하고 있는 4개 기술의 PP를 모두 회복한다.
+It slightly raises the maximum PP of a selected move that has been learned by the target Pokémon.
+포켓몬이 기억하고 있는 기술 중 1개의 PP 최대치를 조금 올린다.
+It maximally raises the top PP of a selected move that has been learned by the target Pokémon.
+기억하고 있는 기술 중 1개의 PP 최대치를 최고까지 올린다.
+A nutritious drink for Pokémon. It raises the base HP of a single Pokémon.
+포켓몬의 영양 드링크. 포켓몬 1마리의 HP 기초 포인트를 올린다.
+A nutritious drink for Pokémon. It raises the base Attack stat of a single Pokémon.
+포켓몬의 영양 드링크. 포켓몬 1마리의 공격 기초 포인트를 올린다.
+A nutritious drink for Pokémon. It raises the base Defense stat of a single Pokémon.
+포켓몬의 영양 드링크. 포켓몬 1마리의 방어 기초 포인트를 올린다.
+A nutritious drink for Pokémon. It raises the base Sp. Atk (Special Attack) stat of a single Pokémon.
+포켓몬의 영양 드링크. 포켓몬 1마리의 특수공격 기초 포인트를 올린다.
+A nutritious drink for Pokémon. It raises the base Sp. Def (Special Defense) stat of a single Pokémon.
+포켓몬의 영양 드링크. 포켓몬 1마리의 특수방어 기초 포인트를 올린다.
+A nutritious drink for Pokémon. It raises the base Speed stat of a single Pokémon.
+포켓몬의 영양 드링크. 포켓몬 1마리의 스피드 기초 포인트를 올린다.
+An item for use on a Pokémon. It slightly increases the base HP of a single Pokémon.
+포켓몬에게 사용하는 도구. 포켓몬 1마리의 HP 기초 포인트를 조금 올린다.
+An item for use on a Pokémon. It slightly increases the base Attack stat of a single Pokémon.
+포켓몬에게 사용하는 도구. 포켓몬 1마리의 공격 기초 포인트를 조금 올린다.
+An item for use on a Pokémon. It slightly increases the base Defense stat of a single Pokémon.
+포켓몬에게 사용하는 도구. 포켓몬 1마리의 방어 기초 포인트를 조금 올린다.
+An item for use on a Pokémon. It slightly increases the base Sp. Atk stat of a single Pokémon.
+포켓몬에게 사용하는 도구. 포켓몬 1마리의 특수공격 기초 포인트를 조금 올린다.
+An item for use on a Pokémon. It slightly increases the base Sp. Def stat of a single Pokémon.
+포켓몬에게 사용하는 도구. 포켓몬 1마리의 특수방어 기초 포인트를 조금 올린다.
+An item for use on a Pokémon. It slightly increases the base Speed stat of a single Pokémon.
+포켓몬에게 사용하는 도구. 포켓몬 1마리의 스피드 기초 포인트를 조금 올린다.
+When a Pokémon smells this mint, its Attack will grow more easily, but its Defense will grow more slowly.
+포켓몬에게 향기를 맡게 하면 공격이 오르기 쉬워지지만 방어가 오르기 어려워지는 민트.
+When a Pokémon smells this mint, its Attack will grow more easily, but its Sp. Atk will grow more slowly.
+포켓몬에게 향기를 맡게 하면 공격이 오르기 쉬워지지만 특수공격이 오르기 어려워지는 민트.
+When a Pokémon smells this mint, its Attack will grow more easily, but its Sp. Def will grow more slowly.
+포켓몬에게 향기를 맡게 하면 공격이 오르기 쉬워지지만 특수방어가 오르기 어려워지는 민트.
+When a Pokémon smells this mint, its Attack will grow more easily, but its Speed will grow more slowly.
+포켓몬에게 향기를 맡게 하면 공격이 오르기 쉬워지지만 스피드가 오르기 어려워지는 민트.
+When a Pokémon smells this mint, its Defense will grow more easily, but its Attack will grow more slowly.
+포켓몬에게 향기를 맡게 하면 방어가 오르기 쉬워지지만 공격이 오르기 어려워지는 민트.
+When a Pokémon smells this mint, its Defense will grow more easily, but its Sp. Atk will grow more slowly.
+포켓몬에게 향기를 맡게 하면 방어가 오르기 쉬워지지만 특수공격이 오르기 어려워지는 민트.
+When a Pokémon smells this mint, its Defense will grow more easily, but its Sp. Def will grow more slowly.
+포켓몬에게 향기를 맡게 하면 방어가 오르기 쉬워지지만 특수방어가 오르기 어려워지는 민트.
+When a Pokémon smells this mint, its Defense will grow more easily, but its Speed will grow more slowly.
+포켓몬에게 향기를 맡게 하면 방어가 오르기 쉬워지지만 스피드가 오르기 어려워지는 민트.
+When a Pokémon smells this mint, its Sp. Atk will grow more easily, but its Attack will grow more slowly.
+포켓몬에게 향기를 맡게 하면 특수공격이 오르기 쉬워지지만 공격이 오르기 어려워지는 민트.
+When a Pokémon smells this mint, its Sp. Atk will grow more easily, but its Defense will grow more slowly.
+포켓몬에게 향기를 맡게 하면 특수공격이 오르기 쉬워지지만 방어가 오르기 어려워지는 민트.
+When a Pokémon smells this mint, its Sp. Atk will grow more easily, but its Sp. Def will grow more slowly.
+포켓몬에게 향기를 맡게 하면 특수공격이 오르기 쉬워지지만 특수방어가 오르기 어려워지는 민트.
+When a Pokémon smells this mint, its Sp. Atk will grow more easily, but its Speed will grow more slowly.
+포켓몬에게 향기를 맡게 하면 특수공격이 오르기 쉬워지지만 스피드가 오르기 어려워지는 민트.
+When a Pokémon smells this mint, its Sp. Def will grow more easily, but its Attack will grow more slowly.
+포켓몬에게 향기를 맡게 하면 특수방어가 오르기 쉬워지지만 공격이 오르기 어려워지는 민트.
+When a Pokémon smells this mint, its Sp. Def will grow more easily, but its Defense will grow more slowly.
+포켓몬에게 향기를 맡게 하면 특수방어가 오르기 쉬워지지만 방어가 오르기 어려워지는 민트.
+When a Pokémon smells this mint, its Sp. Def will grow more easily, but its Sp. Atk will grow more slowly.
+포켓몬에게 향기를 맡게 하면 특수방어가 오르기 쉬워지지만 특수공격이 오르기 어려워지는 민트.
+When a Pokémon smells this mint, its Sp. Def will grow more easily, but its Speed will grow more slowly.
+포켓몬에게 향기를 맡게 하면 특수방어가 오르기 쉬워지지만 스피드가 오르기 어려워지는 민트.
+When a Pokémon smells this mint, its Speed will grow more easily, but its Attack will grow more slowly.
+포켓몬에게 향기를 맡게 하면 스피드가 오르기 쉬워지지만 공격이 오르기 어려워지는 민트.
+When a Pokémon smells this mint, its Speed will grow more easily, but its Defense will grow more slowly.
+포켓몬에게 향기를 맡게 하면 스피드가 오르기 쉬워지지만 방어가 오르기 어려워지는 민트.
+When a Pokémon smells this mint, its Speed will grow more easily, but its Sp. Atk will grow more slowly.
+포켓몬에게 향기를 맡게 하면 스피드가 오르기 쉬워지지만 특수공격이 오르기 어려워지는 민트.
+When a Pokémon smells this mint, its Speed will grow more easily, but its Sp. Def will grow more slowly.
+포켓몬에게 향기를 맡게 하면 스피드가 오르기 쉬워지지만 특수방어가 오르기 어려워지는 민트.
+When a Pokémon smells this mint, all of its stats will grow at an equal rate.
+포켓몬에게 향기를 맡게 하면 공격, 방어, 스피드, 특수방어, 특수공격이 골고루 오르게 되는 민트.
+A capsule that allows a Pokémon with two Abilities to switch between these Abilities when it is used.
+2종류의 특성을 가진 포켓몬에게 사용하면 지금과는 다른 특성으로 바꿀 수 있는 캡슐.
+A patch that allows a Pokémon with a regular Ability to have a rare Ability.
+일반적인 특성을 가진 포켓몬에게 사용하면 희귀한 특성으로 바꿀 수 있는 패치.
+A candy packed with energy. When consumed, it will grant a Pokémon a very small amount of Exp. Points.
+에너지가 가득한 사탕. 먹이면 포켓몬 1마리의 경험치가 아주 조금 올라간다.
+A candy packed with energy. When consumed, it will grant a Pokémon a small amount of Exp. Points.
+에너지가 가득한 사탕. 먹이면 포켓몬 1마리의 경험치가 조금 올라간다.
+A candy packed with energy. When consumed, it will grant a Pokémon a moderate amount of Exp. Points.
+에너지가 가득한 사탕. 먹이면 포켓몬 1마리의 경험치가 올라간다.
+A candy packed with energy. When consumed, it will grant a Pokémon a large amount of Exp. Points.
+에너지가 가득한 사탕. 먹이면 포켓몬 1마리의 경험치가 많이 올라간다.
+A candy packed with energy. When consumed, it will grant a Pokémon a very large amount of Exp. Points.
+에너지가 가득한 사탕. 먹이면 포켓몬 1마리의 경험치가 매우 많이 올라간다.
+A candy that is packed with energy. It raises the level of a single Pokémon by one.
+에너지가 가득한 사탕. 먹이면 포켓몬 1마리의 레벨이 1만큼 올라간다.
+The best Ball with the ultimate level of performance. It will catch any wild Pokémon without fail.
+야생 포켓몬을 반드시 잡을 수 있는 최고 성능의 볼.
+An ultra-performance Ball that provides a higher Pokémon catch rate than a Great Ball.
+슈퍼볼보다도 더욱 포켓몬을 잡기 쉬워진 매우 성능이 좋고 신비한 볼.
+A good, high-performance Ball that provides a higher Pokémon catch rate than a standard Poké Ball.
+몬스터볼보다도 더욱 포켓몬을 잡기 쉬워진 약간 성능이 좋고 신비한 볼.
+A device for catching wild Pokémon. It is thrown like a ball at the target. It is designed as a capsule system.
+야생 포켓몬에게 던지면 잡을 수 있는 신비한 볼. 재료를 모아 공작으로 만든다.
+A special Poké Ball that is used only in the Safari Zone. It is decorated in a camouflage pattern.
+관동지방의 사파리존과 신오지방의 대습초원에서 사용되었던 특별한 볼.
+A special Poké Ball for the Bug-Catching Contest.
+성도지방의 곤충채집 대회에서 사용되었던 특별한 볼.
+A somewhat different Poké Ball that works especially well on Water- and Bug-type Pokémon.
+물타입과 벌레타입의 포켓몬을 잡기 쉬운 조금 특이한 볼.
+A somewhat different Poké Ball that works especially well on Pokémon that live underwater.
+물의 세계에서 사는 포켓몬을 잡기 쉬운 조금 특이한 볼.
+A somewhat different Poké Ball that works especially well on weaker Pokémon in the wild.
+잡으려는 야생 포켓몬이 약할수록 잡기 쉬운 조금 특이한 볼.
+A somewhat different Poké Ball that works especially well on Pokémon species that were previously caught.
+잡은 적이 있는 포켓몬을 잡기 쉬운 조금 특이한 볼.
+A somewhat different Ball that becomes progressively better the more turns there are in a battle.
+상대가 행동을 많이 할수록 포켓몬을 잡기 쉬운 조금 특이한 볼.
+A comfortable Poké Ball that makes a caught wild Pokémon quickly grow friendly.
+잡은 야생 포켓몬이 매우 친밀해지기 쉬운 편안한 볼.
+A somewhat rare Poké Ball that has been specially made to commemorate an event of some sort.
+무언가의 기념품으로 특별히 만들어진 조금 희귀한 볼.
+A somewhat different Poké Ball that makes it easier to catch wild Pokémon at night or in dark places like caves.
+밤에 포켓몬을 잡기 쉬운 조금 특이한 볼.
+A remedial Poké Ball that restores the caught Pokémon's HP and eliminates any status problem.
+잡은 포켓몬의 HP와 상태 이상을 회복시키는 조금 다정한 볼.
+A somewhat different Poké Ball that provides a better catch rate if used at the start of a wild encounter.
+상대에게 들키지 않은 상태일 때 사용하면 잡기 쉬워지는 조금 특이한 볼.
+A quite rare Poké Ball that has been specially crafted to commemorate an occasion of some sort.
+무언가의 기념품으로 특별히 만들어진 상당히 희귀한 볼.
+A Poké Ball that makes it easier to catch fast Pokémon.
+도주가 빠른 포켓몬이 잡기 쉬워지는 조금 특이한 볼.
+A Poké Ball for catching Pokémon that are a lower level than your own.
+자신의 포켓몬보다 레벨이 낮을수록 잡기 쉬워지는 조금 특이한 볼.
+A Poké Ball for catching Pokémon hooked by a Rod when fishing.
+물의 세계에서 사는 포켓몬을 잡기 쉬운 조금 특이한 볼.
+A Poké Ball for catching very heavy Pokémon.
+무거워서 잘 날아가지 않지만 방심하고 있는 포켓몬에게 맞히면 높은 포획 성능을 발휘한다.
+A Poké Ball for catching Pokémon that are the opposite gender of your Pokémon.
+자신의 포켓몬과 성별이 다르면 잡기 쉬워지는 조금 특이한 볼.
+A Poké Ball that makes caught Pokémon more friendly.
+잡은 야생 포켓몬이 바로 친밀해지는 조금 특이한 볼.
+A Poké Ball for catching Pokémon that evolve using the Moon Stone.
+달의돌로 진화하는 포켓몬이 잡기 쉬워지는 조금 특이한 볼.
+A somewhat different Poké Ball that makes it easier to catch wild Pokémon while they're asleep.
+졸음 상태의 포켓몬을 잡기 쉬운 조금 특이한 볼.
+A special Poké Ball designed to catch Ultra Beasts. It has a low success rate for catching others.
+포켓몬을 잡기 어려운 조금 특이한 볼.
+The user focuses its mind before launching a punch. This move fails if the user is hit before it is used.
+N/A
+The user slashes the target with huge sharp claws.
+N/A
+The user attacks the target with a pulsing blast of water. This may also confuse the target.
+N/A
+The user quietly focuses its mind and calms its spirit to raise its Sp. Atk and Sp. Def stats.
+N/A
+The target is scared off, and a different Pokémon is dragged out. In the wild, this ends the battle.
+N/A
+A move that leaves the target badly poisoned. Its poison damage worsens every turn.
+N/A
+The user summons a hailstorm lasting five turns. It damages all Pokémon except Ice types.
+N/A
+The user tenses its muscles to bulk up its body, raising both its Attack and Defense stats.
+N/A
+The user forcefully shoots seeds at the target two to five times in a row.
+N/A
+The user is roused, and its Attack and Sp. Atk stats increase.
+N/A
+The user intensifies the sun for five turns, powering up Fire-type moves and weakening Water-type moves.
+N/A
+The target is taunted into a rage that allows it to use only attack moves for three turns.
+N/A
+The target is struck with an icy-cold beam of energy. This may also leave the target frozen.
+N/A
+A howling blizzard is summoned to strike opposing Pokémon. This may also leave them frozen.
+N/A
+The target is attacked with a powerful beam. The user can't move on the next turn.
+N/A
+A wondrous wall of light is put up to reduce damage from special attacks for five turns.
+N/A
+The user protects itself from all attacks. Its chance of failing rises if it is used in succession.
+N/A
+The user summons a heavy rain for five turns, powering up Water-type moves and weakening Fire-type ones.
+N/A
+A nutrient-draining attack. The user's HP is restored by half the damage taken by the target.
+N/A
+The user creates a protective field that prevents status conditions for five turns.
+N/A
+The user damages opposing Pokémon by emitting a powerful flash.
+N/A
+In this two-turn attack, the user gathers light, then blasts a bundled beam on the next turn.
+N/A
+The target is slammed with a steel-hard tail. This may also lower the target's Defense stat.
+N/A
+A strong electric blast crashes down on the target. This may also leave the target with paralysis.
+N/A
+A wicked thunderbolt is dropped on the target to inflict damage. This may also leave them with paralysis.
+N/A
+The user sets off an earthquake that strikes every Pokémon around it.
+N/A
+The user makes a swift attack on the target's legs, which lowers the target's Speed stat.
+N/A
+The user burrows into the ground, then attacks on the next turn. It can also be used to exit dungeons.
+N/A
+The target is hit by a strong telekinetic force. This may also lower the target's Sp. Def stat.
+N/A
+The user hurls a shadowy blob at the target. This may also lower the target's Sp. Def stat.
+N/A
+The user attacks with a swift chop. It can also break barriers, such as Light Screen and Reflect.
+N/A
+By moving rapidly, the user makes illusory copies of itself to raise its evasiveness.
+N/A
+A wondrous wall of light is put up to reduce damage from physical attacks for five turns.
+N/A
+The user strikes the target with a quick jolt of electricity. This attack never misses.
+N/A
+The target is scorched with an intense blast of fire. This may also leave the target with a burn.
+N/A
+Unsanitary sludge is hurled at the target. This may also poison the target.
+N/A
+A five-turn sandstorm is summoned to hurt all combatants except Rock, Ground, and Steel types.
+N/A
+The target is attacked with an intense blast of all-consuming fire. This may also leave them with a burn.
+N/A
+Boulders are hurled at the target. This also lowers the target's Speed stat by preventing its movement.
+N/A
+The user confounds the target with speed, then slashes. This attack never misses.
+N/A
+The user torments and enrages the target, making it incapable of using the same move twice in a row.
+N/A
+This attack move doubles its power if the user is poisoned, burned, or paralyzed.
+N/A
+After making its attack, the user rushes back to switch places with a party Pokémon in waiting.
+N/A
+The user goes to sleep for two turns. This fully restores the user's HP and heals any status conditions.
+N/A
+If it is the opposite gender of the user, the target becomes infatuated and less likely to attack.
+N/A
+The user attacks and steals the target's held item simultaneously.
+N/A
+The target is hit with wings of steel. This may also raise the user's Defense stat.
+N/A
+The user employs its psychic power to exchange Abilities with the target.
+N/A
+The user shoots boiling hot water at its target. This may also leave the target with a burn.
+N/A
+The user attacks the target at full power. The attack's recoil harshly lowers the user's Sp. Atk stat.
+N/A
+The user lands and rests its body. This move restores the user's HP by up to half of its max HP.
+N/A
+The user heightens its mental focus and unleashes its power. This may also lower the target's Sp. Def stat.
+N/A
+The user draws power from nature and fires it at the target. This may also lower the target's Sp. Def stat.
+N/A
+A restrained attack that prevents the target from fainting. The target is left with at least 1 HP.
+N/A
+If the target's HP is half or less, this attack will hit with double the power.
+N/A
+The user flings its held item at the target to attack. This move's power and effects depend on the item.
+N/A
+The user attacks the target with an electric charge. The user may use any remaining charge to raise its Sp. Atk.
+N/A
+The user endures any attack with at least 1 HP. Its chance of failing rises if it is used in succession.
+N/A
+The target is attacked with a shock wave generated by the user's gaping mouth.
+N/A
+An energy-draining punch. The user's HP is restored by half the damage taken by the target.
+N/A
+The user shoots a sinister flame at the target to inflict a burn.
+N/A
+The user generates a damaging sound wave by vibration. This may also lower the target's Sp. Def stat.
+N/A
+The user stimulates its brain by thinking bad thoughts. This sharply raises the user's Sp. Atk stat.
+N/A
+The user attacks everything around it by causing a tremendous explosion. The user faints upon using this move.
+N/A
+The user slashes with a sharp claw made from shadows. Critical hits land more easily.
+N/A
+The user stores power, then attacks. If the user moves after the target, this attack's power will be doubled.
+N/A
+The user recycles a held item that has been used in battle so it can be used again.
+N/A
+The user charges at the target using every bit of its power. The user can't move on the next turn.
+N/A
+The user polishes its body to reduce drag. This sharply raises the Speed stat.
+N/A
+The user flashes a light that lowers the target's accuracy. It can also be used to illuminate caves.
+N/A
+The user stabs the target from below with sharpened stones. Critical hits land more easily.
+N/A
+The power of this attack move is doubled if the user has been hurt by the target in the same turn.
+N/A
+The user launches a weak jolt of electricity that paralyzes the target.
+N/A
+The user tackles with a high-speed spin. This move is stronger the slower the user is than the target.
+N/A
+A frenetic dance to uplift the fighting spirit. This sharply raises the user's Attack stat.
+N/A
+The user lays a trap of levitating stones around the opposing team that hurt Pokémon that switch in.
+N/A
+The user hypnotizes itself into copying any stat change made by the target.
+N/A
+The user yells as if it's ranting about something, which lowers the Sp. Atk stats of opposing Pokémon.
+N/A
+The user releases a horrible aura imbued with dark thoughts. This may also make the target flinch.
+N/A
+Large boulders are hurled at opposing Pokémon to inflict damage. This may also make them flinch.
+N/A
+The user slashes at the target by crossing its scythes or claws as if they were a pair of scissors.
+N/A
+While it is asleep, the user randomly uses one of the moves it knows.
+N/A
+The user strikes everything around it by stomping down on the ground. This lowers the Speed of those hit.
+N/A
+The target is stabbed with a tentacle, arm, or the like steeped in poison. This may also poison them.
+N/A
+The user eats the dreams of a sleeping target. The user's HP is restored by half the damage dealt.
+N/A
+The user snares the target with grass and trips it. The heavier the target, the strong the move is.
+N/A
+The user enrages and confuses the target. However, this also sharply raises the target's Attack stat.
+N/A
+The user pecks the target. If the target is holding a Berry, the user eats it and gains its effect.
+N/A
+The user creates a substitute for itself using some of its HP. The substitute serves as a decoy.
+N/A
+The user gathers all its light energy and releases it all at once. This may also lower the target's Sp. Def stat.
+N/A
+The user creates a bizarre area in which slower Pokémon get to move first for five turns.
+N/A
+The target is cut with a scythe or claw.
+N/A
+The user flies up into the sky and then strikes its target on the next turn.
+N/A
+The user attacks everything around it by swamping its surroundings with a giant wave.
+N/A
+The target is slugged with a punch thrown at maximum power.
+N/A
+A strong wind blows away the target's barriers, such as Reflect, and lowers their evasiveness.
+N/A
+The user attacks with a punch that may lower the target's Defense stat.
+N/A
+The user charges at the target and may make it flinch.
+N/A
+A charging attack that may also leave the foe confused.
+비밀 이야기를 해서 상대의 집중력을 잃게 하여 특수공격을 떨어뜨린다.
+The target is cut with a scythe or claw. This can also be used to cut down thin trees.
+- - -
+The user soars and then strikes on the next turn. This can also be used to fly to any familiar town.
+- - -
+Attacks everything by swamping the surroundings with a giant wave. This can also be used to cross water.
+- - -
+The target is slugged with a punch thrown at maximum power. This can also be used to move heavy boulders.
+- - -
+The user charges at the target and may make it flinch. It can also be used to climb a waterfall.
+- - -
+Diving on the first turn, the user floats up and attacks on the second. It can be used to dive underwater.
+- - -
+It may be used or held by a Pokémon to recover from paralysis.
+포켓몬에게 지니게 하면 마비를 회복한다.
+It may be used or held by a Pokémon to recover from sleep.
+포켓몬에게 지니게 하면 졸음을 회복한다.
+It may be used or held by a Pokémon to recover from poison.
+포켓몬에게 지니게 하면 독을 회복한다.
+It may be used or held by a Pokémon to recover from a burn.
+포켓몬에게 지니게 하면 화상을 회복한다.
+It may be used or held by a Pokémon to defrost it.
+포켓몬에게 지니게 하면 얼음을 회복한다.
+It may be used or held by a Pokémon to restore a move's PP by 10.
+포켓몬에게 지니게 하면 PP를 10만큼 회복한다.
+It may be used or held by a Pokémon to heal the user by just 10 HP.
+포켓몬에게 지니게 하면 HP를 10만큼 회복한다.
+It may be used or held by a Pokémon to recover from confusion.
+포켓몬에게 지니게 하면 혼란을 회복한다.
+It may be used or held by a Pokémon to recover from any status problem.
+포켓몬에게 지니게 하면 모든 상태 이상을 회복한다.
+It may be used or held by a Pokémon to heal the user's HP a little.
+포켓몬에게 지니게 하면 HP를 조금 회복한다.
+If held by a Pokémon, it restores the user's HP in a pinch, but will cause confusion if it hates the taste.
+포켓몬에게 지니게 하면 위급할 때 HP를 회복한다. 싫어하는 맛이면 혼란에 빠진다.
+In the Sinnoh region, they like to make sweets known as Poffins with this Berry.
+근사함을 연마하기 위한 포켓몬스넥을 만들 때 사용된다. 빨간색 열매는 먹으면 맵다.
+Using it on a Pokémon makes it more friendly, but it also lowers its base HP.
+포켓몬에게 주면 매우 친밀해지기 쉬워지지만 HP 기초 포인트가 떨어진다.
+Using it on a Pokémon makes it more friendly, but it also lowers its base Attack stat.
+포켓몬에게 주면 매우 친밀해지기 쉬워지지만 공격 기초 포인트가 떨어진다.
+Using it on a Pokémon makes it more friendly, but it also lowers its base Defense stat.
+포켓몬에게 주면 매우 친밀해지기 쉬워지지만 방어 기초 포인트가 떨어진다.
+Using it on a Pokémon makes it more friendly, but it also lowers its base Sp. Atk stat.
+포켓몬에게 주면 매우 친밀해지기 쉬워지지만 특수공격 기초 포인트가 떨어진다.
+Using it on a Pokémon makes it more friendly, but it also lowers its base Sp. Def stat.
+포켓몬에게 주면 매우 친밀해지기 쉬워지지만 특수방어 기초 포인트가 떨어진다.
+Using it on a Pokémon makes it more friendly, but it also lowers its base Speed stat.
+포켓몬에게 주면 매우 친밀해지기 쉬워지지만 스피드 기초 포인트가 떨어진다.
+Weakens a supereffective Fire-type attack against the holding Pokémon.
+포켓몬에게 지니게 하면 효과가 굉장한 불꽃 기술로 공격받았을 때 위력이 약해진다.
+Weakens a supereffective Water-type attack against the holding Pokémon.
+포켓몬에게 지니게 하면 효과가 굉장한 물 기술로 공격받았을 때 위력이 약해진다.
+Weakens a supereffective Electric-type attack against the holding Pokémon.
+포켓몬에게 지니게 하면 효과가 굉장한 전기 기술로 공격받았을 때 위력이 약해진다.
+Weakens a supereffective Grass-type attack against the holding Pokémon.
+포켓몬에게 지니게 하면 효과가 굉장한 풀 기술로 공격받았을 때 위력이 약해진다.
+Weakens a supereffective Ice-type attack against the holding Pokémon.
+포켓몬에게 지니게 하면 효과가 굉장한 얼음 기술로 공격받았을 때 위력이 약해진다.
+Weakens a supereffective Fighting-type attack against the holding Pokémon.
+포켓몬에게 지니게 하면 효과가 굉장한 격투 기술로 공격받았을 때 위력이 약해진다.
+Weakens a supereffective Poison-type attack against the holding Pokémon.
+포켓몬에게 지니게 하면 효과가 굉장한 독 기술로 공격받았을 때 위력이 약해진다.
+Weakens a supereffective Ground-type attack against the holding Pokémon.
+포켓몬에게 지니게 하면 효과가 굉장한 땅 기술로 공격받았을 때 위력이 약해진다.
+Weakens a supereffective Flying-type attack against the holding Pokémon.
+포켓몬에게 지니게 하면 효과가 굉장한 비행 기술로 공격받았을 때 위력이 약해진다.
+Weakens a supereffective Psychic-type attack against the holding Pokémon.
+포켓몬에게 지니게 하면 효과가 굉장한 에스퍼 기술로 공격받았을 때 위력이 약해진다.
+Weakens a supereffective Bug-type attack against the holding Pokémon.
+포켓몬에게 지니게 하면 효과가 굉장한 벌레 기술로 공격받았을 때 위력이 약해진다.
+Weakens a supereffective Rock-type attack against the holding Pokémon.
+포켓몬에게 지니게 하면 효과가 굉장한 바위 기술로 공격받았을 때 위력이 약해진다.
+Weakens a supereffective Ghost-type attack against the holding Pokémon.
+포켓몬에게 지니게 하면 효과가 굉장한 고스트 기술로 공격받았을 때 위력이 약해진다.
+Weakens a supereffective Dragon-type attack against the holding Pokémon.
+포켓몬에게 지니게 하면 효과가 굉장한 드래곤 기술로 공격받았을 때 위력이 약해진다.
+Weakens a supereffective Dark-type attack against the holding Pokémon.
+포켓몬에게 지니게 하면 효과가 굉장한 악 기술로 공격받았을 때 위력이 약해진다.
+Weakens a supereffective Steel-type attack against the holding Pokémon.
+포켓몬에게 지니게 하면 효과가 굉장한 강철 기술로 공격받았을 때 위력이 약해진다.
+If held by a Pokémon, this Berry will lessen the damage taken from one supereffective Fairy-type attack.
+포켓몬에게 지니게 하면 효과가 굉장한 페어리 기술로 공격받았을 때 위력이 약해진다.
+Weakens a Normal-type attack against the Pokémon holding this berry.
+포켓몬에게 지니게 하면 노말 기술로 공격받았을 때 위력이 약해진다.
+If held by a Pokémon, it raises its Attack stat in a pinch.
+포켓몬에게 지니게 하면 위급할 때 자신의 공격이 올라간다.
+If held by a Pokémon, it raises its Defense stat in a pinch.
+포켓몬에게 지니게 하면 위급할 때 자신의 방어가 올라간다.
+If held by a Pokémon, it raises its Speed stat in a pinch.
+포켓몬에게 지니게 하면 위급할 때 자신의 스피드가 올라간다.
+If held by a Pokémon, it raises its Sp. Atk stat in a pinch.
+포켓몬에게 지니게 하면 위급할 때 자신의 특수공격이 올라간다.
+If held by a Pokémon, it raises its Sp. Def stat in a pinch.
+포켓몬에게 지니게 하면 위급할 때 자신의 특수방어가 올라간다.
+If held by a Pokémon, it raises its critical-hit ratio in a pinch.
+포켓몬에게 지니게 하면 위급할 때 공격이 급소를 맞히기 쉬워진다.
+If held by a Pokémon, it sharply raises one of its stats in a pinch.
+포켓몬에게 지니게 하면 위급할 때 능력 중의 하나가 크게 올라간다.
+If held by a Pokémon, it restores its HP if it is hit by any supereffective attack.
+포켓몬에게 지니게 하면 효과가 굉장한 기술로 공격받았을 때 HP를 회복한다.
+If held by a Pokémon, it raises the accuracy of a move just once in a pinch.
+포켓몬에게 지니게 하면 위급할 때 한 번만 기술의 명중률이 올라간다.
+If held by a Pokémon, it gets to move first just once in a pinch.
+포켓몬에게 지니게 하면 위급할 때 한 번만 행동이 빨라진다.
+If held by a Pokémon and a physical attack lands, the attacker also takes damage.
+포켓몬에게 지니게 하면 물리 기술로 공격받았을 때 상대에게도 데미지를 준다.
+If held by a Pokémon and a special attack lands, the attacker also takes damage.
+포켓몬에게 지니게 하면 특수 기술로 공격받았을 때 상대에게도 데미지를 준다.
+If held by a Pokémon, this Berry will increase the holder's Defense if it's hit with a physical move.
+포켓몬에게 지니게 하면 물리 기술로 공격받았을 때 자신의 방어가 올라간다.
+If held by a Pokémon, this Berry will increase the holder's Sp. Def if it's hit with a special move.
+포켓몬에게 지니게 하면 특수 기술로 공격받았을 때 자신의 특수방어가 올라간다.
+Stationery featuring a print of a refreshingly green field. Let a Pokémon hold it for delivery.
+Stationery featuring a print of a refreshingly green field. Let a Pokémon hold it for delivery.
+Stationery featuring a print of flames in blazing red. Let a Pokémon hold it for delivery.
+Stationery featuring a print of flames in blazing red. Let a Pokémon hold it for delivery.
+Stationery featuring a print of a blue world underwater. Let a Pokémon hold it for delivery.
+Stationery featuring a print of a blue world underwater. Let a Pokémon hold it for delivery.
+Stationery featuring a print of pretty floral patterns. Let a Pokémon hold it for delivery.
+Stationery featuring a print of pretty floral patterns. Let a Pokémon hold it for delivery.
+Stationery featuring a print of a dimly lit coal mine. Let a Pokémon hold it for delivery.
+Stationery featuring a print of a dimly lit coal mine. Let a Pokémon hold it for delivery.
+Stationery featuring a print of cool mechanical designs. Let a Pokémon hold it for delivery.
+Stationery featuring a print of cool mechanical designs. Let a Pokémon hold it for delivery.
+Stationery featuring a print of giant heart patterns. Let a Pokémon hold it for delivery.
+Stationery featuring a print of giant heart patterns. Let a Pokémon hold it for delivery.
+Stationery featuring a print of a chilly, snow-covered world. Let a Pokémon hold it for delivery.
+Stationery featuring a print of a chilly, snow-covered world. Let a Pokémon hold it for delivery.
+Stationery featuring a print depicting the huge expanse of space. Let a Pokémon hold it for delivery.
+Stationery featuring a print depicting the huge expanse of space. Let a Pokémon hold it for delivery.
+Stationery featuring a print of colorful letter sets. Let a Pokémon hold it for delivery.
+Stationery featuring a print of colorful letter sets. Let a Pokémon hold it for delivery.
+Stationery featuring a print of a vivid rainbow pattern. Let a Pokémon hold it for delivery.
+Stationery featuring a print of a vivid rainbow pattern. Let a Pokémon hold it for delivery.
+Stationery featuring a print of a tough-looking brick pattern. Let a Pokémon hold it for delivery.
+Stationery featuring a print of a tough-looking brick pattern. Let a Pokémon hold it for delivery.
+An item that sharply boosts the Attack stat of a Pokémon while it remains in battle.
+배틀 중인 포켓몬의 공격을 크게 올리는 도구. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+It sharply raises the Attack stat of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+배틀 중인 포켓몬의 공격을 그럭저럭 올린다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+It drastically raises the Attack stat of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+배틀 중인 포켓몬의 공격을 상당히 올린다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+It raises the Attack stat of a Pokémon in battle immensely. It wears off if the Pokémon is withdrawn.
+배틀 중인 포켓몬의 공격을 엄청나게 올린다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+An item that sharply boosts the Defense of a Pokémon while it remains in battle.
+배틀 중인 포켓몬의 방어를 크게 올리는 도구. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+It sharply raises the Defense stat of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+배틀 중인 포켓몬의 방어를 그럭저럭 올린다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+It drastically raises the Defense stat of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+배틀 중인 포켓몬의 방어를 상당히 올린다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+It raises the Defense stat of a Pokémon in battle immensely. It wears off if the Pokémon is withdrawn.
+배틀 중인 포켓몬의 방어를 엄청나게 올린다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+An item that sharply boosts the Sp. Atk stat of a Pokémon while it remains in battle.
+배틀 중인 포켓몬의 특수공격을 크게 올리는 도구. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+It sharply raises the Sp. Atk stat of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+배틀 중인 포켓몬의 특수공격을 그럭저럭 올린다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+It drastically raises the Sp. Atk stat of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+배틀 중인 포켓몬의 특수공격을 상당히 올린다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+It raises the Sp. Atk stat of a Pokémon in battle immensely. It wears off if the Pokémon is withdrawn.
+배틀 중인 포켓몬의 특수공격을 엄청나게 올린다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+An item that sharply boosts the Sp. Def stat of a Pokémon while it remains in battle.
+배틀 중인 포켓몬의 특수방어를 크게 올리는 도구. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+It sharply raises the Sp. Def stat of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+배틀 중인 포켓몬의 특수방어를 그럭저럭 올린다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+It drastically raises the Sp. Def stat of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+배틀 중인 포켓몬의 특수방어를 상당히 올린다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+It raises the Sp. Def stat of a Pokémon in battle immensely. It wears off if the Pokémon is withdrawn.
+배틀 중인 포켓몬의 특수방어를 엄청나게 올린다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+An item that sharply boosts the Speed stat of a Pokémon while it remains in battle.
+배틀 중인 포켓몬의 스피드를 크게 올리는 도구. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+It sharply raises the Speed stat of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+배틀 중인 포켓몬의 스피드를 그럭저럭 올린다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+It drastically raises the Speed stat of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+배틀 중인 포켓몬의 스피드를 상당히 올린다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+It raises the Speed stat of a Pokémon in battle immensely. It wears off if the Pokémon is withdrawn.
+배틀 중인 포켓몬의 스피드를 엄청나게 올린다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+An item that sharply boosts the accuracy of a Pokémon while it remains in battle.
+배틀 중인 포켓몬의 명중률을 크게 올리는 도구. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+It sharply raises the accuracy of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+배틀 중인 포켓몬의 명중률을 그럭저럭 올린다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+It drastically raises the accuracy of a Pokémon in battle. It wears off if the Pokémon is withdrawn.
+배틀 중인 포켓몬의 명중률을 상당히 올린다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+It raises the accuracy of a Pokémon in battle immensely. It wears off if the Pokémon is withdrawn.
+배틀 중인 포켓몬의 명중률을 엄청나게 올린다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+Mushrooms that boost all stats of a Pokémon during battle.
+다이맥스의 모습을 바꿀 수 있는 힘을 가진 버섯. 배틀 중인 포켓몬의 모든 능력을 올린다.
+An item that raises the critical-hit ratio greatly. It wears off if the Pokémon is withdrawn.
+급소 명중률이 크게 올라간다. 한 번밖에 쓸 수 없다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+It sharply raises the critical-hit ratio. It wears off if the Pokémon is withdrawn.
+급소 명중률이 올라간다. 사용할 때마다 효과가 올라간다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+It greatly raises the critical-hit ratio. It wears off if the Pokémon is withdrawn.
+급소 명중률이 크게 올라간다. 사용할 때마다 효과가 올라간다. 포켓몬을 볼에 넣어 버리면 원래대로 되돌아간다.
+An item that prevents stat reduction among the Trainer's party Pokémon for five turns after use.
+배틀 중 5턴 동안 같은 편의 능력을 떨어뜨리지 않게 하는 도구.
+When used, it restores any stat changes of an ally Pokémon.
+사용하면 같은 편 포켓몬의 능력 변화가 원래대로 되돌아간다.
+When used, it activates the Ability of an ally Pokémon.
+사용하면 같은 편 포켓몬의 특성을 발동시킨다.
+When used, it causes an ally Pokémon to use its held item.
+사용하면 같은 편 포켓몬이 지니고 있는 도구를 바로 쓴다.
+When used, it causes an ally Pokémon to drop a held item.
+사용하면 같은 편 포켓몬이 지니고 있는 도구를 잃어버린다.
+A blue flute made from blown glass. Its melody awakens a single Pokémon from sleep.
+파란 유리로 만들어진 피리. 잠듦 상태를 회복한다.
+A yellow flute made from blown glass. Its melody snaps a single Pokémon out of confusion.
+노란 유리로 만들어진 피리. 혼란 상태를 회복한다.
+A red flute made from blown glass. Its melody snaps a single Pokémon out of infatuation.
+빨간 유리로 만들어진 피리. 헤롱헤롱 상태를 회복한다.
+A doll that attracts Pokémon. Use it to flee from any battle with a wild Pokémon.
+포켓몬의 관심을 끄는 도구. 야생 포켓몬과의 배틀에서 반드시 도망칠 수 있다.
+An item that attracts Pokémon. Use it to flee from any battle with a wild Pokémon.
+포켓몬의 관심을 끄는 도구. 야생 포켓몬과의 배틀에서 반드시 도망칠 수 있다.
+A folding Bicycle that enables much faster movement than the Running Shoes.
+러닝슈즈보다도 빨리 달릴 수 있는 접이식 자전거다.
+An old and beat-up fishing rod. Use it by any body of water to fish for wild aquatic Pokémon.
+낡고 조잡한 낚싯대. 물이 있는 장소에서 사용하면 포켓몬을 낚을 수 있다.
+A new, good-quality fishing rod. Use it by any body of water to fish for wild aquatic Pokémon.
+새로 나온 좋은 낚싯대. 물이 있는 장소에서 사용하면 포켓몬을 낚을 수 있다.
+An awesome, high-tech fishing rod. Use it by any body of water to fish for wild aquatic Pokémon.
+최신식의 대단한 낚싯대. 물이 있는 장소에서 사용하면 포켓몬을 낚을 수 있다.
+A device used for finding items. If there is a hidden item nearby when it is used, it emits a signal.
+A device used for finding items. If there is a hidden item nearby when it is used, it emits a signal.
+It checks for unseen items in the area and makes noise and lights when it finds something.
+보이지 않는 도구에 반응해서 장소를 가르쳐 주는 최신 기계. 머리에 쓰고 사용한다.
+A tool that can search out Pokémon that are hiding in grass. Its battery is recharged as you walk.
+풀밭에 숨어 있는 포켓몬을 찾아내는 도구. 걸으면 전지가 충전된다.
+A very convenient map that can be viewed anytime. It even shows your present location.
+언제라도 간편하게 볼 수 있는 편리한 지도. 자신이 있는 곳도 알 수 있다.
+A long, durable rope. Use it to escape instantly from a cave or a dungeon.
+길고 튼튼한 끈. 동굴이나 던전에서 빠져나올 수 있다. 몇 번이든 쓸 수 있다.
+A case for holding coins obtained at the Game Corner. It holds up to 99,999 coins.
+게임코너에서 손에 넣은 동전을 50000개 까지 넣을 수 있는 케이스.
+A flute that is said to instantly awaken any Pokémon. It has a lovely tone.
+잠자고 있는 포켓몬도 무심코 잠에서 깨어날 정도로 멋진 음색을 내는 피리.
+A sack used to gather and hold volcanic ash.
+쌓인 화산재를 모으기 위한 주머니.
+A scope that makes unseeable Pokémon visible. It is made by Silph Co.
+사람의 눈에 보이지 않는 것을 볼 수 있게 해 주는 스코프. 실프주식회사 제품.
+A device by Devon that signals any unseeable Pokémon.
+보이지 않는 포켓몬에 반응하여 소리를 내는 데봉의 특제품.
+A watering can shaped like a Squirtle. It helps promote healthy growth of Berries planted in soft soil.
+물을 주는 도구. 나무열매플랜터의 나무열매를 쑥쑥 키운다.
+A watering can shaped like a Psyduck. It helps promote healthy growth of Berries planted in soft soil.
+물을 주는 도구. 푹신푹신한 흙에 심은 나무열매를 쑥쑥 키운다.
+A nifty watering pail. Use it to promote strong growth in Berries planted in soft soil.
+물을 주는 도구. 땅에 심은 나무열매를 쑥쑥 키운다.
+A watering can shaped like a Lotad. It helps promote the healthy growth of any Berries planted in soft soil.
+물을 주는 도구. 푹신푹신한 흙에 심은 나무열매를 쑥쑥 키운다.
+A flower sometimes bundled in bouquets to convey gratitude on special occasions like birthdays.
+생일이나 기념일 등에 감사의 마음을 전하기 위해 부케로 만들어 보내는 일이 있다.
+A glass that reveals the truth. It is a mysterious glass that returns a Pokémon back to its original shape.
+진실을 비춰줌으로 포켓몬을 본래의 모습으로 바꿔 버리는 이상한 거울.
+A bottle believed to have been used to seal away the power of a certain Pokémon long, long ago.
+먼 옛날 어떤 포켓몬의 힘을 봉인했다고 여겨지는 항아리.
+A catalog of devices that Rotom like. Use the catalog to have Rotom hop in and out of the devices listed within.
+로토무가 좋아하는 가전제품이 실려 있다. 카탈로그를 사용하면 로토무를 가전제품에 넣거나 꺼낼 수 있다.
+An item in which Zygarde Cores and Cells are gathered. You can also use it to change Zygarde's forms.
+포켓몬 지가르데의 코어와 셀이 모여 있는 도구. 지가르데의 모습을 바꿀 수도 있다.
+A splicer that fuses Kyurem and a certain Pokémon. They are said to have been one in the beginning.
+합체한 큐레무와 어떤 포켓몬을 원래대로 분리시키는 한 쌍의 쐐기.
+A splicer that separates Kyurem and a certain Pokémon when they have been fused.
+합체한 큐레무와 어떤 포켓몬을 원래대로 분리시키는 한 쌍의 쐐기.
+A machine to fuse Necrozma, which needs light, and Solgaleo.
+빛을 필요로 했던 네크로즈마와 솔가레오를 분리시키기 위한 머신.
+A machine to separate Necrozma, which needed light, from Solgaleo.
+빛을 필요로 했던 네크로즈마와 솔가레오를 분리시키기 위한 머신.
+A machine to fuse Necrozma, which needs light, and Lunala.
+빛을 필요로 했던 네크로즈마와 루나아라를 분리시키기 위한 머신.
+A machine to separate Necrozma, which needed light, from Lunala.
+빛을 필요로 했던 네크로즈마와 루나아라를 분리시키기 위한 머신.
+Reins that people presented to the king. They unite Calyrex with its beloved steed.
+빛에 비추면 반짝이는 천. 과거에 인간들이 풍요의 왕에게 감사하는 마음을 담아 바쳤다고 한다.
+Reins that people presented to the king. They separate Calyrex and its beloved steed.
+빛에 비추면 반짝이는 천. 과거에 인간들이 풍요의 왕에게 감사하는 마음을 담아 바쳤다고 한다.
+An oval charm said to increase the chance of Eggs being found at the Day Care.
+지니고 있으면 피크닉에서 알을 발견하기 쉬워지는 이상하고 매우 둥근 부적.
+A shiny charm said to increase the chance of finding a Shiny Pokémon.
+지니고 있으면 빛나는 포켓몬과 만나기 쉬워진다고 전해지는 이상하고 매우 반짝이는 부적.
+A charm said to increase the chance of getting a critical catch. The charm doesn't shake much.
+지니고 있으면 포획 크리티컬이 나오기 쉬워지는 이상하고 잘 흔들리지 않는 부적.
+A charm that increases the Exp. Points that Pokémon can get. A machine-like object is inside it.
+지니고 있으면 포켓몬이 받는 경험치가 늘어나는 이상하고 잘 늘어나는 부적.
+This ring contains an untold power that somehow enables Pokémon carrying Mega Stones to Mega Evolve.
+메가스톤을 지닌 채로 싸우는 포켓몬을 메가진화시키는 미지의 힘을 가진 링.
+A device that allows you to access the Pokémon storage system. There are some places where it won't work.
+언제든지 포켓몬센터에 있는 PC의 박스에 접속해서 포켓몬을 맡기거나 데려올 수 있다.
+A ticket required to board the ship to Doxy Island. It glows beautifully.
+A ticket required to board the ship to Doxy Island. It glows beautifully.
+A faded sea chart that shows the way to a certain island.
+A faded sea chart that shows the way to a certain island.

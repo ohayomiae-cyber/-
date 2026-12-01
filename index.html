@@ -1057,7 +1057,7 @@ function aiAnswer(s,t){const n=t.b,m=t.a,N=s.N[n],M=s.N[m];let ok=false,why='';
 const TY={trade:'무역',nap:'불가침',ally:'동맹',cease:'휴전',ret:'영토 반환',peace:'강화'};
 function ai(s,n){aiExpand(s,n);const N=s.N[n],o={focus:'ind',atk:[],props:[]},w=wars(s,n),sh=Object.values(N.st).some(v=>v<3);
  o.focus=sh?'ind':w.length?'def':Math.random()<.3?'res':'wel';
- o.mv=[];aiWar(s,n,o,w.filter(e=>alive(s,e)));
+ o.mv=[];const wl=w.filter(e=>alive(s,e));aiWar(s,n,o,wl);aiPeace(s,n,o,wl);
  const ns=nb(s,n).filter(x=>alive(s,x));
  if(Math.random()<.3){const x=ns.find(x=>!pact(s,n,x,'trade')&&!atWar(s,n,x));if(x)o.props.push({to:x,ty:'trade'})}
  if(!(s.ULT||{})[n]&&w.length&&(Object.values(s.R).some(R=>R.o==n&&R.occ)||N.mil<Math.max(0,...w.map(e=>s.N[e]?s.N[e].mil:0))*.7)&&Math.random()<.35)o.ult=1;
@@ -1075,11 +1075,14 @@ function declareWar(s,a,d,why,force){if(!s.N[a]||!s.N[d]||a==d||atWar(s,a,d)||fa
 // AI 팽창: 강대국은 역사적 시기 이후, 그 밖의 나라도 압도적이면 약소한 이웃을 노린다
 const EXPY={GER:[1938,.35],ITA:[1936,.3],JPN:[1937,.3],RUS:[1939,.25],DAN:[1914,.25],OTT:[1914,.15],HUN:[1939,.1],ROU:[1940,.08],BGR:[1941,.08],USA:[1942,.05],UK:[1940,.04],FRA:[1940,.04]};
 const DF=s=>({easy:{p:.3,r:1.5,g:18,ult:0},hist:{p:.65,r:1.15,g:10,ult:.25},aggr:{p:1.15,r:.9,g:6,ult:.5}})[s.diff||'hist'];
-function aiExpand(s,n,o){const D=DF(s),N=s.N[n],y=yr(s),E=EXPY[NID(n)],W=wars(s,n).filter(x=>s.N[x]&&alive(s,x)),bigWar=W.some(x=>s.N[x].mil>N.mil*.5);if(bigWar||N.sup<40||N.lord)return;
- const p=(E&&y>=E[0]?E[1]:(N.mil>30?.04:.015))*D.p;if(Math.random()>p)return;
- const ns=nb(s,n).filter(x=>s.N[x]&&alive(s,x)&&!atWar(s,n,x)&&!facSame(s,n,x)&&!pact(s,n,x,'ally')&&!s.N[x].lord);
- const tgt=ns.map(x=>{const X=s.N[x],F=facOf(s,x),back=F?s.FAC[F].mem.reduce((a,m)=>a+(m!=x&&s.N[m]?s.N[m].mil:0),0):0;return{x,r:N.mil/Math.max(1,X.mil+back*.6)}}).filter(t=>t.r>(E&&y>=E[0]?1.5:2.4)*D.r).sort((a,b)=>b.r-a.r)[0];
- if(tgt&&declareWar(s,n,tgt.x,E&&y>=E[0]?'영토 확장':'국경 분쟁'))s.log.push(`${nm(n,y)}: 군사 우위를 앞세워 ${nm(tgt.x,y)} 침공 결정`)}
+// AI 선전포고: 지금 싸우는 적에 묶인 병력을 빼고, 상대의 진영·동맹국까지 더해 비교한다. 이미 두 나라 이상과 싸우는 상대에는 몰려들지 않고, 불가침 조약은 웬만하면 지킨다
+function aiExpand(s,n,o){const D=DF(s),N=s.N[n],y=yr(s),E=EXPY[NID(n)],hist=!!(E&&y>=E[0]),W=wars(s,n).filter(x=>s.N[x]&&alive(s,x));if(N.sup<45||N.lord||wwOf(s,n)>=30)return;
+ const pow=x=>s.N[x]&&alive(s,x)?s.N[x].mil*FRC(x).a:0,commit=W.reduce((a,x)=>a+pow(x),0),mine=pow(n)-commit*.7;if(mine<=0||(W.length&&commit>pow(n)*.4))return;
+ const p=(hist?E[1]:(N.mil>30?.04:.015))*D.p;if(Math.random()>p)return;
+ const ns=nb(s,n).filter(x=>s.N[x]&&alive(s,x)&&!atWar(s,n,x)&&!facSame(s,n,x)&&!pact(s,n,x,'ally')&&!s.N[x].lord&&!truce(s,n,x));
+ const tgt=ns.map(x=>{const F=facOf(s,x),back=(F?s.FAC[F].mem.reduce((a,m)=>a+(m!=x?pow(m):0),0):0)+s.TR.filter(t=>t.st=='on'&&t.ty=='ally'&&(t.a==x||t.b==x)).reduce((a,t)=>{const m=t.a==x?t.b:t.a;return a+(F&&s.FAC[F].mem.includes(m)?0:pow(m)*.5)},0),busy=wars(s,x).filter(e=>e!=n),eff=Math.max(1,pow(x)+back*.6-Math.min(pow(x)*.5,busy.reduce((a,e)=>a+pow(e),0)*.3)),nap=!!pact(s,n,x,'nap');
+   return{x,r:mine/eff,busy:busy.length,nap,v:heldW(s,x)}}).filter(t=>t.r>(hist?1.5:2.4)*D.r*(t.nap?2:1)&&!(t.busy>=2&&!hist)).sort((a,b)=>b.r*Math.pow(b.v,.3)-a.r*Math.pow(a.v,.3))[0];
+ if(tgt&&declareWar(s,n,tgt.x,hist?'영토 확장':'국경 분쟁'))s.log.push(`${nm(n,y)}: 군사 우위를 앞세워 ${nm(tgt.x,y)} 침공 결정`)}
 function annexDead(s){const y=yr(s);s.DEAD=[];for(const n in s.N){if(s.N[n].dead||held(s,n).length)continue;const own=Object.keys(s.R).filter(r=>s.R[r].o==n);if(!own.length)continue;const cnt={};own.forEach(r=>{const o=s.R[r].occ;if(o&&o!=n)cnt[o]=(cnt[o]||0)+1});const by=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];if(!by)continue;
  own.forEach(r=>{const R=s.R[r];R.o=R.occ&&R.occ!=n?R.occ:by;R.occ=null;if(s.FR)delete s.FR[r];if(s.ENT)delete s.ENT[r]});
  s.W=s.W.filter(w=>!w.split('|').includes(n));s.TR.forEach(t=>{if(t.st!='x'&&(t.a==n||t.b==n))t.st='x'});for(const m in s.N)if(s.N[m].lord==n)s.N[m].lord=null;
@@ -3271,10 +3274,11 @@ function aiWar(s,n,o,W){const N=s.N[n],y=yr(s);if(!W.length)return;const army=fo
  // 4) 남은 부대는 가장 위협받는 아군 지역으로
  const threat=h.map(r=>{let t=0;(ADJ&&ADJ[r]||[]).forEach(x=>{const c=ctrl(s,x);if(c&&W.includes(c))t+=s.N[c].mil});const F=(s.FR||{})[r];if(F&&W.includes(F.a))t+=F.p*2;return{r,t}}).filter(x=>x.t>0).sort((a,b)=>b.t-a.t);
  army.filter(u=>!used.has(u.id)).forEach((u,i)=>{const T=threat[i%Math.max(1,Math.min(3,threat.length))];if(T&&locOf(s,n,u.id)!=T.r)o.mv.push({u:u.id,r:T.r})});
- // 5) 강화: 이기면 점령지를 받고 끝내고, 지면 배상을 내고서라도 끝낸다
- W.forEach(e=>{if(!alive(s,e))return;const ws=warScore(s,n,e),occ=Object.keys(s.R).filter(r=>s.R[r].o==e&&s.R[r].occ==n);
-  if(ws>=3&&occ.length>=2&&Math.random()<.35)o.props.push({to:e,ty:'peace',take:occ.slice(0,Math.min(4,Math.floor(ws))),pay:ws>=6?50:0,pup:0});
-  else if((ws<=-3||(wwOf(s,n)>=45&&ws<=1.5))&&Math.random()<.4+wwOf(s,n)/200)o.props.push({to:e,ty:'peace',take:[],pay:ws<=-3&&N.g>60?-50:0,pup:0})})}
+}
+// AI 강화: 이기면 점령지를 받고 끝낸다 (전쟁이 길수록·지칠수록·상대가 무너질수록 서두른다). 지거나 오래 교착되면 백지 강화를 청한다
+function aiPeace(s,n,o,W){const N=s.N[n],ww=wwOf(s,n);W.forEach(e=>{if(!alive(s,e)||!s.N[e])return;const ws=warScore(s,n,e),occ=Object.keys(s.R).filter(r=>s.R[r].o==e&&s.R[r].occ==n),dur=s.t-((s.WSTART||{})[truceK(n,e)]??s.t),E=s.N[e],lostE=E.start>0?1-held(s,e).length/E.start:0;
+  if(ws>=2.5&&occ.length>=1&&Math.random()<.3+ww/150+(dur>=8?.2:0)+(occ.length>=4?.15:0)+(lostE>=.4?.25:0))o.props.push({to:e,ty:'peace',take:occ.slice(0,Math.min(5,Math.max(1,Math.floor(ws)))),pay:ws>=6?50:0,pup:0});
+  else if((ws<=-2.5||(ww>=40&&ws<=1.5)||(dur>=10&&Math.abs(ws)<1.5))&&Math.random()<.35+ww/200+(dur>=10?.15:0))o.props.push({to:e,ty:'peace',take:[],pay:ws<=-3&&N.g>60?-50:0,pup:0})})}
 // ════════ 전쟁 피로도 ════════
 function wwStep(s){const loss={};(s.BT||[]).forEach(b=>{if(b.msn)return;loss[b.a]=(loss[b.a]||0)+(b.ca||0);loss[b.d]=(loss[b.d]||0)+(b.cd||0)});const y=yr(s);
  for(const n in s.N){const N=s.N[n];if(N.dead)continue;const W=s.W.filter(w=>w.split('|').includes(n)),agg=W.filter(w=>w.split('|')[0]==n).length,def=W.length-agg,home=Object.keys(s.R).filter(r=>s.R[r].o==n&&s.R[r].occ).length;

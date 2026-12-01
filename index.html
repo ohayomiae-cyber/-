@@ -1021,7 +1021,7 @@ function newGame(mode,secs){const e=mode=='w2',Y0=e?1936:1910,T=mode=='w1'?36:mo
  const P=e?P36:P10,L=e?LORD36:LORD10,own=new Set();
  for(const r in RG){S.R[r]={o:RG[r][e?4:3],occ:null};own.add(S.R[r].o)}
  own.forEach(n=>{const p=P[n]||2;S.N[n]={g:p*30,pop:p*10+20,ind:p*8+10,sup:60,mil:p*6,mil0:p*6,st:{f:20,s:20,o:20},lord:L[n]||null,ind2:0,start:held(S,n).length,w0:+heldW(S,n).toFixed(2)}});
- (e?AL36:AL10).forEach(([a,b],i)=>S.TR.push({id:'i'+i,ty:'ally',a,b,st:'on'}));S.TE={};for(const n in S.N)S.TE[n]={d:tSeed(S,n),cur:null,p:0};facInit(S);return S}
+ (e?AL36:AL10).forEach(([a,b],i)=>{const A=S.N[a]?a:NT(S,a),B=S.N[b]?b:NT(S,b);if(A&&B&&A!=B)S.TR.push({id:'i'+i,ty:'ally',a:A,b:B,st:'on'})});S.TE={};for(const n in S.N)S.TE[n]={d:tSeed(S,n),cur:null,p:0};facInit(S);return S}
 function nb(s,n){const h=held(s,n),o=new Set();if(ADJ){h.forEach(x=>(ADJ[x]||[]).forEach(r=>{const R=s.R[r];if(R){const d=R.occ||R.o;if(d!=n)o.add(d)}}));return[...o]}for(const r in s.R){const d=s.R[r].occ||s.R[r].o;if(d!=n&&h.some(x=>dist(x,r)<=1))o.add(d)}return[...o]}
 function attack(s,a,rid,c,why,o){const R=s.R[rid];if(!R)return;const d=R.occ||R.o;if(d==a||!alive(s,a))return;if(!atWar(s,a,d)&&truce(s,a,d)){if(P_h(s,a))s.log.push(`${nm(a,yr(s))}: ${nm(d,yr(s))}와 휴전 중이라 공격을 취소했다`);return}o=o||{};const adj=held(s,a).some(x=>dist(x,rid)<=1);if(!adj){if(o.op=='para'&&o.af&&paraOK(s,a,rid))o.sea=0;else{if(!o.nv||!seaOK(s,a,rid))return;o.sea=1}}else o.sea=0;
  if(facSame(s,a,d))return;o.wasWar=atWar(s,a,d);if(o.op=='raid'&&o.wasWar){o.op='full';if(P_h(s,a))s.log.push(`${nm(a,yr(s))}: ${nm(d,yr(s))}와 이미 교전 중이라 기습이 전면 공세로 바뀌었다`)}const p=pact(s,a,d,'nap')||pact(s,a,d,'ally');if(p){p.st='x';s.N[a].sup-=10;s.log.push(`${nm(a,yr(s))}이(가) ${nm(d,yr(s))}와의 조약을 파기했다`)}
@@ -2124,6 +2124,8 @@ function kbarHTML(){const me=mine();if(!S||!S.K||!me||!S.N[me]||S.phase!='play'|
  else if(wars(S,me).length&&L.length){if(!window.THREE&&!window.__tb3pf&&tb3OK()){window.__tb3pf=1;setTimeout(()=>tb3Load().catch(()=>{}),2500)}const on=O.kAuto!==0,K=kTargets();
   h+=`<div class="kbar sm"><span class="kb-t"><b>⚔ 군단 ${L.length}개</b><small>${K.def.length?'버튼을 누르거나 군단→적 지역을 눌러 공격':'적과 맞닿은 군단이 없다 — 군단을 눌러 전선으로 보내세요'}</small></span>${K.def.slice(0,3).map(t=>`<button data-act="kfb:${t.r}" class="atk">⚔ ${esc(RG[t.r][0])}</button>`).join('')}${K.empty.length?`<button data-act="kgrab">빈 땅 ${K.empty.length}곳 점령</button>`:''}<button data-act="kmove">⚑ 파견</button><button data-act="kall" class="${on?'on':''}">자동 ${on?'켜짐':'꺼짐'}</button></div>`}
  return h}
+// 분기 끝 정리: 사라진 나라의 군단·조약, 지지 상한
+function qTidy(s){for(const n in s.K||{})if(!s.N[n]||s.N[n].dead||!alive(s,n))delete s.K[n];(s.TR||[]).forEach(t=>{if(t.st=='on'&&(!s.N[t.a]||!s.N[t.b]||!alive(s,t.a)||!alive(s,t.b)))t.st='x',t.t0=s.t});for(const n in s.N){const N=s.N[n];if(N.sup>100)N.sup=100}}
 function regFix(s){if(!s||!s.R||!s.N||!RG)return;const e=s.Y0>=1936?4:3;for(const k in RG){if(s.R[k])continue;let o=RG[k][e];if(!s.N[o]){const L=PARENT[k]&&PROV[PARENT[k]],sib=L&&L.map(p=>s.R[p.k]).find(Boolean);o=sib?sib.o:null}if(o&&s.N[o])s.R[k]={o,occ:null}}}
 function step(s,ords){regFix(s);SUPM={};SUPV++;s.CQ={};s.GAINQ={};s.WR=[];const y=yr(s),q=qt(s);s.BT=[];s.UE=[];s.log=[`— ${y}년 ${q}분기 —`];const ns=Object.keys(s.N).filter(n=>alive(s,n)),oo={};
  ns.forEach(n=>{const h=P_h(s,n);oo[n]=h?(ords[n]||{focus:'ind',atk:[],props:[]}):ai(s,n)});
@@ -2167,7 +2169,7 @@ function step(s,ords){regFix(s);SUPM={};SUPV++;s.CQ={};s.GAINQ={};s.WR=[];const 
  s.PJ.forEach(p=>{const d=PJC[p.id],N=s.N[p.n];if(p.ok&&d&&d.gpt&&N)N.g+=d.gpt});
  ns.forEach(n=>{const o=oo[n]||{},N=s.N[n];(o.proj||[]).forEach(id=>{const d=PJC[id];if(!d||s.PJ.some(p=>p.id==id&&p.n==n)||N.g<d.cost)return;N.g-=d.cost;s.PJ.push({id,n,t0:s.t,left:d.q});s.log.push(`${nm(n,y)}: ${d.name} 착공`)});
   if(o.cargo&&N.st[o.cargo]!=null)for(const k in N.st)N.st[k]=Math.max(0,N.st[k]+(k==o.cargo?2:-1))});
- techStep(s,oo);reactStep(s);annexDead(s);histPush(s,1);s.TR=s.TR.filter(t=>t.st!='x'||(t.t0!=null&&s.t-t.t0<3));s.t++;s.ready={};s.deadline=Date.now()+s.secs*1000;if(s.t>=s.T)s.phase='end';else{const V_=vicCalc(s);if(V_.conq){s.phase='end';s.log.push(`${nm(V_.conq,yr(s))}, 세계의 40%를 장악 — 전쟁이 끝났다`)}}goalStep(s);if(s.phase=='end')vicEnd(s)}
+ techStep(s,oo);reactStep(s);annexDead(s);qTidy(s);histPush(s,1);s.TR=s.TR.filter(t=>t.st!='x'||(t.t0!=null&&s.t-t.t0<3));s.t++;s.ready={};s.deadline=Date.now()+s.secs*1000;if(s.t>=s.T)s.phase='end';else{const V_=vicCalc(s);if(V_.conq){s.phase='end';s.log.push(`${nm(V_.conq,yr(s))}, 세계의 40%를 장악 — 전쟁이 끝났다`)}}goalStep(s);if(s.phase=='end')vicEnd(s)}
 // ════════ 승리 조건 ════════
 let TOTW=0;const totW=()=>TOTW||(TOTW=Object.keys(RG).reduce((a,r)=>a+RW(r),0));
 function vicCalc(s){const L=Object.keys(s.N).filter(n=>!s.N[n].dead&&alive(s,n)),y=yr(s),share=n=>heldW(s,n)/totW();
@@ -2261,7 +2263,7 @@ function world(){if(CT)return CT;if(!window.WORLD)return null;try{const W=window
  const R2={};T.forEach(t=>{const h=hs(t.k),ov=OV[t.k],f=ov?ov[0]:1+h%4,s=ov?ov[1]:(h>>2)%3,o=ov?ov[2]:(h>>4)%2;const nmk=EN2KR[t.n]||KR[t.k]||t.n;NK[t.n]=t.k;ENN[t.k]=t.n;R2[t.k]=[nmk,t.cx,t.cy,m10[t.k]||t.k,m36[t.k]||t.k,''+f+s+o];if(!KR[t.k])IDN[t.k]=EN2KR[t.n]||t.n;LBL[t.k]=[t.cx,t.cy]});
  const km=new Map(),A={};T.forEach(t=>{A[t.k]=new Set();t.keys.forEach(q=>{let a=km.get(q);if(!a)km.set(q,a=[]);if(a[a.length-1]!==t.k)a.push(t.k)})});
  km.forEach(a=>{for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){A[a[i]].add(a[j]);A[a[j]].add(a[i])}});
- for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++)if(Math.hypot(T[i].cx-T[j].cx,T[i].cy-T[j].cy)<40){A[T[i].k].add(T[j].k);A[T[j].k].add(T[i].k)}
+ // 인접은 실제로 국경을 맞댄 나라끼리만 (예전에는 중심이 가까우면 이어 붙여 리히텐슈타인이 폴란드와 이웃이 되는 식의 가짜 연결이 616개 있었다). 섬은 바닷길로 건넌다
  T.forEach(t=>delete t.keys);RG=R2;ADJ=A;CT=T}catch(e){CT=null;ADJ=null;window.WORLD=null}return CT}
 
 // ════════ 지도 자료 (1936 기준 지명·시설) ════════
@@ -3223,7 +3225,7 @@ const FAC36={ax:['추축국','GER',['GER'],'#3b3b3b'],al:['연합국','UK',['UK'
 const FAC10={en:['협상국','UK',['UK','FRA','RUS'],'#24476b'],cp:['동맹국','GER',['GER','DAN','ITA'],'#3b3b3b']};
 const FJOIN36=[[1936,4,'ITA','ax','로마-베를린 추축'],[1939,2,'Z158','al','영국·프랑스의 폴란드 독립 보장'],[1940,3,'JPN','ax','삼국 동맹 조약'],[1940,4,'Z92','ax','헝가리, 삼국 동맹 가입'],[1940,4,'Z166','ax','루마니아, 삼국 동맹 가입'],[1941,1,'Z24','ax','불가리아, 삼국 동맹 가입'],[1941,2,'Z68','ax','핀란드, 계속 전쟁에 나서다'],[1941,4,'USA','al','진주만 이후 미국 참전'],[1941,4,'CHN','al','중국, 연합국 합류']];
 const FJOIN10=[[1914,3,'Z4','en','사라예보 이후 세르비아 보호'],[1914,3,'JPN','en','영일 동맹에 따라 일본 참전'],[1914,4,'OTT','cp','오스만, 동맹국 가담'],[1915,2,'ITA','en','런던 밀약 — 이탈리아, 편을 바꾸다'],[1915,4,'Z24','cp','불가리아, 동맹국 가담'],[1916,3,'Z166','en','루마니아, 협상국 가담'],[1917,2,'USA','en','치머만 전보 이후 미국 참전'],[1917,3,'Z82','en','그리스, 협상국 가담']];
-function facInit(S){const F=S.Y0>=1936?FAC36:FAC10;S.FAC={};for(const k in F){const[n,lead,mem,c]=F[k];S.FAC[k]={n,lead,mem:mem.filter(x=>S.N[x]),c}}}
+function facInit(S){const F=S.Y0>=1936?FAC36:FAC10;S.FAC={};for(const k in F){const[n,lead,mem,c]=F[k];S.FAC[k]={n,lead:S.N[lead]?lead:NT(S,lead),mem:mem.map(x=>S.N[x]?x:NT(S,x)).filter(Boolean),c}}}
 const facOf=(s,n)=>{for(const k in s.FAC||{})if((s.FAC[k].mem||[]).includes(n))return k;return null};
 function facLeave(s,n){const k=facOf(s,n);if(!k)return;const F=s.FAC[k];F.mem=F.mem.filter(x=>x!=n);if(F.lead==n)F.lead=F.mem[0]||null;if(!F.mem.length)delete s.FAC[k]}
 function facJoin(s,n,k,why){if(!s.FAC[k]||facOf(s,n)==k)return;if(F_war(s,n,k))return;facLeave(s,n);s.FAC[k].mem.push(n);s.log.push(`${nm(n,yr(s))}, ${s.FAC[k].n} 가입${why?' — '+why:''}`)}
@@ -4309,8 +4311,8 @@ const POLX={'mil:volunteer':['지원병제','"군대는 원하는 자들로 꾸�
  'res:none':['연구 보류','연구비는 다른 곳에 쓴다.'],'res:arms':['병기 개발 계획','새 전차와 항공기의 시제품을 주문한다.'],'res:econ':['산업 합리화 연구','공정을 고쳐 같은 공장에서 더 뽑아낸다.'],'res:agri':['농업 증산 연구','비료와 종자를 개량한다.']};
 function pols(N,k,L,me){const now=(N.pol&&N.pol[k])||L[0][0],cur=(O.pol&&O.pol[k])||now;return`<div class="opts">`+L.map(([v,t,d])=>{const on=cur==v,fx=(d||'추가 효과 없음').split(' · ').map(x=>{const up=/\+/.test(x),dn=/-|−/.test(x);return`<span class="fx${dn?' dn':up?' up':''}">${icoT(esc(pctText(x)))}</span>`}).join('');
  const X=POLX[k+':'+v]||[t,''];return`<button class="opt${on?' on':''}" ${me?`data-act="pol:${k}:${v}"`:'disabled'}><i class="rd"></i><b>${X[0]}</b>${on?`<em>${cur!=now?'다음 분기 공포':'시행 중'}</em>`:''}${X[1]?`<span class="q">${X[1]}</span>`:''}<span class="fxs">${fx}</span></button>`}).join('')+'</div>'}
-function guide(n){const L=HG.filter(e=>e[2]==n&&e[0]*4+e[1]-1>=S.t+S.Y0*4&&e[0]*4+e[1]-1<=S.t+S.Y0*4+8);
- return L.length?L.map(e=>{const tg=e[4],diff=e[3]=='war'?(pact(S,n,tg,'nap')?'불가침 조약이 있어 역사와 다릅니다':!alive(S,tg)?'대상국이 이미 사라졌습니다':'조건이 역사와 비슷합니다'):'';
+function guide(n){const L=HG.filter(e=>(e[2]==n||natKey(S,e[2])==n)&&e[0]*4+e[1]-1>=S.t+S.Y0*4&&e[0]*4+e[1]-1<=S.t+S.Y0*4+8);
+ return L.length?L.map(e=>{const tg=e[4]?natKey(S,e[4])||e[4]:'',diff=e[3]=='war'?(pact(S,n,tg,'nap')?'불가침 조약이 있어 역사와 다릅니다':!alive(S,tg)?'대상국이 이미 사라졌습니다':'조건이 역사와 비슷합니다'):'';
   return`<div class="ln"><div class="g">${e[0]}년 ${e[1]}분기 · ${esc(e[5])}<small>${esc(e[6])} — ${diff||'조건 확인 중'}</small></div></div>`}).join(''):'<div class="note" style="margin:0">향후 2년간 예정된 역사적 고비 없음.</div>'}
 // ════════ 문서 패널 ════════
 function docHTML(){const me=mine(),y=yr(S),N=me&&S.N[me];if(V.nat&&V.nat!=me&&(!V.tab||V.tab=='gov'))return{t:`공개 자료 — ${nm(V.nat,y)}`,b:visitDoc(V.nat)+natHTML(V.nat)};if(!V.tab)return null;

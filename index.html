@@ -3911,6 +3911,15 @@ const INNERP={};
 function innerP(P){if(INNERP[P.k])return INNERP[P.k];const ks=CT.filter(t=>t.parent==P.k),cnt=new Map(),segs=[];const key=(a,b)=>{const p=a[0].toFixed(1)+','+a[1].toFixed(1),q=b[0].toFixed(1)+','+b[1].toFixed(1);return p<q?p+'|'+q:q+'|'+p};
  ks.forEach(t=>t.rs.forEach(r=>{for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],k=key(a,b);cnt.set(k,(cnt.get(k)||0)+1);segs.push([a,b,k])}}));
  const path=new Path2D(),seen=new Set();segs.forEach(([a,b,k])=>{if(cnt.get(k)>=2&&!seen.has(k)){seen.add(k);path.moveTo(a[0],a[1]);path.lineTo(b[0],b[1])}});return INNERP[P.k]=path}
+// 한 나라 안 지방 경계를 '어느 두 지방 사이인가'로 나눠 둔다: 주인이 다르면 국경, 내 나라 안이면 점선, 남의 나라 안은 그리지 않는다
+const INNERE={};function innerE(P){if(INNERE[P.k])return INNERE[P.k];const ks=CT.filter(t=>t.parent==P.k),O={},pairs=new Map(),eps=.06;
+ // 변 하나하나의 가운데에서 살짝 바깥쪽 점이 어느 형제 지방 안에 있는지 본다 (꼭짓점이 어긋나도 맞게 짝짓는다)
+ const inside=(t,x,y)=>x>=t.x0-.01&&x<=t.x1+.01&&y>=t.y0-.01&&y<=t.y1+.01&&inRings(t.rs,x,y);
+ ks.forEach(t=>t.rs.forEach(r=>{for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<1e-4)continue;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,nx=-dy/L*eps,ny=dx/L*eps;
+  let px=mx+nx,py=my+ny;if(inside(t,px,py)){px=mx-nx;py=my-ny}const sib=ks.find(u=>u!==t&&inside(u,px,py));
+  if(!sib){const o=O[t.k]||(O[t.k]=new Path2D());o.moveTo(a[0],a[1]);o.lineTo(b[0],b[1]);continue}if(sib.k<t.k)continue;const pk=t.k+'|'+sib.k;let e=pairs.get(pk);if(!e)pairs.set(pk,e={a:t.k,b:sib.k,p:new Path2D()});e.p.moveTo(a[0],a[1]);e.p.lineTo(b[0],b[1])}}));
+ const E=[...pairs.values()];E.O=O;return INNERE[P.k]=E}
+let PARM=null;const parOf=k=>{if(!PARM){PARM={};PARENTS.forEach(P=>PARM[P.k]=P)}return PARM[k]};
 let LANDCV=null;
 function landC(){if(LANDCV)return LANDCV;if(!LANDP||!window.__lh)return null;const c=document.createElement('canvas');c.width=Math.round((RIPB[2]-RIPB[0])*RIPK);c.height=Math.round((RIPB[3]-RIPB[1])*RIPK);const x=c.getContext('2d');x.setTransform(RIPK,0,0,RIPK,-RIPB[0]*RIPK,-RIPB[1]*RIPK);
  const pc=document.createElement('canvas');pc.width=pc.height=8;const px=pc.getContext('2d');px.strokeStyle='rgba(60,40,20,.13)';px.lineWidth=1;px.beginPath();px.moveTo(0,8);px.lineTo(8,0);px.stroke();const pat=x.createPattern(pc,'repeat');pat.setTransform(new DOMMatrix([.8/RIPK,0,0,.8/RIPK,0,0]));x.fillStyle=pat;x.fill(LANDP);
@@ -3923,7 +3932,7 @@ function drawFL(){if(!(FLON&&FL.size))return;const v=camVB(),sc=CV.width/v[2],of
 // ════════ 타일 지도: 여러 배율의 세계 조각을 그려 두고 합성한다 ════════
 const TS=512,TPPU=[.75,1.5,3,6,12,24,48,96,192,384],TY0=-40,TY1=600;let TILES=new Map(),TSIG='',TQ=[],TQS=new Set(),TBUSY=0,TPOOL=[],TCAP=48;const TMAX=matchMedia&&matchMedia('(pointer:coarse)').matches?64:140;
 // 타일 무효화: 보기 방식이 바뀌면 전부, 땅 주인만 바뀌면 그 지역에 걸친 조각만 다시 그린다 (분기 넘김·재생 때 끊김 방지)
-const tileSig=()=>[V.nat||'',V.tab=='mil'?1:0,V.supOn?'s'+S.t:0,V.rep?'r':'',S.N.KOR&&S.N.KOR.lord?1:0,CV&&CV.__dpr].join('|');
+const tileSig=()=>[V.nat||'',V.tab=='mil'?1:0,V.supOn?'s'+S.t:0,V.rep?'r':'',S.N.KOR&&S.N.KOR.lord?1:0,CV&&CV.__dpr,typeof mine=='function'?mine()||'':''].join('|');
 let TRS=null,TRS_K=null,TRS_S=null;
 function regState(){const RR=V.rep?V.rep.R:V.kp?V.kp.R:S.R,F=V.rep||V.kp?{}:(S.FR||{}),o={};for(const r in RR){const R=RR[r],f=F[r];o[r]=(R?R.o+'/'+(R.occ||''):'')+(f?'/'+f.a+Math.round(f.p/10):'')}return o}
 // 지운 조각 자리를 비우지 않고 '낡음' 표시만 한다: 새로 그릴 때까지 옛 조각을 보여 줘 한 번에 몰아 그리는 멈춤이 없다
@@ -3939,15 +3948,15 @@ function drawWorld(X,v,sc,U,LW,full){const world=!V.nat&&V.tab!='mil';const keep
  X.setTransform(sc,0,0,sc,-v[0]*sc,-v[1]*sc);const mg=32*U,vx0=v[0]-mg,vx1=v[0]+v[2]+mg,vy0=v[1]-mg,vy1=v[1]+v[3]+mg,inV=t=>!(t.x1<vx0||t.x0>vx1||t.y1<vy0||t.y0>vy1),VIS=CT.filter(inV),SK=t=>{for(const c of chunks(t))if(inV(c))X.stroke(c.p)};
  X.strokeStyle=MAPC.grat;X.lineWidth=.7*U;X.stroke(STP.g);
  if(LW>=230){const R=ripC();if(R)X.drawImage(R,RIPB[0],RIPB[1],RIPB[2]-RIPB[0],RIPB[3]-RIPB[1])}else{const cs=VIS.filter(t=>t.sea);(LW>=150?[[26,'rgba(52,96,118,.1)'],[17,MAPC.sea],[9,'rgba(52,96,118,.18)'],[4,'#d9e8e6']]:[[30,'rgba(52,96,118,.09)'],[24,MAPC.sea],[18,'rgba(52,96,118,.13)'],[13,MAPC.sea],[9,'rgba(52,96,118,.2)'],[5,'#d9e8e6']]).forEach(([w,c])=>{X.strokeStyle=c;X.lineWidth=w*U;for(const t of cs)X.stroke(p2(t))})}
- const RR=V.rep?V.rep.R:V.kp?V.kp.R:S.R;for(const t of VIS){const R=RR[t.k],P=p2(t);X.fillStyle=R?paperize(NM[R.o][1]):'#ddd0ae';X.fill(P);if(R&&R.occ){X.fillStyle=hatch(R.occ,U);X.fill(P)}}
+ const RR=V.rep?V.rep.R:V.kp?V.kp.R:S.R;for(const PP of PARENTS){if(!inV(PP))continue;const L=PROV[PP.k],R0=L&&L.length&&RR[L[0].k];if(R0){X.fillStyle=paperize(NM[R0.o][1]);X.fill(p2(PP))}}for(const t of VIS){const R=RR[t.k],P=p2(t);X.fillStyle=R?paperize(NM[R.o][1]):'#ddd0ae';X.fill(P);if(R&&R.occ){X.fillStyle=hatch(R.occ,U);X.fill(P)}}
  for(const r in V.rep||V.kp?{}:S.FR||{}){const F=S.FR[r],t=T2[r];if(!t||!S.N[F.a]||!inV(t))continue;X.globalAlpha=.25+F.p/100*.55;X.fillStyle=hatch(F.a,U);X.fill(p2(t));X.globalAlpha=1}
  if(V.supOn&&!V.rep){const me=mine();if(me&&S.N[me]){if(!V.supC||V.supC.t!=S.t||V.supC.n!=me)V.supC={t:S.t,n:me,D:supD(S,me)};const D=V.supC.D;for(const t of VIS){if(ctrl(S,t.k)!=me)continue;const d=D[t.k],sv=supV(d);X.fillStyle=d==null?'rgba(25,12,5,.5)':sv>.8?'rgba(70,140,60,.32)':sv>.6?'rgba(190,160,50,.34)':sv>.45?'rgba(200,110,40,.38)':'rgba(170,40,25,.45)';X.fill(p2(t))}}}
  if(keep){X.fillStyle=MAPC.dim;for(const t of VIS)if(!keep.has(t.k))X.fill(p2(t))}
  if(!window.__lh){const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.strokeStyle='rgba(60,40,20,.13)';x.lineWidth=1;x.beginPath();x.moveTo(0,8);x.lineTo(8,0);x.stroke();window.__lh=CX.createPattern(c,'repeat')}
  const LC=LW>=380&&landC();if(!LC){window.__lh.setTransform(new DOMMatrix([U*.8,0,0,U*.8,0,0]));X.fillStyle=window.__lh;X.fill(LANDP)}
- if(LW<700)for(const t of VIS){const R=RR[t.k];if(!R)continue;X.strokeStyle=darker(NM[R.o][1],.85).replace('rgb','rgba').replace(')',',.35)');X.lineWidth=4*U;SK(t)}
- X.strokeStyle=MAPC.sh;X.lineWidth=7*U;if(LC)X.drawImage(LC,RIPB[0],RIPB[1],RIPB[2]-RIPB[0],RIPB[3]-RIPB[1]);else for(const t of VIS){if(!t.sea)continue;X.save();X.clip(p2(t));SK(t);X.restore()}
- if(LW<600)for(const P of PARENTS){if(!inV(P))continue;X.strokeStyle='rgba(104,58,36,.42)';X.lineWidth=.7*U;X.setLineDash([2*U,2*U]);X.stroke(innerP(P));X.setLineDash([])}
+ if(LW<700)for(const t of VIS){const R=RR[t.k];if(!R)continue;X.strokeStyle=darker(NM[R.o][1],.85).replace('rgb','rgba').replace(')',',.35)');X.lineWidth=4*U;const PP=t.parent&&parOf(t.parent);if(!PP){SK(t);continue}const I=innerE(PP),c0=R.occ||R.o;if(I.O[t.k])X.stroke(I.O[t.k]);for(const e of I)if(e.a==t.k||e.b==t.k){const R2=RR[e.a==t.k?e.b:e.a];if(R2&&(R2.occ||R2.o)!==c0)X.stroke(e.p)}}
+ X.strokeStyle=MAPC.sh;X.lineWidth=7*U;if(LC)X.drawImage(LC,RIPB[0],RIPB[1],RIPB[2]-RIPB[0],RIPB[3]-RIPB[1]);else for(const t of VIS){if(!t.sea)continue;X.save();X.clip(p2(t));const PP=t.parent&&parOf(t.parent);if(PP){const o=innerE(PP).O[t.k];if(o)X.stroke(o)}else SK(t);X.restore()}
+ {const me=V.rep?null:mine(),cOf=k=>{const R=RR[k];return R?(R.occ||R.o):null};for(const P of PARENTS){if(!inV(P))continue;for(const e of innerE(P)){const ca=cOf(e.a),cb=cOf(e.b);if(ca!==cb){X.strokeStyle=MAPC.bord;X.lineWidth=1.1*U;X.setLineDash([4*U,1.6*U,1*U,1.6*U]);X.stroke(e.p);X.strokeStyle=MAPC.coast;X.lineWidth=.6*U;X.setLineDash([]);X.stroke(e.p)}else if(LW<600&&me&&ca==me){X.strokeStyle='rgba(96,52,30,.6)';X.lineWidth=.9*U;X.setLineDash([2.4*U,1.8*U]);X.stroke(e.p);X.setLineDash([])}}}}
  if(!LC){X.strokeStyle=MAPC.bord;X.lineWidth=1.1*U;X.setLineDash([4*U,1.6*U,1*U,1.6*U]);for(const t of VIS)if(!t.parent)SK(t);for(const t of PARENTS)if(inV(t))SK(t);X.setLineDash([])}
  X.strokeStyle=MAPC.coast;X.lineWidth=.95*U;for(const t of VIS)if(!t.parent)SK(t);for(const t of PARENTS)if(inV(t))SK(t);
  if(!world&&LW<430){X.strokeStyle='rgba(109,86,57,.8)';X.lineWidth=.9*U;X.stroke(STP.mt);X.strokeStyle='rgba(84,110,118,.9)';X.lineWidth=1.1*U;X.stroke(STP.riv)}
@@ -3998,7 +4007,7 @@ function drawLabels(){const v=camVB(),dpr=CV.__dpr||1,k=VW/v[2],offs=[0];if(v[0]
   for(const off of offs){const sx=(l.x+off-v[0])*k,sy=(l.y-v[1])*k;if(sx<-hw||sx>VW+hw||sy<-hw||sy>VH+hw)continue;if(l.a){const c=l.__c*dpr,z=l.__s*dpr;CX.setTransform(c,z,-z,c,sx*dpr,sy*dpr);CX.drawImage(sp.c,-w/2,-h/2,w,h)}else{CX.setTransform(dpr,0,0,dpr,0,0);CX.drawImage(sp.c,sx-w/2,sy-h/2,w,h)}}
   if(al<1)CX.globalAlpha=1}
  CX.setTransform(dpr,0,0,dpr,0,0);if(late&&!MOVING)requestDraw();
- if(CAM.w<260){CX.fillStyle='rgba(60,40,22,.72)';const f=Math.max(10,Math.min(14,1000/CAM.w*1.6));CX.font=`italic 600 ${f}px "Noto Serif KR",serif`;for(const t of CT){if(!t.parent)continue;const P=innerPt(t)||{x:t.cx,y:t.cy};for(const off of offs){const sx=(P.x+off-v[0])*k,sy=(P.y-v[1])*k+(CAM.w<120?16:12);if(sx<-80||sx>VW+80||sy<-20||sy>VH+20)continue;CX.fillText(t.pn,sx,sy)}}}
+ {const me=V.rep?null:mine(),RR=V.rep?V.rep.R:V.kp?V.kp.R:S.R,selR=V.sel&&V.sel.t=='r'?V.sel.id:null,mineP=t=>{const R=RR[t.k];return me&&R&&(R.occ||R.o)==me};if(CAM.w<260||selR){CX.fillStyle='rgba(60,40,22,.72)';const f=Math.max(10,Math.min(14,1000/CAM.w*1.6));CX.font=`italic 600 ${f}px "Noto Serif KR",serif`;for(const t of CT){if(!t.parent||!(t.k==selR||(CAM.w<260&&mineP(t))))continue;const P=innerPt(t)||{x:t.cx,y:t.cy};for(const off of offs){const sx=(P.x+off-v[0])*k,sy=(P.y-v[1])*k-(CAM.w<120?18:14);if(sx<-80||sx>VW+80||sy<-20||sy>VH+20)continue;CX.lineWidth=3;CX.strokeStyle='rgba(246,236,210,.55)';CX.strokeText(t.pn,sx,sy);CX.fillText(t.pn,sx,sy)}}}}
  CX.setTransform(1,0,0,1,0,0)}
 function parchMul(){if(!PARCH_C)return;CX.setTransform(1,0,0,1,0,0);CX.globalCompositeOperation='multiply';CX.globalAlpha=.92;CX.drawImage(PARCH_C,0,0,CV.width,CV.height);CX.globalAlpha=1;CX.globalCompositeOperation='source-over'}
 function drawMap(){if(!CX||!CT||!S||!STP)return;drawTiles();drawLabels();parchMul();drawFL();drawSel();drawK()}
@@ -4159,7 +4168,7 @@ function pageTurn(){const mw=$('#mapw');if(!mw||!CV||document.hidden||!SET.pt)re
   {const q=(fx,fy)=>[(ca*fx-sa*fy+cx)/dpr,(sa*fx+ca*fy+cy)/dpr],pts=[q(xmin-60,ymin),q(X,ymin),q(X,ymax),q(xmin-60,ymax)];svw.style.clipPath=`polygon(${pts.map(p=>p[0].toFixed(1)+'px '+p[1].toFixed(1)+'px').join(',')})`}
   if(k<1)requestAnimationFrame(frame);else{c.remove();svw.remove();const s1=$('#map');if(s1)s1.classList.remove('svhide')}};
  requestAnimationFrame(frame);return true}
-function warmPaths(){if(!CT)return;setTimeout(()=>{try{ripC();landC()}catch(e){}},900);let i=0;const f=()=>{const end=performance.now()+10;while(i<CT.length&&performance.now()<end){p2(CT[i]);innerPt(CT[i]);if(PARENTS[i])innerP(PARENTS[i]);i++}if(i<CT.length)setTimeout(f,0)};f()}
+function warmPaths(){if(!CT)return;setTimeout(()=>{try{ripC();landC()}catch(e){}},900);let i=0;const f=()=>{const end=performance.now()+10;while(i<CT.length&&performance.now()<end){p2(CT[i]);innerPt(CT[i]);if(PARENTS[i])innerE(PARENTS[i]);i++}if(i<CT.length)setTimeout(f,0)};f()}
 function shell(){if($('#play'))return;app.className='';app.innerHTML=`<div id="play" class="play"><header class="bar" id="bar"></header><nav class="tabs" id="tabs"></nav>
 <div class="mapw" id="mapw"><canvas id="cv"></canvas><div id="parch" class="parch"></div><div id="repw"></div><svg id="map" xmlns="http://www.w3.org/2000/svg"><defs id="defs"><pattern id="gridhatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45) scale(.14)"><rect width="1.4" height="6" fill="#b08a2e" opacity=".55"/></pattern><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#8f2a17"/></marker></defs><g id="ovl"></g><g id="fts"></g></svg>
 <div class="grain" id="grain"></div><div id="plate" class="plate"></div><div class="zm"><button data-act="zin" aria-label="확대">+</button><button data-act="zout" aria-label="축소">−</button><button data-act="zhome" aria-label="내 국가로">⌂</button></div>
@@ -4634,7 +4643,7 @@ function act(a,el){const[k,...r]=a.split(':'),me=mine(),y=S&&yr(S);let v=r.join(
  case'kall':{O.kAuto=O.kAuto===0?1:0;sendO({kAuto:O.kAuto});toast(O.kAuto?'자동 지휘: 직접 명령하지 않은 군단은 장군들이 지휘한다':'자동 지휘 꺼짐: 명령하지 않은 군단은 제자리를 지킨다');ui();return}
  case'kcap':{const[l,ty]=v.split(':');O.capT={l,ty};sendO({capT:O.capT});toast(`강화 조건: ${ty=='annex'?'합병':ty=='free'?'배상금':'괴뢰국'} — 분기 마감 때 시행`);ui();return}
  case'f':return selFeat(v,1);
- case'r':{const R=S.R[v];if(!R)return;const o=R.occ||R.o;if(V.tab=='mil'&&me&&o==me&&V.bt.u!=null&&V.bt.mode!='msn'){const uu=myUnits()[V.bt.u];if(uu&&uu.b=='a'){V.bt.t=v;V.bt.mode='mv';V.bt.st=2;ui();return}}if(V.tab=='dip'&&me&&o!=me){V.dto=o;V.sub=V.sub||{};if(!['new','spy'].includes(V.sub.dip))V.sub.dip='new';ui();return}if(!V.nat&&V.tab!='mil')return enterNation(o);V.sel={t:'r',id:v};V.min=0;ui();return}
+ case'r':{const R=S.R[v];if(!R)return;const o=R.occ||R.o;if(V.tab=='mil'&&me&&o==me&&V.bt.u!=null&&V.bt.mode!='msn'){const uu=myUnits()[V.bt.u];if(uu&&uu.b=='a'){V.bt.t=v;V.bt.mode='mv';V.bt.st=2;ui();return}}if(V.tab=='dip'&&me&&o!=me){V.dto=o;V.sub=V.sub||{};if(!['new','spy'].includes(V.sub.dip))V.sub.dip='new';ui();return}if(!V.nat&&V.tab!='mil'){enterNation(o);if(PARENT[v]&&V.nat==o){V.sel={t:'r',id:v};ui()}return}V.sel={t:'r',id:v};V.min=0;ui();return}
  case'z':{if(!V.nat){V.prev={...CAM};V.nat=natOf('USA')}V.sel={t:'z',id:v};V.min=0;const Z=PF.USA.zones[v];if(Z){const c=Z.p.reduce((a,p)=>[a[0]+p[0]/Z.p.length,a[1]+p[1]/Z.p.length],[0,0]),[x,yy]=LL(c[0],c[1]);focusOn(x,yy,Math.min(CAM.w,150))}ui();return}
  case'rt':case'hl':{V.hl=V.hl==v&&k=='hl'?null:v;if(k=='rt')V.sel={t:'rt',id:v};ui();return}
  case'L':{const L=PF.KOR.letters.find(l=>l[0]==v);if(!L)return;if(!V.nat){V.prev={...CAM};V.nat='KOR'}V.seen[L[1]]=1;V.sel={t:'L',id:v};V.min=0;const f=FTI['KOR.'+L[1]];if(f)focusOn(f.x,f.y,f.o.far?150:Math.min(CAM.w,110),1);ui();return}

@@ -3812,7 +3812,7 @@ function flyXY(x,y,w,ms=460,force){if(!force&&Date.now()-USERT<1500)return;cance
  const dist=Math.hypot(x-a.x,y-a.y),bump=Math.max(0,dist/Math.max(a.w,w)-.8)*.5;if(bump>.3)ms=Math.min(1100,ms*1.6);
  const st=t=>{const p=Math.min(1,(t-t0)/ms),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;CAM.x=a.x+(x-a.x)*e;CAM.y=a.y+(y-a.y)*e;CAM.w=a.w*Math.pow(w/a.w,e)*(1+bump*Math.sin(Math.PI*e));if(p<1)moving();applyCam();ANIM=p<1?requestAnimationFrame(st):0};ANIM=requestAnimationFrame(st)}
 const fly=(la,lo,w,ms)=>{const[x,y]=LL(la,lo);flyXY(x,y,w,ms)};
-function zoomAt(f,sx,sy){cancelAnimationFrame(ANIM);ANIM=0;const v=camVB(),mx=v[0]+sx/VW*v[2],my=v[1]+sy/VH*v[3],nw=Math.max(10,Math.min(1100,CAM.w*f)),r=nw/CAM.w;
+function zoomAt(f,sx,sy){cancelAnimationFrame(ANIM);ANIM=0;ZMT=performance.now();const v=camVB(),mx=v[0]+sx/VW*v[2],my=v[1]+sy/VH*v[3],nw=Math.max(10,Math.min(1100,CAM.w*f)),r=nw/CAM.w;
  CAM.x=mx-(mx-CAM.x)*r;CAM.y=my-(my-CAM.y)*r;CAM.w=nw;clampCam();moving();applyCam()}
 function clampCam(){CAM.y=Math.max(-40,Math.min(600,CAM.y));if(CAM.x<-350)CAM.x+=1000;if(CAM.x>1350)CAM.x-=1000}
 // ── 정적 층: 경위선·산맥·하천·주 경계 ──
@@ -3833,7 +3833,7 @@ function fSample(dt){if(GQM!='auto'||dt>250||!CV||performance.now()<FPW)return;F
  if(p50>Math.max(25,FBASE*1.5)||p80>Math.max(42,FBASE*2.5)){const cur=CV.__dpr||1,nx=GQL.find(x=>x<cur-.01);if(!nx)return;GQA=nx;try{localStorage.setItem('bi_gqa',nx)}catch(e){}FPW=performance.now()+2500;if(CVRS)CVRS()}}
 function gqSet(nx){if(!GQN[nx])return;GQM=nx;if(nx=='auto'){GQA=0;try{localStorage.removeItem('bi_gqa')}catch(e){}}try{localStorage.setItem('bi_gq',nx)}catch(e){}FPS=[];if(CVRS)CVRS()}
 let MVT=0;function moving(){MOVING=1;clearTimeout(MVT);MVT=setTimeout(()=>{MOVING=0;requestDraw();declutterSoon(0)},170)}
-function requestDraw(){if(DRAWQ)return;DRAWQ=requestAnimationFrame(ts=>{DRAWQ=0;drawMap();if(MOVING&&GQM=='auto')requestAnimationFrame(t2=>fSample(t2-ts))})}
+function requestDraw(){if(DRAWQ)return;DRAWQ=requestAnimationFrame(ts=>{DRAWQ=0;drawMap();if(MOVING)requestAnimationFrame(t2=>{const d=t2-ts;if(d<120)FAVG=FAVG*.8+d*.2;if(GQM=='auto')fSample(d)})})}
 let DCT=0;function declutterSoon(ms=140){clearTimeout(DCT);DCT=setTimeout(()=>{LCW=CAM.w;declutter()},ms)}
 function applyCam(){const sv=$('#map');if(!sv)return;const v=camVB();sv.setAttribute('viewBox',v.map(n=>n.toFixed(3)).join(' '));const k=CAM.w/VW;
  sv.classList.toggle('z1',CAM.w<430);sv.classList.toggle('z2',CAM.w<250);sv.classList.toggle('z3',CAM.w<110);
@@ -3925,14 +3925,14 @@ let PARM=null;const parOf=k=>{if(!PARM){PARM={};PARENTS.forEach(P=>PARM[P.k]=P)}
 let LANDCV=null;
 function landC(){if(LANDCV)return LANDCV;if(!LANDP||!window.__lh)return null;const c=document.createElement('canvas');c.width=Math.round((RIPB[2]-RIPB[0])*RIPK);c.height=Math.round((RIPB[3]-RIPB[1])*RIPK);const x=c.getContext('2d');x.setTransform(RIPK,0,0,RIPK,-RIPB[0]*RIPK,-RIPB[1]*RIPK);
  const pc=document.createElement('canvas');pc.width=pc.height=8;const px=pc.getContext('2d');px.strokeStyle='rgba(60,40,20,.13)';px.lineWidth=1;px.beginPath();px.moveTo(0,8);px.lineTo(8,0);px.stroke();const pat=x.createPattern(pc,'repeat');pat.setTransform(new DOMMatrix([.8/RIPK,0,0,.8/RIPK,0,0]));x.fillStyle=pat;x.fill(LANDP);
- x.save();x.clip(LANDP);x.strokeStyle=MAPC.sh;x.lineWidth=7/RIPK;x.lineJoin='round';x.stroke(LANDP);x.restore();x.strokeStyle=MAPC.bord;x.lineWidth=1.1/RIPK;x.setLineDash([4/RIPK,1.6/RIPK,1/RIPK,1.6/RIPK]);for(const t of CT)if(!t.parent)x.stroke(p2(t));for(const t of PARENTS)x.stroke(p2(t));x.setLineDash([]);return LANDCV=c}
+ x.save();x.clip(LANDP);x.strokeStyle=MAPC.sh;x.lineWidth=7/RIPK;x.lineJoin='round';x.stroke(LANDP);x.restore();x.strokeStyle=MAPC.bord;x.lineWidth=1.1/RIPK;x.setLineDash([4/RIPK,1.6/RIPK,1/RIPK,1.6/RIPK]);for(const t of CT)if(!t.parent)x.stroke(p2(t));for(const t of PARENTS)x.stroke(p2(t));x.setLineDash([]);x.strokeStyle=MAPC.coast;x.lineWidth=.95/RIPK;for(const t of CT)if(!t.parent)x.stroke(p2(t));for(const t of PARENTS)x.stroke(p2(t));return LANDCV=c}
 function ripC(){if(RIPCV)return RIPCV;if(!LANDP)return null;const c=document.createElement('canvas');c.width=Math.round((RIPB[2]-RIPB[0])*RIPK);c.height=Math.round((RIPB[3]-RIPB[1])*RIPK);const x=c.getContext('2d');x.setTransform(RIPK,0,0,RIPK,-RIPB[0]*RIPK,-RIPB[1]*RIPK);x.lineJoin='round';[[30,'rgba(52,96,118,.09)'],[24,MAPC.sea],[18,'rgba(52,96,118,.13)'],[13,MAPC.sea],[9,'rgba(52,96,118,.2)'],[5,'#d9e8e6']].forEach(([w,col])=>{x.strokeStyle=col;x.lineWidth=w/RIPK;x.stroke(LANDP)});return RIPCV=c}
 function mapSig(){return [S.t,BASESIG.length,BASESIG.slice(-60),JSON.stringify(S.FR||{}),V.nat||'',V.tab=='mil'?1:0,V.supOn?1:0,V.rep?V.rep.i:'-',S.N.KOR&&S.N.KOR.lord?1:0].join('|')}
 function drawSel(){if(!(V.sel&&V.sel.t=='r'&&T2[V.sel.id]))return;const v=camVB(),sc=CV.width/v[2],U=CV.__dpr/sc,offs=[0];if(v[0]<0)offs.push(-1000);if(v[0]+v[2]>1000)offs.push(1000);const P=p2(T2[V.sel.id]);CX.lineJoin='round';for(const off of offs){CX.setTransform(sc,0,0,sc,(off-v[0])*sc,-v[1]*sc);CX.strokeStyle='rgba(255,246,222,.85)';CX.lineWidth=5*U;CX.stroke(P);CX.strokeStyle='#8f2a17';CX.lineWidth=2.4*U;CX.stroke(P)}CX.setTransform(1,0,0,1,0,0)}
 function drawFL(){if(!(FLON&&FL.size))return;const v=camVB(),sc=CV.width/v[2],offs=[0];if(v[0]<0)offs.push(-1000);if(v[0]+v[2]>1000)offs.push(1000);CX.fillStyle='rgba(163,54,27,.28)';for(const off of offs){CX.setTransform(sc,0,0,sc,(off-v[0])*sc,-v[1]*sc);FL.forEach(k=>{const t=T2[k];if(t)CX.fill(p2(t))})}CX.setTransform(1,0,0,1,0,0)}
 // 움직이는 동안에는 멈췄을 때 그린 완성본을 밀고 키워서 보여 준다 (선 굵기가 바뀌지 않도록)
 // ════════ 타일 지도: 여러 배율의 세계 조각을 그려 두고 합성한다 ════════
-const TS=512,TPPU=[.75,1.5,3,6,12,24,48,96,192,384],TY0=-40,TY1=600;let TILES=new Map(),TSIG='',TQ=[],TQS=new Set(),TBUSY=0,TPOOL=[],TCAP=48;const TMAX=matchMedia&&matchMedia('(pointer:coarse)').matches?64:140;
+const TS=512,TPPU=[.75,1.5,3,6,12,24,48,96,192,384],TY0=-40,TY1=600;let TILES=new Map(),TSIG='',TQ=[],TQS=new Set(),TBUSY=0,TPOOL=[],TCAP=48;const TMAX=matchMedia&&matchMedia('(pointer:coarse)').matches?84:150;
 // 타일 무효화: 보기 방식이 바뀌면 전부, 땅 주인만 바뀌면 그 지역에 걸친 조각만 다시 그린다 (분기 넘김·재생 때 끊김 방지)
 const tileSig=()=>[V.nat||'',V.tab=='mil'?1:0,V.supOn?'s'+S.t:0,V.rep?'r':'',S.N.KOR&&S.N.KOR.lord?1:0,CV&&CV.__dpr,typeof mine=='function'?mine()||'':''].join('|');
 let TRS=null,TRS_K=null,TRS_S=null;
@@ -3944,23 +3944,33 @@ function tileKey(L,tx,ty){return L+':'+tx+':'+ty}
 // 영역 테두리를 짧은 조각으로 나눠 둔다: 화면 조각에 걸친 부분만 긋기 위해
 const CHK={};function ringPts(t){if(t.parent)return t.rs.map(r=>r.concat([r[0]]));return t.rs.map(r0=>{const r=[r0[0]];for(const p of r0){const q=r[r.length-1];if(Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])>.18)r.push(p)}const n=r.length;if(n<4)return r.concat([r[0]]);const o=[];for(let i=0;i<n;i++){const a=r[i],b=r[(i+1)%n];o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}o.push(o[0]);return o})}
 function chunks(t){if(CHK[t.k])return CHK[t.k];if(!t.rs)return CHK[t.k]=[{p:p2(t),x0:t.x0,y0:t.y0,x1:t.x1,y1:t.y1}];const out=[];
- for(const r of ringPts(t)){for(let i=0;i<r.length-1;i+=60){const p=new Path2D();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const e=Math.min(r.length-1,i+60);for(let j=i;j<=e;j++){const q=r[j];j==i?p.moveTo(q[0],q[1]):p.lineTo(q[0],q[1]);if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1]}out.push({p,x0,y0,x1,y1})}}return CHK[t.k]=out}
+ for(const r of ringPts(t)){for(let i=0;i<r.length-1;i+=60){const p=new Path2D();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const e=Math.min(r.length-1,i+60);for(let j=i;j<=e;j++){const q=r[j];j==i?p.moveTo(q[0],q[1]):p.lineTo(q[0],q[1]);if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1]}out.push({p,x0,y0,x1,y1,q:r.slice(i,e+1)})}}return CHK[t.k]=out}
+// 축척에 맞춰 점을 솎은 선 (화면에서 0.6px보다 가까운 점은 건너뛴다): 멀리 볼수록 긋는 비용이 준다
+function chunkLod(c,tol){if(!c.q||tol<.02)return c.p;const b=tol>=.2?0:tol>=.1?1:tol>=.05?2:3,T=[.2,.1,.05,.025][b];c.lod=c.lod||[];if(c.lod[b])return c.lod[b];const p=new Path2D(),Q=c.q;let lx=Q[0][0],ly=Q[0][1];p.moveTo(lx,ly);for(let j=1;j<Q.length;j++){const x=Q[j][0],y=Q[j][1];if(j==Q.length-1||Math.abs(x-lx)+Math.abs(y-ly)>=T){p.lineTo(x,y);lx=x;ly=y}}return c.lod[b]=p}
+// 같은 색·같은 선은 한 경로로 모아 한 번에 칠하고 긋는다: 그리기 호출이 수백 번 → 수십 번으로 줄고, 지방 사이 이음새도 생기지 않는다
 function drawWorld(X,v,sc,U,LW,full){const world=!V.nat&&V.tab!='mil';const keep=V.nat?new Set(V.nat=='KOR'&&S.N.KOR&&S.N.KOR.lord?['Korea','Dem. Rep. Korea','China'].map(e=>NK[e]):held(S,V.nat)):null;
  X.setTransform(1,0,0,1,0,0);X.fillStyle=MAPC.sea;X.fillRect(0,0,X.canvas.width,X.canvas.height);X.lineJoin='round';
- X.setTransform(sc,0,0,sc,-v[0]*sc,-v[1]*sc);const mg=32*U,vx0=v[0]-mg,vx1=v[0]+v[2]+mg,vy0=v[1]-mg,vy1=v[1]+v[3]+mg,inV=t=>!(t.x1<vx0||t.x0>vx1||t.y1<vy0||t.y0>vy1),VIS=CT.filter(inV),SK=t=>{for(const c of chunks(t))if(inV(c))X.stroke(c.p)};
+ X.setTransform(sc,0,0,sc,-v[0]*sc,-v[1]*sc);const mg=32*U,vx0=v[0]-mg,vx1=v[0]+v[2]+mg,vy0=v[1]-mg,vy1=v[1]+v[3]+mg,inV=t=>!(t.x1<vx0||t.x0>vx1||t.y1<vy0||t.y0>vy1),VIS=CT.filter(inV),PV=PARENTS.filter(inV),
+  tol=.6/sc,SKP=(P,t)=>{for(const c of chunks(t))if(inV(c))P.addPath(chunkLod(c,tol))},grp=(M,k)=>{let g=M.get(k);if(!g)M.set(k,g=new Path2D());return g};
  X.strokeStyle=MAPC.grat;X.lineWidth=.7*U;X.stroke(STP.g);
- if(LW>=230){const R=ripC();if(R)X.drawImage(R,RIPB[0],RIPB[1],RIPB[2]-RIPB[0],RIPB[3]-RIPB[1])}else{const cs=VIS.filter(t=>t.sea);(LW>=150?[[26,'rgba(52,96,118,.1)'],[17,MAPC.sea],[9,'rgba(52,96,118,.18)'],[4,'#d9e8e6']]:[[30,'rgba(52,96,118,.09)'],[24,MAPC.sea],[18,'rgba(52,96,118,.13)'],[13,MAPC.sea],[9,'rgba(52,96,118,.2)'],[5,'#d9e8e6']]).forEach(([w,c])=>{X.strokeStyle=c;X.lineWidth=w*U;for(const t of cs)X.stroke(p2(t))})}
- const RR=V.rep?V.rep.R:V.kp?V.kp.R:S.R;for(const PP of PARENTS){if(!inV(PP))continue;const L=PROV[PP.k],R0=L&&L.length&&RR[L[0].k];if(R0){X.fillStyle=paperize(NM[R0.o][1]);X.fill(p2(PP))}}for(const t of VIS){const R=RR[t.k],P=p2(t);X.fillStyle=R?paperize(NM[R.o][1]):'#ddd0ae';X.fill(P);if(R&&R.occ){X.fillStyle=hatch(R.occ,U);X.fill(P)}}
+ // 화면에 걸친 나라 테두리(지방으로 나뉜 나라는 바깥 테두리만)와 땅 모양: 세계 전체 경로 대신 이것만 쓴다
+ const LCq=LW>=380,NB=new Path2D(),LP=new Path2D();if(!LCq||LW<230){for(const t of VIS)if(!t.parent){SKP(NB,t);LP.addPath(p2(t))}for(const t of PV){SKP(NB,t);LP.addPath(p2(t))}}
+ if(LW>=230){const R=ripC();if(R)X.drawImage(R,RIPB[0],RIPB[1],RIPB[2]-RIPB[0],RIPB[3]-RIPB[1])}else{const CS=NB;(LW>=150?[[26,'rgba(52,96,118,.1)'],[17,MAPC.sea],[9,'rgba(52,96,118,.18)'],[4,'#d9e8e6']]:[[30,'rgba(52,96,118,.09)'],[24,MAPC.sea],[18,'rgba(52,96,118,.13)'],[13,MAPC.sea],[9,'rgba(52,96,118,.2)'],[5,'#d9e8e6']]).forEach(([w,c])=>{X.strokeStyle=c;X.lineWidth=w*U;X.stroke(CS)})}
+ const RR=V.rep?V.rep.R:V.kp?V.kp.R:S.R,FG=new Map(),HG=new Map();for(const t of VIS){const R=RR[t.k];grp(FG,R?paperize(NM[R.o][1]):'#ddd0ae').addPath(p2(t));if(R&&R.occ)grp(HG,R.occ).addPath(p2(t))}
+ FG.forEach((g,c)=>{X.fillStyle=c;X.fill(g)});HG.forEach((g,o)=>{X.fillStyle=hatch(o,U);X.fill(g)});
  for(const r in V.rep||V.kp?{}:S.FR||{}){const F=S.FR[r],t=T2[r];if(!t||!S.N[F.a]||!inV(t))continue;X.globalAlpha=.25+F.p/100*.55;X.fillStyle=hatch(F.a,U);X.fill(p2(t));X.globalAlpha=1}
- if(V.supOn&&!V.rep){const me=mine();if(me&&S.N[me]){if(!V.supC||V.supC.t!=S.t||V.supC.n!=me)V.supC={t:S.t,n:me,D:supD(S,me)};const D=V.supC.D;for(const t of VIS){if(ctrl(S,t.k)!=me)continue;const d=D[t.k],sv=supV(d);X.fillStyle=d==null?'rgba(25,12,5,.5)':sv>.8?'rgba(70,140,60,.32)':sv>.6?'rgba(190,160,50,.34)':sv>.45?'rgba(200,110,40,.38)':'rgba(170,40,25,.45)';X.fill(p2(t))}}}
- if(keep){X.fillStyle=MAPC.dim;for(const t of VIS)if(!keep.has(t.k))X.fill(p2(t))}
+ if(V.supOn&&!V.rep){const me=mine();if(me&&S.N[me]){if(!V.supC||V.supC.t!=S.t||V.supC.n!=me)V.supC={t:S.t,n:me,D:supD(S,me)};const D=V.supC.D,SG=new Map();for(const t of VIS){if(ctrl(S,t.k)!=me)continue;const d=D[t.k],sv=supV(d);grp(SG,d==null?'rgba(25,12,5,.5)':sv>.8?'rgba(70,140,60,.32)':sv>.6?'rgba(190,160,50,.34)':sv>.45?'rgba(200,110,40,.38)':'rgba(170,40,25,.45)').addPath(p2(t))}SG.forEach((g,c)=>{X.fillStyle=c;X.fill(g)})}}
+ if(keep){const DP=new Path2D();for(const t of VIS)if(!keep.has(t.k))DP.addPath(p2(t));X.fillStyle=MAPC.dim;X.fill(DP)}
  if(!window.__lh){const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.strokeStyle='rgba(60,40,20,.13)';x.lineWidth=1;x.beginPath();x.moveTo(0,8);x.lineTo(8,0);x.stroke();window.__lh=CX.createPattern(c,'repeat')}
- const LC=LW>=380&&landC();if(!LC){window.__lh.setTransform(new DOMMatrix([U*.8,0,0,U*.8,0,0]));X.fillStyle=window.__lh;X.fill(LANDP)}
- if(LW<700)for(const t of VIS){const R=RR[t.k];if(!R)continue;X.strokeStyle=darker(NM[R.o][1],.85).replace('rgb','rgba').replace(')',',.35)');X.lineWidth=4*U;const PP=t.parent&&parOf(t.parent);if(!PP){SK(t);continue}const I=innerE(PP),c0=R.occ||R.o;if(I.O[t.k])X.stroke(I.O[t.k]);for(const e of I)if(e.a==t.k||e.b==t.k){const R2=RR[e.a==t.k?e.b:e.a];if(R2&&(R2.occ||R2.o)!==c0)X.stroke(e.p)}}
- X.strokeStyle=MAPC.sh;X.lineWidth=7*U;if(LC)X.drawImage(LC,RIPB[0],RIPB[1],RIPB[2]-RIPB[0],RIPB[3]-RIPB[1]);else for(const t of VIS){if(!t.sea)continue;X.save();X.clip(p2(t));const PP=t.parent&&parOf(t.parent);if(PP){const o=innerE(PP).O[t.k];if(o)X.stroke(o)}else SK(t);X.restore()}
- {const me=V.rep?null:mine(),cOf=k=>{const R=RR[k];return R?(R.occ||R.o):null};for(const P of PARENTS){if(!inV(P))continue;for(const e of innerE(P)){const ca=cOf(e.a),cb=cOf(e.b);if(ca!==cb){X.strokeStyle=MAPC.bord;X.lineWidth=1.1*U;X.setLineDash([4*U,1.6*U,1*U,1.6*U]);X.stroke(e.p);X.strokeStyle=MAPC.coast;X.lineWidth=.6*U;X.setLineDash([]);X.stroke(e.p)}else if(LW<600&&me&&ca==me){X.strokeStyle='rgba(96,52,30,.6)';X.lineWidth=.9*U;X.setLineDash([2.4*U,1.8*U]);X.stroke(e.p);X.setLineDash([])}}}}
- if(!LC){X.strokeStyle=MAPC.bord;X.lineWidth=1.1*U;X.setLineDash([4*U,1.6*U,1*U,1.6*U]);for(const t of VIS)if(!t.parent)SK(t);for(const t of PARENTS)if(inV(t))SK(t);X.setLineDash([])}
- X.strokeStyle=MAPC.coast;X.lineWidth=.95*U;for(const t of VIS)if(!t.parent)SK(t);for(const t of PARENTS)if(inV(t))SK(t);
+ const LC=LCq&&landC();if(!LC){window.__lh.setTransform(new DOMMatrix([U*.8,0,0,U*.8,0,0]));X.fillStyle=window.__lh;X.fill(LP)}
+ if(LW<420){const GG=new Map();for(const t of VIS){const R=RR[t.k];if(!R)continue;const g=grp(GG,R.o),PP=t.parent&&parOf(t.parent);if(!PP){SKP(g,t);continue}const I=innerE(PP),c0=R.occ||R.o;if(I.O[t.k])g.addPath(I.O[t.k]);for(const e of I)if(e.a==t.k||e.b==t.k){const R2=RR[e.a==t.k?e.b:e.a];if(R2&&(R2.occ||R2.o)!==c0)g.addPath(e.p)}}
+  X.lineWidth=4*U;GG.forEach((g,o)=>{X.strokeStyle=darker(NM[o][1],.85).replace('rgb','rgba').replace(')',',.35)');X.stroke(g)})}
+ X.strokeStyle=MAPC.sh;X.lineWidth=7*U;if(LC)X.drawImage(LC,RIPB[0],RIPB[1],RIPB[2]-RIPB[0],RIPB[3]-RIPB[1]);else if(LW>=420){X.save();X.clip(LP);X.stroke(NB);X.restore()}/* 더 가까이서는 테두리 음영(4U)이 같은 역할을 해서 안쪽 그림자는 생략 (조각당 약 7ms 절약) */
+ {const me=V.rep?null:mine(),cOf=k=>{const R=RR[k];return R?(R.occ||R.o):null},BD=new Path2D(),OW=new Path2D();let nb=0,no=0;for(const P of PV)for(const e of innerE(P)){const ca=cOf(e.a),cb=cOf(e.b);if(ca!==cb){BD.addPath(e.p);nb++}else if(LW<600&&me&&ca==me){OW.addPath(e.p);no++}}
+  if(nb){X.strokeStyle=MAPC.bord;X.lineWidth=1.1*U;X.setLineDash([4*U,1.6*U,1*U,1.6*U]);X.stroke(BD);X.setLineDash([]);X.strokeStyle=MAPC.coast;X.lineWidth=.6*U;X.stroke(BD)}
+  if(no){X.strokeStyle='rgba(96,52,30,.6)';X.lineWidth=.9*U;X.setLineDash([2.4*U,1.8*U]);X.stroke(OW);X.setLineDash([])}}
+ if(!LC){X.strokeStyle=MAPC.bord;X.lineWidth=1.1*U;X.setLineDash([4*U,1.6*U,1*U,1.6*U]);X.stroke(NB);X.setLineDash([])}
+ if(!LC){X.strokeStyle=MAPC.coast;X.lineWidth=.95*U;X.stroke(NB)}
  if(!world&&LW<430){X.strokeStyle='rgba(109,86,57,.8)';X.lineWidth=.9*U;X.stroke(STP.mt);X.strokeStyle='rgba(84,110,118,.9)';X.lineWidth=1.1*U;X.stroke(STP.riv)}
  if(!world&&LW<250){X.fillStyle=MAPC.sea;X.fill(STP.lake);X.strokeStyle=MAPC.coast;X.lineWidth=.7*U;X.stroke(STP.lake);if(STP.us){X.save();X.clip(STP.us);X.strokeStyle='rgba(110,63,53,.55)';X.lineWidth=.8*U;X.setLineDash([2*U,2*U]);X.stroke(STP.usl);X.setLineDash([]);X.restore()}}
  X.setTransform(1,0,0,1,0,0)}
@@ -3968,7 +3978,10 @@ function renderTile(L,tx,ty){const ppu=TPPU[L],tw=TS/ppu,dpr=CV.__dpr||1;let c=T
  const key=tileKey(L,tx,ty),prev=TILES.get(key);TILES.set(key,{c,u:performance.now()});if(prev&&TPOOL.length<12)TPOOL.push(prev.c);
  if(TILES.size>TCAP){const old=[...TILES.entries()].filter(([k])=>!k.startsWith('0:')).sort((a,b)=>a[1].u-b[1].u).slice(0,TILES.size-TCAP);old.forEach(([k,o])=>{TILES.delete(k);if(TPOOL.length<12)TPOOL.push(o.c)})}}
 // 지도를 끄는/키우는 동안에는 조각을 새로 그리지 않는다 (있는 조각을 늘려 보여 주고, 멈춘 뒤 한 프레임에 8ms씩 채운다)
-function tileFlush(){if(TBUSY)return;TBUSY=1;const step=()=>{if(MOVING){TBUSY=0;return}const t0=performance.now();let n=0;while(TQ.length&&(n==0||performance.now()-t0<8)){const k=TQ.shift();TQS.delete(k);const o=TILES.get(k);if(o&&!o.st)continue;const[L,tx,ty]=k.split(':').map(Number);renderTile(L,tx,ty);n++}if(n)requestDraw();if(TQ.length)requestAnimationFrame(step);else TBUSY=0};requestAnimationFrame(step)}
+// 한 프레임에 조각은 하나만: 그리는 비용 상당 부분이 화면에 올릴 때(GPU) 나와서, 여러 개를 몰아 그리면 그 프레임이 100ms 넘게 멈춘다
+// 움직이는 동안에는 프레임 여유가 있는 기기에서만, 그리는 데 6ms 안쪽인 단계만
+let FAVG=16.7,ZMT=0,MVF=0;const TLCOST={};function mvOK(){return performance.now()-ZMT<400&&FAVG<18&&GQM!='lo'&&(++MVF%4==0)}
+function tileFlush(){if(TBUSY)return;TBUSY=1;const step=()=>{if(MOVING&&!mvOK()){TBUSY=0;return}const t0=performance.now();let n=0;while(TQ.length&&n==0){if(MOVING){const L0=+TQ[0].split(':')[0];if((TLCOST[L0]||4)>6){TBUSY=0;return}}const k=TQ.shift();TQS.delete(k);const o=TILES.get(k);if(o&&!o.st)continue;const[L,tx,ty]=k.split(':').map(Number);const tt=performance.now();renderTile(L,tx,ty);TLCOST[L]=TLCOST[L]==null?performance.now()-tt:TLCOST[L]*.7+(performance.now()-tt)*.3;n++}if(n)requestDraw();if(TQ.length)requestAnimationFrame(step);else TBUSY=0};requestAnimationFrame(step)}
 function tilesClear(){TILES.forEach(o=>TPOOL.push(o.c));TILES.clear();TQ=[];TQS.clear()}
 function tilesBase(){const ppu=TPPU[0],tw=TS/ppu;for(let tx=0;tx*tw<1000;tx++)for(let ty=Math.floor(TY0/tw);ty*tw<TY1;ty++){const k=tileKey(0,tx,ty);if(!TILES.has(k))renderTile(0,tx,ty)}}
 // 매 프레임: 고른 배율의 조각을 붙이고, 없는 조각은 더 거친 조각으로 메운다
@@ -3981,7 +3994,7 @@ function drawTiles(){const W=CV.width,H=CV.height,v=camVB(),sp=W/v[2],now=perfor
  const rng=(L,off,m)=>{m=m||0;const tw=TS/TPPU[L],nx=Math.ceil(1000/tw);return[Math.max(0,Math.floor((v[0]-off)/tw)-m),Math.min(nx-1,Math.floor((v[0]+v[2]-off)/tw)+m),Math.max(Math.floor(TY0/tw),Math.floor(v[1]/tw)-m),Math.min(Math.floor(TY1/tw),Math.floor((v[1]+v[3])/tw)+m)]};
  const full=L=>offs.every(off=>{const[a,b,c,d]=rng(L,off);for(let x=a;x<=b;x++)for(let y=c;y<=d;y++)if(!TILES.has(tileKey(L,x,y)))return false;return true});
  let Lb=0;for(let L=Lt;L>0;L--)if(full(L)){Lb=L;break}
- let vis=0;for(const off of offs){const[a,b,c,d]=rng(Lt,off);vis+=(b-a+1)*(d-c+1)}TCAP=Math.max(48,Math.min(TMAX,vis*3+12));
+ let vis=0;for(const off of offs){const[a,b,c,d]=rng(Lt,off);vis+=(b-a+1)*(d-c+1)}TCAP=Math.max(56,Math.min(TMAX,vis*5+16));
  const cxm=v[0]+v[2]/2,cym=v[1]+v[3]/2;
  for(let L=Lb;L<=Lt;L++){const ppu=TPPU[L],tw=TS/ppu;
   for(const off of offs){const[x0,x1,y0,y1]=rng(L,off);
@@ -3989,8 +4002,10 @@ function drawTiles(){const W=CV.width,H=CV.height,v=camVB(),sp=W/v[2],now=perfor
     if(o){o.u=now;const cw=Math.min(tw,1000-tx*tw);if(cw>=tw)CX.drawImage(o.c,dx,dy,ds+.6,ds+.6);else CX.drawImage(o.c,0,0,cw*ppu,TS,dx,dy,cw*sp,ds+.6);if(o.st)want.push([dist+(L==Lt?-2e5:-5e4),k])}
     else if(L==Lt||L==Lt-1)want.push([dist+(L==Lt?0:-1e5),k])}}}
  // 멈춰 있을 때는 화면 바로 바깥 한 줄과 한 단계 거친 조각을 미리 그려 둔다: 끌거나 줄일 때 흐린 조각이 덜 보인다
- if(!want.length&&!TQ.length&&!MOVING){let room=TCAP-TILES.size-6;for(const L of[Lt,Lt-1]){if(L<1||room<=0)continue;for(const off of offs){const[a,b,c,d]=rng(L,off,1);for(let x=a;x<=b&&room>0;x++)for(let y=c;y<=d&&room>0;y++){const k=tileKey(L,x,y),o=TILES.get(k);if(!o){want.push([1e6+L,k]);room--}else if(o.st)want.push([1e6+L,k])}}}}
- want.sort((a,b)=>a[0]-b[0]).forEach(([,k])=>{if(!TQS.has(k)){TQS.add(k);TQ.push(k)}});if(TQ.length>60){TQ.splice(60).forEach(k=>TQS.delete(k))}if(TQ.length&&!MOVING)tileFlush()}
+ if(!want.length&&!TQ.length&&!MOVING){let room=TCAP-TILES.size-6;
+  if(Lt+1<TPPU.length){const L=Lt+1,tw=TS/TPPU[L],cw=v[2]*.32,ch=v[3]*.32,cx0=v[0]+v[2]/2,cy0=v[1]+v[3]/2,nx=Math.ceil(1000/tw);const a=Math.max(0,Math.floor((cx0-cw)/tw)),b=Math.min(nx-1,Math.floor((cx0+cw)/tw)),c=Math.max(Math.floor(TY0/tw),Math.floor((cy0-ch)/tw)),d=Math.min(Math.floor(TY1/tw),Math.floor((cy0+ch)/tw));for(let x=a;x<=b&&room>0;x++)for(let y=c;y<=d&&room>0;y++){const k=tileKey(L,x,y),o=TILES.get(k);if(!o||o.st){want.push([9e5+Math.hypot((x+.5)*tw-cx0,(y+.5)*tw-cy0),k]);if(!o)room--}}}
+  for(const L of[Lt,Lt-1]){if(L<1||room<=0)continue;for(const off of offs){const[a,b,c,d]=rng(L,off,1);for(let x=a;x<=b&&room>0;x++)for(let y=c;y<=d&&room>0;y++){const k=tileKey(L,x,y),o=TILES.get(k);if(!o){want.push([1e6+L,k]);room--}else if(o.st)want.push([1e6+L,k])}}}}
+ want.sort((a,b)=>a[0]-b[0]).forEach(([,k])=>{if(!TQS.has(k)){TQS.add(k);TQ.push(k)}});if(TQ.length>90){TQ.splice(90).forEach(k=>TQS.delete(k))}if(TQ.length&&(!MOVING||mvOK()))tileFlush()}
 // 국가명은 몇 단계 크기로 미리 써 둔 그림을 늘려 붙인다 (확대 중 글꼴을 매번 새로 그리는 끊김 방지)
 const LSPR=new Map(),KTS=new Map();try{document.fonts.addEventListener('loadingdone',()=>{LSPR.clear();KTS.clear();requestDraw()})}catch(e){}
 const labB=f=>Math.pow(2,Math.ceil(Math.log2(f)*3)/3),labK=(t,b,dpr,ls)=>t+'|'+b.toFixed(2)+'|'+dpr+'|'+(ls||0);

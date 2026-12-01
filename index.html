@@ -1141,9 +1141,11 @@ function kAI(s,n){const L=kOf(s,n).filter(c=>!c.m&&!c.sail);if(!L.length)return;
 function kTake(s,n,r){const R=s.R[r];if(!R)return null;if(R.o==n)R.occ=null;else if(friend(s,n,R.o)&&s.N[R.o]&&!s.N[R.o].dead)R.occ=null;else R.occ=n;SUPV++;SUPM={};if(s.FR)delete s.FR[r];if(s.ENT)delete s.ENT[r];s.KC=s.KC||{};s.KC[n]=(s.KC[n]||0)+1;return{o:R.o,oc:R.occ}}
 // ════════ 전투 화면: 투입 병력만큼 보병·전차·포병·공군·함선을 육각 칸에 배치하고 자동으로 싸운다 ════════
 const TBC=7,TBROWS=8,TBDT=.1,TBMAX=150;
-const TBU={inf:{n:'보병',hp:100,atk:9,rg:1,cd:1,mv:.7},tnk:{n:'전차',hp:170,atk:16,rg:1,cd:1.2,mv:.45},art:{n:'포병',hp:60,atk:15,rg:3,cd:2,mv:1.1,spl:1},air:{n:'공군',hp:70,atk:13,rg:2,cd:1.4,mv:.35,fly:1},shp:{n:'함선',hp:220,atk:18,rg:4,cd:2.4,mv:0}};
+// 병과 균형 (같은 칸 수 기준 시뮬레이션으로 맞춤): 전차 > 보병 > 공군 > 전차 의 상성, 포병은 사거리·파편으로 받쳐 주는 지원 병과.
+// 보병 1칸을 1로 볼 때 전차 ≈2.6, 포병 ≈1.9, 공군 ≈1.5. 예전에는 전차 4.8, 공군은 지상 공격을 거의 받지 않아 무적이었다
+const TBU={inf:{n:'보병',hp:100,atk:9,rg:1,cd:1,mv:.7},tnk:{n:'전차',hp:150,atk:14,rg:1,cd:1.2,mv:.45},art:{n:'포병',hp:60,atk:10.5,rg:3,cd:2,mv:1.1,spl:1},air:{n:'공군',hp:80,atk:12,rg:2,cd:1.4,mv:.35,fly:1},shp:{n:'함선',hp:220,atk:11,rg:4,cd:2.4,mv:0}};
 // 공격 유형별 상대 유형 피해 배율
-const TBM={inf:{inf:1,tnk:.4,art:1,air:.2,shp:.3},tnk:{inf:1.3,tnk:1,art:1.3,air:.2,shp:.5},art:{inf:1.2,tnk:.8,art:1,air:0,shp:.6},air:{inf:1,tnk:1.2,art:1.2,air:1,shp:1},shp:{inf:1.2,tnk:1,art:1,air:.3,shp:1}};
+const TBM={inf:{inf:1,tnk:.75,art:1.25,air:.7,shp:.3},tnk:{inf:1.2,tnk:1,art:1.3,air:.3,shp:.5},art:{inf:1.2,tnk:1.3,art:1,air:.6,shp:.6},air:{inf:.7,tnk:1.5,art:1.3,air:1,shp:1},shp:{inf:1.2,tnk:1,art:1,air:.3,shp:1}};
 const TBTAC={A:{assault:['전면 돌격','모든 부대 공격 +15%, 받는 피해 +10%'],flank:['측면 우회','양 끝 두 줄 부대 공격 +30%·이동 빠름, 가운데 −10%'],barrage:['포격 준비','처음 6초 포병·함선·공군 공격 +60%, 나머지는 대기']},
  D:{dig:['참호 고수','받는 피해 −25%, 적이 가까이 올 때까지 움직이지 않음'],depth:['종심 방어','뒤 두 줄 부대 체력 +20%'],counter:['역습','모든 부대 공격 +10%']}};
 function tbRng(seed){let a=seed>>>0||1;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
@@ -1179,11 +1181,44 @@ function dfmApply(s,oo){for(const n in oo){const o=oo[n]||{};if(!o.dfm||typeof o
  for(const k in M)if(k!='*'&&ctrl(s,k)!=n)delete M[k];const ks=Object.keys(M).filter(k=>k!='*');if(ks.length>40)ks.slice(0,ks.length-40).forEach(k=>delete M[k]);if(!Object.keys(M).length)delete s.DF[n]}}
 // 전투 입력(I): 양쪽 부대 배치·배율·작전·씨앗 → 결정론적 시뮬레이션
 // 전투 결과 → 손실: 진 쪽은 빨리 전멸할수록 크게(최대 78%), 오래 버틸수록 작게(최소 30%). 이긴 쪽은 입은 피해와 잃은 부대만큼.
+// ════════ 나라별 특징 무기: 이름 · 성능 보정(±15% 안) · 3D 모습 (시대별) ════════
+// a 공격, h 체력, mv 기동(1보다 크면 빠름), st 모형(전차: rhombus a7v ft armcar std heavy t34 sherman light / 공군: bi mono)
+// lk: uni 군복색, helm 철모([[연도,모양]]), tank 차량색, plane 기체색, ship 선체색
+const NWG={w1:{inf:{n:'소총병'},tnk:{n:'장갑차',st:'armcar',a:.85,h:.85,mv:1.15},art:{n:'야포'},air:{n:'정찰 복엽기',st:'bi',a:.9},shp:{n:'구식 전함',a:.9,h:.9},lk:{helm:'cap'}},
+ w2:{inf:{n:'보병'},tnk:{n:'경전차',st:'light',a:.9,h:.9,mv:1.1},art:{n:'야포'},air:{n:'전투기',st:'mono'},shp:{n:'순양함',a:.9,h:.9},lk:{helm:'round'}}};
+const NWPN={
+ GER:{w1:{inf:{n:'Gew 98 돌격대',a:1.05},tnk:{n:'A7V 돌격전차',st:'a7v',h:1.15,mv:.85},art:{n:'21cm 박격포 · 7.7cm 야포',a:1.1},air:{n:'포커 D.VII',st:'bi',a:1.05},shp:{n:'대양함대 드레드노트',h:1.05},lk:{uni:0x6d705a,helm:[[1910,'pickel'],[1916,'stahl']],tank:0x5f604f,plane:0x6f6680,ship:0x7d848a}},
+      w2:{inf:{n:'MG42 기관총 분대',a:1.1},tnk:{n:'4호 전차 · 티거',st:'heavy',a:1.1,h:1.1,mv:.9},art:{n:'88mm 고사포',a:1.05},air:{n:'Ju 87 슈투카',st:'mono',a:1.05},shp:{n:'비스마르크급 전함',h:1.05},lk:{uni:0x5f6352,helm:'stahl',tank:[[1936,0x575c5e],[1943,0xa8905a]],plane:0x6e757a,ship:0x80878d}}},
+ UK:{w1:{inf:{n:'SMLE 소총병',a:1.05},tnk:{n:'Mark IV 마름모 전차',st:'rhombus',a:.95,h:1.2,mv:.8},art:{n:'18파운더 야포'},air:{n:'소프위드 카멜',st:'bi',a:1.05},shp:{n:'드레드노트 전함',a:1.1,h:1.1},lk:{uni:0x86784f,helm:[[1910,'cap'],[1916,'brodie']],tank:0x6e6a48,plane:0x6b6845,ship:0x6d7379}},
+     w2:{inf:{n:'브렌 경기관총 분대',h:1.05},tnk:{n:'마틸다 II · 처칠',st:'heavy',a:.9,h:1.25,mv:.8},art:{n:'25파운더 야포',a:1.1},air:{n:'스핏파이어',st:'mono',a:1.1},shp:{n:'킹 조지 5세급 전함',a:1.05,h:1.15},lk:{uni:0x7f7350,helm:'brodie',tank:0x67664a,plane:0x5f6142,ship:0x6a7076}}},
+ FRA:{w1:{inf:{n:'르벨 소총 · 쇼샤 기관총'},tnk:{n:'르노 FT',st:'ft',h:.85,mv:1.2},art:{n:'75mm 야포 (Mle 1897)',a:1.15},air:{n:'SPAD XIII',st:'bi',a:1.05},shp:{n:'쿠르베급 전함'},lk:{uni:[[1910,0x34497a],[1915,0x7b8ca6]],helm:[[1910,'kepi'],[1915,'adrian']],tank:0x6f6a4c,plane:0xb3ab90,ship:0x737b82}},
+      w2:{inf:{n:'MAS-36 소총병'},tnk:{n:'샤르 B1 bis',st:'heavy',h:1.25,mv:.8},art:{n:'75mm 야포',a:1.1},air:{n:'드보아틴 D.520',st:'mono',a:.95},shp:{n:'리슐리외급 전함'},lk:{uni:0x8a7d58,helm:'adrian',tank:0x6d6845,plane:0x77745a,ship:0x737b82}}},
+ RUS:{w1:{inf:{n:'모신나강 소총병',a:.95,h:1.05},tnk:{n:'오스틴 장갑차',st:'armcar',a:.85,h:.8,mv:1.2},art:{n:'76mm 야포'},air:{n:'일리야 무로메츠 폭격기',st:'bi',h:1.15},shp:{n:'세바스토폴급 전함'},lk:{uni:0x8f8a5f,helm:'cap',tank:0x5f6448,plane:0x9a917a,ship:0x6e757b}},
+      w2:{inf:{n:'PPSh-41 기관단총병',a:1.05,h:1.05},tnk:{n:'T-34',st:'t34',a:1.05,h:1.1,mv:1.1},art:{n:'카추샤 로켓 · ZiS-3',a:1.15},air:{n:'Il-2 슈투르모빅',st:'mono',h:1.15},shp:{n:'발트 함대 전함'},lk:{uni:0x7d7650,helm:'ssh',tank:0x4d5734,plane:0x56603d,ship:0x6a7178}}},
+ USA:{w1:{inf:{n:'스프링필드 M1903 도우보이',a:1.05},tnk:{n:'M1917 경전차 (르노)',st:'ft',h:.85,mv:1.15},art:{n:'75mm 야포',a:1.05},air:{n:'SPAD XIII (미 항공대)',st:'bi'},shp:{n:'뉴욕급 전함',h:1.05},lk:{uni:0x706b43,helm:[[1910,'campaign'],[1917,'brodie']],tank:0x5e5e3c,plane:0x77744f,ship:0x6c757e}},
+      w2:{inf:{n:'M1 개런드 소총병',a:1.1},tnk:{n:'M4 셔먼',st:'sherman',mv:1.1},art:{n:'105mm 곡사포',a:1.15},air:{n:'P-51 머스탱',st:'mono',a:1.1},shp:{n:'아이오와급 전함',a:1.1},lk:{uni:0x6b6542,helm:'m1',tank:0x5a5a35,plane:0x9aa2a8,ship:0x6a737c}}},
+ JPN:{w1:{inf:{n:'38식 소총 백병대',a:1.05,h:.95},tnk:{n:'장갑차',st:'armcar',a:.8,h:.8,mv:1.2},art:{n:'38식 야포'},air:{n:'모리스 파르망',st:'bi',a:.9},shp:{n:'공고급 순양전함',a:1.1},lk:{uni:0x8a7a48,helm:'cap',tank:0x6f6440,plane:0xa49a7c,ship:0x5f666c}},
+      w2:{inf:{n:'99식 소총 돌격대',a:1.1,h:.95},tnk:{n:'97식 치하',st:'light',a:.85,h:.8,mv:1.15},art:{n:'92식 보병포'},air:{n:'A6M 제로센',st:'mono',a:1.15,h:.85},shp:{n:'야마토급 전함',a:1.15},lk:{uni:0x8c7c4a,helm:'jp',tank:0x76683f,plane:0xc8c6b5,ship:0x5f666b}}},
+ ITA:{w1:{inf:{n:'알피니 · 카르카노 소총',h:1.05},tnk:{n:'피아트 2000',st:'a7v',h:1.1,mv:.8},art:{n:'149mm 곡사포',a:1.05},air:{n:'카프로니 폭격기',st:'bi',h:1.1,a:.95},shp:{n:'단테 알리기에리 전함'},lk:{uni:0x7a7b5e,helm:[[1910,'cap'],[1916,'adrian']],tank:0x7a7656,plane:0xa69a77,ship:0x8a9096}},
+      w2:{inf:{n:'베르살리에리'},tnk:{n:'M13/40',st:'light',a:.85,h:.85},art:{n:'75/27 야포'},air:{n:'C.202 폴고레',st:'mono',a:1.05,h:.9},shp:{n:'리토리오급 전함',a:1.05},lk:{uni:0x7b7a5b,helm:'ita',tank:0xb09a64,plane:0xb7a46e,ship:0x8a9096}}},
+ DAN:{w1:{inf:{n:'만리허 M95 소총병'},tnk:{n:'롬펠 장갑차',st:'armcar',a:.85,h:.85,mv:1.15},art:{n:'스코다 30.5cm 박격포',a:1.2},air:{n:'알바트로스 D.III',st:'bi'},shp:{n:'테게트호프급 전함'},lk:{uni:[[1910,0x8a97a0],[1915,0x6f7057]],helm:[[1910,'kepi'],[1916,'stahl']],tank:0x6a6a52,plane:0x8c836c,ship:0x7a8288}}},
+ OTT:{w1:{inf:{n:'마우저 소총 메흐메트칙',a:.95,h:1.05},tnk:{n:'독일제 장갑차',st:'armcar',a:.8,h:.8,mv:1.15},art:{n:'크루프 해안포',a:1.05,h:1.05},air:{n:'알바트로스 (독일 지원)',st:'bi',a:.95},shp:{n:'야부즈 (구 괴벤)',a:1.05},lk:{uni:0x8c7a54,helm:'kabalak',tank:0x7a6a48,plane:0x9a8d70,ship:0x767d83}},
+      w2:{inf:{n:'M1938 마우저 소총병'},tnk:{n:'르노 R35',st:'light',a:.85,h:.95,mv:.95},art:{n:'크루프 야포'},air:{n:'PZL P.24',st:'mono',a:.9},shp:{n:'야부즈',a:.95},lk:{uni:0x7f7652,helm:'stahl',tank:0x6f6845,plane:0x7c7c62,ship:0x767d83}}},
+ CHN:{w1:{inf:{n:'신군 마우저 소총병',h:.95},tnk:{n:'장갑 열차 포대',st:'armcar',a:.75,h:.85,mv:1},art:{n:'크루프 산포'},air:{n:'구식 복엽기',st:'bi',a:.85},shp:{n:'북양 함대 순양함',a:.85,h:.85},lk:{uni:0x4d5b6d,helm:'cap',tank:0x5c5c4a,plane:0x9a9278,ship:0x6e757b}},
+      w2:{inf:{n:'중정식 소총 · 독일 훈련 사단',h:.95},tnk:{n:'T-26 (소련제)',st:'light',a:.85,h:.85},art:{n:'보포스 산포'},air:{n:'I-16 (소련제)',st:'mono',a:.9},shp:{n:'구식 순양함',a:.85,h:.85},lk:{uni:0x5c6a72,helm:'stahl',tank:0x5a5e45,plane:0x6a7058,ship:0x6e757b}}},
+ KOR:{w1:{inf:{n:'의병 (무라타 소총)',a:.9,h:1.05},lk:{uni:0xd8d2bf,helm:'cap'}},w2:{inf:{n:'한국광복군'},lk:{uni:0x6f6a4c,helm:'round'}}},
+ POL:{w2:{inf:{n:'wz.35 대전차총 보병'},tnk:{n:'7TP 경전차',st:'light',a:.85,h:.85},art:{n:'75mm wz.97 야포'},air:{n:'PZL P.11',st:'mono',a:.9,h:.9},shp:{n:'구축함 블리스카비차',a:.85,h:.85},lk:{uni:0x6f6a48,helm:'round',tank:0x5f6040,plane:0x6a6b4c,ship:0x6e757b}}}
+};
+const tbEra=s=>s&&yr(s)<1925?'w1':'w2';
+function natW(s,n){const e=tbEra(s),id=NID(n)||n,D=NWPN[id]&&NWPN[id][e],G=NWG[e];if(!D)return G;const o={};for(const k in G)o[k]=Object.assign({},G[k],D[k]||{});return o}
+const tbNm=(s,n,k)=>{const W=n&&natW(s,n);return W&&W[k]&&W[k].n||TBU[k].n};
 // 연구가 전투 부대에 그대로 반영된다: 병과마다 공격·체력 배율, 대전차·급강하 폭격·장갑 우위
-function tbTech(s,n,e){const h=id=>tHas(s,n,id)?1:0,D=divT(s,n),DE=e&&s.N[e]?divT(s,e):null,r=x=>+x.toFixed(3),eq=h('ind4')?1.05:1,ta=tAir(s,n),tn=tNav(s,n);
+function tbTech(s,n,e){const o=tbTech0(s,n,e),W=o._w;delete o._w;const r=x=>+x.toFixed(3);if(W)['inf','tnk','art','air','shp'].forEach(k=>{const w=W[k];if(!w)return;if(w.a)o[k].a=r(o[k].a*w.a);if(w.h)o[k].h=r(o[k].h*w.h);if(w.mv&&w.mv!=1)o[k].mv=r((o[k].mv||1)/w.mv)});return o}
+function tbTech0(s,n,e){const h=id=>tHas(s,n,id)?1:0,D=divT(s,n),DE=e&&s.N[e]?divT(s,e):null,r=x=>+x.toFixed(3),eq=h('ind4')?1.05:1,ta=tAir(s,n),tn=tNav(s,n);
  return{inf:{a:r((1+.08*h('inf1')+.08*h('inf2')+.05*h('inf4'))*eq),h:r(1+.06*h('inf2'))},tnk:{a:r((1+.1*h('ar2')+.12*h('ar4')+.06*h('ar3'))*eq),h:r(1+.1*h('ar1')+.12*h('ar2')+.15*h('ar4')),mv:h('ar3')?.85:1},art:{a:r((1+.06*h('inf1')+.1*h('inf2'))*eq),h:1},air:{a:r(ta),h:r(ta)},shp:{a:r(tn),h:r(tn)},
-  at:h('inf3')?1.8:1,dive:h('air3')?1.2:1,arm:DE&&D.ar>DE.pr?.7:1}}
-function tbTechList(M){if(!M)return[];const L=[],p=x=>Math.round((x-1)*100);[['inf','보병'],['tnk','전차'],['art','포병'],['air','공군'],['shp','함선']].forEach(([k,n])=>{const a=p(M[k].a),hh=p(M[k].h);if(a||hh)L.push(['연구: '+n+(a?` 공격 +${a}%`:'')+(hh?` 체력 +${hh}%`:''),Math.max(a,hh)])});if(M.at>1)L.push(['연구: 대전차포 (보병→전차 피해 ×1.8)',80]);if(M.dive>1)L.push(['연구: 급강하 폭격 (공군→전차·포병 +20%)',20]);if(M.arm<1)L.push(['장갑 우위 (적 보병·포병의 전차 피해 −30%)',30]);return L}
+  at:h('inf3')?1.5:1,dive:h('air3')?1.2:1,arm:DE&&D.ar>DE.pr?.7:1,_w:natW(s,n)}}
+// 연구 보정과 나라 무기 보정을 나눠 보여 준다 (n: 그 편 나라)
+function tbTechList(M,n,tys){if(!M)return[];const has=tys?new Set(tys.map(p=>p.ty||p)):null;const L=[],p=x=>Math.round((x-1)*100),sg=v=>(v>0?'+':'−')+Math.abs(v)+'%',W=n?natW(S,n):null;[['inf','보병'],['tnk','전차'],['art','포병'],['air','공군'],['shp','함선']].forEach(([k,nm_])=>{if(has&&!has.has(k))return;const w=W&&W[k]||{},wa=w.a||1,wh=w.h||1,a=p(M[k].a/wa),hh=p(M[k].h/wh);if(a||hh)L.push(['연구: '+nm_+(a?` 공격 ${sg(a)}`:'')+(hh?` 체력 ${sg(hh)}`:''),(a+hh)||.5]);const A2=p(wa),H2=p(wh),mv=w.mv&&w.mv!=1?p(w.mv):0;if(A2||H2||mv)L.push([(w.n||nm_)+':'+(A2?` 공격 ${sg(A2)}`:'')+(H2?` 체력 ${sg(H2)}`:'')+(mv?` 기동 ${sg(mv)}`:''),(A2+H2+mv)||.5])});if(M.at>1)L.push(['연구: 대전차포 (보병→전차 피해 ×1.5)',80]);if(M.dive>1)L.push(['연구: 급강하 폭격 (공군→전차·포병 +20%)',20]);if(M.arm<1)L.push(['장갑 우위 (적 보병·포병의 전차 피해 −30%)',30]);return L}
 function tbLoss(E,side){const win=(side=='A')==!!E.win,lost=side=='A'?E.fa:E.fd,dead=side=='A'?(E.da||0):(E.dd||0),lose=clamp(.78-.48*Math.min(1,E.t/30),.3,.78);if(win)return+clamp(Math.min(lost*.55+dead*.2,lose*.9),.02,.6).toFixed(3);return+lose.toFixed(3)}
 function tbSim(I){const rnd=tbRng(I.seed),U=[];let id=0;
  const mk=(p,side)=>{const T=TBU[p.ty],K=side=='A'?I.kA:I.kD,tac=side=='A'?I.tacA:I.tacD,MS=side=='A'?I.mA:I.mD,MT=MS&&MS[p.ty];let atk=T.atk*K.atk,hp=T.hp*K.hp,mv=T.mv,tk=side=='A'?K.tk||1:1/(K.df||1);if(MT){atk*=MT.a;hp*=MT.h;if(MT.mv)mv*=MT.mv}
@@ -1259,10 +1294,13 @@ function tb3Detail(kind){if(TB3TX[kind])return TB3TX[kind];const N=256,c=documen
 const tb3Kind=TH=>({plain:'grass',forest:'grass',jungle:'grass',mtn:'rock',winter:'snow',beach:'sand',desert:'sand',urban:'stone',marsh:'mud'})[TH.deco]||'grass';
 function tb3TreadTex(){if(TB3TX.tread)return TB3TX.tread;const c=document.createElement('canvas');c.width=16;c.height=64;const x=c.getContext('2d');x.fillStyle='#2b2b2b';x.fillRect(0,0,16,64);x.fillStyle='#4a4a46';for(let y=0;y<64;y+=8)x.fillRect(0,y,16,4);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,4);return TB3TX.tread=t}
 // 국가 표식 (전차 포탑·비행기 날개)
-function tb3Insig(n){const id=NID(n)||n,k='ins'+id;if(TB3TX[k])return TB3TX[k];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),col=NM[n]?NM[n][1]:'#888',C=64;
+function tb3Insig(n){const id=NID(n)||n,w1=tbEra(S)=='w1',k='ins'+id+(w1?'1':'');if(TB3TX[k])return TB3TX[k];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),col=NM[n]?NM[n][1]:'#888',C=64;
  const ring=(L)=>L.forEach(([r,f])=>{x.fillStyle=f;x.beginPath();x.arc(C,C,r,0,7);x.fill()});
  const star=(r,f,s)=>{x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.42:r;x.lineTo(C+Math.cos(a)*rr,C+Math.sin(a)*rr)}x.closePath();if(s){x.lineWidth=8;x.strokeStyle=s;x.stroke()}x.fillStyle=f;x.fill()};
- if(id=='GER'||id=='DEU'||id=='DAN'){x.fillStyle='#fff';x.fillRect(C-46,C-14,92,28);x.fillRect(C-14,C-46,28,92);x.fillStyle='#111';x.fillRect(C-40,C-8,80,16);x.fillRect(C-8,C-40,16,80)}
+ if(w1&&(id=='GER'||id=='DAN'||id=='OTT')){x.fillStyle='#fff';x.fillRect(C-50,C-50,100,100);x.fillStyle='#111';x.beginPath();x.moveTo(C-44,C-30);x.lineTo(C-10,C-8);x.lineTo(C-30,C-44);x.lineTo(C+30,C-44);x.lineTo(C+10,C-8);x.lineTo(C+44,C-30);x.lineTo(C+44,C+30);x.lineTo(C+10,C+8);x.lineTo(C+30,C+44);x.lineTo(C-30,C+44);x.lineTo(C-10,C+8);x.lineTo(C-44,C+30);x.closePath();x.fill()}
+ else if(w1&&id=='RUS')ring([[54,'#c8211b'],[36,'#1f3d8a'],[18,'#fff']]);
+ else if(w1&&id=='USA')ring([[54,'#c8211b'],[36,'#1f3d8a'],[18,'#fff']]);
+ else if(id=='GER'||id=='DEU'||id=='DAN'){x.fillStyle='#fff';x.fillRect(C-46,C-14,92,28);x.fillRect(C-14,C-46,28,92);x.fillStyle='#111';x.fillRect(C-40,C-8,80,16);x.fillRect(C-8,C-40,16,80)}
  else if(id=='RUS'||id=='SOV')star(52,'#c8211b','#f2d14a');
  else if(id=='UK'||id=='GBR')ring([[54,'#1f3d8a'],[36,'#fff'],[18,'#c8211b']]);
  else if(id=='FRA')ring([[54,'#c8211b'],[36,'#fff'],[18,'#1f3d8a']]);
@@ -1280,8 +1318,15 @@ function tb3Camo(col){const k='camo'+col;if(TB3TX[k])return TB3TX[k];const c=doc
  const blob=(cl,n,s0,s1)=>{x.fillStyle=cl;for(let i=0;i<n;i++){const px=r()*128,py=r()*128,w=s0+r()*(s1-s0),h=w*(.4+r()*.5),a=r()*3;for(const[ox,oy]of[[0,0],[128,0],[-128,0],[0,128],[0,-128]]){x.beginPath();x.ellipse(px+ox,py+oy,w,h,a,0,7);x.fill()}}};
  blob(hx(C.clone().multiplyScalar(.76)),10,10,22);blob(hx(C.clone().lerp(new THREE.Color(0x6b6a4a),.28)),8,7,16);blob(hx(C.clone().lerp(new THREE.Color(0xffffff),.13)),6,5,11);
  for(let i=0;i<900;i++){const v=r()<.5?0:255;x.fillStyle=`rgba(${v},${v},${v},.05)`;x.fillRect(r()*128,r()*128,2,2)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return TB3TX[k]=t}
-function tb3Mats(col,n){const C=new THREE.Color(col),D=C.clone().multiplyScalar(.62),L=C.clone().lerp(new THREE.Color(0xffffff),.25),U=C.clone().lerp(new THREE.Color(0x6b6248),.35);const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.72,metalness:.08,flatShading:true},o||{}));
- return{body:M(0xffffff,{map:tb3Camo(col),roughness:.66}),paint:M(C),dark:M(D),light:M(L),uni:M(U,{roughness:.9}),gear:M(0x4a3f2c,{roughness:.92}),metal:M(0x34373b,{metalness:.55,roughness:.42}),steel:M(0x6a6e73,{metalness:.6,roughness:.36}),rubber:M(0x1f1f20,{roughness:.95}),track:M(0xffffff,{roughness:.9,map:tb3TreadTex()}),n,hs:tb3HelmStyle(n),skin:M(0xe0b38a),wood:M(0x6b4a2b),glass:M(0x9fd0ea,{metalness:.3,roughness:.12,transparent:true,opacity:.82}),hull:M(0x5c666f,{metalness:.25,roughness:.55}),hull2:M(0x4b545c,{metalness:.25,roughness:.6}),red:M(0x7a2a22,{roughness:.8}),deck:M(0x9a8664,{roughness:.85}),white:M(0xe9e4d8)}}
+const eraLk=(v,y)=>Array.isArray(v)?eraV(v,y):v;
+function tb3Mats(col0,n){const y=S?yr(S):1936,W=natW(S,n)||{},LK=W.lk||{},hx=v=>'#'+new THREE.Color(v).getHexString(),uniC=LK.uni!=null?eraLk(LK.uni,y):null,tkC=LK.tank!=null?hx(eraLk(LK.tank,y)):null,col=tkC||col0;
+ const gen=!(NWPN[NID(n)||n]&&NWPN[NID(n)||n][tbEra(S)]),tint=(c,base,k)=>'#'+new THREE.Color(c).lerp(new THREE.Color(base),k).getHexString();
+ const MM=tb3Mats0(gen&&!tkC?tint(col0,0x5e5c40,.72):col,n,uniC!=null?uniC:gen?new THREE.Color(tint(col0,0x6e6a4e,.7)).getHex():null);const plC=LK.plane!=null?LK.plane:gen?new THREE.Color(tint(col0,0x6a6e5a,.62)).getHex():null;MM.hs=NWPN[NID(n)||n]&&LK.helm?eraLk(LK.helm,y):tbEra(S)=='w1'&&!['GER','DAN','UK','FRA','USA','JPN'].includes(NID(n)||n)?'cap':tb3HelmStyle(n);MM.tst=(W.tnk&&W.tnk.st)||'std';MM.pst=(W.air&&W.air.st)||(tbEra(S)=='w1'?'bi':'mono');MM.era=tbEra(S);
+ if(plC!=null){const pc=hx(plC);MM.pbody=new THREE.MeshStandardMaterial({color:0xffffff,map:tb3Camo(pc),roughness:.6,flatShading:true});MM.pdark=new THREE.MeshStandardMaterial({color:new THREE.Color(pc).multiplyScalar(.6),roughness:.7,flatShading:true})}
+ if(LK.ship!=null){MM.hull=new THREE.MeshStandardMaterial({color:LK.ship,metalness:.25,roughness:.55,flatShading:true});MM.hull2=new THREE.MeshStandardMaterial({color:new THREE.Color(LK.ship).multiplyScalar(.85),metalness:.25,roughness:.6,flatShading:true})}
+ return MM}
+function tb3Mats0(col,n,uniC){const C=new THREE.Color(col),D=C.clone().multiplyScalar(.62),L=C.clone().lerp(new THREE.Color(0xffffff),.25),U=C.clone().lerp(new THREE.Color(0x6b6248),.35);const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.72,metalness:.08,flatShading:true},o||{}));
+ return{body:M(0xffffff,{map:tb3Camo(col),roughness:.66}),paint:M(C),dark:M(D),light:M(L),uni:M(uniC!=null?uniC:U,{roughness:.9}),gear:M(0x4a3f2c,{roughness:.92}),metal:M(0x34373b,{metalness:.55,roughness:.42}),steel:M(0x6a6e73,{metalness:.6,roughness:.36}),rubber:M(0x1f1f20,{roughness:.95}),track:M(0xffffff,{roughness:.9,map:tb3TreadTex()}),n,hs:tb3HelmStyle(n),skin:M(0xe0b38a),wood:M(0x6b4a2b),glass:M(0x9fd0ea,{metalness:.3,roughness:.12,transparent:true,opacity:.82}),hull:M(0x5c666f,{metalness:.25,roughness:.55}),hull2:M(0x4b545c,{metalness:.25,roughness:.6}),red:M(0x7a2a22,{roughness:.8}),deck:M(0x9a8664,{roughness:.85}),white:M(0xe9e4d8)}}
 // 철조망: 배치하는 동안만 두 진영 사이에 친다 (원형 철조망 + 쇠말뚝 + 나무 X자 장애물). 전투가 시작되면 터져 사라진다
 function tb3Wire(sc,T,hf){const z=(tb3Hex(0,3)[1]+tb3Hex(0,4)[1])/2,G=new THREE.Group(),r=tbRng(((T.I.seed||1)>>>0)+17),y0=Math.max(0,hf(0,z))+.2,
   wm=new THREE.MeshStandardMaterial({color:0x4d4845,metalness:.65,roughness:.4,transparent:true,opacity:1}),pm=new THREE.MeshStandardMaterial({color:0x3a3633,metalness:.5,roughness:.55,flatShading:true,transparent:true,opacity:1}),wd=new THREE.MeshStandardMaterial({color:0x5b4128,flatShading:true,roughness:.9,transparent:true,opacity:1});
@@ -1346,6 +1391,12 @@ function tb3Soldier(M,v,lmg){const g=new THREE.Group(),lg=[],P=(m,x,y,z,rx,ry,rz
  else if(st=='brodie'){const d=P(new THREE.Mesh(new THREE.SphereGeometry(.076,10,5,0,Math.PI*2,0,Math.PI/2),D),0,hy,0);d.scale.y=.72;P(tb3C(.128,.128,.012,12,D),0,hy-.004,0)}
  else if(st=='adrian'){const d=P(new THREE.Mesh(new THREE.SphereGeometry(.078,10,6,0,Math.PI*2,0,Math.PI/2),D),0,hy,0);d.scale.y=.86;const b=P(tb3C(.106,.106,.012,12,D),0,hy-.004,0);b.scale.z=1.18;P(tb3B(.012,.03,.13,D),0,hy+.066,0)}
  else if(st=='jp'){const d=P(new THREE.Mesh(new THREE.SphereGeometry(.078,10,6,0,Math.PI*2,0,Math.PI/2),D),0,hy,0);d.scale.y=.86;P(tb3C(.094,.094,.012,12,D),0,hy-.004,-.016);P(tb3S(.012,5,4,M.light),0,hy+.035,-.072)}
+ else if(st=='pickel'){const d=P(new THREE.Mesh(new THREE.SphereGeometry(.075,10,6,0,Math.PI*2,0,Math.PI/2),D),0,hy-.004,0);d.scale.y=1.05;P(new THREE.Mesh(new THREE.ConeGeometry(.014,.07,6),M.metal),0,hy+.1,0);P(tb3B(.09,.01,.05,D),0,hy-.012,-.07)}
+ else if(st=='cap'){P(tb3C(.078,.066,.042,10,M.uni),0,hy+.006,0);P(tb3C(.068,.068,.012,10,D),0,hy-.012,0);P(tb3B(.075,.008,.05,D),0,hy-.014,-.07,.18)}
+ else if(st=='kepi'){P(tb3C(.06,.07,.08,10,M.uni),0,hy+.02,0);P(tb3C(.061,.061,.014,10,D),0,hy+.058,0);P(tb3B(.075,.008,.05,D),0,hy-.014,-.072,.22)}
+ else if(st=='campaign'){P(tb3C(.125,.125,.01,14,M.uni),0,hy-.004,0);P(new THREE.Mesh(new THREE.ConeGeometry(.072,.085,4),M.uni),0,hy+.04,0,0,Math.PI/4)}
+ else if(st=='kabalak'){const d=P(tb3S(.084,10,7,M.uni),0,hy+.006,0);d.scale.set(1.04,.62,1.04);P(tb3C(.086,.086,.016,10,D),0,hy-.01,0)}
+ else if(st=='ssh'||st=='m1'||st=='ita'){const R=st=='ita'?.078:.082,d=P(new THREE.Mesh(new THREE.SphereGeometry(R,10,6,0,Math.PI*2,0,Math.PI/2),D),0,hy,0);d.scale.y=st=='ssh'?.98:.88;P(tb3C(R+.004,R+(st=='ssh'?.012:.008),.018,12,D),0,hy-.006,0)}
  else{const d=P(new THREE.Mesh(new THREE.SphereGeometry(.084,10,6,0,Math.PI*2,0,Math.PI*.56),D),0,hy-.01,0);d.scale.y=.86}
  if(lmg){P(tb3B(.04,.055,.3,M.metal),.05,.4,-.24,.1);P(tb3B(.035,.05,.13,M.wood),.05,.39,-.04,.1);P(tb3C(.016,.016,.24,6,M.metal),.05,.425,-.5,Math.PI/2+.1);P(tb3B(.025,.085,.035,M.metal),.05,.47,-.23,.1);for(const s of[-1,1])P(tb3C(.006,.006,.16,4,M.metal),.05+s*.04,.34,-.55,.5,0,s*.3)}
  else{P(tb3B(.032,.05,.17,M.wood),.06,.39,-.05,.12);P(tb3B(.028,.034,.28,M.wood),.06,.41,-.26,.12);P(tb3C(.011,.011,.16,5,M.metal),.06,.435,-.46,Math.PI/2+.12);P(tb3B(.02,.025,.06,M.metal),.06,.425,-.17,.12)}
@@ -1370,6 +1421,38 @@ function tb3Tank(M,u){const g=u.g,P=(par,m,x,y,z,rx,ry,rz)=>tb3Put(par,m,x,y,z,r
  P(tu,tb3B(.48,.13,.15,M.dark),0,.1,.47);P(tu,tb3C(.006,.006,.7,4,M.metal),-.24,.5,.3);for(const s of[-1,1])for(let k=0;k<3;k++)P(tu,tb3C(.022,.022,.08,6,M.dark),s*.3,.18,-.2+k*.05,0,0,s*.6);
  if(M.n)for(const s of[-1,1]){const d=tb3Decal(tb3Insig(M.n),.22);d.position.set(s*.37,.1,.06);d.rotation.y=s*Math.PI/2;d.userData.keep=1;tu.add(d)}
  tb3MergeVC(g);tb3MergeVC(tu);tb3MergeVC(bar);u.tu=tu;u.bar=bar;u.bz=bar.position.z;u.mz=new THREE.Vector3(0,.57,-1.36)}
+// 나라별 전차 변형: 같은 뼈대를 늘리고 줄여 무게감·실루엣을 다르게
+function tb3TankVar(u,st){const S_={heavy:[[1.12,1.12,1.08],[1.15,1.15,1.1],1.25],t34:[[1.03,.92,1.05],[1.05,.9,1.05],1.12],sherman:[[1,1.15,1],[1.08,1.2,1.08],1],light:[[.8,.82,.8],[.95,.95,.95],.72],ft:[[.64,.8,.76],[1.1,1.3,1.1],.45]}[st];if(!S_)return;
+ u.g.scale.set(...S_[0]);u.tu.scale.set(...S_[1]);u.bar.scale.z=S_[2];if(st=='t34')u.tu.position.z-=.12;if(st=='ft')u.tu.position.z+=.05;u.mz.set(u.mz.x,u.mz.y*S_[0][1],u.mz.z*S_[0][2]*(.6+.4*S_[2]))}
+// 1차대전 전차·장갑차: 마름모 전차(Mark IV), 상자형 돌격전차(A7V), 바퀴 장갑차
+function tb3TankW1(M,u,st){const g=u.g,P=(par,m,x,y,z,rx,ry,rz)=>tb3Put(par,m,x,y,z,rx,ry,rz);let tu=new THREE.Group(),bar=new THREE.Group();
+ if(st=='rhombus'){const pts=[[1.0,.24],[.74,.64],[-.82,.62],[-.98,.36],[-.8,.04],[.62,.02]];
+  for(const s of[-1,1]){P(g,new THREE.Mesh(tb3Ext(pts,.2,'x',.012),M.track),s*.42,.06,0);P(g,new THREE.Mesh(tb3Ext(pts.map(([a,b])=>[a*.9,b*.86+.04]),.04,'x'),M.body),s*.53,.06,0);
+   const sp=P(g,tb3B(.16,.2,.34,M.body),s*.6,.34,-.05);for(let k=0;k<4;k++)P(g,tb3C(.018,.018,.03,6,M.metal),s*.69,.42,-.18+k*.09,0,0,Math.PI/2);
+   const gb=new THREE.Group();gb.position.set(s*.66,.36,-.2);g.add(gb);P(gb,tb3C(.03,.036,.42,8,M.metal),0,0,-.18,Math.PI/2);if(s>0){bar=gb}}
+  P(g,tb3B(.62,.46,1.36,M.body),0,.36,-.02);P(g,tb3B(.5,.06,1.2,M.dark),0,.6,-.02);tu.position.set(0,.62,-.42);g.add(tu);P(tu,tb3B(.34,.14,.26,M.body),0,.07,0);P(tu,tb3B(.3,.03,.03,M.dark),0,.1,-.135);
+  for(let k=0;k<3;k++)P(g,tb3B(.08,.08,.08,M.dark),-.2+k*.2,.66,.42);P(g,tb3B(.52,.05,.18,M.wood),0,.67,.22);u.mz=new THREE.Vector3(.66,.36,-.62)}
+ else if(st=='a7v'){P(g,new THREE.Mesh(tb3Ext([[.86,.2],[.66,.66],[-.7,.66],[-.86,.2],[-.66,.08],[.66,.08]],.96,'x',.015),M.body),0,.04,0);
+  for(const s of[-1,1]){P(g,tb3B(.2,.2,1.3,M.track),s*.4,.13,0);for(let k=0;k<6;k++)P(g,tb3C(.08,.08,.05,10,M.rubber),s*.52,.12,-.55+k*.22,0,0,Math.PI/2);for(let k=0;k<3;k++)P(g,tb3C(.016,.016,.06,6,M.metal),s*.5,.44,-.3+k*.3,0,0,Math.PI/2)}
+  tu.position.set(0,.7,-.08);g.add(tu);P(tu,tb3B(.46,.16,.36,M.body),0,.08,0);P(tu,tb3B(.4,.03,.03,M.dark),0,.12,-.185);
+  bar.position.set(0,.42,-.86);g.add(bar);P(bar,tb3C(.05,.06,.32,10,M.metal),0,0,-.12,Math.PI/2);P(bar,tb3B(.16,.14,.06,M.paint),0,0,.04);u.mz=new THREE.Vector3(0,.42,-1.12)}
+ else{for(const s of[-1,1])for(const z of[-.38,.36]){P(g,tb3C(.15,.15,.1,14,M.rubber),s*.31,.15,z,0,0,Math.PI/2);P(g,tb3C(.07,.07,.11,8,M.metal),s*.31,.15,z,0,0,Math.PI/2);P(g,tb3B(.08,.03,.3,M.dark),s*.31,.28,z)}
+  P(g,new THREE.Mesh(tb3Ext([[.62,.22],[.46,.46],[-.5,.46],[-.6,.36],[-.6,.2],[.5,.18]],.5,'x',.012),M.body),0,.08,0);P(g,tb3B(.3,.04,.2,M.dark),0,.42,-.4,-.4);
+  tu.position.set(0,.55,.02);g.add(tu);P(tu,tb3C(.17,.18,.16,10,M.body),0,.06,0);P(tu,tb3C(.12,.12,.03,10,M.dark),0,.15,0);bar.position.set(0,.06,-.18);tu.add(bar);P(bar,tb3C(.018,.022,.36,6,M.metal),0,0,-.16,Math.PI/2);u.mz=new THREE.Vector3(0,.61,-.6)}
+ if(M.n){const d=tb3Decal(tb3Insig(M.n),.22);d.position.set(.33,.38,.15);d.rotation.y=Math.PI/2;d.userData.keep=1;g.add(d);const d2=tb3Decal(tb3Insig(M.n),.22);d2.position.set(-.33,.38,.15);d2.rotation.y=-Math.PI/2;d2.userData.keep=1;g.add(d2)}
+ tb3MergeVC(g);tb3MergeVC(tu);if(bar.children.length)tb3MergeVC(bar);u.tu=st=='armcar'?tu:null;u.bar=bar;u.bz=bar.position.z}
+// 1차대전 복엽기: 위아래 날개와 버팀대, 2엽 프로펠러, 고정 바퀴, 열린 조종석
+function tb3Biplane(M,u){const g=u.g,pl=new THREE.Group();g.add(pl);const P=(par,m,x,y,z,rx,ry,rz)=>tb3Put(par,m,x,y,z,rx,ry,rz),B=M.pbody||M.body,Dk=M.pdark||M.dark;
+ P(pl,new THREE.Mesh(tb3Ext([[.6,.07],[.55,.12],[.1,.13],[-.55,.06],[-.62,.03],[-.6,-.02],[.0,-.08],[.55,-.08]],.15,'x',.012),B),0,0,0);
+ P(pl,tb3C(.085,.09,.06,10,M.metal),0,.02,-.6,Math.PI/2);
+ for(const yy of[.24,-.07])P(pl,tb3B(1.62-(yy<0?.12:0),.026,.24,B),0,yy,-.18);P(pl,tb3B(.5,.028,.04,Dk),0,.255,-.29);
+ for(const s of[-1,1])for(const x of[.28,.62]){P(pl,tb3C(.007,.007,.31,4,M.wood),s*x,.085,-.25);P(pl,tb3C(.007,.007,.31,4,M.wood),s*x,.085,-.1)}for(const s of[-1,1])P(pl,tb3C(.006,.006,.36,4,M.metal),s*.45,.085,-.18,0,0,s*.75);
+ for(const s of[-1,1]){P(pl,tb3C(.007,.007,.18,4,M.metal),s*.1,-.15,-.3,.3,0,s*.3);P(pl,tb3C(.065,.065,.035,12,M.rubber),s*.15,-.24,-.33,0,0,Math.PI/2)}P(pl,tb3C(.007,.007,.3,4,M.metal),0,-.24,-.33,0,0,Math.PI/2);
+ P(pl,tb3B(.52,.018,.13,B),0,.04,.56);P(pl,new THREE.Mesh(tb3Ext([[-.48,.04],[-.66,.04],[-.64,.22],[-.56,.24]],.02,'x'),B),0,0,0);P(pl,tb3B(.09,.04,.1,Dk),0,.13,-.02);
+ for(const s of[-1,1])P(pl,tb3C(.01,.01,.16,5,M.metal),s*.035,.16,-.32,Math.PI/2);
+ const pr=new THREE.Group();pr.position.z=-.64;pl.add(pr);pr.userData.keep=1;const hub=new THREE.Mesh(new THREE.ConeGeometry(.035,.07,8),M.metal);hub.rotation.x=-Math.PI/2;pr.add(hub);for(let k=0;k<2;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(.05,.36,.014),M.wood);b.geometry.translate(0,.18,0);b.rotation.z=k*Math.PI;pr.add(b)}
+ if(M.n)for(const s of[-1,1]){const d=tb3Decal(tb3Insig(M.n),.22);d.rotation.x=-Math.PI/2;d.position.set(s*.58,.257,-.18);d.userData.keep=1;pl.add(d)}
+ tb3MergeVC(pl);u.pl=pl;u.pr=pr;u.mz=new THREE.Vector3(0,.15,-.6)}
 // 야포: 갈라진 포가, 바큇살 바퀴, 방패, 주퇴복좌기, 포구 제동기, 탄약 상자
 function tb3Gun(M,u){const g=u.g,P=(par,m,x,y,z,rx,ry,rz)=>tb3Put(par,m,x,y,z,rx,ry,rz);
  for(const s of[-1,1]){P(g,tb3B(.07,.07,.82,M.paint),s*.17,.13,.42,.1,s*.3);P(g,tb3B(.17,.12,.03,M.metal),s*.29,.07,.8,-.4,s*.3);
@@ -1383,12 +1466,12 @@ function tb3Gun(M,u){const g=u.g,P=(par,m,x,y,z,rx,ry,rz)=>tb3Put(par,m,x,y,z,rx
  tb3MergeVC(g);tb3MergeVC(bar);u.bar=bar;u.bz=bar.position.z;u.mz=new THREE.Vector3(0,.78,-1.16)}
 // 전투기: 회전체 동체, 끝이 좁은 날개, 3엽 프로펠러, 조종석 유리
 function tb3Plane(M,u){const g=u.g,pl=new THREE.Group();g.add(pl);const P=(par,m,x,y,z,rx,ry,rz)=>tb3Put(par,m,x,y,z,rx,ry,rz);
- const fg=new THREE.LatheGeometry([[0,.66],[.05,.64],[.1,.58],[.116,.48],[.122,.3],[.116,.05],[.1,-.2],[.074,-.42],[.044,-.6],[.02,-.67],[0,-.68]].map(([r,y])=>new THREE.Vector2(r,y)),12);fg.rotateX(-Math.PI/2);P(pl,new THREE.Mesh(fg,M.body),0,0,0);
+ const fg=new THREE.LatheGeometry([[0,.66],[.05,.64],[.1,.58],[.116,.48],[.122,.3],[.116,.05],[.1,-.2],[.074,-.42],[.044,-.6],[.02,-.67],[0,-.68]].map(([r,y])=>new THREE.Vector2(r,y)),12);fg.rotateX(-Math.PI/2);const PB=M.pbody||M.body;P(pl,new THREE.Mesh(fg,PB),0,0,0);
  P(pl,tb3C(.124,.124,.07,12,M.dark),0,0,-.5,Math.PI/2);
  const pr=new THREE.Group();pr.position.z=-.69;pl.add(pr);pr.userData.keep=1;const spn=new THREE.Mesh(new THREE.ConeGeometry(.05,.12,10),M.light);spn.rotation.x=-Math.PI/2;pr.add(spn);for(let k=0;k<3;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(.045,.3,.012),M.metal);b.geometry.translate(0,.15,0);b.rotation.z=k*Math.PI*2/3;pr.add(b)}
- for(const s of[-1,1]){P(pl,new THREE.Mesh(tb3Ext([[0,.2],[.82*s,.1],[.87*s,.01],[.82*s,-.08],[0,-.18]],.034,'y'),M.body),s*.06,-.05,-.08,0,0,s*.07);P(pl,tb3C(.007,.007,.12,4,M.metal),s*.4,-.03,-.33,Math.PI/2);P(pl,tb3B(.11,.045,.17,M.dark),s*.28,-.08,-.05);for(let k=0;k<3;k++)P(pl,tb3B(.03,.02,.035,M.metal),s*.118,.03,-.45+k*.05)
-  P(pl,new THREE.Mesh(tb3Ext([[0,.09],[.32*s,.04],[.34*s,-.02],[0,-.08]],.025,'y'),M.body),s*.03,-.01,.56)}
- P(pl,new THREE.Mesh(tb3Ext([[-.42,.04],[-.67,.04],[-.65,.26],[-.57,.3],[-.49,.12]],.026,'x'),M.body),0,0,0);
+ for(const s of[-1,1]){P(pl,new THREE.Mesh(tb3Ext([[0,.2],[.82*s,.1],[.87*s,.01],[.82*s,-.08],[0,-.18]],.034,'y'),PB),s*.06,-.05,-.08,0,0,s*.07);P(pl,tb3C(.007,.007,.12,4,M.metal),s*.4,-.03,-.33,Math.PI/2);P(pl,tb3B(.11,.045,.17,M.dark),s*.28,-.08,-.05);for(let k=0;k<3;k++)P(pl,tb3B(.03,.02,.035,M.metal),s*.118,.03,-.45+k*.05)
+  P(pl,new THREE.Mesh(tb3Ext([[0,.09],[.32*s,.04],[.34*s,-.02],[0,-.08]],.025,'y'),PB),s*.03,-.01,.56)}
+ P(pl,new THREE.Mesh(tb3Ext([[-.42,.04],[-.67,.04],[-.65,.26],[-.57,.3],[-.49,.12]],.026,'x'),PB),0,0,0);
  const ck=P(pl,new THREE.Mesh(new THREE.SphereGeometry(.085,12,8,0,Math.PI*2,0,Math.PI/2),M.glass),0,.09,-.12);ck.scale.set(1,1.05,2.1);ck.userData.keep=1;P(pl,tb3B(.012,.012,.32,M.dark),0,.18,-.12);P(pl,tb3B(.17,.012,.012,M.dark),0,.14,-.2);P(pl,tb3B(.17,.012,.012,M.dark),0,.14,-.04);
  if(M.n)for(const s of[-1,1]){const d=tb3Decal(tb3Insig(M.n),.24);d.rotation.x=-Math.PI/2;d.position.set(s*.55,-.01,-.08);d.userData.keep=1;pl.add(d);const f=tb3Decal(tb3Insig(M.n),.13);f.position.set(s*.105,0,.2);f.rotation.y=s*Math.PI/2;f.userData.keep=1;pl.add(f)}
  tb3MergeVC(pl);u.pl=pl;u.pr=pr;u.mz=new THREE.Vector3(0,0,-.8)}
@@ -1408,7 +1491,7 @@ function tb3Ship(M,u){const g=u.g,P=(par,m,x,y,z,rx,ry,rz)=>tb3Put(par,m,x,y,z,r
  tb3MergeVC(g);u.tur.forEach(t=>tb3MergeVC(t));g.scale.setScalar(.74);u.mz=new THREE.Vector3(-.85,.36,0)}
 function tb3Unit(ty,M){const g=new THREE.Group(),u={g,ty};
  if(ty=='inf'){u.sq=[[-.3,.08],[.3,.12],[0,-.25],[.03,.4]].map(([x,z],i)=>{const s=tb3Soldier(M,i,i==2);s.position.set(x,0,z);s.rotation.y=(i-1.5)*.1;g.add(s);return s});u.mz=new THREE.Vector3(0,.42,-.7)}
- else if(ty=='tnk')tb3Tank(M,u);else if(ty=='art')tb3Gun(M,u);else if(ty=='air')tb3Plane(M,u);else if(ty=='shp')tb3Ship(M,u);
+ else if(ty=='tnk'){const st=M.tst||'std';if(st=='rhombus'||st=='a7v'||st=='armcar')tb3TankW1(M,u,st);else{tb3Tank(M,u);tb3TankVar(u,st)}}else if(ty=='art')tb3Gun(M,u);else if(ty=='air'){if(M.pst=='bi')tb3Biplane(M,u);else tb3Plane(M,u)}else if(ty=='shp')tb3Ship(M,u);
  return u}
 // ── 지형: 떠 있는 섬, 판, 장식 ──
 function tb3Noise(seed){const P=[];const r=tbRng(seed);for(let i=0;i<6;i++)P.push([r()*6.28,1+Math.floor(r()*6),r()*.5+.2]);return a=>P.reduce((s,[ph,k,w])=>s+Math.sin(a*k+ph)*w,0)/2.2}
@@ -1539,7 +1622,7 @@ function tb3Frame(){const T=V.tb;if(!T||!T3||!T3.host.isConnected){return}reques
  // 카메라: 들어올 때 내려오고, 포격에 흔들린다
  if(T3.intro>0)T3.intro=Math.max(0,T3.intro-.012);const ease=T3.intro*T3.intro,d=T3.camD*(1+ease*.6),el=T3.camEl+ease*.35,sw=Math.sin(t*.25)*.04,cam=T3.cam;cam.position.set(Math.sin(sw)*d*Math.cos(el),d*Math.sin(el),Math.cos(sw)*d*Math.cos(el)+.6);if(T3.shake>0){cam.position.x+=(Math.random()-.5)*T3.shake;cam.position.y+=(Math.random()-.5)*T3.shake;T3.shake*=.88}cam.lookAt(0,-.2,.6);
  T3.R.render(T3.sc,cam);tbHud()}
-function tbRoster(T){if(!T.st)return;const now=performance.now();if(T.rosT&&now-T.rosT<220)return;T.rosT=now;for(const s of['A','D']){const el=$(s=='A'?'#tbRA':'#tbRD');if(!el)continue;el.innerHTML=T.st.U.filter(u=>u.side==s).map(u=>{const f=clamp(u.hp/u.mhp,0,1);return`<div class="tbr${u.al?'':' dead'}"><span>${TBU[u.ty].n}</span><i><s style="width:${Math.round(f*100)}%;background:${f<.35?'#d0402c':f<.7?'#e09a2a':'#6fb04a'}"></s></i></div>`}).join('')}}
+function tbRoster(T){if(!T.st)return;const now=performance.now();if(T.rosT&&now-T.rosT<220)return;T.rosT=now;for(const s of['A','D']){const el=$(s=='A'?'#tbRA':'#tbRD');if(!el)continue;el.innerHTML=T.st.U.filter(u=>u.side==s).map(u=>{const f=clamp(u.hp/u.mhp,0,1);return`<div class="tbr${u.al?'':' dead'}"><span>${tbNm(S,s=='A'?T.a:T.d,u.ty)}</span><i><s style="width:${Math.round(f*100)}%;background:${f<.35?'#d0402c':f<.7?'#e09a2a':'#6fb04a'}"></s></i></div>`}).join('')}}
 function tbHud(){const T=V.tb;if(!T||!T.st)return;tbRoster(T);const a=$('#tbA'),d=$('#tbD');if(a)a.style.width=Math.round((T.st.rA==null?1:T.st.rA)*100)+'%';if(d)d.style.width=Math.round((T.st.rD==null?1:T.st.rD)*100)+'%'}
 // ── 배치 끌기 ──
 function tb3Ray(e){const r=T3.R.domElement.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);T3.ray.setFromCamera(v,T3.cam);return T3.ray}
@@ -1565,29 +1648,29 @@ function tbOpen(ids,r,war,F){const me=mine(),s=S,o=ctrl(s,r);let sea=0;const A=k
  F=F||{af:[],nv:[]};const X=tbXOf(s,me,F.af,F.nv,!!(T2[r]&&T2[r].coast)),HP=ultTmp(s,me,()=>kHP(s,r,A,D,sea,1)),seed=(Date.now()*2654435761^hs(r))>>>0,I=tbInput(s,r,A,D,sea,HP,seed,null,'assault',X);
  V.tb={mode:'plan',I,sea,war:war?1:0,af:X.af,nv:X.nv,sg:{A,D,seed,F:{af:X.af,nv:X.nv},ud:ultAct(s,D[0][0])?1:0,df:dfmOf(s,D[0][0],r)||0},ua:!!(O.ult&&!(s.ULT||{})[me])||!!ultAct(s,me),ids:A.map(x=>x[1].i),r,a:me,d:D[0][0],HP,place:I.A.map(p=>Object.assign({},p)),tac:'assault',sA:A.reduce((t,[n,c])=>t+kDiv(s,n)*c.h,0),sD:D.reduce((t,[n,c])=>t+kDiv(s,n)*c.h,0),nA:A.length,nD:D.length};tbShow();sfx('march');return true}
 function tbReplay(b){if(!b||!b.tb)return;const I=JSON.parse(JSON.stringify(b.tb));V.tb={mode:'plan',replay:1,I,r:b.rid,a:b.a,d:b.d,HP:{mA:b.hoi?b.hoi.mA:[],mD:b.hoi?b.hoi.mD:[],ter:I.ter,riv:I.riv},place:I.A,tac:I.tacA,nA:'',nD:''};tbShow();tbFight()}
-function tbShow2D(){let el=$('#tbw');if(!el){el=document.createElement('div');el.id='tbw';document.body.appendChild(el)}el.className='tbw';const T=V.tb;if(T.I.uT!=null)el.classList.add('tb-uon');const y=yr(S),ter=TERR[T.HP.ter]?TERR[T.HP.ter][0]:T.HP.ter,cnt=L=>{const c={};L.forEach(p=>c[p.ty]=(c[p.ty]||0)+1);return Object.entries(c).map(([k,v])=>`${TBU[k].n} ${v}`).join(' · ')};
- const mods=(L,neg)=>(L||[]).filter(x=>x[1]).slice(0,6).map(([t,v])=>`<span class="${v>0?'up':'dn'}">${esc(t)} ${v>0?'+':''}${v}%</span>`).join('');
- el.innerHTML=`<div class="tb-in"><div class="tb-h"><div class="tb-sd">${flag(T.a,40,27)}<div><b>${esc(nm(T.a,y))}</b><small>${T.nA?T.nA+'개 군단 · ':''}${cnt(T.place)}</small></div></div>
+function tbShow2D(){let el=$('#tbw');if(!el){el=document.createElement('div');el.id='tbw';document.body.appendChild(el)}el.className='tbw';const T=V.tb;if(T.I.uT!=null)el.classList.add('tb-uon');const y=yr(S),ter=TERR[T.HP.ter]?TERR[T.HP.ter][0]:T.HP.ter,cnt=(L,n)=>{const c={};L.forEach(p=>c[p.ty]=(c[p.ty]||0)+1);return Object.entries(c).map(([k,v])=>`${tbNm(S,n,k)} ${v}`).join(' · ')};
+ const mods=(L,neg)=>(L||[]).filter(x=>x[1]).slice(0,6).map(([t,v])=>`<span class="${v>0?'up':'dn'}">${esc(t)}${/%/.test(t)?'':` ${v>0?'+':''}${v}%`}</span>`).join('');
+ el.innerHTML=`<div class="tb-in"><div class="tb-h"><div class="tb-sd">${flag(T.a,40,27)}<div><b>${esc(nm(T.a,y))}</b><small>${T.nA?T.nA+'개 군단 · ':''}${cnt(T.place,T.a)}</small></div></div>
   <div class="tb-tt"><small>${esc(ter)}${T.HP.riv?' · '+esc(T.HP.riv)+' 도하':''}${T.replay?' · 다시보기':''}</small><b>${esc(RG[T.r]?RG[T.r][0]:'')} ${T.replay?'전투':'공격'}</b>${T.war?'<span class="tb3-th" style="color:#ff9a7a;border-color:#c0392b;margin-top:4px">⚠ 이 공격으로 선전포고</span>':''}</div>
-  <div class="tb-sd en"><div><b>${esc(nm(T.d,y))}</b><small>${T.nD?T.nD+'개 군단 · ':''}${cnt(T.I.D)} · ${esc(T.I.dfn?'🛡 '+T.I.dfn:TBTAC.D[T.I.tacD][0])}</small></div>${flag(T.d,40,27)}</div></div>
+  <div class="tb-sd en"><div><b>${esc(nm(T.d,y))}</b><small>${T.nD?T.nD+'개 군단 · ':''}${cnt(T.I.D,T.d)} · ${esc(T.I.dfn?'🛡 '+T.I.dfn:TBTAC.D[T.I.tacD][0])}</small></div>${flag(T.d,40,27)}</div></div>
   <div class="tb-mid"><canvas id="tbcv"></canvas><div class="tb-hp"><div class="tb-bar a"><i id="tbA" style="width:100%"></i></div><div class="tb-bar d"><i id="tbD" style="width:100%"></i></div></div></div>
-  <div class="tb-mods"><div>${mods(tbTechList(T.I.mA).concat(T.HP.mA||[]))}</div><div class="r">${mods(tbTechList(T.I.mD).concat(T.HP.mD||[]))}</div></div>
+  <div class="tb-mods"><div>${mods(tbTechList(T.I.mA,T.a,T.place||T.I.A).concat(T.HP.mA||[]))}</div><div class="r">${mods(tbTechList(T.I.mD,T.d,T.I.D).concat(T.HP.mD||[]))}</div></div>
   <div class="tb-f" id="tbf"></div></div>`;
  const cv=$('#tbcv');cv.onpointerdown=tbDown;cv.onpointermove=tbMove;cv.onpointerup=tbUp;cv.onpointercancel=tbUp;tbFoot();if(!T.loop){T.loop=1;requestAnimationFrame(tbFrame)}}
-function tbShow(){const T=V.tb;if(T.no3||!tb3OK())return tbShow2D();let el=$('#tbw');if(!el){el=document.createElement('div');el.id='tbw';document.body.appendChild(el)}el.className='tbw tb3'+(T.I.uT!=null?' tb-uon':'');const y=yr(S),TH=TBTH[tbThemeOf(T.I)],cnt=L=>{const c={};L.forEach(p=>c[p.ty]=(c[p.ty]||0)+1);return Object.entries(c).map(([k,v])=>`${TBU[k].n} ${v}`).join(' · ')};
- const mods=L=>(L||[]).filter(x=>x[1]).slice(0,8).map(([t,v])=>`<span class="${v>0?'up':'dn'}">${esc(t)} ${v>0?'+':''}${v}%</span>`).join('');
+function tbShow(){const T=V.tb;if(T.no3||!tb3OK())return tbShow2D();let el=$('#tbw');if(!el){el=document.createElement('div');el.id='tbw';document.body.appendChild(el)}el.className='tbw tb3'+(T.I.uT!=null?' tb-uon':'');const y=yr(S),TH=TBTH[tbThemeOf(T.I)],cnt=(L,n)=>{const c={};L.forEach(p=>c[p.ty]=(c[p.ty]||0)+1);return Object.entries(c).map(([k,v])=>`${tbNm(S,n,k)} ${v}`).join(' · ')};
+ const mods=L=>(L||[]).filter(x=>x[1]).slice(0,8).map(([t,v])=>`<span class="${v>0?'up':'dn'}">${esc(t)}${/%/.test(t)?'':` ${v>0?'+':''}${v}%`}</span>`).join('');
  el.innerHTML=`<div id="tb3v" class="tb3v"></div><div class="tb3-load" id="tb3l"><i></i><b>${TH.ic} ${TH.n} 전장 준비 중…</b><div><button data-tb="to2d">간단한 화면으로 보기</button><button data-tb="x">취소</button></div></div>
- <div class="tb3-top"><div class="tb3-sd">${flag(T.a,44,29)}<div><b>${esc(nm(T.a,y))}</b><small>${T.nA?T.nA+'개 군단 · ':''}${cnt(T.place)}</small>${(T.af&&T.af.length)||(T.nv&&T.nv.length)?`<small>${forces(T.a).filter(u=>(T.af||[]).concat(T.nv||[]).includes(u.id)).map(u=>(u.b=='f'?'✈ ':'⚓ ')+esc(u.nm)).join(' · ')}</small>`:''}<div class="tb-bar a"><i id="tbA" style="width:100%"></i></div><div class="tb3-md">${mods(tbTechList(T.I.mA).concat(T.HP.mA||[]))}</div></div></div>
+ <div class="tb3-top"><div class="tb3-sd">${flag(T.a,44,29)}<div><b>${esc(nm(T.a,y))}</b><small>${T.nA?T.nA+'개 군단 · ':''}${cnt(T.place,T.a)}</small>${(T.af&&T.af.length)||(T.nv&&T.nv.length)?`<small>${forces(T.a).filter(u=>(T.af||[]).concat(T.nv||[]).includes(u.id)).map(u=>(u.b=='f'?'✈ ':'⚓ ')+esc(u.nm)).join(' · ')}</small>`:''}<div class="tb-bar a"><i id="tbA" style="width:100%"></i></div><div class="tb3-md">${mods(tbTechList(T.I.mA,T.a,T.place||T.I.A).concat(T.HP.mA||[]))}</div></div></div>
  <div class="tb3-tt"><span class="tb3-th">${TH.ic} ${TH.n} 전장${T.I.riv?' · '+esc(T.I.riv)+' 도하':''}${T.replay?' · 다시보기':''}</span><b>${esc(RG[T.r]?RG[T.r][0]:'')} ${T.replay?'전투':'공격'}</b>${T.war?'<span class="tb3-th" style="color:#ff9a7a;border-color:#c0392b;margin-top:4px">⚠ 이 공격으로 선전포고</span>':''}</div>
- <div class="tb3-sd en"><div><b>${esc(nm(T.d,y))}</b><small>${T.nD?T.nD+'개 군단 · ':''}${cnt(T.I.D)} · ${esc(T.I.dfn?'🛡 '+T.I.dfn:TBTAC.D[T.I.tacD][0])}</small><div class="tb-bar d"><i id="tbD" style="width:100%"></i></div><div class="tb3-md">${mods(tbTechList(T.I.mD).concat(T.HP.mD||[]))}</div></div>${flag(T.d,44,29)}</div></div>
+ <div class="tb3-sd en"><div><b>${esc(nm(T.d,y))}</b><small>${T.nD?T.nD+'개 군단 · ':''}${cnt(T.I.D,T.d)} · ${esc(T.I.dfn?'🛡 '+T.I.dfn:TBTAC.D[T.I.tacD][0])}</small><div class="tb-bar d"><i id="tbD" style="width:100%"></i></div><div class="tb3-md">${mods(tbTechList(T.I.mD,T.d,T.I.D).concat(T.HP.mD||[]))}</div></div>${flag(T.d,44,29)}</div></div>
  <div class="tbros a" id="tbRA"></div><div class="tbros d" id="tbRD"></div><div class="tb3-vig"></div><div class="tb3-bot" id="tbf"></div>`;tbFoot();el.querySelectorAll('#tb3l [data-tb]').forEach(b=>b.onclick=()=>tbAct(b.dataset.tb));
  const to=setTimeout(()=>{if(V.tb===T&&!T3&&!T.no3){T.no3=1;toast('3D 전장을 불러오지 못해 간단한 화면으로 보여 준다');tbShow()}},9000);
  tb3Load().then(()=>{clearTimeout(to);if(V.tb!==T||T.no3)return;try{tb3Build(T,$('#tb3v'));const l=$('#tb3l');if(l)l.classList.add('off');setTimeout(()=>{const l=$('#tb3l');if(l)l.remove()},600);requestAnimationFrame(tb3Frame)}catch(e){console.error(e);T.no3=1;tbShow()}}).catch(()=>{clearTimeout(to);if(V.tb!==T||T.no3)return;T.no3=1;tbShow()})}
 function tbFoot(){const T=V.tb,f=$('#tbf');if(!T||!f)return;
  if(T.mode=='plan')f.innerHTML=`<div class="tb-tac">${Object.entries(TBTAC.A).map(([k,[n,d]])=>`<button data-tb="tac:${k}" class="${T.tac==k?'on':''}"><b>${n}</b><small>${d}</small></button>`).join('')}</div><div class="tb-go"><small>부대를 끌어 아래쪽 네 줄에 배치하세요</small>${tbUltBtn(T)}<button data-tb="auto">자동 배치</button><button data-tb="x">취소</button><button class="pri" data-tb="go">전투 개시</button></div>`;
  else if(T.mode=='fight')f.innerHTML=`<div class="tb-go"><small>${esc(TBTAC.A[T.tac]?TBTAC.A[T.tac][0]:'')} — 전투 중</small>${tbUltBtn(T)}<button data-tb="spd" class="${T.spd>1.5?'on':''}">속도 ×${T.spd>=4?4:T.spd>=2?2:1}</button><button data-tb="skip">결과 보기</button></div>`;
- else{const e=T.st.end,w=e.win,st=T.stat||{dmg:{},kill:{A:{},D:{}}},kl=o=>Object.entries(o).map(([k,v])=>`${TBU[k].n} ${v}`).join(' · ')||'없음';let mvp=null;for(const id in st.dmg){const u=T.st.U[id];if(u&&u.side=='A'&&(!mvp||st.dmg[id]>st.dmg[mvp]))mvp=id}const mu=mvp!=null?T.st.U[mvp]:null;
- f.innerHTML=`<div class="tb-stats"><div><small>격파한 적</small><b>${kl(st.kill.D)}</b></div><div><small>잃은 아군</small><b>${kl(st.kill.A)}</b></div><div><small>최우수 부대</small><b>${mu?TBU[mu.ty].n+' · 피해 '+Math.round(st.dmg[mvp]):'—'}</b></div><div><small>전투 시간</small><b>${Math.round(e.t)}초</b></div></div><div class="tb-res ${w?'ok':'no'}"><b>${w?'승리 — 돌파':'패배 — 공격 격퇴'}</b><small>${w?'적':'아군'} 전멸까지 ${Math.round(e.t)}초 — ${e.t<12?'순식간의 섬멸, 진 쪽 손실이 크다':e.t<25?'치열한 교전':'긴 소모전, 진 쪽 손실이 줄었다'} · 아군 손실 ${Math.round((e.lA!=null?e.lA:e.fa*.7)*100)}% · 적 손실 ${Math.round((e.lD!=null?e.lD:e.fd*.7)*100)}%${T.replay?'':' — 결과는 분기 마감 때 지도에 반영된다'}</small></div><div class="tb-go">${T.replay?'':'<button data-tb="re">다시보기</button>'}<button class="pri" data-tb="ok">${T.replay?'닫기':'확인'}</button></div>`}
+ else{const e=T.st.end,w=e.win,st=T.stat||{dmg:{},kill:{A:{},D:{}}},kl=(o,n)=>Object.entries(o).map(([k,v])=>`${tbNm(S,n,k)} ${v}`).join(' · ')||'없음';let mvp=null;for(const id in st.dmg){const u=T.st.U[id];if(u&&u.side=='A'&&(!mvp||st.dmg[id]>st.dmg[mvp]))mvp=id}const mu=mvp!=null?T.st.U[mvp]:null;
+ f.innerHTML=`<div class="tb-stats"><div><small>격파한 적</small><b>${kl(st.kill.D,T.d)}</b></div><div><small>잃은 아군</small><b>${kl(st.kill.A,T.a)}</b></div><div><small>최우수 부대</small><b>${mu?tbNm(S,mu.side=='A'?T.a:T.d,mu.ty)+' · 피해 '+Math.round(st.dmg[mvp]):'—'}</b></div><div><small>전투 시간</small><b>${Math.round(e.t)}초</b></div></div><div class="tb-res ${w?'ok':'no'}"><b>${w?'승리 — 돌파':'패배 — 공격 격퇴'}</b><small>${w?'적':'아군'} 전멸까지 ${Math.round(e.t)}초 — ${e.t<12?'순식간의 섬멸, 진 쪽 손실이 크다':e.t<25?'치열한 교전':'긴 소모전, 진 쪽 손실이 줄었다'} · 아군 손실 ${Math.round((e.lA!=null?e.lA:e.fa*.7)*100)}% · 적 손실 ${Math.round((e.lD!=null?e.lD:e.fd*.7)*100)}%${T.replay?'':' — 결과는 분기 마감 때 지도에 반영된다'}</small></div><div class="tb-go">${T.replay?'':'<button data-tb="re">다시보기</button>'}<button class="pri" data-tb="ok">${T.replay?'닫기':'확인'}</button></div>`}
  f.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>tbAct(b.dataset.tb))}
 function tbAct(a){const T=V.tb;if(!T)return;sfx('click');const[k,v]=a.split(':');
  if(k=='to2d'){T.no3=1;tbClose3();tbShow();return}if(k=='ult'){tbUlt();return}if(k=='tac'){T.tac=v;tbFoot()}else if(k=='auto'){T.place=tbAuto(T.place.map(p=>p.ty),'A',tbRng(Date.now()>>>0));tbFoot()}else if(k=='x'){tbClose()}
@@ -1887,7 +1970,7 @@ function dpState(){const D=V.dp,me=mine(),done=new Set(V.tbDone||[]),used=new Se
  const sD=D.DD.reduce((t,[m,c])=>t+kDiv(S,m)*c.h,0),tyD=D.DD.length?tbArmy(S,D.DD[0][0],sD,0):[],pw=L=>L.reduce((t,ty)=>t+TBU[ty].atk*TBU[ty].hp,0),pa=pw(tyA)*(D.HP?D.HP.attM:1),pd=pw(tyD)*(D.HP?D.HP.defM:1);
  const sea=sc.some(c=>D.ST[c.i]&&D.ST[c.i].sea),NP=sea?navPow(S,me,ctrl(S,D.r),sn.map(u=>u.id)):null;
  return{C,AF,NV,ok,sc,sa,sn,X,tyA,tyD,ratio:pa/((pa+pd)||1),sea,NP}}
-function dpHTML(){const D=V.dp,me=mine(),y=yr(S),o=ctrl(S,D.r),Q=dpState(),cnt=L=>{const c={};L.forEach(t=>c[t]=(c[t]||0)+1);return Object.entries(c).map(([k,v])=>`${TBU[k].n} ${v}`).join(' · ')||'—'},used=new Set(V.tbUsed||[]);
+function dpHTML(){const D=V.dp,me=mine(),y=yr(S),o=ctrl(S,D.r),Q=dpState(),cnt=L=>{const c={};L.forEach(t=>c[t]=(c[t]||0)+1);return Object.entries(c).map(([k,v])=>`${tbNm(S,me,k)} ${v}`).join(' · ')||'—'},used=new Set(V.tbUsed||[]);
  const card=(key,on,dis,t,s,em,h,why)=>`<button class="dp-c${on&&!dis?' on':''}${dis?' dis':''}" data-dp="t:${key}" ${dis?'disabled':''}><i class="dp-ck"></i><span class="dp-tx"><b>${esc(t)}</b><small>${s}</small><em>${dis?esc(why):em}</em></span><span class="dp-hp"><s style="width:${Math.round(clamp(h,0,1)*100)}%;background:${h<.4?'#d0402c':h<.75?'#e09a2a':'#6fb04a'}"></s></span></button>`;
  const col=(k,cls,title,items,n,note)=>`<div class="dp-col ${cls}"><div class="dp-h"><span class="dp-ic">${DPIC[k]}</span><b>${title}</b><small>${n}</small>${items?`<button data-dp="all:${k}">전체</button>`:''}</div>${note?`<div class="dp-note">${note}</div>`:''}<div class="dp-list">${items||''}</div></div>`;
  const grp=[];Q.C.forEach(c=>{let g=grp.find(x=>x.r==c.r);if(!g)grp.push(g={r:c.r,L:[]});g.L.push(c)});
@@ -1900,7 +1983,7 @@ function dpHTML(){const D=V.dp,me=mine(),y=yr(S),o=ctrl(S,D.r),Q=dpState(),cnt=L
  return`<div class="dp-in"><div class="dp-top"><div><small>전투 편성 · ${y}년 ${qt(S)}분기</small><b>⚔ ${esc(RG[D.r][0])} 공격</b><span>${D.X?'<em style="color:#9fd07a">⚑ 방금 파견한 부대 선택됨</em><br>':''}${esc(nm(o,y))} 방어군 ${D.DD.length}개 군단 · ${esc(T)}${D.HP&&D.HP.riv?' · '+esc(D.HP.riv)+' 도하':''}${D.coast?' · 해안':''}${D.war?' · <em>⚠ 선전포고</em>':''}</span></div><button class="dp-x" data-dp="x" aria-label="닫기">✕</button></div>
  <div class="dp-tabs"><button data-dp="jump:army">육군 ${Q.sc.length}/${Q.C.length}</button><button data-dp="jump:air">공군 ${Q.sa.length}/${Q.AF.length}</button><button data-dp="jump:navy">해군 ${Q.sn.length}/${Q.NV.length}</button></div>
  <div class="dp-cols">${col('a','army','육군 군단',army+farNote,`${Q.sc.length}/${Q.C.length} 선택`,Q.C.length?'이 전선에 파견된(목표와 맞닿은) 군단 가운데 고른다':'이 전선에 파견된 군단이 없다 — 먼저 부대를 파견하세요')}${col('f','air','공군',air,`${Q.sa.length}/${Q.AF.length} 출격`,Q.AF.length?`기지가 목표에서 ${AIRRANGE}칸 안이면 출격할 수 있다`:'이 나라에는 공군이 없다')}${col('n','navy','해군',nav,`${Q.sn.length}/${Q.NV.length} 출동`,Q.NV.length?(D.coast?'가까운 바다에 있는 함대가 해안 포격으로 돕는다':''):'이 나라에는 해군이 없다')}</div>
- <div class="dp-sum"><div class="dp-side me"><small>${(()=>{const L=tbTechList(tbTech(S,me,o));return L.length?`<span class="dp-tech">${L.map(x=>esc(x[0].replace('연구: ',''))).join(' · ')}</span><br>`:''})()}투입 전력${Q.tyA.filter(t=>t!='air'&&t!='shp').length>=20?' · 지상 부대는 전장에 최대 20개':''}</small><b>${cnt(Q.tyA)}</b></div><div class="dp-odds"><div class="dp-ob"><i style="width:${pct}%"></i></div><span>${pct>=60?'우세':pct>=45?'백중세':'열세'} ${pct}%</span></div><div class="dp-side en"><small>적 방어군</small><b>${cnt(Q.tyD)}</b></div></div>
+ <div class="dp-sum"><div class="dp-side me"><small>${(()=>{const L=tbTechList(tbTech(S,me,o),me);return L.length?`<span class="dp-tech">${L.map(x=>esc(x[0].replace('연구: ',''))).join(' · ')}</span><br>`:''})()}투입 전력${Q.tyA.filter(t=>t!='air'&&t!='shp').length>=20?' · 지상 부대는 전장에 최대 20개':''}</small><b>${cnt(Q.tyA)}</b></div><div class="dp-odds"><div class="dp-ob"><i style="width:${pct}%"></i></div><span>${pct>=60?'우세':pct>=45?'백중세':'열세'} ${pct}%</span></div><div class="dp-side en"><small>적 방어군</small><b>${cnt(Q.tyD)}</b></div></div>
  ${Q.NP?`<div class="dp-sea ${Q.NP.ok?'ok':'no'}">⚓ 상륙전 (해안 교두보 공격 −20%) · 제해권 ${Q.NP.ok?'우세':'열세'} — 아군 해군 ${Q.NP.my} : 적 해군 ${Q.NP.en}${Q.NP.ok?'':' · 함대가 부족해 건널 수 없다'}</div>`:''}<div class="dp-go"><button data-dp="x">취소</button><button data-dp="move">⚑ 부대 더 파견</button><button class="pri" data-dp="go" ${Q.sc.length&&!(Q.NP&&!Q.NP.ok)?'':'disabled'}>${!Q.sc.length?'군단을 하나 이상 고르세요':Q.NP&&!Q.NP.ok?'⚓ 제해권 열세 — 건널 수 없다':Q.sea?'⚓ 상륙 개시 →':'전장으로 →'}</button></div></div>`}
 function dpShow(){let el=$('#dpw');if(!el){el=document.createElement('div');el.id='dpw';el.className='dpw';document.body.appendChild(el);el.addEventListener('click',e=>{const b=e.target.closest('[data-dp]');if(b)dpAct(b.dataset.dp);else if(e.target===el)dpAct('x')})}const sc=el.querySelector('.dp-cols')?[...el.querySelectorAll('.dp-list')].map(x=>x.scrollTop):null;el.innerHTML=dpHTML();if(sc)[...el.querySelectorAll('.dp-list')].forEach((x,i)=>x.scrollTop=sc[i]||0)}
 function dpClose(){const el=$('#dpw');if(el)el.remove();V.dp=null}
@@ -1999,7 +2082,7 @@ function dfBoard(){const D=V.df,R=26,w=Math.sqrt(3)*R,pad=8,W=pad*2+w*(TBC+.5),H
  g+=`<text x="${W/2}" y="${pad+R+5}" text-anchor="middle" class="df-en">▼ 적이 오는 쪽 ▼</text>`;
  D.place.forEach((p,i)=>{const[x,y]=XY(p.c,p.r),fly=p.ty=='air',cx=fly?x+R*.42:x,cy=fly?y-R*.42:y,q=fly?R*.36:R*.6,on=i==D.sel;g+=`<g class="df-u"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${q.toFixed(1)}" fill="${COL[p.ty]||'#555'}" stroke="${on?'#ffd65a':'rgba(0,0,0,.6)'}" stroke-width="${on?3.5:1.5}"/><text x="${cx.toFixed(1)}" y="${(cy+q*.36).toFixed(1)}" text-anchor="middle" font-size="${(q*1.05).toFixed(1)}">${CH[p.ty]||'?'}</text></g>`});
  return`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="방어 배치판">${g}</svg>`}
-function dfHTML(){const D=V.df,y=yr(S),F=D.F,isD=D.k=='*',reg=isD?'모든 지역 (기본 진형)':RG[D.k][0],c={};D.place.forEach(p=>c[p.ty]=(c[p.ty]||0)+1);const cnt=Object.entries(c).map(([k,v])=>`${TBU[k].n} ${v}`).join(' · ')||'—';
+function dfHTML(){const D=V.df,y=yr(S),F=D.F,isD=D.k=='*',reg=isD?'모든 지역 (기본 진형)':RG[D.k][0],c={};D.place.forEach(p=>c[p.ty]=(c[p.ty]||0)+1);const cnt=Object.entries(c).map(([k,v])=>`${tbNm(S,mine(),k)} ${v}`).join(' · ')||'—';
  const pre=Object.entries(DFP).filter(([k])=>k!='custom'||F.p=='custom').map(([k,[n,d]])=>`<button class="df-p${F.p==k?' on':''}" data-df="p:${k}"><b>${n}</b><small>${d}</small></button>`).join('');
  const tac=[['auto',['자동','산·숲·도시·진지면 참호, 아니면 종심이나 역습']]].concat(Object.entries(TBTAC.D)).map(([k,[n,d]])=>`<button class="df-t${(F.t||'auto')==k?' on':''}" data-df="t:${k}"><b>${n}</b><small>${d}</small></button>`).join('');
  return`<div class="dp-in df-in"><div class="dp-top"><div><small>방어 진형 · ${y}년 ${qt(S)}분기</small><b>🛡 ${esc(reg)}</b><span>${!isD&&!D.own?' <em style="color:#9fd07a">지금은 기본 진형을 따른다</em>':''}</span></div><button class="dp-x" data-df="x" aria-label="닫기">✕</button></div>
@@ -2087,7 +2170,7 @@ function step(s,ords){regFix(s);SUPM={};SUPV++;s.CQ={};s.GAINQ={};s.WR=[];const 
 let TOTW=0;const totW=()=>TOTW||(TOTW=Object.keys(RG).reduce((a,r)=>a+RW(r),0));
 function vicCalc(s){const L=Object.keys(s.N).filter(n=>!s.N[n].dead&&alive(s,n)),y=yr(s),share=n=>heldW(s,n)/totW();
  const conq=L.map(n=>({n,v:share(n)})).sort((a,b)=>b.v-a.v)[0];
- const econ=L.slice().sort((a,b)=>s.N[b].ind-s.N[a].ind)[0];
+ const econ=L.filter(n=>(s.N[n].ind0||s.N[n].ind)>=40).sort((a,b)=>s.N[b].ind/(s.N[b].ind0||s.N[b].ind)-s.N[a].ind/(s.N[a].ind0||s.N[a].ind))[0]||L.slice().sort((a,b)=>s.N[b].ind-s.N[a].ind)[0];
  const facs=Object.entries(s.FAC||{}).map(([k,f])=>({k,n:f.n,mem:f.mem.filter(m=>L.includes(m)),v:(()=>{const M=f.mem.filter(m=>L.includes(m));return M.length?M.reduce((a,m)=>a+score0(s,m),0)/M.length:0})()})).filter(f=>f.mem.length).sort((a,b)=>b.v-a.v);
  const surv=L.filter(n=>{const N=s.N[n];return (N.mil0||N.mil)<=18&&N.start>0&&!N.lord&&(N.wq||0)>=2&&held(s,n).length>=N.start*.8});
  return{conq:conq&&conq.v>=.4?conq.n:null,lead:conq,econ,fac:facs[0]||null,facs,surv}}
@@ -2098,12 +2181,12 @@ function vicHTML(s,me,fin){const V_=fin&&s.VIC?s.VIC:vicCalc(s),y=yr(s),lead=V_.
  ${row('정복 승리','세계 영토의 40% 장악 시 즉시 종전',V_.conq?fl(V_.conq):lead?`${fl(lead.n)} <small>${Math.round(lead.v*100)}% / 40%</small>`:'-',(V_.conq||lead&&lead.n)==me,60)}
  ${row('진영 승리','종전 때 회원국 평균 점수 1위 진영 전원',V_.fac?`${esc(V_.fac.n)} <small>${V_.fac.mem.length}개국</small>`:'-',V_.fac&&V_.fac.mem.includes(me),30)}
  ${row('생존 승리','전쟁을 겪은 작은 나라가 독립과 영토 80%를 지켜 냄',V_.surv.length?V_.surv.slice(0,6).map(fl).join(' · ')+(V_.surv.length>6?` 외 ${V_.surv.length-6}`:''):'-',V_.surv.includes(me),40)}
- ${row('경제 승리','종전 때 산업력 1위',V_.econ?`${fl(V_.econ)} <small>산업력 ${s.N[V_.econ].ind|0}</small>`:'-',V_.econ==me,30)}`}
+ ${row('경제 승리','종전 때 산업력 성장률 1위 (시작 산업력 40 이상)',V_.econ?`${fl(V_.econ)} <small>산업력 ${s.N[V_.econ].ind|0}</small>`:'-',V_.econ==me,30)}`}
 function score(s,n){return vicBonus(s,n)+score0(s,n)+Object.values(((s.GO||{})[n])||{}).filter(g=>g.st=='ok').length*25}
 // 국력 점수 (AI끼리 30판 돌려 맞춤): 예전에는 식민 제국 영국이 시작부터 200점 앞서 30판 모두 1등이었다.
 // 영토는 '처음 가진 땅에 견준 비율'로 센다 — 처음 그대로 65점, 두 배면 130점(최대 2.5배). 국고·조약은 많을수록 덜 오르게(제곱근)
 function landPts(s,n){const N=s.N[n],w=heldW(s,n);let r;if(N.w0>0)r=w/N.w0;else{const st=N.start||0;r=st>0?held(s,n).length/st:w>0?1:0}return 65*Math.min(2.5,r)+Math.pow(w,.75)*.5}
-function score0(s,n){const N=s.N[n],g=N.start<=1?alive(s,n)&&!N.lord?30:0:held(s,n).length>N.start?30:0,tr=s.TR.filter(t=>t.st=='on'&&(t.a==n||t.b==n)).length;return Math.round(1.2*Math.sqrt(Math.max(0,N.g))+(N.pop+N.ind)*.92+landPts(s,n)+N.sup+8*Math.sqrt(tr)+g-(N.lord?20:0))}
+function score0(s,n){const N=s.N[n],g=N.start<=1?alive(s,n)&&!N.lord?30:0:held(s,n).length>N.start?30:0,tr=s.TR.filter(t=>t.st=='on'&&(t.a==n||t.b==n)).length;const pi=(N.pop+N.ind)*.92;return Math.round(1.2*Math.sqrt(Math.max(0,N.g))+pi+landPts(s,n)+Math.max(0,N.sup)*.5+8*Math.sqrt(tr)+g-(N.lord?20:0))}
 // 저장: 공유 저장소 문서는 256KB까지라 상태를 gzip으로 압축해 넣는다 (긴 게임에서 저장이 실패해 멈추던 문제)
 async function packS(s){const js=JSON.stringify(s);if(typeof CompressionStream=='undefined')return{s:js};try{const cs=new Blob([js]).stream().pipeThrough(new CompressionStream('gzip')),u=new Uint8Array(await new Response(cs).arrayBuffer());let bin='';for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return{z:btoa(bin)}}catch(e){return{s:js}}}
 async function unpackS(d){if(!d)return null;if(typeof d.s=='string')return JSON.parse(d.s);const bin=atob(d.z),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(ds).text())}
@@ -2331,8 +2414,9 @@ const SPS=[
  {id:'ger_schl',n:'GER',w1:1,y1:1918,doc:1,t:'슐리펜 계획 · 참모본부',d:'공격 +20% · 방어 +10%',m:(s,me,f,r,k)=>k=='att'?1.2:k=='def'?1.1:1},
  {id:'ger_tirp',n:'GER',w1:1,y1:1916,t:'티르피츠 함대 계획',d:'군사력 +0.4 · 국고 −1.5 / 분기',tick:(s,n,N)=>{N.mil+=.4;N.g-=1.5}},
  {id:'ru_roll',n:'RUS',w1:1,y1:1917,doc:1,t:'러시아 증기 롤러',d:'군사력 +0.6 / 분기 · 겨울(1·4분기) 방어 +25%',tick:(s,n,N)=>{N.mil+=.6},m:(s,me,f,r,k)=>k=='def'&&(qt(s)==1||qt(s)==4)?1.25:1},
- {id:'ru_back',n:'RUS',w1:1,y1:1928,t:'낙후된 공업과 철도',d:'산업 −0.3 / 분기 · 공격 −10%',tick:(s,n,N)=>{N.ind-=.3},m:(s,me,f,r,k)=>k=='att'?.9:1},
- {id:'ru_tsar',n:'RUS',w1:1,y1:1916,t:'차르 전제정',d:'지지 −0.4 / 분기',tick:(s,n,N)=>{N.sup-=.4}},
+ {id:'ru_back',n:'RUS',w1:1,y1:1928,t:'낙후된 철도',d:'산업 −0.15 / 분기 · 공격 −5%',tick:(s,n,N)=>{N.ind-=.15},m:(s,me,f,r,k)=>k=='att'?.95:1},
+ {id:'ru_tsar',n:'RUS',w1:1,y1:1916,t:'차르 전제정',d:'지지 −0.25 / 분기',tick:(s,n,N)=>{N.sup-=.25}},
+ {id:'ru_grt',n:'RUS',w1:1,y1:1917,t:'대군비 계획',d:'산업 +0.3 / 분기 (철도·군수 공장 확충)',tick:(s,n,N)=>{N.ind+=.3}},
  {id:'fr_elan',n:'FRA',w1:1,y1:1918,doc:1,t:'공세 정신 (엘랑)',d:'공격 +20% · 방어 −5%',m:(s,me,f,r,k)=>k=='att'?1.2:k=='def'?.95:1},
  {id:'fr_rev',n:'FRA',w1:1,y1:1918,t:'알자스·로렌 수복 여론',d:'지지 +0.4 / 분기',tick:(s,n,N)=>{N.sup+=.4}},
  {id:'ah_dual',n:'DAN',w1:1,y1:1918,t:'이중 제국의 민족 문제',d:'지지 −0.5 / 분기',tick:(s,n,N)=>{N.sup-=.5}},
@@ -2348,7 +2432,7 @@ const SPS=[
  {id:'cn_wl',n:'CHN',y0:1912,y1:1928,t:'군벌 시대',d:'산업 −0.3 · 군사력 −0.3 / 분기',tick:(s,n,N)=>{N.ind-=.3;N.mil-=.3}},
  {id:'kr_prot',n:'KOR',w1:1,y1:1929,t:'통감부 통치',d:'국고 −1 · 지지 −0.3 / 분기',tick:(s,n,N)=>{N.g-=1;N.sup-=.3}},
  {id:'kr_ui',n:'KOR',w1:1,y1:1929,doc:1,t:'의병 항쟁',d:'종주국 상대 공격 +20% · 본토 방어 +15%',m:(s,me,f,r,k)=>k=='att'&&s.N[me]&&f==s.N[me].lord?1.2:k=='def'&&isHome(s,me,r)?1.15:1},
- {id:'uk_emp',n:'UK',t:'해가 지지 않는 제국',d:'식민지 지역 수 × 0.15 만큼 국고 · 식량 +1 / 분기',tick:(s,n,N)=>{N.g+=heldW(s,n)*.15;N.st.f+=1}},
+ {id:'uk_emp',n:'UK',t:'해가 지지 않는 제국',d:'식민지 지역 수 × 0.1 만큼 국고 · 식량 +1 / 분기',tick:(s,n,N)=>{N.g+=heldW(s,n)*.1;N.st.f+=1}},
  {id:'uk_app',n:'UK',t:'유화 정책 여론',d:'지지 +1, 군사력 −0.5 / 분기 · 재무장 결정이나 개전 시 해제',on:(s,n)=>!wars(s,n).length&&!DTAKEN(s,n,'uk_rearm'),tick:(s,n,N)=>{N.sup+=1;N.mil-=.5}},
  {id:'uk_navy',n:'UK',doc:1,t:'왕립 해군',d:'본토 방어 +40% · 교전국 석유 비축 매 분기 −1 (해상 봉쇄)',tick:(s,n)=>wars(s,n).forEach(e=>{if(s.N[e])s.N[e].st.o=Math.max(0,s.N[e].st.o-1)}),m:(s,me,f,r,k)=>k=='def'&&isHome(s,me,r)?1.4:1},
  {id:'uk_radar',n:'UK',add:1,t:'체인 홈 레이더망',d:'본토 방어 +20% 추가',m:(s,me,f,r,k)=>k=='def'&&isHome(s,me,r)?1.2:1},
@@ -3477,7 +3561,7 @@ const GOALL=[['광복','종주국에서 벗어난다','by',1945,(s,n)=>!s.N[n].l
 const regIs=(s,n,f)=>Object.keys(s.R).some(r=>RG[r]&&f(r)&&ctrl(s,r)==n);
 const parIs=(r,en)=>(PARENT[r]||r)==NK[en];
 const GOALS10={
- UK:[['본토 수호','게임 종료까지 본토가 점령되지 않는다','end',0,(s,n)=>HOMEHELD(s,n)],['제국 유지','게임 종료 시 시작 영토의 90% 이상 보유','end',0,(s,n)=>held(s,n).length>=s.N[n].start*.9],['대륙의 세력 균형','독일이 영국보다 약하거나 영국과 교전 중으로 종료','end',0,(s,n)=>{const g=NT(s,'GER');return !g||!alive(s,g)||s.N[g].mil<s.N[n].mil||atWar(s,n,g)}]],
+ UK:[['해상 봉쇄','1916년 말까지 독일과 교전한다 (먼저 싸운 뒤 강화해도 된다)','by',1916,(s,n)=>{const g=NT(s,'GER');return !!g&&(atWar(s,n,g)||!!(s.WC&&(s.WC[n+'|'+g]||s.WC[g+'|'+n])))}],['제국 유지','게임 종료 시 시작 영토의 90% 이상 보유','end',0,(s,n)=>held(s,n).length>=s.N[n].start*.9],['대륙의 세력 균형','독일이 영국보다 약하거나 영국과 교전 중으로 종료','end',0,(s,n)=>{const g=NT(s,'GER');return !g||!alive(s,g)||s.N[g].mil<s.N[n].mil||atWar(s,n,g)}]],
  GER:[['양면 전쟁 승리','1918년 말까지 시작 영토보다 3곳 이상 많은 지역 보유','by',1918,(s,n)=>held(s,n).length>=s.N[n].start+3],['대양 함대','1916년 말까지 군사력을 시작의 1.6배로','by',1916,(s,n)=>s.N[n].mil>=(s.N[n].mil0||s.N[n].mil)*1.6],['본토 수호','게임 종료까지 본토가 점령되지 않는다','end',0,(s,n)=>HOMEHELD(s,n)]],
  FRA:[['알자스·로렌 수복','1918년 말까지 알자스·로렌을 차지한다','by',1918,(s,n)=>regIs(s,n,r=>RG[r][0]=='알자스·로렌')],['본토 방어','1918년 말까지 본토가 점령되지 않는다','by',1918,(s,n)=>HOMEHELD(s,n),'hold'],['삼국 협상','영국이나 러시아와 동맹','by',1918,(s,n)=>{const L=[NT(s,'UK'),NT(s,'RUS')];return s.TR.some(t=>t.st=='on'&&t.ty=='ally'&&(t.a==n&&L.includes(t.b)||t.b==n&&L.includes(t.a)))}]],
  RUS:[['차르 체제 유지','지지 40 이상으로 종료','end',0,(s,n)=>s.N[n].sup>=40],['슬라브 형제 보호','세르비아 수도가 게임 종료까지 점령되지 않는다','end',0,(s,n)=>!Object.keys(s.R).some(r=>parIs(r,'Serbia')&&RG[r][0]=='베오그라드'&&s.R[r].occ)],['산업화','1918년 말까지 산업력을 시작보다 25% 늘린다','by',1918,(s,n)=>s.N[n].ind>=(s.N[n].ind0||s.N[n].ind)*1.25]],
@@ -3488,7 +3572,7 @@ const GOALS10={
  JPN:[['대륙 진출','1918년 말까지 시작 영토보다 2곳 이상 많은 지역 보유','by',1918,(s,n)=>held(s,n).length>=s.N[n].start+2],['영일 동맹','영국과 동맹을 유지한 채 종료','end',0,(s,n)=>{const u=NT(s,'UK');return s.TR.some(t=>t.st=='on'&&t.ty=='ally'&&(t.a==n&&t.b==u||t.b==n&&t.a==u))}],['본토 수호','게임 종료까지 본토가 점령되지 않는다','end',0,(s,n)=>HOMEHELD(s,n)]]
 };
 const goalsOf=(s,n)=>(s.Y0<1930?GOALS10:GOALS)[NID(n)]||(s.N[n]&&s.N[n].lord?GOALL:GOAL0);
-function goalStep(s){s.GO=s.GO||{};const y=yr(s),fin=s.t>=s.T;Object.keys(s.N).forEach(n=>{const N=s.N[n];if(!N)return;if(N.ind0==null)N.ind0=N.ind;const G=s.GO[n]=s.GO[n]||{};
+function goalStep(s){s.GO=s.GO||{};const y=yr(s),fin=s.t>=s.T;Object.keys(s.N).forEach(n=>{const N=s.N[n];if(!N)return;if(N.ind0==null)N.ind0=N.ind;if(N.pop0==null)N.pop0=N.pop;const G=s.GO[n]=s.GO[n]||{};
  goalsOf(s,n).forEach(([t,d,ty,dl,f,hold],i)=>{if(G[i]&&G[i].st!='prog')return;let ok=false;try{ok=alive(s,n)&&f(s,n)}catch(e){}
   if(ty=='by'){if(hold){if(!ok)G[i]={st:'fail',t:s.t};else if(y>dl)G[i]={st:'ok',t:s.t};else G[i]={st:'prog'}}else if(ok)G[i]={st:'ok',t:s.t};else if(y>dl)G[i]={st:'fail',t:s.t};else G[i]={st:'prog'}}
   else{G[i]=fin?{st:ok?'ok':'fail',t:s.t}:{st:'prog',now:ok}}})})}
@@ -4757,7 +4841,7 @@ const TUT=[
  ['분기 진행','book','명령을 내리고 「준비 완료」를 누른다.',['모든 플레이어가 준비하면 기다리지 않고 바로 다음 분기로 넘어간다. 시한이 차도 넘어간다.','<b>위기 카드</b>: 고른 선택에 결재 도장이 찍히고 카드는 그대로 남는다. 「다음 사안 →」으로 넘긴다. 고르지 않으면 기본안이 적용된다.','분기마다 「세계 통신」 신문이 나온다 — 저절로 뜨지 않고 <b>외교 탭 → 신문</b>에 쌓인다(최근 12호). 제목을 누르면 현장 지도로 간다.']],
  ['정책 · 결정 · 연구','flask','나라의 방향을 정한다.',['<b>정책서</b>: 12개 분야 72개 정책. 시행하면 효과가 이어진다.','<b>국가 결정</b>: 그 나라만의 역사적 결정(안슐루스, 뉴딜 등).','<b>연구</b>: 보병·기갑·항공·해군·산업 5갈래 20개 기술. 연구한 기술은 3D 전투의 부대 공격·체력에 그대로 반영된다.']],
  ['군단과 지도','helm','지도 위의 군단 말이 내 군대다.',['숫자는 군단 수, 아래 막대는 전력. 금색 모서리는 내 군단, 빨간 테두리는 적.','<b>내 군단을 누르고 → 지역을 누르면</b> 이동 또는 공격. 중립국 땅이면 「선전포고하고 공격」 확인이 뜬다. 속령을 치면 종주국과도 전쟁이 된다.','명령한 군단은 <b>실제로 갈 길</b>이 지도에 그려진다 — 붉은 선은 육로, 파란 점선과 ⚓은 뱃길, 끝에 도착 예정 분기.','지키는 적이 없는 땅은 싸우지 않고 들어가는 즉시 점령한다.']],
- ['부대 파견과 전투','scale','여러 부대를 한 번에 보내고, 전장에서 배치해 싸운다.',['<b>⚑ 부대 파견</b>(군정 탭·화면 위 버튼): 군단·공군·함대를 원하는 만큼 골라 목적지로 보낸다. 자주 쓰는 조합은 <b>묶음</b>으로 저장해 한 번에 고른다.','목적지가 <b>적 땅</b>이면 「⚔ 파견하고 공격」 — 먼 군단은 집결지까지 행군해 피로를 안고 합류하고, 곧바로 <b>전투 편성</b> 화면이 열린다.','3D 전장: 아래쪽 네 줄에 부대를 끌어 배치하고 작전(전면 돌격·측면 우회·포격 준비)을 고른다. 배치하는 동안 두 진영 사이에 철조망이 있고, 전투가 시작되면 걷힌다.','한쪽이 모두 쓰러질 때까지 싸운다. 빨리 끝날수록 진 쪽 손실이 크고, 이긴 쪽도 잃은 만큼 손실을 입는다. 결과는 분기 마감 때 지도에 반영된다.']],
+ ['부대 파견과 전투','scale','여러 부대를 한 번에 보내고, 전장에서 배치해 싸운다.',['<b>⚑ 부대 파견</b>(군정 탭·화면 위 버튼): 군단·공군·함대를 원하는 만큼 골라 목적지로 보낸다. 자주 쓰는 조합은 <b>묶음</b>으로 저장해 한 번에 고른다.','목적지가 <b>적 땅</b>이면 「⚔ 파견하고 공격」 — 먼 군단은 집결지까지 행군해 피로를 안고 합류하고, 곧바로 <b>전투 편성</b> 화면이 열린다.','3D 전장: 아래쪽 네 줄에 부대를 끌어 배치하고 작전(전면 돌격·측면 우회·포격 준비)을 고른다. 배치하는 동안 두 진영 사이에 철조망이 있고, 전투가 시작되면 걷힌다.','한쪽이 모두 쓰러질 때까지 싸운다. 빨리 끝날수록 진 쪽 손실이 크고, 이긴 쪽도 잃은 만큼 손실을 입는다. 결과는 분기 마감 때 지도에 반영된다.','상성: <b>전차 → 보병 → 공군 → 전차</b>. 포병은 뒤에서 넓게 때리는 지원 병과다. 나라마다 고유 무기(독일 4호 전차, 소련 T-34, 영국 마름모 전차 등)가 있어 성능과 모습이 조금씩 다르다.']],
  ['방어 진형','troops','적이 쳐들어올 때의 배치를 미리 정해 둔다.',['군정 탭 「부대」의 <b>🛡 방어 진형</b>, 또는 지도에서 군단을 누르고 「🛡 진형」.','배치: 전방 집중·종심 방어·측면 강화·고슴도치, 또는 배치판에서 부대를 직접 옮긴다. 작전: 참호 고수·종심 방어·역습.','지역마다 따로 정하고, 정하지 않은 곳은 기본 진형을 따른다. 저장하면 그 분기 마감 전투부터 쓴다.']],
  ['바다 건너기','ship','바다 너머로 공격하고, 해외 영토로 병력을 옮긴다.',['<b>상륙</b>: 육로가 없는 해안 지역을 공격하면 가까운 내 항구(약 5,500km 안)까지 행군한 뒤 배로 건너 상륙한다. 상륙전은 공격 −20%.','<b>제해권</b>: 내 해군(함께 보낸 함대가 많을수록 강함)이 막는 쪽 해군과 그 동맹 해군의 75% 이상이어야 건넌다. 전투 편성 화면에서 미리 보여 준다.','<b>해상 수송</b>: 바다 건너 내 땅·우방 땅·빈 적 땅으로 옮긴다. 항구까지 육로로 가서 출항하고, 멀수록 오래 걸린다. 도착지에 적이 있으면 회항한다.']],
  ['결전 카드','pol','나라마다 한 게임에 단 한 번.',['그 나라의 유명한 말과 구호로 된 카드. 예: 「그들의 가장 빛나는 시간」, 「폴란드는 아직 죽지 않았다」.','<b>약할수록, 밀릴수록 세진다.</b> 열세 3배면 위력 ×1.45.','군정 탭에서 발동하거나, <b>전투 화면의 금색 「★ 결전 카드」</b>로 배치 중·싸우는 도중에 바로 쓴다. 그 순간부터 공격이 세지고, 그 분기의 다른 전투에도 보정이 붙는다.']],

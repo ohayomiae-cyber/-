@@ -978,6 +978,8 @@ button.pri:disabled{filter:grayscale(.7) brightness(.85)}
 .set-k{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;padding:10px 12px;background:rgba(0,0,0,.25);border:1px solid rgba(184,145,63,.22);border-radius:3px}
 .set-k kbd{font:700 12px var(--sans);color:#1a0f05;background:linear-gradient(#f3e3bf,#cdb27c);border:1px solid #000;border-radius:3px;padding:3px 7px;white-space:nowrap;justify-self:start}
 .set-k span{font-size:13px;color:#f2dcae}.set-n{display:block;margin-top:6px;color:#a8957a;font-size:11.5px}
+.setw .set-btn{flex:0 0 auto;width:auto;height:32px;padding:0 12px;border:1px solid #5a4528;background:rgba(0,0,0,.3);color:#f2dcae;border-radius:3px;font:600 12.5px var(--serif);cursor:pointer}.setw .set-btn:hover:not([disabled]){border-color:#c9902e;background:rgba(201,144,46,.18)}.setw .set-btn[disabled]{opacity:.45;cursor:default}.set-bs{display:flex;gap:6px;flex:0 0 auto}
+.cd-xf{margin:0 0 6px}.cd-xf b{color:var(--ox,#7a2418)}
 @media (max-width:560px){.set-r{flex-wrap:wrap}.set-seg{max-width:none;width:100%}}
 .cmds button.atk{background:linear-gradient(#a8331c,#6e1c0e)!important;color:#fff1cf!important;border-color:#c0441c!important}
 .cmds button[disabled]{opacity:.5}
@@ -986,6 +988,11 @@ button.pri:disabled{filter:grayscale(.7) brightness(.85)}
 <main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script>
+// ── 오류 기록 (오류 신고서에 담는다) ──
+const ERRS=[];function errPush(m,st){try{ERRS.push({t:Date.now(),m:String(m||'').slice(0,300),s:String(st||'').split('\n').slice(0,4).map(x=>x.trim()).join(' | ').slice(0,500)});if(ERRS.length>30)ERRS.shift()}catch(e){}}
+window.addEventListener('error',e=>{const tg=e.target;if(tg&&tg!==window&&(tg.src||tg.href))errPush('불러오기 실패: '+(tg.src||tg.href));else errPush(e.message||'error',e.error&&e.error.stack)},true);
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;errPush(r&&r.message||String(r),r&&r.stack)});
+(()=>{const ce=console.error.bind(console);console.error=(...a)=>{try{errPush(a.map(x=>x&&x.message?x.message:typeof x=='object'?JSON.stringify(x):String(x)).join(' '),(a.find(x=>x&&x.stack)||{}).stack)}catch(e){}ce(...a)}})();
 const NM0={UK:['영국','#b33'],FRA:['프랑스','#36b'],GER:['독일','#777'],DAN:['오스트리아-헝가리','#a84'],RUS:['러시아','#3a6'],OTT:['오스만','#c90'],ITA:['이탈리아','#6a3'],ESP:['스페인','#d73'],USA:['미국','#29c'],JPN:['일본','#d5a'],CHN:['중국','#c66'],POL:['폴란드','#a3c'],BAL:['발칸(세르비아 등)','#689'],SCA:['스칸디나비아','#5aa'],IND:['인도','#a96'],KOR:['한국','#48a'],LAT:['라틴아메리카','#7a4'],IRL:['아일랜드','#2a8']};
 const NM=new Proxy(NM0,{get:(o,t)=>{if(typeof t!='string')return o[t];const b=o[t];return[b?b[0]:(IDN[t]||t),NC[t]||(b?b[1]:hc(t))]}});
 const nm=(t,y)=>t=='KOR'?(y<1919?'대한제국':S&&S.N&&S.N.KOR&&S.N.KOR.lord?'대한민국 임시정부':'대한민국'):t=='RUS'&&y>=1922?'소련':t=='DAN'&&y>=1919?'헝가리':t=='OTT'&&y>=1923?'터키':t=='UK'?'영국':NM[t][0];
@@ -996,7 +1003,6 @@ const LORD10={KOR:'JPN',IND:'UK'},LORD36={KOR:'JPN',IND:'UK'};
 const AL10=[['GER','DAN'],['GER','ITA'],['UK','FRA'],['RUS','FRA']],AL36=[['GER','ITA'],['UK','FRA'],['FRA','POL']];
 // 역사 이벤트: 연,분기,주체,유형,대상,그때 선택,배경
 const HG=[
-[1914,3,'DAN','war','SRB','세르비아에 선전포고','황태자 암살 사건 이후 발칸 패권 유지'],
 [1914,4,'OTT','war','RUS','동맹국 편에서 러시아 공격','카프카스·해협 문제와 독일과의 접근'],
 [1918,4,'POL','indep','','폴란드 독립 선언','중부 열강의 붕괴와 민족자결 흐름'],
 [1937,3,'JPN','war','CHN','중국 본격 침공','자원 확보와 대륙 진출'],
@@ -1026,8 +1032,8 @@ function nb(s,n){const h=held(s,n),o=new Set();if(ADJ){h.forEach(x=>(ADJ[x]||[])
 function attack(s,a,rid,c,why,o){const R=s.R[rid];if(!R)return;const d=R.occ||R.o;if(d==a||!alive(s,a))return;if(!atWar(s,a,d)&&truce(s,a,d)){if(P_h(s,a))s.log.push(`${nm(a,yr(s))}: ${nm(d,yr(s))}와 휴전 중이라 공격을 취소했다`);return}o=o||{};const adj=held(s,a).some(x=>dist(x,rid)<=1);if(!adj){if(o.op=='para'&&o.af&&paraOK(s,a,rid))o.sea=0;else{if(!o.nv||!seaOK(s,a,rid))return;o.sea=1}}else o.sea=0;
  if(facSame(s,a,d))return;o.wasWar=atWar(s,a,d);if(o.op=='raid'&&o.wasWar){o.op='full';if(P_h(s,a))s.log.push(`${nm(a,yr(s))}: ${nm(d,yr(s))}와 이미 교전 중이라 기습이 전면 공세로 바뀌었다`)}const p=pact(s,a,d,'nap')||pact(s,a,d,'ally');if(p){p.st='x';s.N[a].sup-=10;s.log.push(`${nm(a,yr(s))}이(가) ${nm(d,yr(s))}와의 조약을 파기했다`)}
  if(!atWar(s,a,d)){s.W.push(a+'|'+d);s.log.push(`${nm(a,yr(s))}→${nm(d,yr(s))} 선전포고`+(why?` (${why})`:''));facCall(s,a,d);warStarted(s,a,d,why);
-  s.TR.filter(t=>t.st=='on'&&t.ty=='ally').forEach(t=>{for(const[x,y]of[[t.a,t.b],[t.b,t.a]])if(!P_h(s,y)&&alive(s,y)&&y!=d&&!atWar(s,y,d)&&(x==a)){s.W.push(y+'|'+d);s.log.push(`동맹에 따라 ${nm(y,yr(s))}도 ${nm(d,yr(s))}에 참전`)}
-   for(const[x,y]of[[t.a,t.b],[t.b,t.a]])if(x==d&&!P_h(s,y)&&alive(s,y)&&y!=a&&!atWar(s,y,a)){s.W.push(y+'|'+a);s.log.push(`동맹에 따라 ${nm(y,yr(s))}도 ${nm(a,yr(s))}에 참전`)}})}
+  s.TR.filter(t=>t.st=='on'&&t.ty=='ally').forEach(t=>{for(const[x,y]of[[t.a,t.b],[t.b,t.a]])if(!P_h(s,y)&&alive(s,y)&&y!=d&&!atWar(s,y,d)&&!facSame(s,y,d)&&(x==a))joinAsk(s,y,d,0,0,'동맹');
+   for(const[x,y]of[[t.a,t.b],[t.b,t.a]])if(x==d&&!P_h(s,y)&&alive(s,y)&&y!=a&&!atWar(s,y,a)&&!facSame(s,y,a))joinAsk(s,y,a,0,1,'동맹')})}
  const A=s.N[a],D=s.N[d],uIds=(o.units&&o.units.length?o.units:[o.u]).filter(x=>x&&x[0]=='a');if(uIds.length)c=c*uIds.reduce((t,id)=>t+uHealth(s,a,id),0)/uIds.length;const use=A.mil*c/100;
  const m0=A.mil,d0=D.mil,BM=battleMods(s,a,d,rid,o,use);const un=o.u&&unitOf(a,o.u),bt={rid,a,d,u:(o.units&&o.units.length>1?o.units.map(id=>(unitOf(a,id)||{}).nm).filter(Boolean).join(' + '):un?un.nm:''),nv:o.nv?((NAVY[NID(a)]||[['해군',1]])[+o.nv.slice(1)]||['해군'])[0]:'',af:o.af?((AIR[NID(a)]||[['공군',1]])[+o.af.slice(1)]||['공군'])[0]:'',sea:o.sea,nav:BM.sea,air:BM.air,m0:+m0.toFixed(1),d0:+d0.toFixed(1)};
  s.UL=s.UL||{};s.UL[a]=s.UL[a]||{};
@@ -1376,7 +1382,7 @@ const tb3B=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m),tb3C=(a,b,h
 // 옆모습/윗모습 윤곽을 밀어 만든 형체: pts=[[a,b],...], axis 'x'(옆모습 a=-z,b=y, 너비 d) 또는 'y'(윗모습 a=x,b=-z, 높이 d)
 function tb3Ext(pts,d,axis,bev){const S=new THREE.Shape();pts.forEach(([a,b],i)=>i?S.lineTo(a,b):S.moveTo(a,b));const g=new THREE.ExtrudeGeometry(S,{depth:d,bevelEnabled:!!bev,bevelThickness:bev||0,bevelSize:bev||0,bevelSegments:1});if(axis=='x'){g.rotateY(Math.PI/2);g.translate(-d/2,0,0)}else g.rotateX(-Math.PI/2);return g}
 // 나라별 철모 모양
-function tb3HelmStyle(n){const id=NID(n)||n;return id=='GER'||id=='DEU'||id=='DAN'||id=='AUT'||id=='HUN'?'stahl':id=='UK'||id=='GBR'||id=='USA'||id=='CAN'||id=='AUS'?'brodie':id=='FRA'||id=='BEL'||id=='ROU'||id=='Serbia'?'adrian':id=='JPN'?'jp':'round'}
+function tb3HelmStyle(n){const id=NID(n)||n;return id=='GER'||id=='DEU'||id=='DAN'||id=='AUT'||id=='HUN'?'stahl':id=='UK'||id=='GBR'||id=='USA'||id=='CAN'||id=='AUS'?'brodie':id=='FRA'||id=='BEL'||id=='ROU'||id=='YUG'||id=='Serbia'?'adrian':id=='JPN'?'jp':'round'}
 // 병사: 다리 둘은 걷는 애니메이션 때문에 따로 둔다
 // 색만 다른 부품은 꼭짓점 색으로 한 덩어리로 합친다 (그리기 호출 수 절약). 무늬·궤도 질감·유리는 따로 둔다
 function tb3MergeVC(g){const L=[];for(const c of[...g.children])if(c.isMesh&&!c.userData.keep&&c.material&&!c.material.map&&!c.material.transparent)L.push(c);if(L.length<2)return tb3Merge(g);
@@ -2513,16 +2519,42 @@ const DECS=[
  {id:'fi_lotta',n:'FIN',t:'로타 스바르드 · 민방위 동원',y0:1939,y1:1945,cost:0,hy:[1939,4],req:(s,n)=>wars(s,n).length>0,rq:'교전 중일 때',d:'군사력 +인구×3% · 지지 +3',h:'여성 자원봉사 조직 로타 스바르드가 후방 보급과 경계를 맡았다.',eff:(s,n,N)=>{N.mil+=N.pop*.03;N.sup+=3}},
  {id:'pl_cop',n:'POL',t:'중앙 공업지구 (COP)',y0:1936,y1:1939,cost:30,hy:[1937,1],d:'산업력 +4',h:'1936년부터 국경에서 먼 중부에 제철소와 군수 공장을 세웠다.',eff:(s,n,N)=>{N.ind+=4}},
  {id:'pl_enig',n:'POL',t:'에니그마 해독 성과 공유',y0:1939,y1:1939,cost:0,hy:[1939,3],d:'조약국마다 군사력 +2',h:'1939년 7월 폴란드 암호국이 에니그마 해독 기술을 영국·프랑스에 넘겼다.',eff:(s,n)=>s.TR.filter(t=>t.st=='on'&&(t.a==n||t.b==n)).forEach(t=>{const o=t.a==n?t.b:t.a;if(s.N[o])s.N[o].mil+=2})},
- {id:'es_ib',n:'ESP',t:'국제여단 지원 요청',y0:1936,y1:1938,cost:0,hy:[1936,3],d:'군사력 +4 · 지지 +2',h:'세계 각지의 의용병 수만 명이 공화국을 지키러 스페인에 왔다.',eff:(s,n,N)=>{N.mil+=4;N.sup+=2}}
+ {id:'es_ib',n:'ESP',t:'국제여단 지원 요청',y0:1936,y1:1938,cost:0,hy:[1936,3],d:'군사력 +4 · 지지 +2',h:'세계 각지의 의용병 수만 명이 공화국을 지키러 스페인에 왔다.',eff:(s,n,N)=>{N.mil+=4;N.sup+=2}},
+ // ── 1910년대 ──
+ {id:'uk_dread',n:'UK',t:'드레드노트 증강 계획',y0:1910,y1:1914,cost:25,hy:[1910,3],d:'군사력 +4 · 드레드노트 연구',h:'1909~10년 영국은 독일보다 두 배 빠르게 드레드노트급 전함을 지었다.',eff:(s,n,N)=>{N.mil+=4;tGive(s,n,'wnav1')}},
+ {id:'uk_bef',n:'UK',t:'원정군 편성 (홀데인 개혁)',y0:1910,y1:1914,cost:15,hy:[1912,1],d:'군사력 +3 · 지지 +1',h:'육군 장관 홀데인은 대륙에 6개 사단을 즉시 보낼 수 있는 원정군과 국방 의용군을 만들었다.',eff:(s,n,N)=>{N.mil+=3;N.sup+=1}},
+ {id:'uk_munit',n:'UK',t:'군수부 창설',y0:1915,y1:1918,cost:10,hy:[1915,2],req:(s,n)=>wars(s,n).length>0,rq:'교전 중일 때',d:'산업력 +3',h:'1915년 포탄 위기 뒤 로이드 조지가 군수부를 맡아 민간 공장을 전시 생산에 돌렸다.',eff:(s,n,N)=>{N.ind+=3}},
+ {id:'uk_conscr',n:'UK',t:'병역법 (징병제)',y0:1916,y1:1918,cost:0,hy:[1916,1],req:(s,n)=>wars(s,n).length>0,rq:'교전 중일 때',d:'군사력 +6 · 지지 −3',h:'자원병만으로는 손실을 메울 수 없게 되자 1916년 1월 영국은 처음으로 징병제를 시행했다.',eff:(s,n,N)=>{N.mil+=6;N.sup-=3}},
+ {id:'uk_tank',n:'UK',t:'육상함 위원회',y0:1915,y1:1917,cost:20,hy:[1915,3],d:'전차 연구 완료 · 군사력 +2',h:'처칠의 해군성이 비밀리에 “물탱크”라는 이름으로 장갑 궤도 차량 개발을 지원했다.',eff:(s,n,N)=>{N.mil+=2;tGive(s,n,'war1')}},
+ {id:'ger_tirpitz',n:'GER',t:'티르피츠 함대법',y0:1910,y1:1912,cost:25,hy:[1910,2],d:'군사력 +4 · 지지 +2',h:'1912년 개정 함대법으로 대양 함대는 전함 41척을 목표로 삼았다.',eff:(s,n,N)=>{N.mil+=4;N.sup+=2}},
+ {id:'ger_army13',n:'GER',t:'1913년 육군 증강법',y0:1912,y1:1914,cost:20,hy:[1913,2],d:'군사력 +5 · 국고 부담',h:'러시아의 대계획에 맞서 독일은 평시 병력을 13만 명 늘렸다.',eff:(s,n,N)=>{N.mil+=5}},
+ {id:'ger_hind',n:'GER',t:'힌덴부르크 계획',y0:1916,y1:1918,cost:0,hy:[1916,3],req:(s,n)=>wars(s,n).length>0,rq:'교전 중일 때',d:'산업력 +4 · 지지 −4 · 식량 −8',h:'1916년 최고사령부는 군수 생산을 두세 배로 늘리라고 명령했다. 그 겨울은 “순무의 겨울”이 됐다.',eff:(s,n,N)=>{N.ind+=4;N.sup-=4;N.st.f-=8}},
+ {id:'ger_storm',n:'GER',t:'돌격대 편성',y0:1916,y1:1918,cost:15,hy:[1917,3],add:'w_storm',d:'공격 +12% (영구) · 침투 전술 연구',h:'후티어 장군의 돌격대는 짧은 포격 뒤 소부대로 적 진지 틈을 파고드는 전술을 썼다.',eff:(s,n)=>tGive(s,n,'winf4')},
+ {id:'fra_3yr',n:'FRA',t:'3년 복무법',y0:1913,y1:1914,cost:10,hy:[1913,3],d:'군사력 +5 · 지지 −3',h:'독일의 육군 증강에 맞서 1913년 프랑스는 복무 기간을 2년에서 3년으로 늘렸다.',eff:(s,n,N)=>{N.mil+=5;N.sup-=3}},
+ {id:'fra_union',n:'FRA',t:'신성 연합',y0:1914,y1:1918,cost:0,hy:[1914,3],req:(s,n)=>wars(s,n).length>0,rq:'교전 중일 때',d:'지지 +8',h:'개전과 함께 사회주의자부터 왕당파까지 모든 정파가 정쟁을 멈추고 정부를 지지했다.',eff:(s,n,N)=>{N.sup+=8}},
+ {id:'fra_ft',n:'FRA',t:'르노 FT 대량 생산',y0:1917,y1:1918,cost:25,hy:[1917,2],d:'경전차 연구 · 군사력 +3',h:'회전 포탑을 얹은 2인승 경전차 르노 FT는 3천 대 넘게 만들어졌다.',eff:(s,n,N)=>{N.mil+=3;tGive(s,n,'war1');tGive(s,n,'war3')}},
+ {id:'ru_great',n:'RUS',t:'대계획 (육군 재건)',y0:1912,y1:1914,cost:25,hy:[1913,4],d:'군사력 +5 · 지지 −1',h:'러일 전쟁의 패배 뒤 러시아는 1917년까지 육군을 40% 늘리는 대계획을 세웠다.',eff:(s,n,N)=>{N.mil+=5;N.sup-=1}},
+ {id:'ru_rail',n:'RUS',t:'무르만스크 철도',y0:1915,y1:1917,cost:15,hy:[1915,3],d:'산업력 +2 · 철강 +10',h:'흑해와 발트해가 막히자 러시아는 얼지 않는 북쪽 항구까지 1,000킬로미터 철도를 놓았다.',eff:(s,n,N)=>{N.ind+=2;N.st.s+=10}},
+ {id:'ah_skoda',n:'DAN',t:'스코다 공성 박격포',y0:1910,y1:1914,cost:15,hy:[1911,2],d:'군사력 +3',h:'스코다 공장의 305mm 박격포는 1914년 벨기에 요새를 무너뜨리는 데 쓰였다.',eff:(s,n,N)=>{N.mil+=3}},
+ {id:'ah_karl',n:'DAN',t:'식스투스 비밀 교섭',y0:1917,y1:1918,cost:0,d:'지지 +4 · 군사력 −2',h:'카를 황제는 처남 식스투스 공을 통해 프랑스와 단독 강화를 모색했지만 1918년 폭로되고 말았다.',eff:(s,n,N)=>{N.sup+=4;N.mil-=2}},
+ {id:'ot_hejaz',n:'OTT',t:'헤자즈 철도 연장',y0:1910,y1:1913,cost:15,hy:[1911,1],d:'산업력 +2 · 지지 +2',h:'다마스쿠스에서 메디나까지 이어진 헤자즈 철도는 순례와 군 수송을 함께 맡았다.',eff:(s,n,N)=>{N.ind+=2;N.sup+=2}},
+ {id:'ot_enver',n:'OTT',t:'엔베르 파샤의 군 개혁',y0:1913,y1:1914,cost:15,hy:[1914,1],d:'군사력 +4 · 지지 −2',h:'발칸 전쟁의 패배 뒤 엔베르는 독일 군사 사절단을 불러 군을 뜯어고쳤다.',eff:(s,n,N)=>{N.mil+=4;N.sup-=2}},
+ {id:'it_alpini',n:'ITA',t:'알피니 산악 부대 증강',y0:1910,y1:1915,cost:15,hy:[1913,2],add:'w_alpini',d:'방어 +10% (영구)',h:'알프스 국경을 지키는 산악 부대 알피니는 1915~18년 해발 3천 미터의 빙하 위에서 싸웠다.'},
+ {id:'it_ansaldo',n:'ITA',t:'안살도 군수 확장',y0:1915,y1:1918,cost:20,hy:[1915,3],req:(s,n)=>wars(s,n).length>0,rq:'교전 중일 때',d:'산업력 +3',h:'제노바의 안살도 사는 전쟁 동안 대포 1만 문과 항공기 3천 대를 만들어 냈다.',eff:(s,n,N)=>{N.ind+=3}},
+ {id:'us_fed',n:'USA',t:'연방준비제도',y0:1913,y1:1914,cost:0,hy:[1913,4],d:'국고 +15 · 산업력 +1',h:'1913년 12월 연방준비법으로 미국은 처음으로 중앙은행 체계를 갖췄다.',eff:(s,n,N)=>{N.g+=15;N.ind+=1}},
+ {id:'us_prep',n:'USA',t:'대비 운동 (국방법)',y0:1915,y1:1917,cost:10,hy:[1916,2],d:'군사력 +4',h:'1916년 국방법은 정규군과 주방위군을 크게 늘렸다.',eff:(s,n,N)=>{N.mil+=4}},
+ {id:'us_aef',n:'USA',t:'미국 원정군',y0:1917,y1:1918,cost:20,hy:[1917,3],req:(s,n)=>wars(s,n).length>0,rq:'교전 중일 때',d:'군사력 +8',h:'퍼싱 장군의 원정군은 1918년 여름까지 하루 1만 명씩 프랑스에 도착했다.',eff:(s,n,N)=>{N.mil+=8}},
+ {id:'jp_88',n:'JPN',t:'8·8 함대 계획',y0:1910,y1:1920,cost:25,hy:[1917,1],d:'군사력 +4 · 국고 부담',h:'전함 8척과 순양전함 8척을 갖추려던 해군의 꿈은 1922년 워싱턴 조약으로 멈췄다.',eff:(s,n,N)=>{N.mil+=4}},
+ {id:'cn_beiyang',n:'CHN',t:'베이양군 근대화',y0:1912,y1:1915,cost:15,hy:[1912,3],d:'군사력 +3 · 지지 −1',h:'위안스카이는 자신의 베이양군을 국가 군대의 뼈대로 삼았다.',eff:(s,n,N)=>{N.mil+=3;N.sup-=1}}
 ];
 function archKey(n){const tg=tagsOf(n);return['colony','mtn','isl','desert','nordic','balkan','latam','africa','asia','plain'].find(x=>tg.includes(x))||'plain'}
 // 나라 고유 정신은 시대가 있다: 따로 정하지 않은 것은 1930년 이후(2차대전 판) 것이다
-const SPALL=new Set(['uk_emp','uk_navy','us_mat']);const spEra=(p,y)=>p.n[0]=='@'||SPALL.has(p.id)?true:(y>=(p.y0!=null?p.y0:p.w1?1900:1930))&&(y<=(p.y1!=null?p.y1:9999));
+const SPALL=new Set(['uk_emp','uk_navy','us_mat']);const spEra=(p,y)=>p.n[0]=='@'||p.n=='*'||SPALL.has(p.id)?true:(y>=(p.y0!=null?p.y0:p.w1?1900:1930))&&(y<=(p.y1!=null?p.y1:9999));
 function spiritsOf(s,n){const id=NID(n),N=s.N[n];if(!N)return[];const y=yr(s),SE=SPS.filter(p=>spEra(p,y)),X=(s.SPX||{})[n]||{},tg=tagsOf(n),ownD=SE.some(p=>p.n==id&&p.doc),ownS=SE.some(p=>p.n==id&&!p.doc&&!p.add),ak=archKey(n);
- return SE.filter(p=>{let ok=p.n==id;if(!ok&&p.n[0]=='@'){const t=p.n.slice(1);ok=tg.includes(t)&&(p.add?true:p.doc?(!ownD&&t==ak):(!ownS||t=='colony'||t=='baltic'))}return ok&&(!p.add||(X[p.id]||0)>s.t)&&(!p.on||p.on(s,n,N))})}
+ return SE.filter(p=>{let ok=p.n==id||(p.n=='*'&&p.add);if(!ok&&p.n[0]=='@'){const t=p.n.slice(1);ok=tg.includes(t)&&(p.add?true:p.doc?(!ownD&&t==ak):(!ownS||t=='colony'||t=='baltic'))}return ok&&(!p.add||(X[p.id]||0)>s.t)&&(!p.on||p.on(s,n,N))})}
 function docM(s,me,foe,r,k,c){if(!s.N[me])return 1;return (k=='att'&&s.N[me].short&&s.N[me].short.o?.75:1)*spiritsOf(s,me).reduce((m,p)=>m*(p.m?p.m(s,me,foe,r,k,c):1),1)*polMods(s,me,foe,r,k)}
 // 이 판이 끝나는 해보다 늦게 시작하는 결정(1차대전 판의 1936년 결정 등)은 보이지 않는다
-function decsFor(n){const id=NID(n),tg=tagsOf(n),own=DECS.some(d=>d.n==id),ey=S&&S.Y0?S.Y0+Math.ceil((S.T||40)/4):9999;return DECS.filter(d=>(!d.y0||d.y0<=ey)&&(!EVDEC.has(d.id)&&d.n==id||!EVDEC.has(d.id)&&(d.n[0]=='@'&&tg.includes(d.n.slice(1))&&(!own||['colony','any'].includes(d.n.slice(1))))))}
+function decsFor(n){const id=NID(n),tg=tagsOf(n),own=DECS.some(d=>d.n==id),ey=S&&S.Y0?S.Y0+Math.ceil((S.T||40)/4):9999;const sy=S&&S.Y0?S.Y0:0;return DECS.filter(d=>(!d.y0||d.y0<=ey)&&(!d.y1||d.y1>=sy)&&(!EVDEC.has(d.id)&&d.n==id||!EVDEC.has(d.id)&&(d.n[0]=='@'&&tg.includes(d.n.slice(1))&&(!own||['colony','any'].includes(d.n.slice(1))))))}
 function decOK(s,n,d){const N=s.N[n],y=yr(s);if(DTAKEN(s,n,d.id))return{ok:0,why:'이미 결정함'};if(y<d.y0)return{ok:0,why:d.y0+'년부터'};if(y>d.y1)return{ok:0,why:'시기가 지남'};if(d.req&&!d.req(s,n))return{ok:0,why:d.rq||'조건 미충족'};if(N.g<(d.cost||0))return{ok:0,why:'국고 부족'};return{ok:1}}
 function natStep(s,oo,ns,y,q){s.DC=s.DC||{};s.SPX=s.SPX||{};
  for(const r in s.FR||{}){const F=s.FR[r];if(F.t<s.t)F.p-=20;const R=s.R[r];if(F.p<=0||!atWar(s,F.a,F.d)||!R||(R.occ||R.o)!=F.d)delete s.FR[r]}
@@ -2531,7 +2563,7 @@ function natStep(s,oo,ns,y,q){s.DC=s.DC||{};s.SPX=s.SPX||{};
   ids.forEach(id=>{const d=DECS.find(x=>x.id==id);if(!d||!decsFor(n).includes(d)||!decOK(s,n,d).ok)return;N.g-=d.cost||0;(s.DC[n]=s.DC[n]||[]).push(id);if(d.add)(s.SPX[n]=s.SPX[n]||{})[d.add]=d.dur?s.t+d.dur:1e9;if(d.eff)d.eff(s,n,N,y);s.log.push(`${nm(n,y)}: ${d.t}`)});
   spiritsOf(s,n).forEach(p=>{if(p.tick)p.tick(s,n,N,y,oo[n])});N.sup=Math.max(0,Math.min(100,N.sup));N.g=Math.max(0,N.g);N.mil=Math.max(0,N.mil);N.ind=Math.max(1,N.ind);for(const k in N.st)N.st[k]=Math.max(0,N.st[k])})}
 // ════════ 전 국가 특성: 중소국 고증 + 지리·정체 유형별 특성 ════════
-const NATE={Sweden:'SWE',Norway:'NOR',Romania:'ROU',Hungary:'HUN',Greece:'GRC',Bulgaria:'BGR',Austria:'AUT',Switzerland:'CHE',Ireland:'IRL',Iran:'IRN','Saudi Arabia':'SAU',Afghanistan:'AFG',Thailand:'THA',Mongolia:'MNG',Brazil:'BRA',Argentina:'ARG',Mexico:'MEX',Egypt:'EGY',Estonia:'EST',Latvia:'LVA',Lithuania:'LTU',Albania:'ALB',Chile:'CHL',Peru:'PER',Colombia:'COL',Venezuela:'VEN',Cuba:'CUB',Bolivia:'BOL',Paraguay:'PRY',Uruguay:'URY',Liberia:'LBR',Nepal:'NPL',Yemen:'YEM'};
+const NATE={Sweden:'SWE',Norway:'NOR',Romania:'ROU',Hungary:'HUN',Greece:'GRC',Bulgaria:'BGR',Austria:'AUT',Switzerland:'CHE',Ireland:'IRL',Iran:'IRN','Saudi Arabia':'SAU',Afghanistan:'AFG',Thailand:'THA',Mongolia:'MNG',Brazil:'BRA',Argentina:'ARG',Mexico:'MEX',Egypt:'EGY',Estonia:'EST',Latvia:'LVA',Lithuania:'LTU',Albania:'ALB',Chile:'CHL',Peru:'PER',Colombia:'COL',Venezuela:'VEN',Cuba:'CUB',Bolivia:'BOL',Paraguay:'PRY',Uruguay:'URY',Liberia:'LBR',Nepal:'NPL',Yemen:'YEM',Serbia:'YUG'};
 Object.assign(NAT,{
  IND:{lead:[[1936,'린리스고 후작 (인도 총독)']],gov:'영국령 인도 제국 · 총독 통치',cap:'뉴델리',doc:'영국령 인도군',docD:'세계 최대의 지원병 군대. 다만 충성은 총독부와 국민회의 사이에서 흔들린다.',units:[['인도 보병 사단',25],['구르카 여단',25],['인도 기병',50]]},
  SWE:{lead:[[1936,'페르 알빈 한손 총리']],gov:'입헌군주제 · 사회민주당 정부',cap:'스톡홀름',doc:'무장 중립',docD:'어느 편에도 서지 않되, 넘보는 자에게는 비싼 값을 치르게 한다.',units:[['노를란드 보병',25],['보포스 포병',25],['스코네 기갑 여단',50]]},
@@ -3115,7 +3147,7 @@ const ULTS={
  Ethiopia:['에티오피아는 신께 손을 뻗으리라','에티오피아의 표어. 1896년 아드와에서 유럽 열강의 침략군을 정면에서 무찔렀다.',1,{a:1.6,d:1.5,sup:15,eo:.3,rec:1}],
  Montenegro:['검은 산','작은 산악 공국이 끝까지 오스만에 굴복하지 않았다.',2,{d:2.1,c:'rough'}]};
 const ULT0=['총동원령','남은 모든 장정과 공장을 전쟁에 돌린다.',1,{mil:.35,d:1.4,c:'home',sup:-4}];
-const ultOf=n=>ULTS[NID(n)]||ULTS[n]||ULTS[ENN[n]]||ULT0;
+const ultOf=n=>(S&&yr(S)<1918&&ULTS[ENN[n]])||ULTS[NID(n)]||ULTS[n]||ULTS[ENN[n]]||ULT0;
 const ULTC={home:'본토',rough:'산악·구릉',cold:'삼림·동토·겨울',urbhome:'도시·본토',desert:'사막'};
 function ultCond(s,n,c,rid){if(!c)return true;const t=terrOf(rid);if(c=='home')return s.R[rid]&&s.R[rid].o==n;if(c=='rough')return t=='mtn'||t=='hill';if(c=='desert')return t=='desert';if(c=='cold'){const T=T2[rid],lat=T?80-T.cy*138/560:40;return t=='forest'||t=='tundra'||(WIN(s)&&lat>45)}if(c=='urbhome')return t=='urban'||(s.R[rid]&&s.R[rid].o==n);return true}
 const ultK=u=>.85+.2*u; // 열세 1배 → ×1.05, 2배 → ×1.25, 3배 → ×1.45
@@ -3181,15 +3213,27 @@ function facSame(s,a,b){const F=s.FAC;if(!F||a==b)return false;for(const k in F)
 const TBR={inf:['보병','helm'],ar:['기갑','fac'],air:['항공','olive'],nav:['해군','coin'],ind:['산업','fac']};
 // [id, 갈래, 단계, 이름, 연도, 설명]
 const TECHS=[
- ['inf1','inf',1,'기관총 중대',1910,'보병 연성 공격 +2'],['inf2','inf',2,'박격포·자동화기',1918,'연성 공격 +2, 방어 +2'],['inf3','inf',3,'대전차포',1936,'대전차 +12'],['inf4','inf',4,'돌격 보병 교리',1940,'조직력 +8, 돌파 +3'],
- ['ar1','ar',1,'전차 개발',1916,'장갑 +8, 기갑 비율 +4%p'],['ar2','ar',2,'중형 전차',1936,'장갑 +8, 경성 공격 +3'],['ar3','ar',3,'기갑 사단 편제',1939,'돌파 +6, 기갑 비율 +5%p'],['ar4','ar',4,'중전차',1942,'장갑 +12, 경성 공격 +4'],
- ['air1','air',1,'정찰기',1912,'공군 전력 +15%'],['air2','air',2,'단엽 전투기',1935,'공군 전력 +15%'],['air3','air',3,'급강하 폭격기',1937,'공군 전력 +15%, 공중 지원 효과 +10%'],['air4','air',4,'레이더',1940,'공군 전력 +15%, 적 공군 엄호 효과 절반'],
- ['nav1','nav',1,'드레드노트',1910,'해군 전력 +15%'],['nav2','nav',2,'잠수함 전술',1915,'해군 전력 +15%'],['nav3','nav',3,'항공모함',1934,'해군 전력 +15%'],['nav4','nav',4,'상륙정',1941,'상륙전 공격 +15%'],
- ['ind1','ind',1,'조립 라인',1913,'산업력 매 분기 +0.25'],['ind2','ind',2,'합성 연료',1936,'석유 매 분기 +2'],['ind3','ind',3,'전시 생산 체제',1938,'군사력 매 분기 +1%'],['ind4','ind',4,'대량 생산',1941,'장비 수준 +5%, 산업력 매 분기 +0.35']];
-const TI_={};TECHS.forEach(t=>TI_[t[0]]=t);
+ ['inf1','inf',1,'경기관총 분대',1930,'보병 연성 공격 +2'],['inf2','inf',2,'박격포·자동화기',1933,'연성 공격 +2, 방어 +2'],['inf3','inf',3,'대전차포',1936,'대전차 +12'],['inf4','inf',4,'돌격 보병 교리',1940,'조직력 +8, 돌파 +3'],
+ ['ar1','ar',1,'경전차',1930,'장갑 +8, 기갑 비율 +4%p'],['ar2','ar',2,'중형 전차',1936,'장갑 +8, 경성 공격 +3'],['ar3','ar',3,'기갑 사단 편제',1939,'돌파 +6, 기갑 비율 +5%p'],['ar4','ar',4,'중전차',1942,'장갑 +12, 경성 공격 +4'],
+ ['air1','air',1,'전금속 항공기',1931,'공군 전력 +15%'],['air2','air',2,'단엽 전투기',1935,'공군 전력 +15%'],['air3','air',3,'급강하 폭격기',1937,'공군 전력 +15%, 공중 지원 효과 +10%'],['air4','air',4,'레이더',1940,'공군 전력 +15%, 적 공군 엄호 효과 절반'],
+ ['nav1','nav',1,'고속 전함',1930,'해군 전력 +15%'],['nav2','nav',2,'잠수함 전술',1933,'해군 전력 +15%'],['nav3','nav',3,'항공모함',1934,'해군 전력 +15%'],['nav4','nav',4,'상륙정',1941,'상륙전 공격 +15%'],
+ ['ind1','ind',1,'전력망 확충',1930,'산업력 매 분기 +0.25'],['ind2','ind',2,'합성 연료',1936,'석유 매 분기 +2'],['ind3','ind',3,'전시 생산 체제',1938,'군사력 매 분기 +1%'],['ind4','ind',4,'대량 생산',1941,'장비 수준 +5%, 산업력 매 분기 +0.35']];
+// 1차대전 시대(1930년 이전)의 기술: 같은 갈래·단계는 같은 효과를 낸다
+const TECHS10=[
+ ['winf1','inf',1,'기관총 중대',1910,'보병 연성 공격 +2'],['winf2','inf',2,'참호전과 독가스',1915,'연성 공격 +2, 방어 +2'],['winf3','inf',3,'대전차 소총',1917,'대전차 +12'],['winf4','inf',4,'침투 전술',1917,'조직력 +8, 돌파 +3'],
+ ['war1','ar',1,'마크 I 전차',1916,'장갑 +8, 기갑 비율 +4%p'],['war2','ar',2,'마름모꼴 중전차',1917,'장갑 +8, 경성 공격 +3'],['war3','ar',3,'르노 FT 경전차',1917,'돌파 +6, 기갑 비율 +5%p'],['war4','ar',4,'전차 집중 운용',1918,'장갑 +12, 경성 공격 +4'],
+ ['wair1','air',1,'정찰 복엽기',1911,'공군 전력 +15%'],['wair2','air',2,'동조 기관총 전투기',1915,'공군 전력 +15%'],['wair3','air',3,'폭격기와 비행선',1916,'공군 전력 +15%, 공중 지원 효과 +10%'],['wair4','air',4,'전투 비행단',1917,'공군 전력 +15%'],
+ ['wnav1','nav',1,'드레드노트',1910,'해군 전력 +15%'],['wnav2','nav',2,'잠수함',1913,'해군 전력 +15%'],['wnav3','nav',3,'수상기 모함',1914,'해군 전력 +15%'],['wnav4','nav',4,'상륙 작전 교리',1915,'상륙전 공격 +15%'],
+ ['wind1','ind',1,'조립 라인',1913,'산업력 매 분기 +0.25'],['wind2','ind',2,'함대 석유 전환',1912,'석유 매 분기 +2'],['wind3','ind',3,'총력전 경제',1916,'군사력 매 분기 +1%'],['wind4','ind',4,'표준화 대량 생산',1918,'장비 수준 +5%, 산업력 매 분기 +0.35']];
+const TI_={};TECHS.concat(TECHS10).forEach(t=>TI_[t[0]]=t);
+const tE10=s=>!!s&&s.Y0!=null&&yr(s)<1930,techL=s=>tE10(s)?TECHS10:TECHS;
+// 1910년대에서 1930년대로 넘어갈 때: 옛 기술 갈래를 많이 닦은 나라는 새 기술의 앞 단계를 갖고 시작한다
+function tEra(s,n,T){if(tE10(s)||T.e2)return;T.e2=1;TECHS10.length&&['inf','ar','air','nav','ind'].forEach(br=>{const c=TECHS10.filter(t=>t[1]==br&&T.d[t[0]]).length;if(c>=2)T.d[br+'1']=1;if(c>=4)T.d[br+'2']=1});if(T.cur&&T.cur[0]=='w')T.cur=null}
+function tGive(s,n,id){if(!s.N[n])return;s.TE=s.TE||{};const T=s.TE[n]=s.TE[n]||{d:tSeed(s,n),cur:null,p:0};T.d[id]=1;if(T.cur==id)T.cur=null}
 const TCOST=[0,30,50,75,100];
-const tHas=(s,n,id)=>{const T=(s.TE||{})[n];return !!(T?T.d:(s.N&&s.N[n]?tSeed(s,n):{}))[id]};
-const tCnt=(s,n,br)=>TECHS.filter(t=>t[1]==br&&tHas(s,n,t[0])).length;
+// 효과 검사는 갈래+단계 이름(inf1 등)으로 하고, 1930년 이전에는 1910년대 기술(winf1 등)을 본다
+const tHas=(s,n,id)=>{const T=(s.TE||{})[n],d=T?T.d:(s.N&&s.N[n]?tSeed(s,n):{});return !!d[id[0]!='w'&&tE10(s)?'w'+id:id]};
+const tCnt=(s,n,br)=>techL(s).filter(t=>t[1]==br&&tHas(s,n,t[0])).length;
 const TMAJ=['UK','GER','FRA','USA','JPN','ITA','RUS'];
 // 기술 확산: 강대국 다수가 이미 가진 기술은 뒤따르는 나라에 싸진다 (최대 40%)
 function tSpread(s,id,n){const M=TMAJ.filter(m=>s.N[m]&&m!=n&&alive(s,m));if(!M.length)return 0;return M.filter(m=>tHas(s,m,id)).length/M.length}
@@ -3197,18 +3241,19 @@ function tCost(s,id,n){const t=TI_[id];return Math.round(TCOST[t[2]]*(yr(s)<t[4]
 function tOK(s,n,id){const t=TI_[id];if(!t||tHas(s,n,id))return false;return t[2]==1||tHas(s,n,t[1]+(t[2]-1))}
 const tRate=(s,n)=>{const N=s.N[n];return N?+(3+1.5*Math.sqrt(Math.max(0,N.ind))).toFixed(1):0};
 // 시작 시점에 이미 갖춘 기술 (연도와 나라 산업 수준에 따라)
-function tSeed(s,n){const y=s.Y0,N=s.N[n],d={};TECHS.forEach(t=>{if(t[4]<=y-2&&(t[2]<=2||N.ind>40)&&(t[2]==1||d[t[1]+(t[2]-1)]))d[t[0]]=1});return d}
+function tSeed(s,n){const y=s.Y0,N=s.N[n],d={};(y<1930?TECHS10:TECHS).forEach(t=>{if(t[4]<=y-2&&(t[2]<=2||N.ind>40)&&(t[2]==1||d[t[1]+(t[2]-1)]))d[t[0]]=1});return d}
 const TAIP={GER:['ar','air','inf','ind'],UK:['nav','air','ind','inf'],USA:['ind','air','nav','ar'],JPN:['nav','air','inf','ind'],RUS:['ar','inf','ind','air'],FRA:['inf','ar','air','ind'],ITA:['nav','air','inf','ar'],CHN:['inf','ind','air','ar']};
 function techStep(s,oo){s.TE=s.TE||{};Object.keys(s.N).forEach(n=>{if(!alive(s,n))return;const T=s.TE[n]=s.TE[n]||{d:tSeed(s,n),cur:null,p:0},o=oo[n]||{};
  if(o.tech&&tOK(s,n,o.tech))T.cur=o.tech;
- if(!T.cur&&!P_h(s,n)){const pr=TAIP[NID(n)]||['inf','ind','ar','air','nav'];for(const br of pr){const c=TECHS.filter(t=>t[1]==br&&tOK(s,n,t[0])).sort((a,b)=>a[2]-b[2])[0];if(c&&yr(s)>=c[4]-1){T.cur=c[0];break}}}
+ tEra(s,n,T);if(T.cur&&!techL(s).some(t=>t[0]==T.cur))T.cur=null;
+ if(!T.cur&&!P_h(s,n)){const pr=TAIP[NID(n)]||['inf','ind','ar','air','nav'];for(const br of pr){const c=techL(s).filter(t=>t[1]==br&&tOK(s,n,t[0])).sort((a,b)=>a[2]-b[2])[0];if(c&&yr(s)>=c[4]-1){T.cur=c[0];break}}}
  T.p=+(T.p+tRate(s,n)).toFixed(1);if(T.cur&&T.p>=tCost(s,T.cur,n)){T.p=+(T.p-tCost(s,T.cur,n)).toFixed(1);T.d[T.cur]=1;if(PF[PID(n)]||P_h(s,n))s.log.push(`${nm(n,yr(s))}, ${TI_[T.cur][3]} 연구 완료`);T.cur=null}
  if(!T.cur)T.p=Math.min(T.p,60);
- const N=s.N[n];if(T.d.ind1)N.ind+=.25;if(T.d.ind4)N.ind+=.35;if(T.d.ind2)N.st.o+=2;if(T.d.ind3)N.mil*=1.01})}
+ const N=s.N[n],h=id=>tHas(s,n,id);if(h('ind1'))N.ind+=.25;if(h('ind4'))N.ind+=.35;if(h('ind2'))N.st.o+=2;if(h('ind3'))N.mil*=1.01})}
 // 사단 능력치 보정
 function techDiv(s,n,D){const h=id=>tHas(s,n,id);if(h('inf1'))D.sa+=2;if(h('inf2')){D.sa+=2;D.df+=2}if(h('inf3'))D.pr+=12;if(h('inf4')){D.org+=8;D.bk+=3}
  if(h('ar1')&&D.t>0)D.ar+=8;if(h('ar2')&&D.t>0){D.ar+=8;D.ha+=3}if(h('ar3'))D.bk+=6;if(h('ar4')&&D.t>0){D.ar+=12;D.ha+=4}if(h('ind4')){['sa','ha','df','bk'].forEach(k=>D[k]*=1.05)}return D}
-const tAir=(s,n)=>1+.15*tCnt(s,n,'air'),tNav=(s,n)=>1+.15*TECHS.filter(t=>t[1]=='nav'&&t[2]<4&&tHas(s,n,t[0])).length;
+const tAir=(s,n)=>1+.15*tCnt(s,n,'air'),tNav=(s,n)=>1+.15*techL(s).filter(t=>t[1]=='nav'&&t[2]<4&&tHas(s,n,t[0])).length;
 const TBRI={inf:'helm',ar:'fac',air:'olive',nav:'coin',ind:'fac'};
 const TICO={inf:'<path d="M5 15h14M7 15V9a5 5 0 0 1 10 0v6M12 4V2M4 19h16"/>',ar:'<path d="M3 15h15a2 2 0 0 0 0-4H6l-1 4M8 11V8h6v3M14 9h7"/><circle cx="6" cy="17" r="1.6"/><circle cx="11" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/>',air:'<path d="M2 13l8-1 3-8h2l-1 8 6 1v2l-6 1 1 4h-2l-3-3-8-1Z"/>',nav:'<path d="M3 16h18l-2 4H5ZM6 16V11h12v5M9 11V7h6v4M12 7V3"/>',ind:'<path d="M3 20V10l5 3V10l5 3V5h3v15ZM16 20h5V8"/>'};
 const ticon=(br,sz)=>`<svg class="ci" width="${sz}" height="${sz}" viewBox="0 0 24 24">${TICO[br]}</svg>`;
@@ -3216,9 +3261,9 @@ function techDoc(me){const s=S,T=(s.TE||{})[me]||{d:tSeed(s,me),cur:null,p:0},y=
  const br=V.tbr||(cur?cur[1]:'inf'),pc=cur?Math.min(1,T.p/tCost(s,pend,me)):0,R=34,C=2*Math.PI*R,left=cur?Math.max(0,Math.ceil((tCost(s,pend,me)-T.p)/Math.max(1,rate))):0;
  const ring=`<svg class="tr-ring" viewBox="0 0 84 84"><circle cx="42" cy="42" r="${R}" class="tr-bg"/><circle cx="42" cy="42" r="${R}" class="tr-fg" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C*(1-pc)).toFixed(1)}"/><g transform="translate(25 25)">${cur?ticon(cur[1],34):''}</g></svg>`;
  const head=`<div class="tr-head">${ring}<div class="tr-cur">${cur?`<small>진행 중인 연구</small><b>${esc(cur[3])}</b><span>${esc(cur[5])}</span><i>${Math.round(pc*100)}% · ${left}분기 남음</i>`:`<small>진행 중인 연구</small><b class="none">비어 있음</b><span>아래 연표에서 다음 과제를 고르시오.<br>쌓인 연구는 60까지만 보관된다.</span>`}</div></div>
- <div class="tr-stats"><span>연구력 <b>${rate}</b>/분기</span><span>쌓인 연구 <b>${T.p}</b></span><span>완료 <b>${Object.keys(T.d).length}</b>/${TECHS.length}</span></div>`;
+ <div class="tr-stats"><span>연구력 <b>${rate}</b>/분기</span><span>쌓인 연구 <b>${T.p}</b></span><span>완료 <b>${techL(s).filter(t=>tHas(s,me,t[0])).length}</b>/${techL(s).length}</span></div>`;
  const tabs=`<div class="tr-tabs">${Object.entries(TBR).map(([k,[bn]])=>{const n=tCnt(s,me,k);return`<button class="tr-tab${k==br?' on':''}" data-act="tbr:${k}"><span class="tr-med">${ticon(k,22)}</span><b>${bn}</b><i>${'●'.repeat(n)}${'○'.repeat(4-n)}</i></button>`}).join('')}</div>`;
- const L=TECHS.filter(t=>t[1]==br);
+ const L=techL(s).filter(t=>t[1]==br);
  const nodes=`<div class="tr-line">${L.map((t,i)=>{const done=tHas(s,me,t[0]),ok=tOK(s,me,t[0]),on=pend==t[0],early=y<t[4],sp=tSpread(s,t[0],me),st=done?'done':on?'on':ok?'ok':'lock';
   return`<div class="tr-node ${st}"><div class="tr-dot">${done?'✓':on?ticon(br,26):['Ⅰ','Ⅱ','Ⅲ','Ⅳ'][i]}</div><div class="tr-body"><div class="tr-t"><b>${esc(t[3])}</b><span class="tr-yr">${t[4]}</span></div><p>${esc(t[5])}</p>
    <div class="tr-f">${done?'<span class="tg done">완료</span>':on?`<span class="tg on">연구 중</span>`:ok?`<span>비용 ${tCost(s,t[0],me)}${early?' · <em>시대 앞섬 +50%</em>':''}${sp>0?' · <em class="g">확산 −'+Math.round(sp*40)+'%</em>':''}</span><button class="tr-go" data-act="tech:${t[0]}">연구 시작</button>`:`<span class="lk">앞 단계 필요</span>`}</div></div></div>`}).join('')}</div>`;
@@ -3227,15 +3272,25 @@ function techDoc(me){const s=S,T=(s.TE||{})[me]||{d:tSeed(s,me),cur:null,p:0},y=
 const FAC36={ax:['추축국','GER',['GER'],'#3b3b3b'],al:['연합국','UK',['UK','FRA'],'#24476b'],co:['코민테른','RUS',['RUS','Z133'],'#8f2a17']};
 const FAC10={en:['협상국','UK',['UK','FRA','RUS'],'#24476b'],cp:['동맹국','GER',['GER','DAN','ITA'],'#3b3b3b']};
 const FJOIN36=[[1936,4,'ITA','ax','로마-베를린 추축'],[1939,2,'Z158','al','영국·프랑스의 폴란드 독립 보장'],[1940,3,'JPN','ax','삼국 동맹 조약'],[1940,4,'Z92','ax','헝가리, 삼국 동맹 가입'],[1940,4,'Z166','ax','루마니아, 삼국 동맹 가입'],[1941,1,'Z24','ax','불가리아, 삼국 동맹 가입'],[1941,2,'Z68','ax','핀란드, 계속 전쟁에 나서다'],[1941,4,'USA','al','진주만 이후 미국 참전'],[1941,4,'CHN','al','중국, 연합국 합류']];
-const FJOIN10=[[1914,3,'Z4','en','사라예보 이후 세르비아 보호'],[1914,3,'JPN','en','영일 동맹에 따라 일본 참전'],[1914,4,'OTT','cp','오스만, 동맹국 가담'],[1915,2,'ITA','en','런던 밀약 — 이탈리아, 편을 바꾸다'],[1915,4,'Z24','cp','불가리아, 동맹국 가담'],[1916,3,'Z166','en','루마니아, 협상국 가담'],[1917,2,'USA','en','치머만 전보 이후 미국 참전'],[1917,3,'Z82','en','그리스, 협상국 가담']];
+const FJOIN10=[[1914,3,'Z4','en','사라예보 이후 세르비아 보호'],[1914,3,'JPN','en','영일 동맹에 따라 일본 참전'],[1914,4,'OTT','cp','오스만, 동맹국 가담']];
 function facInit(S){const F=S.Y0>=1936?FAC36:FAC10;S.FAC={};for(const k in F){const[n,lead,mem,c]=F[k];S.FAC[k]={n,lead:S.N[lead]?lead:NT(S,lead),mem:mem.map(x=>S.N[x]?x:NT(S,x)).filter(Boolean),c}}}
 const facOf=(s,n)=>{for(const k in s.FAC||{})if((s.FAC[k].mem||[]).includes(n))return k;return null};
 function facLeave(s,n){const k=facOf(s,n);if(!k)return;const F=s.FAC[k];F.mem=F.mem.filter(x=>x!=n);if(F.lead==n)F.lead=F.mem[0]||null;if(!F.mem.length)delete s.FAC[k]}
 function facJoin(s,n,k,why){if(!s.FAC[k]||facOf(s,n)==k)return;if(F_war(s,n,k))return;facLeave(s,n);s.FAC[k].mem.push(n);s.log.push(`${nm(n,yr(s))}, ${s.FAC[k].n} 가입${why?' — '+why:''}`)}
 const F_war=(s,n,k)=>(s.FAC[k].mem||[]).some(x=>atWar(s,n,x));
-// 공격받은 진영의 회원국은 자동 참전, 진영 지도국이 공격하면 회원국도 따라간다
-function facCall(s,a,d){const y=yr(s),add=(x,e)=>{if(x==e||!alive(s,x)||atWar(s,x,e)||facSame(s,x,e))return;s.W.push(x+'|'+e);s.log.push(`진영 의무에 따라 ${nm(x,y)}도 ${nm(e,y)}에 참전`)};
- const fd=facOf(s,d);if(fd)s.FAC[fd].mem.forEach(x=>{if(x!=d)add(x,a)});const fa=facOf(s,a);if(fa&&s.FAC[fa].lead==a)s.FAC[fa].mem.forEach(x=>{if(x!=a)add(x,d)})}
+// 진영 참전: 공격받은 회원국을 돕고, 지도국이 공격하면 따라간다.
+// 지도국과 강한 회원국은 의무를 지키고, 약한 회원국은 형세를 보고 정한다. 이탈리아는 기본적으로 잘 따라나선다
+const FJB={ITA:.3};
+function facJoinP(s,x,e,lead){if(lead)return 1;const pw=k=>Math.max(1,s.N[k].mil*FRC(k).a),r=pw(x)/pw(e);let p=r>=.6?.9:.3+.5*r;p-=wwOf(s,x)/250;if(wars(s,x).length)p-=.12;p+=FJB[NID(x)]||0;return clamp(p,.08,.97)}
+// 참전 요청에 답한다: 1 참전, 0 거절, -1 이번 분기에 이미 답함. 공격에 따라나설 때 국경을 맞대지 않은 먼 상대에게는 덜 나선다
+function joinAsk(s,x,e,lead,def,org){const y=yr(s),ak=x+'>'+e,A=s.FCA=s.FCA&&s.FCA.t==s.t?s.FCA:{t:s.t};if(A[ak])return -1;A[ak]=1;
+ if(Math.random()<facJoinP(s,x,e,lead)*(def||lead||borders(s,x,e)?1:FJB[NID(x)]?.8:.3)){s.W.push(x+'|'+e);(s.WSTART=s.WSTART||{})[truceK(x,e)]=s.t;s.log.push(`${org=='동맹'?'동맹':'진영 의무'}에 따라 ${nm(x,y)}도 ${nm(e,y)}에 참전`);return 1}
+ if(wars(s,x).length){s.N[x].sup-=1;s.log.push(`${nm(x,y)}, ${nm(e,y)}와의 전쟁에는 나서지 않는다`)}else{s.N[x].sup-=2;s.log.push(`${nm(x,y)}, ${org}의 참전 요청을 거절하고 중립을 지킨다`)}return 0}
+function facCall(s,a,d,dp=0){if(dp>3||!s.FAC)return;const add=(x,e,k,v)=>{if(x==e||!s.N[x]||!s.N[e]||!alive(s,x)||!alive(s,e)||atWar(s,x,e)||facSame(s,x,e))return;
+  if(NID(x)=='ITA'&&GFv(s,'sarajevo')==1&&GFv(s,'it1914')!=1&&!GFv(s,'london'))return; // 1914~15년의 이탈리아는 위기 카드로 정한다
+  if(P_h(s,x)){const Q=(s.FCQ=s.FCQ||{})[x]=s.FCQ[x]||[];if(!Q.some(c=>c.e==e))Q.push({e,v,t:s.t});return}
+  if(joinAsk(s,x,e,s.FAC[k].lead==x,v==d,s.FAC[k].n)==1)facCall(s,x,e,dp+1)};
+ const fd=facOf(s,d);if(fd)s.FAC[fd].mem.slice().forEach(x=>{if(x!=d&&s.FAC[fd])add(x,a,fd,d)});const fa=facOf(s,a);if(fa&&s.FAC[fa].lead==a)s.FAC[fa].mem.slice().forEach(x=>{if(x!=a&&s.FAC[fa])add(x,d,fa,a)})}
 function facStep(s,oo){if(!s.FAC)facInit(s);const y=yr(s),q=qt(s);
  for(const k in s.FAC){const F=s.FAC[k];F.mem=F.mem.filter(x=>alive(s,x));if(!F.mem.includes(F.lead))F.lead=F.mem[0]||null;if(!F.mem.length)delete s.FAC[k]}
  (s.Y0>=1936?FJOIN36:FJOIN10).forEach(([yy,qq,n,k,why])=>{if(yy==y&&qq==q&&s.N[n]&&alive(s,n)&&!P_h(s,n)&&s.FAC[k])facJoin(s,n,k,why)});
@@ -3315,7 +3370,7 @@ const GENS={
  FIN:[['칼 구스타프 만네르헤임','def',5,1936],['얄마르 실라스부오','win',4,1939]],
  POL:[['브와디스와프 시코르스키','def',3,1936],['브와디스와프 안데르스','off',3,1936],['유제프 피우수트스키','off',4,1910]],
  GRC:[['알렉산드로스 파파고스','mtn',4,1936]],OTT:[['무스타파 케말','def',5,1910],['엔베르 파샤','off',2,1910],['페브지 차크마크','def',4,1936]],
- DAN:[['프란츠 콘라트 폰 회첸도르프','off',2,1910],['스베토자르 보로에비치','def',5,1910]],ESP:[['비센테 로호','def',3,1936]],YUG:[['요시프 브로즈 티토','mtn',4,1941]],
+ DAN:[['프란츠 콘라트 폰 회첸도르프','off',2,1910],['스베토자르 보로에비치','def',5,1910]],ESP:[['비센테 로호','def',3,1936]],YUG:[['라도미르 푸트니크','def',5,1910],['요시프 브로즈 티토','mtn',4,1941]],
  NED:[['헨리 빙켈만','def',2,1936]],SWE:[['올로프 툰베리','def',3,1936]],CZE:[['루드비크 크레이치','def',3,1936]],ROU:[['이온 안토네스쿠','off',3,1936],['알렉산드루 아베레스쿠','def',4,1910]],
  Serbia:[['라도미르 푸트니크','def',5,1910]],BEL:[['알베르 1세','def',3,1910]]};
 const gensOf=(s,n)=>{const L=GENS[NID(n)]||GENS[n]||[];return L.map((g,i)=>({id:(NID(n)||n)+':'+i,nm:g[0],tr:g[1],sk:Math.min(5,(s.GS||{})[(NID(n)||n)+':'+i]||g[2]),xp:(s.GX||{})[(NID(n)||n)+':'+i]||0,yr:g[3]})).filter(g=>g.yr<=yr(s)&&yr(s)<g.yr+(g.yr<1930?14:16))};
@@ -3340,7 +3395,7 @@ function spyStep(s,oo){const y=yr(s);s.SPYLOG=[];
   L.forEach(x=>{const M=SPY[x.op];if(!M||A.g<M[2])return;const d=x.to;if(x.op!='net'&&(!d||!s.N[d]||d==a||s.N[d].dead))return;A.g-=M[2];
    if(x.op=='net'){A.spy=Math.min(5,spyLv(s,a)+1);s.SPYLOG.push({a,op:'net',ok:1});return}
    const D=s.N[d],ok=Math.random()<spyChance(s,a,d,x.op),rec={a,d,op:x.op,ok:ok?1:0};
-   if(ok){if(x.op=='tech'){const T=s.TE[a]=s.TE[a]||{d:tSeed(s,a),cur:null,p:0},have=TECHS.filter(t=>tHas(s,d,t[0])&&!tHas(s,a,t[0])&&tOK(s,a,t[0]));const t=have.sort((p,q)=>q[2]-p[2])[0];if(t){if(!T.cur)T.cur=t[0];T.p=+(T.p+tCost(s,t[0],a)*.6).toFixed(1);rec.x=t[3]}else{T.p=+(T.p+15).toFixed(1);rec.x='연구 자료'}}
+   if(ok){if(x.op=='tech'){const T=s.TE[a]=s.TE[a]||{d:tSeed(s,a),cur:null,p:0},have=techL(s).filter(t=>tHas(s,d,t[0])&&!tHas(s,a,t[0])&&tOK(s,a,t[0]));const t=have.sort((p,q)=>q[2]-p[2])[0];if(t){if(!T.cur)T.cur=t[0];T.p=+(T.p+tCost(s,t[0],a)*.6).toFixed(1);rec.x=t[3]}else{T.p=+(T.p+15).toFixed(1);rec.x='연구 자료'}}
     if(x.op=='rebel'){let c=0;for(const r in s.R)if(ctrl(s,r)==d&&coreOf(s,r)&&coreOf(s,r)!=d){s.RS=s.RS||{};s.RS[r]=Math.min(100,(s.RS[r]||0)+20);c++}D.sup=Math.max(0,D.sup-4);rec.x=c?c+'개 점령지':'민심 동요'}
     if(x.op=='sabo'){D.ind=Math.max(5,D.ind-3);D.st.o=Math.max(0,D.st.o-8)}
     if(x.op=='code'){s.CODE=s.CODE||{};s.CODE[a]={to:d,until:s.t+3}}}
@@ -3363,7 +3418,7 @@ function healStep(s){const fought=new Set();(s.BT||[]).forEach(b=>{if(b.msn)retu
 // ════════ 세계의 반응 ════════
 const IDEO_={dem:['UK','FRA','USA','NED','BEL','CHE','SWE','NOR','DEN','CZE','FIN','IRL','AUS','CAN'],fas:['GER','ITA','JPN','HUN','ESP','POR','ROU','BGR'],com:['RUS','MNG']};
 const ideo=(s,n)=>{const id=NID(n)||n,y=yr(s);if(y<1918)return({UK:'ent',FRA:'ent',RUS:'ent',GER:'cen',DAN:'cen',OTT:'cen'})[id]||'';for(const k in IDEO_)if(IDEO_[k].includes(id)){if(k=='fas'&&(id=='ESP'||id=='ROU'||id=='BGR')&&y<1939)return'';return k}return''};
-const GUAR=[[1939,'UK','POL'],[1939,'FRA','POL'],[1939,'UK','GRC'],[1939,'UK','ROU'],[1914,'UK','BEL'],[1914,'RUS','Serbia']];
+const GUAR=[[1939,'UK','POL'],[1939,'FRA','POL'],[1939,'UK','GRC'],[1939,'UK','ROU'],[1914,'UK','BEL'],[1914,'RUS','YUG']];
 const guards=(s,x,d)=>GUAR.some(([y,g,t])=>yr(s)>=y&&(NID(x)||x)==g&&((NID(d)||d)==t||ENN[HOMEK2(s,d)]==t));
 const borders=(s,a,b)=>held(s,a).some(r=>[...(ADJ&&ADJ[r]||[])].some(x=>ctrl(s,x)==b));
 const bigP=(s,x)=>!!PF[PID(x)]||(s.N[x]&&s.N[x].mil>=25);
@@ -3432,9 +3487,141 @@ const NT=(s,pid)=>{if(PF[pid]&&PF[pid].key&&s.N[PF[pid].key])return PF[pid].key;
 const ENm=(s,en)=>{const k=regOf(en);return k&&s.R[k]?(s.R[k].occ||s.R[k].o):null};
 function warOn(s,a,b,why){if(!a||!b||a==b||!s.N[a]||!s.N[b]||!alive(s,a)||!alive(s,b)||atWar(s,a,b))return;s.TR.forEach(t=>{if(t.st=='on'&&(t.ty=='nap'||t.ty=='ally'||t.ty=='trade')&&((t.a==a&&t.b==b)||(t.a==b&&t.b==a)))t.st='x'});warStarted(s,a,b,why);s.W.push(a+'|'+b);s.log.push(`${nm(a,yr(s))}, ${nm(b,yr(s))}에 선전포고${why?' — '+why:''}`)}
 function peaceOn(s,a,b){if(!a||!b)return;peace(s,{a,b,ty:'cease'})}
+const NTS=(s,...L)=>L.map(k=>NT(s,k)).filter(Boolean);
+const spx=(s,n,id,q)=>{if(!n)return;s.SPX=s.SPX||{};(s.SPX[n]=s.SPX[n]||{})[id]=s.t+q};
+const nfx=(s,k,t)=>{const x=NT(s,k);if(x&&s.N[x]&&alive(s,x))fxApply(s.N[x],t)};
+// 점령지를 가진 쪽이 그 땅을 받고 강화
+function evPeace(s,a,b){if(!a||!b||!s.N[a]||!s.N[b]||!atWar(s,a,b))return;applyPeace(s,{a,b,take:Object.keys(s.R).filter(r=>s.R[r].o==b&&s.R[r].occ==a),pay:0,pup:0})}
+// 동맹국들의 적 모두에게 선전포고
+function joinSide(s,n,al,why){const E=new Set();al.forEach(x=>{if(x&&s.N[x])wars(s,x).forEach(e=>E.add(e))});E.forEach(e=>{if(e!=n&&!al.includes(e))declareWar(s,n,e,why,1)})}
+// AI의 카드 선택: 확률(hp)이 적힌 선택지가 있으면 그 비율로, 없으면 역사적 선택
+function evAI(e){const W=e.o.map(o=>o.hp||0),T=W.reduce((a,b)=>a+b,0);if(T>0){let r=Math.random()*T;for(let i=0;i<W.length;i++){r-=W[i];if(r<0)return i}}return e.o.findIndex(o=>o.h)}
+// 진영의 참전 요청을 받은 플레이어의 답
+function fcallRun(s,n,join){s.FCQ=s.FCQ||{};const y=yr(s),Q=s.FCQ[n]||[],now=Q.filter(c=>c.t<s.t);s.FCQ[n]=Q.filter(c=>c.t>=s.t);if(!s.FCQ[n].length)delete s.FCQ[n];
+ now.forEach(c=>{if(!s.N[c.e]||!alive(s,c.e)||atWar(s,n,c.e)||facSame(s,n,c.e))return;if(join){s.W.push(n+'|'+c.e);(s.WSTART=s.WSTART||{})[truceK(n,c.e)]=s.t;s.log.push(`진영 의무에 따라 ${nm(n,y)}도 ${nm(c.e,y)}에 참전`);facCall(s,n,c.e,1)}else s.log.push(`${nm(n,y)}, 진영의 참전 요청을 거절하고 중립을 지킨다`)})}
 function runDec(s,n,id){const d=DECS.find(x=>x.id==id);if(!d||DTAKEN(s,n,id))return;(s.DC[n]=s.DC[n]||[]).push(id);if(d.add)(s.SPX[n]=s.SPX[n]||{})[d.add]=d.dur?s.t+d.dur:1e9;if(d.eff)d.eff(s,n,s.N[n],yr(s))}
 const EVDEC=new Set(['ger_rhine','ger_anschluss','ger_sudet','ger_molotov','cn_xian','kr_war','kr_army','us_lend','uk_chu','fra_matig','it_alb']);
 const EVS=[
+ // ── 1910년대 ──
+ {id:'w_korea',n:['KOR'],w:[1910,1,1910,2],a:'letter',t:'병합 조약',d:'1910년 8월 · 한성',x:'통감 데라우치가 내각에 병합 조약안을 내밀었다. 황제는 끝내 어새를 찍지 않았지만 조약은 공포될 날짜까지 정해져 있다. 지사들은 나라 밖에서 싸움을 이어 가자고 한다.',
+  o:[{t:'국외에 독립운동 기지를 세운다',h:1,df:1,fx:'sup:4 g:-5'},{t:'교육과 산업으로 실력을 기른다',fx:'ind:1 sup:2'}]},
+ {id:'w_dread',n:['UK'],w:[1910,1,1910,2],a:'ship',t:'해군 예산 논쟁',d:'1910년 · 하원',x:'독일 대양 함대가 해마다 드레드노트를 늘리고 있다. “여덟 척을 원한다, 기다리지 않겠다!” 의사당 밖 군중이 외친다. 재무 장관 로이드 조지는 그 돈이면 노령 연금을 줄 수 있다고 맞선다.',
+  o:[{t:'여덟 척을 모두 짓는다',h:1,fx:'g:-20 mil:4'},{t:'네 척만 짓고 연금에 쓴다',df:1,fx:'g:-8 mil:2 sup:3'}]},
+ {id:'w_tirpitz',n:['GER'],w:[1910,1,1910,2],a:'ship',t:'함대법 개정',d:'1910년 · 제국 의회',x:'해군 장관 티르피츠는 영국이 감히 싸움을 걸지 못할 만큼의 “위험 함대”를 원한다. 육군은 그 돈이 서부 국경의 군단에 쓰여야 한다고 불평한다.',
+  o:[{t:'함대 건설을 밀어붙인다',h:1,fx:'g:-15 mil:3',tip:'영국이 경계한다',run:s=>{GFs(s,'navyrace');nfx(s,'UK','mil:1')}},{t:'육군에 예산을 돌린다',df:1,fx:'g:-10 mil:3 sup:-1'}]},
+ {id:'w_mexico',n:['MEX'],w:[1910,3,1910,4],a:'crowd',t:'산루이스포토시 계획',d:'1910년 11월 · 멕시코시티',x:'마데로가 디아스의 부정 선거를 규탄하며 무장 봉기를 호소했다. 북부에서는 비야가, 남부에서는 사파타가 들고일어났다.',
+  o:[{t:'디아스가 물러난다',h:1,df:1,fx:'sup:4 mil:-2'},{t:'연방군으로 진압한다',fx:'sup:-8 mil:1'}]},
+ {id:'w_agadir',n:['GER'],w:[1911,2,1911,2],a:'ship',t:'아가디르 위기',d:'1911년 7월 · 모로코 해안',x:'프랑스군이 페스에 들어가자 외무 장관 키덜렌바흐터는 포함 판터호를 아가디르 항구로 보냈다. 물러나는 대가로 프랑스령 콩고를 받아 낼 생각이다.',
+  o:[{t:'콩고 일부를 받고 물러난다',h:1,df:1,fx:'g:10 sup:-2'},{t:'끝까지 버틴다',fx:'sup:3',tip:'프랑스와 영국이 가까워진다',run:s=>{nfx(s,'FRA','sup:3');GFs(s,'agadir')}}]},
+ {id:'w_libya',n:['ITA'],w:[1911,2,1911,3],c:s=>{const o=NT(s,'OTT');return !!o&&alive(s,o)},a:'ship',t:'트리폴리 원정',d:'1911년 9월 · 로마',x:'민족주의자들은 “제4의 해안”을 외친다. 오스만 제국은 리비아에 병력이 거의 없다. 졸리티 총리는 최후통첩을 준비시켰다.',
+  o:[{t:'오스만 제국에 선전포고한다',h:1,fx:'sup:4',tip:'오스만 제국과 전쟁',run:(s,n)=>declareWar(s,n,NT(s,'OTT'),'리비아 쟁탈',1)},{t:'외교로 이권만 챙긴다',df:1,fx:'g:8 sup:-3'}]},
+ {id:'w_ouchy',n:['ITA'],w:[1912,3,1913,2],c:(s,n)=>atWar(s,n,NT(s,'OTT')),a:'treaty',t:'우시 조약',d:'1912년 10월 · 로잔 우시',x:'발칸에서 새 전쟁이 터질 기미가 보이자 오스만 대표단이 서둘러 협상장에 나왔다. 점령한 땅을 가지고 강화할 수 있다.',
+  o:[{t:'점령지를 받고 강화한다',h:1,df:1,fx:'sup:3',run:(s,n)=>evPeace(s,n,NT(s,'OTT'))},{t:'에게해 섬들까지 노린다',fx:'mil:-2 sup:-2'}]},
+ {id:'w_xinhai',n:['CHN'],w:[1911,3,1911,4],a:'crowd',t:'우창 봉기',d:'1911년 10월 · 우창',x:'신군 공병대가 총독 관아를 점령하고 혁명 정부를 세웠다. 한 달 사이 열다섯 개 성이 청 조정에서 떨어져 나갔다. 조정은 물러나 있던 위안스카이를 다시 부르려 한다.',
+  o:[{t:'위안스카이에게 전권을 맡긴다',h:1,df:1,fx:'sup:-3 mil:2',run:s=>GFs(s,'xinhai')},{t:'입헌 군주제를 서둘러 약속한다',fx:'sup:2 g:-10',run:s=>GFs(s,'xinhai')}]},
+ {id:'w_qing',n:['CHN'],w:[1911,4,1912,1],c:s=>GFv(s,'xinhai')==1,a:'crown',t:'선통제 퇴위',d:'1912년 2월 · 자금성',x:'위안스카이는 황실이 물러나면 우대 조건을 지키겠다고 한다. 여섯 살 황제를 대신해 융유 태후가 조서를 읽게 될 것이다. 이백육십여 년 왕조가 끝난다.',
+  o:[{t:'퇴위 조서를 반포한다',h:1,df:1,fx:'sup:6 mil:-2'},{t:'만주로 물러나 버틴다',fx:'sup:-8 mil:2'}]},
+ {id:'w_haldane',n:['UK'],w:[1911,4,1911,4],a:'treaty',t:'홀데인 사절단',d:'1912년 2월 · 베를린',x:'육군 장관 홀데인이 베를린에서 해군 경쟁을 멈출 길을 찾고 있다. 독일은 그 대가로 영국이 대륙 전쟁에서 중립을 약속해 주길 바란다.',
+  o:[{t:'중립 약속은 할 수 없다',h:1,df:1,fx:'sup:1'},{t:'함대 증강을 서로 늦춘다',fx:'g:12 mil:-2',run:s=>nfx(s,'GER','g:8 mil:-1')}]},
+ {id:'w_balkan',n:['YUG','BGR','GRC'],w:[1912,3,1912,3],c:(s,n)=>{const o=NT(s,'OTT');return !!o&&alive(s,o)&&!atWar(s,n,o)},a:'troops',t:'발칸 동맹',d:'1912년 10월 · 발칸',x:'세르비아·불가리아·그리스·몬테네그로가 비밀 동맹을 맺었다. 이탈리아와 싸우느라 지친 오스만 제국에서 마케도니아와 트라키아를 떼어 낼 때가 왔다.',
+  o:[{t:'오스만 제국에 선전포고한다',h:1,fx:'mil:2 sup:4',tip:'제1차 발칸 전쟁',run:(s,n)=>{declareWar(s,n,NT(s,'OTT'),'제1차 발칸 전쟁',1);GFs(s,'balkan')}},{t:'동맹에서 빠진다',df:1,fx:'sup:-4'}]},
+ {id:'w_london12',n:['OTT'],w:[1913,1,1913,2],c:(s,n)=>NTS(s,'YUG','BGR','GRC').some(x=>atWar(s,n,x)),a:'treaty',t:'런던 조약',d:'1913년 5월 · 런던 세인트제임스 궁',x:'열강 대사들이 중재에 나섰다. 에노스–미디아 선 서쪽을 내주면 전쟁을 끝낼 수 있다. 청년 튀르크당 장교들은 굴욕적인 평화를 받아들인 정부를 쓰러뜨릴 기세다.',
+  o:[{t:'빼앗긴 땅을 내주고 강화한다',h:1,df:1,fx:'sup:-6',run:(s,n)=>NTS(s,'YUG','BGR','GRC').forEach(x=>evPeace(s,x,n))},{t:'에디르네를 지키며 싸운다',fx:'mil:2 sup:-3'}]},
+ {id:'w_balkan2',n:['BGR'],w:[1913,1,1913,2],c:(s,n)=>GFv(s,'balkan')==1&&!NTS(s,'YUG','GRC').some(x=>atWar(s,n,x)),a:'troops',t:'마케도니아 분할',d:'1913년 6월 · 소피아',x:'세르비아와 그리스가 마케도니아를 나눠 갖기로 했다는 밀약이 드러났다. 차르 페르디난트는 옛 동맹국을 기습하라는 명령서를 앞에 두고 있다.',
+  o:[{t:'세르비아와 그리스를 기습한다',h:1,fx:'mil:-3 sup:-8 g:-10',tip:'한 달 만에 패배 — 세르비아·그리스·루마니아가 힘을 얻는다',run:s=>{GFs(s,'balkan2');nfx(s,'YUG','mil:2 sup:5');nfx(s,'GRC','mil:1 sup:4');nfx(s,'ROU','sup:3 mil:1');s.log.push('제2차 발칸 전쟁: 불가리아, 부쿠레슈티 조약으로 마케도니아를 잃다')}},{t:'러시아의 중재를 받아들인다',df:1,fx:'sup:-5'}]},
+ // 7월 위기
+ {id:'w_sarajevo',n:['DAN'],w:[1914,2,1914,3],c:s=>{const y=NT(s,'YUG');return !!y&&alive(s,y)},a:'letter',t:'사라예보의 총성',d:'1914년 6월 28일 · 빈 쇤브룬 궁',x:'황위 계승자 프란츠 페르디난트 대공 부부가 사라예보에서 세르비아계 청년의 총에 맞아 숨졌다. 참모총장 콘라트는 지금 세르비아를 쳐야 한다고 말한다. 베를린은 무조건 지지를 약속했다.',
+  o:[{t:'세르비아에 최후통첩을 보낸다',h:1,fx:'sup:3',tip:'세르비아와 전쟁 — 양 진영이 움직인다',run:(s,n)=>{GFs(s,'sarajevo');declareWar(s,n,NT(s,'YUG'),'7월 위기',1)}},{t:'국제 조사를 요구한다',df:1,fx:'sup:-6',run:s=>GFs(s,'sarajevo',2)}]},
+ {id:'w_balkcrisis',n:['DAN'],w:[1914,2,1914,3],c:s=>{const y=NT(s,'YUG'),r=NT(s,'RUS');return !(y&&alive(s,y))&&!!r&&alive(s,r)&&!GFv(s,'sarajevo')},a:'letter',t:'발칸의 화약고',d:'1914년 6월 28일 · 빈 쇤브룬 궁',x:'황위 계승자 프란츠 페르디난트 대공 부부가 사라예보에서 남슬라브 민족주의자의 총에 맞아 숨졌다. 빈은 배후로 페테르부르크를 지목했다. 콘라트는 러시아의 철도망이 완성되기 전에 끝장을 보자고 한다.',
+  o:[{t:'러시아에 최후통첩을 보낸다',h:1,fx:'sup:3',tip:'러시아와 전쟁 — 양 진영이 움직인다',run:(s,n)=>{GFs(s,'sarajevo');declareWar(s,n,NT(s,'RUS'),'7월 위기',1)}},{t:'외교로 수습한다',df:1,fx:'sup:-6',run:s=>GFs(s,'sarajevo',2)}]},
+ {id:'w_goeben',n:['OTT'],w:[1914,3,1914,3],c:s=>GFv(s,'sarajevo')==1,a:'ship',t:'괴벤과 브레슬라우',d:'1914년 8월 · 다르다넬스 해협',x:'영국 함대에 쫓기던 독일 순양전함 괴벤과 경순양함 브레슬라우가 해협으로 들어왔다. 독일은 두 척을 오스만 해군에 “팔겠다”고 한다. 영국은 주문받은 전함 두 척을 끝내 넘겨주지 않았다.',
+  o:[{t:'두 척을 사들인다',h:1,df:1,fx:'mil:2 sup:3',tip:'동맹국 쪽으로 기운다'},{t:'배를 억류하고 중립을 지킨다',fx:'sup:-3'}]},
+ {id:'w_it1914',n:['ITA'],w:[1914,3,1915,1],c:s=>GFv(s,'sarajevo')==1&&!GFv(s,'it1914'),a:'treaty',t:'삼국 동맹의 의무',d:'1914년 8월 · 로마 콘술타 궁',x:'오스트리아가 먼저 칼을 뽑았다. 외무부는 삼국 동맹이 방어 동맹이라 참전할 의무가 없다고 해석한다. 베를린과 빈은 약속을 지키라고 다그치고, 협상국은 더 많은 땅을 약속하며 손짓한다.',
+  o:[{t:'동맹국 편으로 참전한다',hp:.4,fx:'mil:2 sup:-2',run:(s,n)=>{GFs(s,'it1914');joinSide(s,n,NTS(s,'GER','DAN'),'삼국 동맹')}},{t:'중립을 선언하고 값을 올린다',h:1,hp:.6,df:1,fx:'sup:2 g:5',tip:'이듬해 편을 고를 기회가 온다',run:s=>GFs(s,'it1914',2)}]},
+ {id:'w_schlieffen',n:['GER'],w:[1914,3,1914,4],c:(s,n)=>atWar(s,n,NT(s,'FRA'))&&!GFv(s,'belgium'),a:'troops',t:'슐리펜 계획',d:'1914년 8월 · 코블렌츠 대본영',x:'계획대로라면 우익의 대군이 벨기에를 지나 40일 안에 파리를 에워싼다. 그러나 벨기에의 중립은 영국이 보장한 것이다. 소몰트케는 동부의 러시아가 생각보다 빨리 움직인다는 보고에 흔들리고 있다.',
+  o:[{t:'벨기에를 지나 파리로 간다',h:1,fx:'sup:2',tip:'벨기에와 전쟁 · 공격 +15% (4분기)',run:(s,n)=>{declareWar(s,n,NT(s,'BEL'),'슐리펜 계획',1);spx(s,n,'ev_surprise',4);GFs(s,'belgium')}},{t:'서부는 지키고 동부를 먼저 친다',df:1,fx:'sup:-1',tip:'방어 +25% (4분기)',run:(s,n)=>{spx(s,n,'ev_line',4);GFs(s,'belgium',2)}}]},
+ {id:'w_marne',n:['FRA'],w:[1914,3,1914,4],c:(s,n)=>atWar(s,n,NT(s,'GER')),a:'troops',t:'마른 강',d:'1914년 9월 · 파리 군사 총독부',x:'독일군 선봉이 파리 동쪽 50킬로미터까지 왔다. 갈리에니 장군은 파리의 택시 6백 대를 징발해 예비 사단을 전선으로 실어 나르자고 한다. 정부는 이미 보르도로 떠날 채비를 마쳤다.',
+  o:[{t:'택시로 6군을 실어 보낸다',h:1,df:1,fx:'sup:4',tip:'방어 +25% (6분기)',run:(s,n)=>spx(s,n,'ev_line',6)},{t:'파리를 내주고 전선을 물린다',fx:'sup:-8 mil:2'}]},
+ {id:'w_tannen',n:['RUS'],w:[1914,3,1914,4],c:(s,n)=>atWar(s,n,NT(s,'GER')),a:'troops',t:'동프로이센 진격',d:'1914년 8월 · 북서 전선',x:'프랑스는 러시아가 동원 15일 만에 독일을 쳐 주기를 바란다. 삼소노프의 2군은 보급이 따라오지 않은 채 숲과 호수 지대로 들어가고 있다. 무전은 암호도 없이 오간다.',
+  o:[{t:'약속대로 서둘러 진격한다',h:1,fx:'mil:-3 sup:-2',tip:'프랑스 방어 +25% (4분기)',run:s=>spx(s,NT(s,'FRA'),'ev_line',4)},{t:'보급이 갖춰질 때까지 기다린다',df:1,fx:'sup:-2'}]},
+ {id:'w_tsingtao',n:['JPN'],w:[1914,3,1914,4],c:(s,n)=>{const g=NT(s,'GER');return !!g&&GFv(s,'sarajevo')==1&&(atWar(s,n,g)||facOf(s,n)=='en')},a:'ship',t:'칭다오',d:'1914년 8월 · 도쿄',x:'영국이 동아시아의 독일 무장 상선을 쫓아 달라고 요청했다. 해군은 산둥 반도의 독일 조차지 칭다오와 남양 군도를 손에 넣을 기회로 본다.',
+  o:[{t:'칭다오와 남양 군도를 친다',h:1,fx:'sup:3 ind:1',run:(s,n)=>declareWar(s,n,NT(s,'GER'),'영일 동맹',1)},{t:'동맹 의무만 형식적으로 진다',df:1,fx:'sup:-1'}]},
+ {id:'w_xmas',n:['UK','GER'],w:[1914,3,1914,3],c:(s,n)=>atWar(s,n,NT(s,NID(n)=='UK'?'GER':'UK')),a:'letter',t:'크리스마스 휴전',d:'1914년 12월 25일 · 플랑드르',x:'참호 너머에서 캐럴 소리가 들려왔다. 양쪽 병사들이 무인 지대로 나와 담배를 바꾸고 공을 찼다는 보고가 사령부에 올라왔다.',
+  o:[{t:'못 본 척한다',h:1,df:1,fx:'sup:2'},{t:'군법으로 엄히 다스린다',fx:'sup:-2 mil:1'}]},
+ {id:'w_belgium',n:['UK'],w:[1914,4,1915,2],c:(s,n)=>{const g=NT(s,'GER');return GFv(s,'belgium')==1&&!!g&&!atWar(s,n,g)},a:'treaty',t:'종잇조각 한 장',d:'1914년 · 런던 외무부',x:'독일군이 벨기에 국경을 넘었다. 독일 재상은 1839년의 중립 보장 조약을 “종잇조각 한 장”이라 불렀다. 그레이 외무 장관은 “유럽 전역에서 등불이 꺼지고 있다”고 말했다.',
+  o:[{t:'독일에 선전포고한다',h:1,fx:'sup:5',run:(s,n)=>declareWar(s,n,NT(s,'GER'),'벨기에 중립 침해',1)},{t:'대륙의 싸움에서 비켜선다',df:1,fx:'sup:-6'}]},
+ // 1915
+ {id:'w_j21',n:['JPN'],w:[1914,4,1914,4],c:s=>{const c=NT(s,'CHN');return !!c&&alive(s,c)},a:'letter',t:'21개조 요구',d:'1915년 1월 · 베이징 일본 공사관',x:'유럽 열강이 전쟁에 묶인 사이 오쿠마 내각은 위안스카이 정부에 산둥의 독일 이권 승계와 만주·몽골의 특권을 요구하려 한다. 제5호에는 중국 정부에 일본인 고문을 두라는 조항까지 들어 있다.',
+  o:[{t:'요구를 들이민다',h:1,fx:'ind:1 sup:2',run:s=>{GFs(s,'j21');nfx(s,'CHN','sup:-4')}},{t:'제5호를 빼고 온건하게 교섭한다',df:1,fx:'sup:-1'}]},
+ {id:'w_j21c',n:['CHN'],w:[1915,1,1915,1],c:s=>GFv(s,'j21')==1,a:'crowd',t:'5월 9일 국치일',d:'1915년 5월 · 베이징',x:'일본이 48시간 안에 답하라는 최후통첩을 보냈다. 위안스카이는 버틸 힘이 없다고 판단했다. 학생들은 이날을 국치일로 정하자고 외친다.',
+  o:[{t:'요구를 받아들인다',h:1,df:1,fx:'sup:-6 g:-5'},{t:'거부하고 일본 상품을 배척한다',fx:'sup:5 ind:-1',tip:'일본과 전쟁이 날 수 있다',run:(s,n)=>{if(Math.random()<.35)declareWar(s,NT(s,'JPN'),n,'21개조 거부',1)}}]},
+ {id:'w_gallipoli',n:['UK'],w:[1914,4,1915,1],c:(s,n)=>atWar(s,n,NT(s,'OTT')),a:'ship',t:'다르다넬스 작전',d:'1915년 2월 · 해군성',x:'해군 장관 처칠은 낡은 전함으로 해협을 뚫으면 콘스탄티노폴리스가 항복하고 러시아와 바닷길이 열린다고 믿는다. 키치너는 육군을 내줄 여유가 없다고 한다.',
+  o:[{t:'갈리폴리에 상륙한다',h:1,fx:'mil:-3 sup:-3',tip:'오스만 방어 +25% (4분기)',run:s=>{GFs(s,'gallipoli');spx(s,NT(s,'OTT'),'ev_line',4)}},{t:'서부 전선에 집중한다',df:1,fx:'sup:-1'}]},
+ {id:'w_anzac',n:['OTT'],w:[1915,1,1915,2],c:s=>GFv(s,'gallipoli')==1,a:'troops',t:'아르브루누 고지',d:'1915년 4월 · 갈리폴리 반도',x:'영국·호주·뉴질랜드군이 해안에 올라왔다. 19사단장 무스타파 케말 중령은 탄약이 떨어진 병사들에게 말했다. “나는 그대들에게 공격을 명하지 않는다. 죽기를 명한다.”',
+  o:[{t:'고지를 끝까지 지킨다',h:1,df:1,fx:'sup:6 mil:-1'},{t:'해안선에서 물러나 포병에 맡긴다',fx:'sup:-2'}]},
+ {id:'w_london',n:['ITA'],w:[1915,1,1915,2],c:(s,n)=>GFv(s,'it1914')==2&&!GFv(s,'london')&&!wars(s,n).some(e=>facOf(s,e)=='en'),a:'letter',t:'런던 밀약',d:'1915년 4월 · 런던',x:'영국과 프랑스가 트렌티노·남티롤·이스트리아·달마티아 일부를 약속했다. 빈은 트렌티노 일부만 내놓겠다고 버틴다. 거리에서는 시인 단눈치오가 참전을 외친다.',
+  o:[{t:'협상국 편으로 참전한다',h:1,hp:.85,fx:'sup:4',tip:'동맹국 진영을 떠나 오스트리아에 선전포고',run:(s,n)=>{GFs(s,'london');facLeave(s,n);if(s.FAC&&s.FAC.en)facJoin(s,n,'en','런던 밀약');declareWar(s,n,NT(s,'DAN'),'미수복지 회복',1)}},{t:'동맹국 편으로 참전한다',hp:.05,fx:'mil:1',run:(s,n)=>{GFs(s,'london');joinSide(s,n,NTS(s,'GER','DAN'),'삼국 동맹')}},{t:'삼국 동맹을 파기하고 중립을 지킨다',hp:.1,df:1,fx:'sup:-2',run:(s,n)=>{GFs(s,'london',2);facLeave(s,n)}}]},
+ {id:'w_lusi',n:['USA'],w:[1915,1,1915,1],c:(s,n)=>{const g=NT(s,'GER'),u=NT(s,'UK');return !!g&&!!u&&atWar(s,g,u)&&!atWar(s,n,g)},a:'ship',t:'루시타니아호',d:'1915년 5월 · 워싱턴',x:'아일랜드 앞바다에서 독일 잠수함 U-20이 여객선 루시타니아호를 격침했다. 1,198명이 숨졌고 그 가운데 128명이 미국인이었다. 윌슨 대통령은 “싸우기에는 너무 자존심이 강한 국민”이라는 연설을 준비하고 있다.',
+  o:[{t:'강력히 항의하되 중립을 지킨다',h:1,df:1,fx:'sup:-1',run:s=>GFs(s,'lusi')},{t:'독일과 국교를 끊는다',fx:'sup:-3 mil:2',run:s=>GFs(s,'lusi',2)}]},
+ {id:'w_arabic',n:['GER'],w:[1915,2,1915,3],c:s=>GFv(s,'lusi')>=1,a:'letter',t:'미국의 항의',d:'1915년 9월 · 베를린',x:'워싱턴이 여객선 공격을 멈추지 않으면 국교를 끊겠다고 통보했다. 해군은 잠수함의 손발을 묶으면 영국을 굶길 수 없다고 반발한다.',
+  o:[{t:'여객선 공격을 멈춘다',h:1,df:1,fx:'sup:-1'},{t:'잠수함전을 계속한다',fx:'mil:1',tip:'미국이 참전할 수 있다',run:s=>GFs(s,'uboat')}]},
+ {id:'w_bulgaria',n:['BGR'],w:[1915,2,1915,3],c:(s,n)=>!wars(s,n).length&&atWar(s,NT(s,'DAN'),NT(s,'YUG')),a:'treaty',t:'불가리아의 선택',d:'1915년 9월 · 소피아',x:'동맹국은 세르비아령 마케도니아 전부를, 협상국은 그 일부만을 약속했다. 갈리폴리에서 협상국이 고전하는 것을 본 차르 페르디난트의 마음이 기울고 있다.',
+  o:[{t:'동맹국 편으로 세르비아를 친다',h:1,fx:'sup:3',run:(s,n)=>{if(s.FAC&&s.FAC.cp)facJoin(s,n,'cp','마케도니아 약속');declareWar(s,n,NT(s,'YUG'),'마케도니아 수복',1)}},{t:'중립을 지킨다',df:1,fx:'sup:-2'}]},
+ // 1916
+ {id:'w_verdun',n:['GER'],w:[1915,4,1915,4],c:(s,n)=>atWar(s,n,NT(s,'FRA')),a:'troops',t:'심판 작전',d:'1916년 2월 · 메지에르 대본영',x:'참모총장 팔켄하인은 프랑스가 결코 내줄 수 없는 곳, 베르됭을 치자고 한다. 목표는 땅이 아니라 “프랑스군의 피를 말리는 것”이다.',
+  o:[{t:'베르됭을 공격한다',h:1,fx:'mil:-3',tip:'프랑스 군사력 −4 · 지지 −4',run:s=>{GFs(s,'verdun');nfx(s,'FRA','mil:-4 sup:-4')}},{t:'방어에 머문다',df:1,fx:'sup:-1'}]},
+ {id:'w_verdun_fr',n:['FRA'],w:[1916,1,1916,1],c:s=>GFv(s,'verdun')==1,a:'troops',t:'그들은 지나가지 못한다',d:'1916년 · 베르됭',x:'두오몽 요새가 떨어졌다. 페탱 장군은 바르르뒤크에서 베르됭으로 가는 단 하나의 길로 트럭 3천 대를 쉬지 않고 돌리자고 한다. 병사들은 그 길을 “신성한 길”이라 부르기 시작했다.',
+  o:[{t:'신성한 길로 버틴다',h:1,df:1,fx:'g:-10 sup:4',tip:'방어 +25% (6분기)',run:(s,n)=>spx(s,n,'ev_line',6)},{t:'베르됭을 내주고 전선을 줄인다',fx:'sup:-10 mil:2'}]},
+ {id:'w_easter',n:['UK'],w:[1916,1,1916,1],a:'crowd',t:'부활절 봉기',d:'1916년 4월 · 더블린 중앙 우체국',x:'아일랜드 의용군과 시민군이 더블린 중앙 우체국을 점거하고 공화국을 선포했다. 봉기는 엿새 만에 진압됐다. 군법 회의는 주모자 열다섯 명에게 사형을 선고하려 한다.',
+  o:[{t:'주모자를 처형한다',h:1,fx:'sup:-2',tip:'아일랜드 여론이 돌아선다'},{t:'감형하고 자치를 약속한다',df:1,fx:'sup:-1 g:-5'}]},
+ {id:'w_jutland',n:['GER'],w:[1916,1,1916,1],c:(s,n)=>atWar(s,n,NT(s,'UK')),a:'ship',t:'대양 함대 출격',d:'1916년 5월 · 빌헬름스하펜',x:'셰어 제독은 영국 함대 일부를 꾀어내 격파할 작전을 세웠다. 영국 해군이 독일의 암호를 읽고 있다는 사실은 아직 아무도 모른다.',
+  o:[{t:'함대를 출격시킨다',h:1,fx:'sup:3 mil:-2',tip:'영국 군사력 −2',run:s=>nfx(s,'UK','mil:-2')},{t:'항구에 묶어 둔다',df:1,fx:'sup:-2'}]},
+ {id:'w_brusilov',n:['RUS'],w:[1916,1,1916,2],c:(s,n)=>atWar(s,n,NT(s,'DAN')),a:'troops',t:'브루실로프 공세',d:'1916년 6월 · 남서 전선',x:'브루실로프 장군은 한 곳에 병력을 모으는 대신 전 전선에서 동시에 짧고 강한 포격을 퍼붓자고 한다. 다른 사령관들은 미친 짓이라고 말한다.',
+  o:[{t:'전 전선에서 동시에 친다',h:1,fx:'mil:-3',tip:'공격 +15% (3분기) · 오스트리아 군사력 −4',run:(s,n)=>{spx(s,n,'ev_surprise',3);nfx(s,'DAN','mil:-4 sup:-4')}},{t:'공세를 미룬다',df:1,fx:'sup:-2'}]},
+ {id:'w_arab',n:['OTT'],w:[1916,1,1916,2],c:(s,n)=>wars(s,n).length>0,a:'flag',t:'아랍 반란',d:'1916년 6월 · 헤자즈',x:'메카의 샤리프 후세인이 영국의 지원을 받아 봉기했다. 헤자즈 철도를 따라 습격이 이어진다. 메디나 수비대장 파흐레틴 파샤는 끝까지 버티겠다고 한다.',
+  o:[{t:'메디나를 사수한다',h:1,df:1,fx:'mil:-2 sup:2'},{t:'헤자즈를 포기하고 전선을 줄인다',fx:'sup:-5 mil:1'}]},
+ {id:'w_somme',n:['UK'],w:[1916,2,1916,2],c:(s,n)=>atWar(s,n,NT(s,'GER')),a:'troops',t:'솜 공세',d:'1916년 7월 1일 · 솜 강',x:'일주일 동안 포탄 150만 발을 쏟아부었다. 헤이그 장군은 철조망이 모두 끊겼다고 믿는다. 키치너의 새 군대 병사들이 호루라기 소리를 기다리고 있다.',
+  o:[{t:'예정대로 돌격한다',h:1,fx:'mil:-4 sup:-3',tip:'독일 군사력 −3',run:s=>nfx(s,'GER','mil:-3')},{t:'공세를 줄인다',df:1,fx:'sup:-1'}]},
+ {id:'w_romania',n:['ROU'],w:[1916,2,1916,3],c:(s,n)=>!wars(s,n).length&&atWar(s,NT(s,'RUS'),NT(s,'DAN')),a:'treaty',t:'루마니아의 참전',d:'1916년 8월 · 부쿠레슈티',x:'브루실로프 공세로 오스트리아군이 무너지자 협상국이 트란실바니아를 약속했다. 지금이 아니면 기회는 없다고 브러티아누 총리는 말한다.',
+  o:[{t:'협상국 편으로 트란실바니아를 친다',h:1,fx:'sup:4',run:(s,n)=>{if(s.FAC&&s.FAC.en)facJoin(s,n,'en','트란실바니아 약속');declareWar(s,n,NT(s,'DAN'),'트란실바니아',1)}},{t:'중립을 지킨다',df:1,fx:'sup:-2'}]},
+ // 1917
+ {id:'w_uboat',n:['GER'],w:[1916,4,1916,4],c:(s,n)=>atWar(s,n,NT(s,'UK'))&&GFv(s,'uboat')!=1,a:'ship',t:'무제한 잠수함 작전',d:'1917년 1월 · 플레스 대본영',x:'해군 참모본부는 경고 없이 모든 배를 격침하면 다섯 달 안에 영국이 굶주려 항복한다고 계산했다. 재상 베트만홀베크는 그러면 미국이 참전한다고 경고한다.',
+  o:[{t:'무제한 잠수함전을 선언한다',h:1,fx:'mil:1',tip:'영국 식량 −15 · 미국이 참전할 수 있다',run:s=>{GFs(s,'uboat');nfx(s,'UK','f:-15 sup:-2')}},{t:'제한 작전을 지킨다',df:1,fx:'sup:-2'}]},
+ {id:'w_febrev',n:['RUS'],w:[1916,4,1916,4],c:(s,n)=>wars(s,n).length>0,a:'crowd',t:'빵을 달라',d:'1917년 3월 · 페트로그라드',x:'빵 배급 줄에 선 여성들의 시위가 총파업이 됐다. 진압 명령을 받은 근위 연대가 시위대 편으로 넘어갔다. 두마 의원들은 황제에게 퇴위를 권하러 프스코프로 떠났다.',
+  o:[{t:'황제가 퇴위한다',h:1,df:1,fx:'sup:5 mil:-4',tip:'임시정부 수립',run:s=>GFs(s,'febrev')},{t:'전선의 부대로 수도를 진압한다',fx:'sup:-12 mil:-2'}]},
+ {id:'w_zimmer',n:['USA'],w:[1917,1,1917,3],c:(s,n)=>{const g=NT(s,'GER');return GFv(s,'uboat')==1&&!!g&&!atWar(s,n,g)},a:'letter',t:'치머만 전보',d:'1917년 · 워싱턴',x:'영국 해군 정보부가 해독한 독일 외무 장관의 전보가 신문에 실렸다. 미국과 전쟁이 나면 멕시코가 텍사스·뉴멕시코·애리조나를 되찾도록 돕겠다는 제안이다. 여론이 들끓는다.',
+  o:[{t:'독일에 선전포고한다',h:1,fx:'sup:5',tip:'협상국에 가담',run:(s,n)=>{if(s.FAC&&s.FAC.en)facJoin(s,n,'en','치머만 전보');declareWar(s,n,NT(s,'GER'),'무제한 잠수함전',1)}},{t:'무장 중립을 선언한다',df:1,fx:'mil:3 sup:-2'}]},
+ {id:'w_kerensky',n:['RUS'],w:[1917,1,1917,2],c:(s,n)=>GFv(s,'febrev')==1&&wars(s,n).length>0,a:'troops',t:'케렌스키 공세',d:'1917년 7월 · 갈리치아',x:'임시정부는 동맹국과의 약속을 지키겠다고 했다. 국방 장관 케렌스키가 전선을 돌며 병사들을 설득한다. 그러나 병사 위원회는 공격 명령을 투표에 부치고 있다.',
+  o:[{t:'공세를 강행한다',h:1,fx:'mil:-4 sup:-6'},{t:'방어에 머무르며 강화를 모색한다',df:1,fx:'sup:2'}]},
+ {id:'w_greece',n:['GRC'],w:[1917,1,1917,2],c:(s,n)=>!wars(s,n).length&&atWar(s,NT(s,'UK'),NT(s,'GER')),a:'crown',t:'국가 분열',d:'1917년 6월 · 아테네',x:'친독 성향의 콘스탄티노스 국왕과 협상국 편의 베니젤로스가 나라를 둘로 갈랐다. 협상국 함대가 피레우스 앞바다에 와 있다.',
+  o:[{t:'국왕이 물러나고 협상국에 가담한다',h:1,fx:'sup:2',run:(s,n)=>{if(s.FAC&&s.FAC.en)facJoin(s,n,'en','베니젤로스 정부');declareWar(s,n,NT(s,'BGR'),'마케도니아 전선',1)}},{t:'중립을 지킨다',df:1,fx:'sup:-3'}]},
+ {id:'w_octrev',n:['RUS'],w:[1917,3,1917,3],c:s=>GFv(s,'febrev')==1,a:'flag',t:'모든 권력을 소비에트로',d:'1917년 11월 · 페트로그라드 스몰니',x:'레닌이 무장 봉기를 결정했다. 순양함 오로라호가 공포탄을 쏘자 적위대가 겨울 궁전으로 들어갔다. 볼셰비키는 “평화, 토지, 빵”을 약속한다.',
+  o:[{t:'볼셰비키가 권력을 잡는다',h:1,df:1,fx:'sup:4 mil:-6',tip:'강화를 청하게 된다',run:s=>GFs(s,'octrev')},{t:'임시정부가 버틴다',fx:'sup:-8'}]},
+ // 1918~19
+ {id:'w_brest',n:['RUS'],w:[1917,4,1918,1],c:(s,n)=>GFv(s,'octrev')==1&&NTS(s,'GER','DAN','OTT','BGR').some(x=>atWar(s,n,x)),a:'treaty',t:'브레스트리토프스크',d:'1918년 3월 · 브레스트리토프스크',x:'트로츠키는 “전쟁도 평화도 아닌” 상태로 버텼지만 독일군이 다시 진격하자 레닌은 어떤 조건이든 받으라고 했다. 폴란드·발트·우크라이나를 내놓아야 한다.',
+  o:[{t:'땅을 내주고 평화를 얻는다',h:1,df:1,fx:'sup:2',tip:'점령당한 지역을 넘기고 협상국에서 빠진다',run:(s,n)=>{NTS(s,'GER','DAN','OTT','BGR').forEach(x=>evPeace(s,x,n));facLeave(s,n)}},{t:'혁명 전쟁을 계속한다',fx:'mil:2 sup:-8'}]},
+ {id:'w_kaiser',n:['GER'],w:[1917,4,1917,4],c:(s,n)=>atWar(s,n,NT(s,'FRA')),a:'troops',t:'황제 전투',d:'1918년 3월 · 아벤',x:'러시아가 전쟁에서 빠지자 동부의 50개 사단이 서부로 왔다. 미군이 본격적으로 도착하기 전에 끝내야 한다. 루덴도르프는 돌격대를 앞세운 마지막 대공세를 준비했다.',
+  o:[{t:'마지막 대공세를 건다',h:1,fx:'mil:-3 sup:2',tip:'공격 +15% (3분기)',run:(s,n)=>spx(s,n,'ev_surprise',3)},{t:'방어선을 굳히고 강화를 타진한다',df:1,fx:'sup:-3',tip:'방어 +25% (4분기)',run:(s,n)=>spx(s,n,'ev_line',4)}]},
+ {id:'w_flu',n:'*',rep:99,w:[1918,2,1918,4],p:.45,a:'crowd',t:'스페인 독감',d:'1918년 가을',x:'병영과 수송선에서 시작된 독감이 세계를 휩쓴다. 젊은이들이 하루 이틀 만에 숨을 거둔다. 전시 검열 탓에 중립국 스페인의 신문만이 이 병을 제대로 보도했다.',
+  o:[{t:'집회를 금지하고 학교를 닫는다',fx:'sup:-2 ind:-1'},{t:'전시 생산을 멈추지 않는다',df:1,fx:'pop:-1 sup:-2'}]},
+ {id:'w_arm_ger',n:['GER'],w:[1918,2,1919,1],c:(s,n,N)=>wars(s,n).length>0&&(N.sup<50||wwOf(s,n)>=35||N.st.f<10),a:'treaty',t:'콩피에뉴의 객차',d:'1918년 11월 · 콩피에뉴 숲',x:'킬 군항의 수병들이 반란을 일으켰고 황제는 네덜란드로 떠났다. 사회민주당 정부는 포슈 원수의 객차로 대표단을 보냈다. 조건은 가혹하다.',
+  o:[{t:'휴전 협정에 서명한다',h:1,df:1,fx:'sup:-4',tip:'모든 교전국과 휴전',run:(s,n)=>{wars(s,n).slice().forEach(e=>peaceOn(s,n,e));GFs(s,'armistice')}},{t:'최후까지 싸운다',fx:'sup:-10 mil:2'}]},
+ {id:'w_arm_ah',n:['DAN'],w:[1918,2,1919,1],c:(s,n,N)=>wars(s,n).length>0&&(N.sup<50||wwOf(s,n)>=35),a:'crown',t:'제국의 해체',d:'1918년 10월 · 빈',x:'체코인·남슬라브인·폴란드인이 저마다 독립을 선언했다. 헝가리는 전선의 군대를 불러들였다. 카를 황제의 연방제 선언은 너무 늦었다.',
+  o:[{t:'빌라 주스티에서 휴전한다',h:1,df:1,fx:'sup:-4',run:(s,n)=>wars(s,n).slice().forEach(e=>peaceOn(s,n,e))},{t:'제국의 이름으로 싸운다',fx:'sup:-10 mil:1'}]},
+ {id:'w_mudros',n:['OTT','BGR'],w:[1918,2,1919,1],c:(s,n,N)=>wars(s,n).length>0&&(N.sup<50||wwOf(s,n)>=35),a:'treaty',t:'휴전 요청',d:'1918년 가을',x:'살로니카 전선이 무너졌고 동맹국 사이의 보급로가 끊겼다. 더 싸울 힘이 없다.',
+  o:[{t:'휴전 협정에 서명한다',h:1,df:1,fx:'sup:-4',run:(s,n)=>wars(s,n).slice().forEach(e=>peaceOn(s,n,e))},{t:'끝까지 싸운다',fx:'sup:-8 mil:1'}]},
+ {id:'w_march1',n:['KOR'],w:[1918,4,1918,4],a:'flag',t:'기미 독립 선언',d:'1919년 3월 1일 · 경성 탑골 공원',x:'고종 황제의 장례를 앞두고 민족 대표 33인이 독립 선언서에 서명했다. 학생들이 공원에서 선언서를 낭독하자 “대한 독립 만세” 소리가 거리를 메웠다.',
+  o:[{t:'만세 운동을 전국으로 넓힌다',h:1,df:1,fx:'sup:8',tip:'종주국 지지 −3',run:(s,n,N)=>{GFs(s,'march1');if(N.lord&&s.N[N.lord])s.N[N.lord].sup-=3}},{t:'청원 외교에 기대한다',fx:'sup:2'}]},
+ {id:'w_kpg',n:['KOR'],w:[1919,1,1919,1],c:s=>GFv(s,'march1')==1,a:'letter',t:'임시정부 수립',d:'1919년 4월 · 상하이 프랑스 조계',x:'만세 운동 이후 국내외에 흩어진 지사들이 상하이로 모였다. 국호는 대한민국, 정체는 민주 공화제로 하자는 안이 올라왔다.',
+  o:[{t:'대한민국 임시정부를 세운다',h:1,df:1,fx:'sup:5 g:-5'},{t:'무장 투쟁 단체를 먼저 키운다',fx:'mil:2 sup:1'}]},
+ {id:'w_may4',n:['CHN'],w:[1919,1,1919,1],a:'crowd',t:'5·4 운동',d:'1919년 5월 · 베이징 톈안먼',x:'파리 강화 회의가 산둥의 독일 이권을 일본에 넘기기로 했다. 베이징의 학생 3천 명이 톈안먼 앞에 모였다. “밖으로는 주권을 지키고, 안으로는 매국노를 몰아내자.”',
+  o:[{t:'베르사유 조약 서명을 거부한다',h:1,df:1,fx:'sup:5'},{t:'조약에 서명한다',fx:'sup:-6 g:5'}]},
+ {id:'w_versailles',n:['GER'],w:[1919,1,1919,2],c:(s,n)=>GFv(s,'armistice')==1&&!wars(s,n).length,a:'treaty',t:'베르사유 조약',d:'1919년 6월 · 베르사유 궁전 거울의 방',x:'전쟁 책임 조항, 군비 제한, 막대한 배상금. 독일 대표단은 협상에 끼지도 못했다. 서명하지 않으면 협상국은 휴전을 끝내겠다고 한다.',
+  o:[{t:'서명한다',h:1,df:1,fx:'sup:-8 mil:-6 g:-15'},{t:'서명을 거부한다',fx:'sup:4',tip:'프랑스와 다시 전쟁',run:(s,n)=>declareWar(s,NT(s,'FRA'),n,'베르사유 조약 거부',1)}]},
+ // 진영의 참전 요청 (플레이어에게만, 상황에 따라 배정)
+ {id:'f_call',n:[],a:'treaty',t:'동맹의 부름',d:'진영 · 참전 요청',x:'진영의 동지가 전쟁에 들어갔다. 함께 싸워 달라는 요청이 왔다. 거절하면 진영 안에서 체면을 잃는다.',
+  xf:(s,n)=>((s.FCQ||{})[n]||[]).map(c=>`${nm(c.v,yr(s))} ↔ ${nm(c.e,yr(s))}`).join(' · '),
+  o:[{t:'참전한다',df:1,run:(s,n)=>fcallRun(s,n,1)},{t:'중립을 지킨다',fx:'sup:-3',run:(s,n)=>fcallRun(s,n,0)}]},
  // ── 1936 ──
  {id:'rhine',n:['GER'],w:[1936,1,1936,2],a:'march',t:'라인란트 진주',d:'1936년 3월 · 베를린 총리 관저',x:'베르사유 조약은 라인 강 서안에 독일군이 들어가는 것을 금했다. 국방부는 프랑스가 반격하면 즉시 물러나라는 봉인 명령을 대대장들에게 쥐여 주었다. 진주는 도박이다.',
   o:[{t:'진주를 명령한다',h:1,fx:'mil:4 sup:5',tip:'프랑스와 영국에 대응 카드가 간다',run:(s,n)=>{runDec(s,n,'ger_rhine');GFs(s,'rhine')}},{t:'아직 때가 아니다',df:1,fx:'sup:-4'}]},
@@ -3539,16 +3726,17 @@ const EVS=[
   o:[{t:'강경하게 대응한다',fx:'mil:1 sup:3'},{t:'공동 조사를 제안한다',df:1,fx:'sup:-1'}]}
 ];
 const EVI={};EVS.forEach(e=>EVI[e.id]=e);
-SPS.push({id:'ev_veteran',n:'*',add:1,t:'실전 경험',d:'공격 +10%',m:(s,me,f,r,k)=>k=='att'?1.1:1},{id:'ev_line',n:'*',add:1,t:'강 방어선',d:'방어 +25%',m:(s,me,f,r,k)=>k=='def'?1.25:1},{id:'ev_surprise',n:'*',add:1,t:'기습의 이점',d:'공격 +15%',m:(s,me,f,r,k)=>k=='att'?1.15:1});
+SPS.push({id:'ev_veteran',n:'*',add:1,t:'실전 경험',d:'공격 +10%',m:(s,me,f,r,k)=>k=='att'?1.1:1},{id:'ev_line',n:'*',add:1,t:'강 방어선',d:'방어 +25%',m:(s,me,f,r,k)=>k=='def'?1.25:1},{id:'ev_surprise',n:'*',add:1,t:'기습의 이점',d:'공격 +15%',m:(s,me,f,r,k)=>k=='att'?1.15:1},{id:'w_storm',n:'*',add:1,t:'돌격대',d:'공격 +12%',m:(s,me,f,r,k)=>k=='att'?1.12:1},{id:'w_alpini',n:'*',add:1,t:'알피니 산악 부대',d:'방어 +10%',m:(s,me,f,r,k)=>k=='def'?1.1:1});
 function evFor(s,n){const pid=NID(n);return EVS.filter(e=>e.n=='*'||(Array.isArray(e.n)&&e.n.includes(pid)))}
 function evStep(s,oo){s.EQ=s.EQ||{};s.EF=s.EF||{};s.EH=[];const y=yr(s),q=qt(s),t=y*4+q;
  // 1) 지난 분기에 받은 카드 처리
  for(const n in s.EQ){const N=s.N[n];if(!N||!alive(s,n)){delete s.EQ[n];continue}const h=P_h(s,n),ch=((oo[n]||{}).evc)||{};
-  s.EQ[n].forEach(id=>{const e=EVI[id];if(!e)return;let i=h?ch[id]:e.o.findIndex(o=>o.h);if(i==null||i<0||!e.o[i])i=Math.max(0,e.o.findIndex(o=>o.df));const o=e.o[i];fxApply(N,o.fx||'');if(o.run)o.run(s,n,N);if(/진주|병합|합병|최후통첩|침공|무력|점령|요구한다|재무장|파병/.test(o.t)&&!/거부|철회|않는다|포기|중립/.test(o.t))crisisAgg(s,n,e,o);s.EH.push({n,id,i});if(e.n!='*'||h)s.log.push(`${nm(n,y)}: ${e.t} — ${o.t}`)});s.EQ[n]=[]}
+  s.EQ[n].forEach(id=>{const e=EVI[id];if(!e)return;let i=h?ch[id]:evAI(e);if(i==null||i<0||!e.o[i])i=Math.max(0,e.o.findIndex(o=>o.df));const o=e.o[i];fxApply(N,o.fx||'');if(o.run)o.run(s,n,N);if(/진주|병합|합병|최후통첩|침공|무력|점령|요구한다|재무장|파병/.test(o.t)&&!/거부|철회|않는다|포기|중립/.test(o.t))crisisAgg(s,n,e,o);s.EH.push({n,id,i});if(e.n!='*'||h)s.log.push(`${nm(n,y)}: ${e.t} — ${o.t}`)});s.EQ[n]=[]}
  // 2) 다음 분기 카드 배정
  Object.keys(s.N).forEach(n=>{const N=s.N[n];if(!N||!alive(s,n))return;const F=s.EF[n]=s.EF[n]||{},L=[];
   for(const e of evFor(s,n)){if(L.length>=2)break;const last=F[e.id];if(last!=null&&(!e.rep||s.t-last<e.rep))continue;if(e.w){const a=e.w[0]*4+e.w[1],b=e.w[2]*4+e.w[3];if(t<a||t>b)continue}
    if(e.c&&!e.c(s,n,N))continue;if(e.p&&Math.random()>e.p)continue;if(e.n=='*'&&L.length)continue;L.push(e.id);F[e.id]=s.t}
+  if(P_h(s,n)){if(((s.FCQ||{})[n]||[]).length&&!L.includes('f_call'))L.push('f_call')}else if(s.FCQ&&s.FCQ[n])delete s.FCQ[n];
   if(L.length)s.EQ[n]=L})}
 // ════════ 국가 목표 ════════
 const HOMEHELD=(s,n)=>{const P=PF[PID(n)],h=P&&NK[P.home];if(!h)return true;return Object.keys(s.R).every(r=>(PARENT[r]||r)!=h||!(s.R[r].occ&&s.R[r].occ!=n))};
@@ -4562,7 +4750,7 @@ const myCards=()=>{const me=mine();return me?((S.EQ||{})[me]||[]).filter(id=>EVI
 const unanswered=()=>myCards().filter(id=>!(O.evc||{})[id]&&(O.evc||{})[id]!==0);
 function cardHTML(){const L=myCards();if(!L.length)return'';const i=Math.min(V.cd.i||0,L.length-1),e=EVI[L[i]],me=mine(),ch=(O.evc||{})[e.id];
  const opt=(o,k)=>{const f=o.fx?fxSplit({fx:o.fx}):{up:[],dn:[]};return`<button class="cd-o${ch===k?' on':''}" data-act="evc:${e.id}:${k}"><b>${esc(o.t)}</b>${o.h?'<span class="cd-h">역사적 선택</span>':''}<span class="cd-fx">${chips(f.up,'up')}${chips(f.dn,'dn')}${o.tip?`<span class="fx">${esc(o.tip)}</span>`:''}</span>${ch===k?SEAL('결재'):''}</button>`};
- return`<div class="cd-wrap"><div class="cd"><div class="cd-top"><small>${esc(e.d||yr(S)+'년 '+qt(S)+'분기')}</small><span>${i+1} / ${L.length}</span></div>${artSVG(e.a)}<h2>${esc(e.t)}</h2><p>${esc(e.x)}</p>
+ return`<div class="cd-wrap"><div class="cd"><div class="cd-top"><small>${esc(e.d||yr(S)+'년 '+qt(S)+'분기')}</small><span>${i+1} / ${L.length}</span></div>${artSVG(e.a)}<h2>${esc(e.t)}</h2>${e.xf?`<p class="cd-xf"><b>${esc(e.xf(S,me))}</b></p>`:''}<p>${esc(e.x)}</p>
  <div class="cd-os">${e.o.map(opt).join('')}</div><div class="cd-nav"><button data-act="cdx">나중에 결정</button><span>${L.map((id,k)=>`<i class="${k==i?'on':''}${(O.evc||{})[id]!=null?' done':''}" data-act="cdi:${k}"></i>`).join('')}</span>${i+1<L.length?`<button class="pri" data-act="cdi:${i+1}">다음 사안 →</button>`:`<button class="pri" data-act="cdx">${unanswered().length?'결정하지 않은 사안은 기본안 처리':'서류 덮기'}</button>`}</div>
  <div class="cd-note">고르지 않으면 기본안이 시행된다</div></div></div>`}
 function goalsHTML(n){const G=(S.GO||{})[n]||{};return`<div class="sec"><span>국가 목표</span><span>달성 ${Object.values(G).filter(g=>g.st=='ok').length} / 3 · 하나에 25점</span></div>${goalsOf(S,n).map(([t,d,ty,dl],i)=>{const g=G[i]||{st:'prog'};return`<div class="gl ${g.st}"><span class="gl-m">${g.st=='ok'?'✓':g.st=='fail'?'✕':ty=='end'?(g.now?'◐':'○'):'○'}</span><div><b>${esc(t)}</b><small>${esc(d)}${ty=='by'?` · 기한 ${dl}년`:' · 종료 시 판정'}</small></div><span class="tag ${g.st=='ok'?'ok':g.st=='fail'?'bad':''}">${g.st=='ok'?'달성':g.st=='fail'?'실패':ty=='end'&&g.now?'현재 충족':'진행 중'}</span></div>`}).join('')}`}
@@ -4877,7 +5065,7 @@ const TUT=[
  ['방어 진형','troops','적이 쳐들어올 때의 배치를 미리 정해 둔다.',['군정 탭 「부대」의 <b>🛡 방어 진형</b>, 또는 지도에서 군단을 누르고 「🛡 진형」.','배치: 전방 집중·종심 방어·측면 강화·고슴도치, 또는 배치판에서 부대를 직접 옮긴다. 작전: 참호 고수·종심 방어·역습.','지역마다 따로 정하고, 정하지 않은 곳은 기본 진형을 따른다. 저장하면 그 분기 마감 전투부터 쓴다.']],
  ['바다 건너기','ship','바다 너머로 공격하고, 해외 영토로 병력을 옮긴다.',['<b>상륙</b>: 육로가 없는 해안 지역을 공격하면 가까운 내 항구(약 5,500km 안)까지 행군한 뒤 배로 건너 상륙한다. 상륙전은 공격 −20%.','<b>제해권</b>: 내 해군(함께 보낸 함대가 많을수록 강함)이 막는 쪽 해군과 그 동맹 해군의 75% 이상이어야 건넌다. 전투 편성 화면에서 미리 보여 준다.','<b>해상 수송</b>: 바다 건너 내 땅·우방 땅·빈 적 땅으로 옮긴다. 항구까지 육로로 가서 출항하고, 멀수록 오래 걸린다. 도착지에 적이 있으면 회항한다.']],
  ['결전 카드','pol','나라마다 한 게임에 단 한 번.',['그 나라의 유명한 말과 구호로 된 카드. 예: 「그들의 가장 빛나는 시간」, 「폴란드는 아직 죽지 않았다」.','<b>약할수록, 밀릴수록 세진다.</b> 열세 3배면 위력 ×1.45.','군정 탭에서 발동하거나, <b>전투 화면의 금색 「★ 결전 카드」</b>로 배치 중·싸우는 도중에 바로 쓴다. 그 순간부터 공격이 세지고, 그 분기의 다른 전투에도 보정이 붙는다.']],
- ['외교 · 진영 · 강화','olive','조약과 진영으로 판을 짠다.',['무역·불가침·동맹 조약. 한 턴에 받는 외교 문서는 10장까지.','<b>진영</b>(추축국·연합국·코민테른 / 협상국·동맹국): 회원국이 공격받으면 모두 참전, 보급선 공유.','<b>강화 조약</b>: 점령지 할양·배상금·괴뢰국을 골라 전쟁을 끝낸다. 전황 점수가 높을수록 상대가 받아들인다.','땅을 모두 잃은 나라는 사라지고 정복국에 병합된다.']],
+ ['외교 · 진영 · 강화','olive','조약과 진영으로 판을 짠다.',['무역·불가침·동맹 조약. 한 턴에 받는 외교 문서는 10장까지.','<b>진영</b>(추축국·연합국·코민테른 / 협상국·동맹국): 회원국이 공격받으면 지도국과 강한 회원국은 참전하고, 약한 회원국은 형세를 보고 정한다. 플레이어에게는 「동맹의 부름」 카드가 온다. 보급선 공유.','<b>강화 조약</b>: 점령지 할양·배상금·괴뢰국을 골라 전쟁을 끝낸다. 전황 점수가 높을수록 상대가 받아들인다.','땅을 모두 잃은 나라는 사라지고 정복국에 병합된다.']],
  ['함께 하기','crowd','같은 방 코드로 여럿이 한 세계를 나눠 지휘한다.',['한 명이 「새 게임」으로 방을 열고 방 코드를 알려 준다. 「열린 방 목록에 보이기」를 켜 두면 다른 사람이 <b>방 참가 → 열린 방</b>에서 바로 고를 수 있다.','분기 계산은 방장의 기기에서 한다. <b>방장이 약 50초 응답이 없으면 접속 중인 다른 플레이어가 자동으로 이어받는다.</b> 로비와 시간 표시줄에 연결이 끊긴 사람이 표시된다.','같은 기기로 다시 들어오면 원래 나라로 이어서 한다. 제목 화면의 「▶ 이어하기」로 마지막 게임에 바로 들어간다.','웹 주소로 열면 「📲 앱으로 설치」로 바탕화면·홈 화면에 아이콘을 만들 수 있다. 멀티플레이 설정이 없으면 「📴 오프라인 · 혼자 하기」로 열린다.']],
  ['기록과 다시보기','letter','지나간 전쟁을 돌아본다.',['군정 탭 <b>기록실</b>: 내가 치른 전투의 승률·점령·손실 통계와 목록. 「⚔ 다시보기」로 3D 전투를 다시 본다(최근 40건).','방어 전투도 전투 보고에서 다시볼 수 있고, 내 방어 진형이 그대로 보인다.','기록 탭의 「지도 타임랩스」로 지금까지의 국경 변화를 돌려 볼 수 있다.']],
  ['시작 전 요령','grain','처음이라면.',['처음 몇 분기는 정책 2~3개와 연구 하나만 고르고 자원을 지켜본다.','전쟁 전에는 부대를 국경으로 옮기고 <b>방어 진형</b>을 정해 둔다. 보급 지도로 끊길 곳도 확인한다.','한 곳에 병력을 모으고 여러 방향에서 치면 전투폭이 늘고 적 방어가 나뉜다.','섬나라라면 함대를 키워 제해권부터 잡는다. 바다를 못 건너면 병력이 본토에 묶인다.','위쪽 <b>⚙ 설정</b>(또는 Esc)에서 지도 화질·표지·소리를 바꾸고 단축키를 볼 수 있다. 방향키로 지도를 옮기고 1~6으로 탭을 연다.']]];
@@ -4910,7 +5098,7 @@ function home(){app.className='';const RC=recentGet(),last=RC.find(r=>r.ph!='end
  else{app.innerHTML=`<div class="scr st3">${s3bg()}<div class="scr-c">${HDR('data-m="title"','← 처음으로')}<div class="mw s3-mw">
   <div class="s3-head"><small>합류</small><h2>방 참가 · 이어하기</h2></div>
   <div class="jn-grid"><section class="s3-panel"><div class="s3-h">방 코드로 참가</div><div class="ng-code"><input id="c2" placeholder="INK123" maxlength="10" aria-label="방 코드"><button class="s3-go sm" id="jn">입장 →</button></div>
-    <div class="s3-h" style="margin-top:18px">최근 게임</div>${RC.length?`<div class="jn-list">${RC.map(r=>`<button class="jn-row" data-rc="${esc(r.c)}">${r.f?flag(r.f,30,20):'<i class="nflag"></i>'}<span><b>${esc(r.n||'관전')} · ${r.y}년 ${r.q}분기</b><small>${esc((SCN[r.m]||['',''])[1])} · 방 ${esc(r.c)} · ${agoTxt(r.ts)}${r.ph=='end'?' · 종전':''}</small></span><em>이어하기 →</em></button>`).join('')}</div>`:'<div class="s3-empty">아직 들어간 방이 없다.</div>'}</section>
+    <div class="s3-h" style="margin-top:18px">최근 게임 <button class="jn-ref" id="jnf">파일에서 불러오기</button></div>${RC.length?`<div class="jn-list">${RC.map(r=>`<button class="jn-row" data-rc="${esc(r.c)}">${r.f?flag(r.f,30,20):'<i class="nflag"></i>'}<span><b>${esc(r.n||'관전')} · ${r.y}년 ${r.q}분기</b><small>${esc((SCN[r.m]||['',''])[1])} · 방 ${esc(r.c)} · ${agoTxt(r.ts)}${r.ph=='end'?' · 종전':''}</small></span><em>이어하기 →</em></button>`).join('')}</div>`:'<div class="s3-empty">아직 들어간 방이 없다.</div>'}</section>
    <section class="s3-panel"><div class="s3-h">열린 방 <button class="jn-ref" id="jnr">새로 고침</button></div><div id="jnOpen">${NET=='local'?'<div class="s3-empty">📴 오프라인이라 다른 사람의 방을 볼 수 없다.</div>':'<div class="s3-empty">불러오는 중…</div>'}</div></section></div></div></div></div>`;
   const loadOpen=async()=>{const el=$('#jnOpen');if(!el||NET=='local')return;el.innerHTML='<div class="s3-empty">불러오는 중…</div>';try{const L=await lobbyList();if(!$('#jnOpen'))return;el.innerHTML=L.length?`<div class="jn-list">${L.map(d=>`<button class="jn-row" data-rc="${esc(d.c)}"><span class="jn-ph ${d.ph}">${d.ph=='lobby'?'모집 중':'진행 중'}</span><span><b>${esc((SCN[d.m]||['',''])[1]||'')} · ${d.y}년 ${d.q}분기</b><small>방 ${esc(d.c)} · 방장 ${esc(d.h||'—')} · 지휘관 ${d.np}명${d.spec?' · 관전 방':''} · ${agoTxt(d.ts)}</small></span><em>참가 →</em></button>`).join('')}</div>`:'<div class="s3-empty">지금 열린 방이 없다. 새 게임을 열어 보자.</div>';el.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>join(b.dataset.rc,0))}catch(e){el.innerHTML='<div class="s3-empty">방 목록을 불러오지 못했다.</div>'}};loadOpen();const rf=$('#jnr');if(rf)rf.onclick=loadOpen}
  app.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{window.__tp=+b.dataset.tp;try{sfx('page')}catch(e){}home()});
@@ -4920,7 +5108,7 @@ function home(){app.className='';const RC=recentGet(),last=RC.find(r=>r.ph!='end
  segB('spec',v=>SPEC=+v);segB('df',v=>DIFF=v);segB('s',v=>SECS=+v);segB('pub',v=>PUBR=+v);
  app.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>join(b.dataset.rc,0));
  const c1=$('#c1');if(c1)c1.oninput=()=>window.__rc=c1.value;
- const mk=$('#mk');if(mk)mk.onclick=()=>join($('#c1').value,1,EM,SECS);const jn=$('#jn');if(jn){jn.onclick=()=>join($('#c2').value,0);$('#c2').onkeydown=e=>{if(e.key=='Enter')jn.click()}}}
+ const mk=$('#mk');if(mk)mk.onclick=()=>join($('#c1').value,1,EM,SECS);const jf=$('#jnf');if(jf)jf.onclick=()=>saveImportPick();const jn=$('#jn');if(jn){jn.onclick=()=>join($('#c2').value,0);$('#c2').onkeydown=e=>{if(e.key=='Enter')jn.click()}}}
 function miniMap(n){if(!CT)return'';const c=presetCam(n),h=c.w*.5,hs=new Set(held(S,n));
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${(c.x-c.w*.6).toFixed(1)} ${(c.y-h*.6).toFixed(1)} ${(c.w*1.2).toFixed(1)} ${(h*1.2).toFixed(1)}" preserveAspectRatio="xMidYMid slice"><rect x="-500" y="-300" width="2000" height="1200" fill="#9aa595"/>${CT.map(t=>`<path d="${t.d}" fill="${hs.has(t.k)?paperize(NM[n][1]):'#e3d3a9'}" stroke="${hs.has(t.k)?'#2a1d14':'#6e3f35'}" stroke-width="${(c.w/600).toFixed(3)}" stroke-opacity="${hs.has(t.k)?1:.45}"/>`).join('')}</svg>`;
  return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
@@ -4977,13 +5165,42 @@ function setHTML(){const tg=(k,on)=>`<button class="set-t${on?' on':''}" data-st
    ${row('음악','',tg('mus',AU.on))}
    ${row('효과음','',tg('sfx',AU.sfxOn))}
   </section>
+  <section class="set-g"><h4>저장 파일</h4>
+   ${row('게임 내보내기',S?`${yr(S)}년 ${qt(S)}분기 · 방 ${esc(code)}`:'진행 중인 게임이 없다',`<button class="set-btn" data-st="exp"${S?'':' disabled'}>내보내기</button>`)}
+   ${row('파일에서 불러오기','',`<button class="set-btn" data-st="imp">불러오기</button>`)}
+  </section>
+  <section class="set-g"><h4>오류 신고</h4>
+   ${row('오류 신고서',ERRS.length?`기록된 오류 ${ERRS.length}건`:'기록된 오류 없음',`<span class="set-bs"><button class="set-btn" data-st="rep:c">복사</button><button class="set-btn" data-st="rep:f">파일로</button></span>`)}
+  </section>
   <section class="set-g"><h4>단축키</h4><div class="set-k">${KEYH.map(([k,d])=>`<kbd>${k}</kbd><span>${d}</span>`).join('')}</div></section>
  </div></div>`}
 function setShow(){if(!V.setw)return;let el=$('#setw');if(!el){el=document.createElement('div');el.id='setw';el.className='dpw setw';document.body.appendChild(el);el.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b)setAct(b.dataset.st);else if(e.target===el)setClose()})}el.innerHTML=setHTML()}
 function setAct(a){const[k,v]=a.split(':');if(k=='x')return setClose();
+ if(k=='exp'){saveExport();return}if(k=='imp'){saveImportPick();return}if(k=='rep'){errSend(v);return}
  if(k=='gq'){gqSet(v);setTimeout(setShow,60);return}
  if(k=='t'){if(v=='mus'||v=='sfx'){auToggle(v=='mus'?'m':'s')}else if(v=='follow'){V.follow=V.follow===false;SET.follow=V.follow?1:0;setSave();if(S&&$('#play'))ui()}else{SET[v]=SET[v]?0:1;setSave();if(v=='tags')placeTags();else if(v=='rt'){if(S&&$('#play'))ui()}else if(v=='kr')requestDraw()}
   try{sfx('click')}catch(e){}setShow()}}
+// ── 파일로 저장: 아티팩트에서는 downloads 기능, 그 밖에서는 브라우저 내려받기 ──
+async function fileSave(name,data){if(INART){try{const d=await claude.use('downloads');if(d){await d.save({filename:name,data});return 1}}catch(e){const c=e&&e.code;if(c=='declined')return 0;if(c&&!/unavailable|not_granted|capability/.test(c)){toast('저장하지 못했다');return 0}}}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:/\.json$/.test(name)?'application/json':'text/plain'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return 1}catch(e){toast('저장하지 못했다');return 0}}
+// ── 게임 저장 파일 ──
+async function saveExport(){if(!S){toast('진행 중인 게임이 없다');return}const me=mine(),d={fmt:'bi-save',v:1,at:Date.now(),c:code,m:S.mode,y:yr(S),q:qt(S),me:me||'',p:await packS(S)};
+ if(await fileSave(`borders-in-ink-${code||'game'}-${yr(S)}-${qt(S)}.json`,JSON.stringify(d)))toast('저장 파일을 내보냈다')}
+function saveImportPick(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;try{await saveImport(await f.text())}catch(e){console.error('import',e&&e.message);toast('저장 파일을 읽지 못했다')}};i.click()}
+// 불러온 판은 새 방으로 연다: 불러온 사람이 방장이 되어 원래 나라를 맡고, 다른 플레이어 자리는 AI가 맡는다
+async function saveImport(txt){const d=JSON.parse(txt);if(!d||d.fmt!='bi-save'||!d.p)throw new Error('저장 파일이 아니다');const n=await unpackS(d.p);if(!n||!n.N||!n.R||n.Y0==null||n.t==null)throw new Error('상태가 비어 있다');
+ if(!db){toast('저장소에 연결되지 않았다');return}
+ const P={};if(d.me&&n.N[d.me])P[uid]=d.me;n.P=P;n.host=uid;n.NN=NICK?{[uid]:NICK}:{};n.ready={};n.deadline=Date.now()+(n.secs||60)*1000;n.pub=0;delete n.FCQ;
+ let c='INK'+Math.floor(100+Math.random()*900);for(let k=0;k<6;k++){try{const sn=await db.doc('rooms/'+c).get();if(!sn.exists)break}catch(e){break}c='INK'+Math.floor(100+Math.random()*900)}
+ if(V.setw)setClose();code=c;S=n;await save(S);await join(c,0);toast(`${yr(n)}년 ${qt(n)}분기부터 이어서 · 방 ${c}`)}
+// ── 오류 신고서 ──
+function errReport(){const L=['Borders in Ink 오류 신고서','시각: '+new Date().toISOString(),'환경: '+navigator.userAgent,`화면: ${innerWidth}×${innerHeight} @${devicePixelRatio||1} · 저장소 ${NET}${INART?' · 아티팩트':''} · 화질 ${GQM}`];
+ if(S){const me=mine(),al=Object.keys(S.N).filter(n=>alive(S,n));L.push(`게임: 방 ${code} · ${S.mode} · ${yr(S)}년 ${qt(S)}분기 (t=${S.t}/${S.T}) · ${S.phase} · ${host?'방장':'참가자'} · 내 나라 ${me?nm(me,yr(S))+' ('+me+')':'없음'} · 플레이어 ${Object.keys(S.P||{}).length}`);
+  L.push(`상태: 나라 ${Object.keys(S.N).length} · 생존 ${al.length} · 전쟁 ${(S.W||[]).length} · 조약 ${(S.TR||[]).length} · 진영 ${Object.keys(S.FAC||{}).length}`);
+  L.push('최근 기록:');(S.log||[]).slice(-15).forEach(x=>L.push('  '+x))}
+ L.push(`오류 ${ERRS.length}건:`);ERRS.slice(-15).forEach(e=>L.push(`  [${new Date(e.t).toTimeString().slice(0,8)}] ${e.m}${e.s?' — '+e.s:''}`));return L.join('\n')}
+async function errSend(how){const t=errReport();if(how=='f'){if(await fileSave(`borders-in-ink-report-${new Date().toISOString().slice(0,10)}.txt`,t))toast('오류 신고서를 저장했다');return}
+ try{await navigator.clipboard.writeText(t);toast('오류 신고서를 복사했다 — 대화창에 붙여 넣어 주세요')}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'오류 신고서를 복사했다 — 대화창에 붙여 넣어 주세요':'복사하지 못했다 — 파일로 저장해 주세요')}}
 // ── 지도 단축키 ──
 const KPAN={};let KPRAF=0,KPLT=0,SPCT=0;
 function kpLoop(t){const dx=(KPAN.r?1:0)-(KPAN.l?1:0),dy=(KPAN.d?1:0)-(KPAN.u?1:0);if((!dx&&!dy)||!$('#play')){KPRAF=0;KPLT=0;return}const dt=Math.min(50,KPLT?t-KPLT:16);KPLT=t;const sp=CAM.w*(KPAN.f?.0013:.00065)*dt;CAM.x+=dx*sp;CAM.y+=dy*sp;clampCam();USERT=Date.now();moving();applyCam();KPRAF=requestAnimationFrame(kpLoop)}

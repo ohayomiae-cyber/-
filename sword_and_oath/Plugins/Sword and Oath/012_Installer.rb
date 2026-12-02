@@ -1,9 +1,11 @@
 #===============================================================================
 # 1부 맵 설치기 (디버그 메뉴 > 레전드 소드 엔드 오스 > 1부 맵 설치)
 #
-# 이 저장소에는 RMXP 맵 파일(.rxdata)과 타일셋 그림이 없다. 그래서 사용자의
-# Essentials v21.1 프로젝트에 들어 있는 샘플 맵을 "임시 맵"으로 복제하고,
-# 그 위에 스토리 이벤트를 자동 배치한다.
+# [새 맵] 고향 지역(201 고향·애드먼드 영지, 202 주인공 집, 203 장원, 207 회복소, 221 병원)은
+#   tools/mapgen 으로 새로 그린 맵을 Data/sao_maps_v2.dat 에서 읽어 만든다.
+#   필요한 타일셋 그림: Graphics/Tilesets/SAO_Exterior.png (봄 외부+선착장 합본), InteriorZ1.png
+#   (포켓몬 Z 제작팀 타일셋, 사용 허락) - 설치기가 타일셋 항목을 Tilesets.rxdata 에 추가한다.
+# [임시 맵] 칼로스(211~217)는 아직 사용자의 Essentials 샘플 맵을 복제하고 이벤트를 자동 배치한다.
 #   * 복제한 맵의 문(이동 이벤트)은 같은 묶음 안이면 새 번호로 연결, 아니면 "잠긴 문"
 #   * 샘플 NPC·아이템·트레이너 이벤트는 지운다
 #   * 스토리 NPC는 도착 지점에서 실제로 걸어서 닿는 칸(BFS)에만 놓는다
@@ -17,32 +19,19 @@ module SAO
   module Installer
     # 새 맵 ID => [원본 샘플 맵 ID, 이름, 묶음]
     CLONES = {
-      201 => [2,  "[SAO] 북동부 고향",            :galar],
-      202 => [3,  "[SAO] 주인공의 집",            :galar],
-      203 => [4,  "[SAO] 애드먼드 영지 훈련장",   :galar],
-      204 => [5,  "[SAO] 1번 도로 북동부 해안 고갯길", :galar],
-      205 => [7,  "[SAO] 북동부 출항항",          :galar],
-      206 => [8,  "[SAO] 고향 이웃집",            :galar],
-      207 => [9,  "[SAO] 출항항 의무소",          :galar],
       211 => [23, "[SAO] 칼로스 삼채 항구",       :kalos],
       212 => [10, "[SAO] 사라 성채",              :kalos],
       213 => [28, "[SAO] 비익 고지 계단식 정원",  :kalos],
       214 => [11, "[SAO] 고목내 고성",            :kalos],
       215 => [35, "[SAO] 아바이스 성 외곽",       :kalos],
       216 => [36, "[SAO] 아바이스 성 기록실",     :kalos],
-      217 => [37, "[SAO] 아바이스 성 최종 성채",  :kalos],
-      221 => [9,  "[SAO] 너클 왕립 병원",         :hospital]
+      217 => [37, "[SAO] 아바이스 성 최종 성채",  :kalos]
     }
+    V2_FILE = "Data/sao_maps_v2.dat"
+    V2_IDS  = [201, 202, 203, 207, 221]
     # 맵별 배치: [이벤트 종류, 키, 그림 파일, 방향]
     #   :npc  -> SAO:키 / :gate -> SAO_GATE:키 (그림 있는 문지기)
     PLACEMENTS = {
-      201 => [[:npc, :VILLAGER_HOME, "sao_npc_villager", 2]],
-      202 => [],
-      203 => [[:npc, :EDMUND, "trainer_SAO_EDMUND", 2], [:npc, :ROWAN_HALL, "trainer_SAO_ROWAN1", 2]],
-      205 => [[:npc, :GARRETH, "trainer_SAO_GARRETH", 2], [:npc, :SAILOR, "sao_npc_sailor", 2],
-              [:npc, :CARGO, "sao_obj_crate", 2], [:npc, :ROWAN_PORT, "trainer_SAO_ROWAN1", 2],
-              [:npc, :BRIONY_PORT, "trainer_SAO_BRIONY", 2], [:npc, :RANDALL_PORT, "trainer_SAO_RANDALL", 2]],
-      207 => [[:npc, :NURSE, "sao_npc_medic", 2]],
       211 => [[:npc, :ENVOY, "sao_npc_envoy", 2], [:npc, :ARMAND, "trainer_SAO_ARMAND", 2],
               [:npc, :DOCKWORKER, "sao_npc_villager", 2], [:npc, :ROWAN_KALOS, "trainer_SAO_ROWAN1", 2],
               [:npc, :NURSE, "sao_npc_medic", 2]],
@@ -56,8 +45,7 @@ module SAO
       215 => [[:npc, :ENVOY, "sao_npc_envoy", 2], [:npc, :ROWAN_OUTSKIRTS, "trainer_SAO_ROWAN1", 2],
               [:npc, :LUCIEN_OUTSKIRTS, "trainer_SAO_LUCIEN", 2], [:npc, :NURSE, "sao_npc_medic", 2]],
       216 => [[:npc, :SYLVAIN, "trainer_SAO_SYLVAIN", 2], [:gate, :TO_KEEP, "sao_obj_door", 2]],
-      217 => [[:npc, :ABYSS, "trainer_SAO_ABYSS", 2], [:gate, :TO_ARCHIVE, "sao_obj_door", 2]],
-      221 => [[:npc, :DOCTOR, "sao_npc_medic", 2]]
+      217 => [[:npc, :ABYSS, "trainer_SAO_ABYSS", 2], [:gate, :TO_ARCHIVE, "sao_obj_door", 2]]
     }
     START_MAP = 202
 
@@ -65,12 +53,16 @@ module SAO
 
     def run
       return pbMessage("디버그 모드에서만 실행할 수 있습니다.") if !$DEBUG
-      return if !pbConfirmMessage("샘플 맵을 복제해 1부 임시 맵(201~221)을 만들고 새 게임 시작 위치를 바꿉니다. 진행할까요?")
+      return if !pbConfirmMessage("1부 맵(고향 새 맵 + 칼로스 임시 맵)을 만들고 새 게임 시작 위치를 바꿉니다. 진행할까요?")
+      if !FileTest.exist?(V2_FILE)
+        pbMessage(_INTL("{1} 파일이 없습니다. 키트의 Data 폴더 파일을 프로젝트 Data 폴더에 복사하세요.", V2_FILE))
+        return
+      end
       mapinfos = load_data("Data/MapInfos.rxdata")
       system   = load_data("Data/System.rxdata")
       tilesets = load_data("Data/Tilesets.rxdata")
       # 충돌 확인: 같은 번호에 SAO 가 만들지 않은 맵이 있으면 중단
-      CLONES.each_key do |id|
+      (CLONES.keys + V2_IDS).each do |id|
         info = mapinfos[id]
         next if !info || info.name.start_with?("[SAO]")
         pbMessage(_INTL("맵 {1} ({2}) 이(가) 이미 있습니다. 설치를 중단합니다.", id, info.name))
@@ -140,28 +132,96 @@ module SAO
         info.parent_id = 0
         info.order     = (mapinfos.values.map(&:order).max || 0) + 1
         mapinfos[id]   = info
-        if id == START_MAP
-          system.start_map_id = id
-          system.start_x      = spawn[0]
-          system.start_y      = spawn[1]
-        end
       end
+      report += install_v2(mapinfos, system, tilesets)
       system.switches[SAO::DIRECTOR_SWITCH] = "SAO 연출 대기"
       save_data(mapinfos, "Data/MapInfos.rxdata")
       save_data(system, "Data/System.rxdata")
-      write_connections
+      save_data(tilesets, "Data/Tilesets.rxdata")
+      File.delete("PBS/map_connections_sao.txt") rescue nil   # 예전 설치본의 1번 도로 연결 제거
       msg = "설치가 끝났습니다. 게임을 완전히 종료한 뒤 다시 시작하고 '새 게임'을 고르세요."
       msg += "\n확인 필요: " + report.join(" / ") if !report.empty?
       pbMessage(msg)
     end
 
-    # 샘플 Lappet Town(2)-Route 1(5)-Cedolan City(7) 연결을 새 번호로 옮긴다.
-    # 맵이 생긴 뒤에 써야 컴파일 경고가 없으므로 설치 때 PBS 파일을 만든다.
-    def write_connections
-      text = "# 레전드 소드 엔드 오스 - 맵 연결 (1부 맵 설치기가 작성)\r\n" \
-             "# 북동부 출항항(205) - 1번 도로(204)\r\n205,S,0,204,N,2\r\n" \
-             "# 북동부 고향(201) - 1번 도로(204)\r\n201,N,0,204,S,4\r\n"
-      File.open("PBS/map_connections_sao.txt", "wb") { |f| f.write(text) }
+    #---------------------------------------------------------------------------
+    # 새로 그린 맵 설치 (Data/sao_maps_v2.dat)
+    #---------------------------------------------------------------------------
+    def install_v2(mapinfos, system, tilesets)
+      report = []
+      src = load_data(V2_FILE)
+      ts_ids = {}
+      src["tilesets"].each do |key, ts|
+        idx = tilesets.index { |t| t && t.name == ts["name"] }
+        idx ||= tilesets.length
+        t = RPG::Tileset.new
+        t.id           = idx
+        t.name         = ts["name"]
+        t.tileset_name = ts["image"]
+        n = ts["passages"].length
+        t.passages     = Table.new(n)
+        t.priorities   = Table.new(n)
+        t.terrain_tags = Table.new(n)
+        n.times do |i|
+          t.passages[i]     = ts["passages"][i]
+          t.priorities[i]   = ts["priorities"][i]
+          t.terrain_tags[i] = ts["terrain"][i]
+        end
+        tilesets[idx] = t
+        ts_ids[key] = idx
+        if !pbResolveBitmap("Graphics/Tilesets/" + ts["image"])
+          report.push("타일셋 그림 Graphics/Tilesets/#{ts['image']}.png 이 없습니다")
+        end
+      end
+      src["maps"].each do |id, m|
+        map = RPG::Map.new(m["w"], m["h"])
+        map.tileset_id = ts_ids[m["tileset"]]
+        map.data = Table.new(m["w"], m["h"], 3)
+        w, h = m["w"], m["h"]
+        m["data"].each_with_index do |v, i|
+          z, rest = i.divmod(w * h)
+          y, x = rest.divmod(w)
+          map.data[x, y, z] = v
+        end
+        map.events = {}
+        m["events"].each { |e| add_v2_event(map, e) }
+        save_data(map, map_file(id))
+        info = mapinfos[id] || RPG::MapInfo.new
+        info.name      = m["name"]
+        info.parent_id = 0
+        info.order     = (mapinfos.values.map(&:order).max || 0) + 1 if !mapinfos[id]
+        mapinfos[id]   = info
+        if id == START_MAP
+          sp = m["events"].find { |e| e["kind"] == "spawn" }
+          system.start_map_id = id
+          system.start_x      = sp["x"]
+          system.start_y      = sp["y"]
+        end
+      end
+      return report
+    end
+
+    def add_v2_event(map, e)
+      x, y = e["x"], e["y"]
+      case e["kind"]
+      when "spawn"    then add_event(map, x, y, e["name"], spawn_pages)
+      when "director" then add_event(map, x, y, e["name"], director_pages)
+      when "npc"      then add_event(map, x, y, e["name"], npc_pages(e["name"][4..], e["graphic"], e["dir"] || 2))
+      when "door"
+        page = blank_page
+        page.trigger = 1   # 플레이어 접촉 (막힌 문 칸에 부딪혀도 실행)
+        page.list = [RPG::EventCommand.new(250, 0, [RPG::AudioFile.new("Door exit", 80, 100)]),
+                     RPG::EventCommand.new(201, 0, [0, e["dest"], e["dx"], e["dy"], e["dir"] || 2, 0]),
+                     RPG::EventCommand.new(0, 0, [])]
+        add_event(map, x, y, "SAO_DOOR", [page])
+      when "locked"
+        page = blank_page
+        page.trigger = 1
+        page.list = []
+        push_script(page.list, "SAO::Story.locked(#{e['text'].inspect})")
+        page.list.push(RPG::EventCommand.new(0, 0, []))
+        add_event(map, x, y, "SAO_LOCKED", [page])
+      end
     end
 
     #---------------------------------------------------------------------------

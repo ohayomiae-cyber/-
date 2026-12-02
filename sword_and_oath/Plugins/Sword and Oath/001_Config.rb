@@ -18,13 +18,10 @@ module SAO
   # 시작 위치 (맵 설치기가 만드는 고정 맵 번호 201~)
   #-----------------------------------------------------------------------------
   MAP_IDS = {
-    :HOMETOWN        => 201,   # 북동부 고향 (샘플 Lappet Town 복제)
+    :HOMETOWN        => 201,   # 북동부 고향·애드먼드 영지 (출항항 포함, 새로 그린 맵)
     :PLAYER_HOUSE    => 202,   # 주인공의 집
-    :EDMUND_HALL     => 203,   # 애드먼드 영지 훈련장
-    :ROUTE1          => 204,   # 1번 도로 · 북동부 해안 고갯길
-    :NE_PORT         => 205,   # 북동부 출항항
-    :NEIGHBOR_HOUSE  => 206,   # 고향 이웃집
-    :PORT_INFIRMARY  => 207,   # 출항항 의무소
+    :EDMUND_HALL     => 203,   # 애드먼드 장원 (내부)
+    :PORT_INFIRMARY  => 207,   # 고향 회복소
     :SANCHAE_PORT    => 211,   # 칼로스 삼채 항구
     :SARA_FORTRESS   => 212,   # 사라 성채
     :BIIK_HIGHLAND   => 213,   # 비익 고지 (계단식 정원)

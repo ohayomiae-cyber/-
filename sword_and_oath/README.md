@@ -31,6 +31,12 @@ Essentials 기본 프로젝트에 덮어 넣으면 스토리 이벤트, 전투�
    | `Graphics/Trainers/*.png`, `Graphics/Characters/*.png` | 같은 경로 |
    | `Fonts/Galmuri11.ttf`, `Fonts/Galmuri9.ttf` | `Fonts/` (한글 글꼴. 없으면 한글이 네모로 나옵니다) |
    | `Text_korean_core/` | 프로젝트 최상위 |
+   | `Data/sao_maps_v2.dat` | `Data/` (새로 그린 고향 맵 데이터) |
+   | (따로 받은) `SAO_Exterior.png` | `Graphics/Tilesets/` (봄 외부 + 나무 선착장 합본 타일셋) |
+   | 포켓몬 Z의 `InteriorZ1.png` | `Graphics/Tilesets/` (실내 타일셋) |
+
+   타일셋 그림은 포켓몬 Z 제작팀의 것(사용 허락)이라 저장소에 올리지 않았습니다.
+   `SAO_Exterior.png`는 `python3 tools/mapgen/make_tileset.py <포켓몬Z Tilesets 폴더> <출력 폴더>`로 다시 만들 수 있습니다.
 
    9세대 데이터 플러그인(대도각참·카디나르마 등이 들어 있는 것)을 이미 쓰고 있다면
    `PBS/pokemon_sao_gen9.txt`, `moves_sao_gen9.txt`, `abilities_sao_gen9.txt` 세 파일은 넣지 마세요.
@@ -42,16 +48,21 @@ Essentials 기본 프로젝트에 덮어 넣으면 스토리 이벤트, 전투�
    **RPG Maker XP 에디터를 닫은 상태**에서 실행한 뒤, 게임을 완전히 종료하고 다시 시작합니다.
 6. 타이틀에서 **새 게임** → 주인공의 집에서 인트로(성별·이름)부터 시작합니다.
 
-### 1부 임시 맵 (설치기가 만드는 맵)
+### 1부 맵 (설치기가 만드는 맵)
+
+**고향 지역은 새로 그린 맵**입니다 (명세서 MAP-028 기반, 포켓몬 Z 타일셋, `preview/` 폴더에 그림).
+
+| 번호 | 맵 | 배치되는 이벤트 |
+|---|---|---|
+| 201 | 북동부 고향·애드먼드 영지 (66×64, 3단 높이·해안 절벽·나무 선착장) | 마을 사람, 항구의 개러스·선원·화물·로언·브라이오니·랜들, 남쪽 관문(잠김) |
+| 202 | 주인공의 집 (시작 위치) | 인트로 연출 |
+| 203 | 애드먼드 장원 내부 | 애드먼드(스타팅 지급·시험), 로언(첫 대결) |
+| 207 | 고향 회복소 | 의무병(회복) |
+
+아래 칼로스 맵은 아직 **Essentials 샘플 맵을 복제한 임시 맵**입니다.
 
 | 번호 | 맵 | 원본 샘플 | 배치되는 이벤트 |
 |---|---|---|---|
-| 201 | 북동부 고향 | Lappet Town | 마을 사람 |
-| 202 | 주인공의 집 (시작 위치) | Player's house | 인트로 연출 |
-| 203 | 애드먼드 영지 훈련장 | Pokémon Lab | 애드먼드(스타팅 지급·시험), 로언(첫 대결) |
-| 204 | 1번 도로 · 북동부 해안 고갯길 | Route 1 | 야생 포켓몬(임시 출현표) |
-| 205 | 북동부 출항항 | Cedolan City | 개러스, 선원, 화물, 로언, 브라이오니·랜들(사전 등장) |
-| 206 / 207 | 이웃집 / 출항항 의무소 | Daisy's house / Poké Center | 의무병(회복) |
 | 211 | 칼로스 삼채 항구 | Lerucean Town | 가라르군 전령(이동), 아르망, 항구 주민, 로언 |
 | 212 | 사라 성채 | Cedolan Gym | 뤼시앵, 로언(원정전) |
 | 213 | 비익 고지 | Natural Park | 엘로이즈, 부상병, 생존 수비병 |
@@ -59,9 +70,9 @@ Essentials 기본 프로젝트에 덮어 넣으면 스토리 이벤트, 전투�
 | 215 | 아바이스 성 외곽 | Ingido Plateau | 로언("이쪽은 내가 맡을게…"), 뤼시앵 |
 | 216 | 아바이스 성 기록실 | League entrance | 실뱅 |
 | 217 | 아바이스 성 최종 성채 | League room 1 | 아바이스 → 성 붕괴 |
-| 221 | 너클 왕립 병원 | Poké Center | 2부 시작(깨어남) |
+| 221 | 너클 왕립 병원 (새로 그린 실내) | - | 2부 시작(깨어남) |
 
-같은 묶음(고향 쪽 201~207) 안의 문은 새 번호로 이어지고, 다른 곳으로 가는 문은 "문이 잠겨 있다"로 바뀝니다.
+칼로스 임시 맵 안의 샘플 문은 "문이 잠겨 있다"로 바뀝니다.
 칼로스 지역 사이 이동은 각 맵의 **가라르군 전령**이 맡으며, 아직 갈 수 없는 곳은 이유를 알려 줍니다.
 
 ---
@@ -202,5 +213,10 @@ sword_and_oath/
   `SAO_POKEAPI=<PokeAPI csv> SAO_ESS_PBS=<Essentials PBS> python3 tools/gen_trainers.py`
 - 한국어 번역 파일: `python3 tools/gen_korean_text.py` (PokeAPI `data/v2/csv`의 한국어 데이터 사용)
 - 임시 그림: `python3 tools/gen_placeholders.py`
+
+### 크레딧
+- 타일셋: 포켓몬 Z 제작팀 (사용 허락). 맵 배치는 이 키트에서 새로 설계했습니다.
+- 글꼴: Galmuri (Lee Minseo, SIL OFL 1.1)
+- 엔진: Pokémon Essentials (Maruno17 외)
 
 포켓몬 관련 명칭과 원작 요소의 권리는 Nintendo·Game Freak·The Pokémon Company에 있으며, 이 키트는 비영리 팬 제작용입니다.

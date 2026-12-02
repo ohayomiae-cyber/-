@@ -23,7 +23,8 @@ module RPG
     def initialize(w, h); @tileset_id = 1; @width = w; @height = h; @data = Table.new(w, h, 3); @events = {}; end; end
   class MapInfo; attr_accessor :name, :parent_id, :order; def initialize; @name = ""; @parent_id = 0; @order = 0; end; end
   class System; attr_accessor :start_map_id, :start_x, :start_y, :switches; def initialize; @switches = []; end; end
-  class Tileset; attr_accessor :passages, :priorities, :terrain_tags; end
+  class Tileset; attr_accessor :id, :name, :tileset_name, :passages, :priorities, :terrain_tags; end
+  class AudioFile; attr_accessor :name, :volume, :pitch; def initialize(n = "", v = 100, p = 100); @name, @volume, @pitch = n, v, p; end; end
 end
 $files = {}
 def load_data(f); Marshal.load($files.fetch(f)); end
@@ -33,7 +34,7 @@ File.singleton_class.alias_method(:__open, :open)
 def File.open(f, m = "r", &b); return File.__open(f, m, &b) if !f.start_with?("PBS/map_connections"); $files[f] = "conn"; end
 module GameData; class TerrainTag; def self.try_get(i); nil; end; end; end
 # 타일 1 = 벽(통행 불가), 0 = 바닥
-ts = RPG::Tileset.new; ts.passages = Table.new(10); ts.passages[1] = 0x0f; ts.priorities = Table.new(10); ts.terrain_tags = Table.new(10)
+ts = RPG::Tileset.new; ts.name = "Outside"; ts.passages = Table.new(10); ts.passages[1] = 0x0f; ts.priorities = Table.new(10); ts.terrain_tags = Table.new(10)
 save_data([nil, ts], "Data/Tilesets.rxdata")
 def make_map(id, door_to)
   m = RPG::Map.new(20, 15)
@@ -51,6 +52,8 @@ make_map(7, [[9, 5, 12], [14, 5, 12]]); make_map(8, [[2, 11, 12]]); make_map(9, 
 [23, 10, 28, 11, 35, 36, 37].each { |i| make_map(i, [[99, 1, 1]]) }
 infos = {}; [2, 3, 4, 5, 7, 8, 9, 10, 11, 23, 28, 35, 36, 37].each { |i| x = RPG::MapInfo.new; x.name = "Sample #{i}"; x.order = i; infos[i] = x }
 save_data(infos, "Data/MapInfos.rxdata"); save_data(RPG::System.new, "Data/System.rxdata")
+$files["Data/sao_maps_v2.dat"] = File.binread(File.join(PLUGIN, "..", "..", "Data", "sao_maps_v2.dat"))
+def pbResolveBitmap(f); f.include?("SAO_Exterior") || f.include?("InteriorZ1"); end
 $DEBUG = true
 def pbConfirmMessage(*a); true; end
 def pbMessage(m, *a); puts "MSG: #{m}"; 0; end
@@ -60,15 +63,16 @@ infos = load_data("Data/MapInfos.rxdata")
 sys = load_data("Data/System.rxdata")
 puts "새 맵: " + infos.keys.select { |k| k > 200 }.sort.join(",")
 puts "시작: map #{sys.start_map_id} (#{sys.start_x},#{sys.start_y})  스위치201=#{sys.switches[201]}"
-[201, 202, 203, 205, 211, 216].each do |id|
+[201, 202, 203, 207, 211, 216].each do |id|
   m = load_data(sprintf("Data/Map%03d.rxdata", id))
   evs = m.events.values.map do |e|
     t = e.pages.flat_map(&:list).select { |c| c.code == 201 }.map { |c| "->#{c.parameters[1]}" }.join
     "#{e.name}@#{e.x},#{e.y}#{t}"
   end
-  puts "#{id}: " + evs.join("  ")
+  puts "#{id} (#{m.width}x#{m.height}, 타일셋 #{m.tileset_id}): " + evs.join("  ")
 end
-puts "map_connections 작성: #{$files.key?('PBS/map_connections_sao.txt')}"
+tss = load_data("Data/Tilesets.rxdata")
+puts "타일셋: " + tss.compact.map { |t| "#{t.id}:#{t.name}(#{t.passages.instance_variable_get(:@x)})" }.join(", ")
 # 재설치 가능 여부
 SAO::Installer.run
 puts "재설치 후 맵 수: #{load_data('Data/MapInfos.rxdata').keys.count { |k| k > 200 }}"

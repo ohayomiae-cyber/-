@@ -89,6 +89,12 @@ module SAO
       end
     end
 
+    # 잠긴 길 (SAO_LOCKED): 이유를 말하고 한 칸 물러난다
+    def locked(text)
+      SAO.narrate(text)
+      $game_player.move_backward
+    end
+
     # 맵 진입 연출 실행 (SAO_DIRECTOR 이벤트)
     def run_pending
       pending = SAO.state.pending_scene
@@ -155,7 +161,7 @@ module SAO
           SAO.once(:EDMUND_P1_WON) do
             SAO.say("애드먼드", "기초는 됐다. 북동부 항구로 가거라. 개러스가 출정 시험을 맡는다.",
                     "원정대의 일은 싸움만이 아니다. 물자를 나르고, 다친 이를 옮기고, 현장을 확인하는 일이다.")
-            SAO.objective("1번 도로를 지나 북동부 항구의 개러스를 찾아가자.")
+            SAO.objective("마을 남쪽 절벽 계단을 내려가 북동부 출항항의 개러스를 찾아가자.")
           end
         end
       else

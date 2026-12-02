@@ -146,7 +146,7 @@ def pokeball(cells_fn, cx, cy, r_in, r_out, band_axis_val, top_is_positive=True,
             elif d <= btn_in: blk = white
             elif d <= btn_ring: blk = 'black_concrete'
             elif b == 0: blk = 'black_concrete'
-            elif (b > 0) == top_is_positive: blk = 'red_concrete'
+            elif (b > 0) == top_is_positive: blk = 'BALL_RED'
             else: blk = white
             cells_fn(cx + a, cy + b, blk)
 
@@ -189,13 +189,13 @@ def statue(sx, sz):
         for dy in range(-3, 4):
             for dz in range(-3, 4):
                 if dx * dx + dy * dy + dz * dz > 5.3: continue
-                if dy > 0: b = 'red_concrete'
+                if dy > 0: b = 'BALL_RED'
                 elif dy == 0: b = 'black_concrete'
-                else: b = 'white_concrete'
-                if dy == 0 and dx == 0 and abs(dz) == 2: b = 'white_concrete'
+                else: b = 'BALL_WHITE'
+                if dy == 0 and dx == 0 and abs(dz) == 2: b = 'BALL_WHITE'
                 S(sx + dx, cy + dy, sz + dz, b)
     S(sx, 7, sz - 3, 'stone_button', face='wall', facing='north', powered=False)
-    sign(sx, 2, sz - 2, 'north', ['§l포켓몬 체육관', 'POKEMON GYM', '공인 체육관', '도전자 환영!'])
+    sign(sx, 2, sz - 2, 'north', ['§l{TYPE} 타입', '§l포켓몬 체육관', '{TYPE_EN} GYM', '도전자 환영!'])
     sign(sx, 1, sz - 2, 'north', ['', '관장을 이기면', '배지를 드립니다', ''])
 statue(14, 4); statue(32, 4)
 
@@ -393,11 +393,11 @@ for x in range(6, 13):
 for px, pz in [(4, 11), (19, 11), (27, 11), (42, 11), (19, 18), (27, 18), (4, 16), (42, 16)]:
     S(px, 1, pz, 'potted_flowering_azalea_bush')
 for px in (19, 27):
-    S(px, 1, 17, 'moss_block'); S(px, 2, 17, 'flowering_azalea')
+    S(px, 1, 17, 'DECO_BASE'); S(px, 2, 17, 'DECO_TOP')
 
 # 공지판 / 규칙
 sign(4, 3, 16, 'east', ['§l체육관 규칙', '1. 정정당당하게', '2. 1:1 배틀', '3. 승자에게 배지'])
-sign(4, 4, 16, 'east', ['', '§4§l포켓몬 체육관', '체육관 리그 공인', ''])
+sign(4, 4, 16, 'east', ['', '§4§l{TYPE} 타입 체육관', '체육관 리그 공인', ''])
 
 # 접수 카운터 (우측)
 F(30, 1, 14, 36, 1, 14, 'quartz_bricks')
@@ -493,19 +493,19 @@ FX0, FX1, FZ0, FZ1, FCZ = 15, 31, 23, 39, 31
 for x in range(FX0, FX1 + 1):
     for z in range(FZ0, FZ1 + 1):
         line = x in (FX0, FX1) or z in (FZ0, FZ1) or z == FCZ
-        if line: S(x, 0, z, 'white_concrete')
-        else: S(x, 0, z, 'grass_block', snowy=False)
+        if line: S(x, 0, z, 'LINE')
+        else: S(x, 0, z, 'FIELD')
 # 센터 서클 + 몬스터볼
 for a in range(-5, 6):
     for b in range(-5, 6):
         d = math.hypot(a, b)
-        if 3.6 < d <= 4.5: S(CX + a, 0, FCZ + b, 'white_concrete')
+        if 3.6 < d <= 4.5: S(CX + a, 0, FCZ + b, 'LINE')
 pokeball(lambda a, b, blk: S(a, 0, b, blk), CX, FCZ, 2.6, 3.6, 0, btn_in=0.5, btn_ring=1.2)
 # 트레이너 박스
 for z0 in (25, 34):
     for x in range(20, 27):
         for z in range(z0, z0 + 4):
-            if x in (20, 26) or z in (z0, z0 + 3): S(x, 0, z, 'white_concrete')
+            if x in (20, 26) or z in (z0, z0 + 3): S(x, 0, z, 'LINE')
 
 # 도전자 단상
 F(20, 1, 20, 26, 1, 22, 'smooth_quartz_slab', type='bottom', waterlogged=False)
@@ -526,14 +526,14 @@ for bx in (17, 29):
     S(bx, 2, 43, 'campfire', facing='north', lit=True, signal_fire=False, waterlogged=False)
     F(bx, 2, 45, bx, 6, 45, 'quartz_pillar', axis='y'); S(bx, 7, 45, 'sea_lantern')
 for bx in (15, 31):
-    S(bx, 2, 42, 'potted_flowering_azalea_bush')
+    S(bx, 2, 42, 'DECO_BASE'); S(bx, 3, 42, 'DECO_TOP')
 
 # 전광판
 F(17, 7, Z1 - 1, 29, 13, Z1 - 1, 'smooth_quartz')
 F(18, 8, Z1 - 1, 28, 12, Z1 - 1, 'black_concrete')
 sign(19, 10, Z1 - 2, 'north', ['', 'CHALLENGER', '도전자', ''], glow=True, color='light_blue')
 sign(CX, 10, Z1 - 2, 'north', ['', '§lVS', '', ''], glow=True, color='yellow')
-sign(27, 10, Z1 - 2, 'north', ['', 'GYM LEADER', '체육관 관장', ''], glow=True, color='red')
+sign(27, 10, Z1 - 2, 'north', ['', 'GYM LEADER', '{TYPE} 관장', ''], glow=True, color='red')
 # 내부 후면 엠블럼
 pokeball(lambda a, b, blk: S(a, b, Z1 - 1, blk), CX, 19, 4.6, 5.6, 0, btn_in=1.2, btn_ring=2.2)
 
@@ -616,8 +616,100 @@ for (x, y, z), (name, props) in list(grid.items()):
         p['waterlogged'] = 'false'
         grid[(x, y, z)] = (name, p)
 
+# ═════════════════════════ 타입 테마 ═════════════════════════
+# accent: 지붕·띠·글자 / wall: 외벽·내벽 / seat: 관중석 / sofa: 소파 나무 / field: 배틀 필드 블록
+# deco: 무대·게이트 옆 장식 (아래 블록, 위 블록, 위 블록 속성)
+THEMES = {
+ 'fire':     dict(ko='불꽃',   en='FIRE',     accent='orange_concrete',     wall='white_concrete',      banner='orange',
+                  seat='red_nether_brick_stairs', sofa='acacia', carpet='orange', glass='orange_stained_glass',
+                  field=['netherrack', 'red_terracotta', 'orange_terracotta', 'blackstone'], line='white_concrete',
+                  lantern='lantern', fire='campfire', deco=('magma_block', 'campfire', dict(facing='north', lit=True, signal_fire=False, waterlogged=False))),
+ 'grass':    dict(ko='풀',     en='GRASS',    accent='green_concrete',      wall='white_concrete',      banner='green',
+                  seat='mossy_stone_brick_stairs', sofa='mangrove', carpet='green', glass='green_stained_glass',
+                  field=['grass_block', 'grass_block', 'moss_block'], line='white_concrete',
+                  lantern='lantern', fire='campfire', deco=('moss_block', 'flowering_azalea', {})),
+ 'electric': dict(ko='전기',   en='ELECTRIC', accent='yellow_concrete',     wall='white_concrete',      banner='yellow',
+                  seat='smooth_sandstone_stairs', sofa='bamboo', carpet='yellow', glass='yellow_stained_glass',
+                  field=['yellow_terracotta', 'smooth_stone', 'waxed_cut_copper'], line='white_concrete',
+                  lantern='lantern', fire='campfire', deco=('waxed_copper_block', 'lightning_rod', dict(facing='up', powered=False, waterlogged=False))),
+ 'ice':      dict(ko='얼음',   en='ICE',      accent='light_blue_concrete', wall='white_concrete',      banner='light_blue',
+                  seat='prismarine_brick_stairs', sofa='birch', carpet='light_blue', glass='light_blue_stained_glass',
+                  field=['packed_ice', 'snow_block', 'blue_ice'], line='blue_concrete',
+                  lantern='soul_lantern', fire='soul_campfire', deco=('packed_ice', 'blue_ice', {})),
+ 'fighting': dict(ko='격투',   en='FIGHTING', accent='brown_concrete',      wall='white_concrete',      banner='brown',
+                  seat='spruce_stairs', sofa='spruce', carpet='brown', glass='glass',
+                  field=['oak_planks', 'oak_planks', 'birch_planks'], line='red_concrete',
+                  lantern='lantern', fire='campfire', deco=('stripped_oak_log', 'target', dict(power=0))),
+ 'poison':   dict(ko='독',     en='POISON',   accent='purple_concrete',     wall='white_concrete',      banner='purple',
+                  seat='purpur_stairs', sofa='crimson', carpet='purple', glass='purple_stained_glass',
+                  field=['mycelium', 'purple_terracotta', 'lime_terracotta'], line='lime_concrete',
+                  lantern='lantern', fire='soul_campfire', deco=('mycelium', 'red_mushroom', {})),
+ 'psychic':  dict(ko='에스퍼', en='PSYCHIC',  accent='magenta_concrete',    wall='white_concrete',      banner='magenta',
+                  seat='cherry_stairs', sofa='cherry', carpet='magenta', glass='magenta_stained_glass',
+                  field=['pink_terracotta', 'purpur_block', 'magenta_terracotta'], line='white_concrete',
+                  lantern='lantern', fire='soul_campfire', deco=('amethyst_block', 'amethyst_cluster', dict(facing='up', waterlogged=False))),
+ 'bug':      dict(ko='벌레',   en='BUG',      accent='lime_concrete',       wall='white_concrete',      banner='lime',
+                  seat='jungle_stairs', sofa='jungle', carpet='lime', glass='lime_stained_glass',
+                  field=['moss_block', 'grass_block', 'rooted_dirt'], line='white_concrete',
+                  lantern='lantern', fire='campfire', deco=('moss_block', 'bee_nest', dict(facing='north', honey_level=0))),
+ 'rock':     dict(ko='바위',   en='ROCK',     accent='brown_terracotta',    wall='smooth_sandstone',    banner='brown',
+                  seat='granite_stairs', sofa='spruce', carpet='brown', glass='brown_stained_glass',
+                  field=['stone', 'cobblestone', 'andesite', 'tuff'], line='white_concrete',
+                  lantern='lantern', fire='campfire', deco=('tuff', 'dripstone_block', {})),
+ 'ghost':    dict(ko='고스트', en='GHOST',    accent='purple_concrete',     wall='light_gray_concrete', banner='purple',
+                  seat='deepslate_tile_stairs', sofa='warped', carpet='purple', glass='purple_stained_glass',
+                  field=['soul_soil', 'gray_terracotta', 'tuff'], line='white_concrete',
+                  lantern='soul_lantern', fire='soul_campfire', deco=('crying_obsidian', 'soul_lantern', dict(hanging=False, waterlogged=False))),
+ 'dragon':   dict(ko='드래곤', en='DRAGON',   accent='blue_concrete',       wall='white_concrete',      banner='blue',
+                  seat='dark_prismarine_stairs', sofa='warped', carpet='blue', glass='blue_stained_glass',
+                  field=['end_stone', 'end_stone_bricks', 'purpur_block'], line='white_concrete',
+                  lantern='soul_lantern', fire='soul_campfire', deco=('obsidian', 'dragon_head', dict(rotation=8, powered=False))),
+ 'dark':     dict(ko='악',     en='DARK',     accent='black_concrete',      wall='gray_concrete',       banner='black',
+                  seat='polished_blackstone_brick_stairs', sofa='dark_oak', carpet='black', glass='gray_stained_glass',
+                  field=['blackstone', 'polished_blackstone', 'black_terracotta'], line='white_concrete',
+                  lantern='soul_lantern', fire='soul_campfire', deco=('obsidian', 'wither_skeleton_skull', dict(rotation=8, powered=False))),
+ 'steel':    dict(ko='강철',   en='STEEL',    accent='light_gray_concrete', wall='white_concrete',      banner='light_gray',
+                  seat='polished_andesite_stairs', sofa='birch', carpet='light_gray', glass='light_gray_stained_glass',
+                  field=['smooth_stone', 'iron_block', 'polished_andesite'], line='white_concrete',
+                  lantern='lantern', fire='campfire', deco=('iron_block', 'anvil', dict(facing='north'))),
+ 'fairy':    dict(ko='페어리', en='FAIRY',    accent='pink_concrete',       wall='white_concrete',      banner='pink',
+                  seat='cherry_stairs', sofa='cherry', carpet='pink', glass='pink_stained_glass',
+                  field=['pink_terracotta', 'white_terracotta', 'pink_concrete'], line='white_concrete',
+                  lantern='lantern', fire='campfire', deco=('pink_terracotta', 'potted_pink_tulip', {})),
+}
+
+def themed(t):
+    """원본 그리드에 테마를 적용한 (grid, bent) 사본."""
+    r = random.Random(sum(map(ord, t['en'])))
+    sub = {'red_concrete': t['accent'], 'white_concrete': t['wall'],
+           'red_nether_brick_stairs': t['seat'], 'crimson_stairs': t['sofa'] + '_stairs',
+           'crimson_trapdoor': t['sofa'] + '_trapdoor', 'red_carpet': t['carpet'] + '_carpet',
+           'light_blue_stained_glass': t['glass'], 'lantern': t['lantern'], 'campfire': t['fire'],
+           'red_wall_banner': t['banner'] + '_wall_banner',
+           'BALL_RED': 'red_concrete', 'BALL_WHITE': 'white_concrete', 'LINE': t['line']}
+    g2 = {}
+    for pos, (n, p) in grid.items():
+        if n == 'FIELD':
+            g2[pos] = (r.choice(t['field']), {})
+        elif n == 'DECO_BASE':
+            g2[pos] = (t['deco'][0], {'axis': 'y'} if 'log' in t['deco'][0] else {})
+        elif n == 'DECO_TOP':
+            g2[pos] = (t['deco'][1], {k: str(v).lower() if isinstance(v, bool) else str(v) for k, v in t['deco'][2].items()})
+        else:
+            g2[pos] = (sub.get(n, n), p)
+    b2 = {}
+    for pos, e in bent.items():
+        e = dict(e)
+        for side in ('front_text', 'back_text'):
+            if side in e:
+                txt = dict(e[side])
+                txt['messages'] = TList(8, [m.replace('{TYPE}', t['ko']).replace('{TYPE_EN}', t['en']) for m in txt['messages']])
+                e[side] = txt
+        b2[pos] = e
+    return g2, b2
+
 # ═════════════════════════ SAVE ═════════════════════════
-def build_nbt():
+def build_nbt(grid, bent):
     palette, pidx, blocks = [], {}, []
     for y in range(H):
         for z in range(D):
@@ -640,14 +732,17 @@ def build_nbt():
 
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__))
-    data = gzip.compress(nbt_bytes(build_nbt()))
-    with open(os.path.join(here, 'pokemon_gym.nbt'), 'wb') as f: f.write(data)
-    with zipfile.ZipFile(os.path.join(here, 'pokemon_gym_datapack.zip'), 'w', zipfile.ZIP_DEFLATED) as z:
-        z.writestr('pack.mcmeta', json.dumps({'pack': {'pack_format': 48,
-                   'description': 'Pokemon Gym structure (gym:pokemon_gym)'}}, ensure_ascii=False, indent=2))
-        z.writestr('data/gym/structure/pokemon_gym.nbt', data)
-    nonair = sum(1 for v in grid.values() if v[0] not in ('air',))
-    print(f'size {W}x{H}x{D}, non-air {nonair}, block entities {len(bent)}, entities {len(ents)}, {len(data)} bytes')
-    # 렌더러용 덤프
-    with open(os.environ.get('GYM_GRID', os.path.join(here, '.grid.json')), 'w') as f:
-        json.dump([[x, y, z, n] for (x, y, z), (n, p) in grid.items()], f)
+    outdir = os.path.join(here, 'type_gyms'); os.makedirs(outdir, exist_ok=True)
+    dump = {}
+    with zipfile.ZipFile(os.path.join(outdir, 'type_gyms_datapack.zip'), 'w', zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr('pack.mcmeta', json.dumps({'pack': {'pack_format': 48,
+                    'description': 'Pokemon type gyms (gym:<type>)'}}, ensure_ascii=False, indent=2))
+        for key, t in THEMES.items():
+            g2, b2 = themed(t)
+            data = gzip.compress(nbt_bytes(build_nbt(g2, b2)))
+            with open(os.path.join(outdir, f'gym_{key}.nbt'), 'wb') as f: f.write(data)
+            zf.writestr(f'data/gym/structure/{key}.nbt', data)
+            dump[key] = [[x, y, z, n] for (x, y, z), (n, p) in g2.items()]
+            print(f'gym_{key}.nbt  {t["ko"]:<4} {len(data)} bytes')
+    if os.environ.get('GYM_GRID'):
+        with open(os.environ['GYM_GRID'], 'w') as f: json.dump(dump, f)

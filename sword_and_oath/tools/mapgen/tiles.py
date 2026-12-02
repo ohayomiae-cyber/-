@@ -155,10 +155,28 @@ class Canvas:
 
 _sheets, _tiles, _alpha = {}, {}, {}
 
+# 합본 타일셋: [(원본 그림, 시작 행, 끝 행)] 을 위에서부터 이어 붙인다.
+COMPOSITES = {
+    # 봄 외부 + 여름3의 나무 선착장(350~358행) -> 선착장은 937행부터
+    'SAO_Exterior': [('ExteriorPrimavera', 0, 937), ('ExteriorVerano3', 350, 359)],
+}
+DOCK_BASE = 937 - 350   # 여름3 행 번호에 더하면 합본 행 번호
+
 
 def sheet(name):
     if name not in _sheets:
-        _sheets[name] = Image.open(os.path.join(TILESET_DIR, name + '.png')).convert('RGBA')
+        if name in COMPOSITES:
+            parts = []
+            for src, r0, r1 in COMPOSITES[name]:
+                im = Image.open(os.path.join(TILESET_DIR, src + '.png')).convert('RGBA')
+                parts.append(im.crop((0, r0 * 32, 256, r1 * 32)))
+            out = Image.new('RGBA', (256, sum(p.size[1] for p in parts)), (0, 0, 0, 0))
+            y = 0
+            for p in parts:
+                out.alpha_composite(p, (0, y)); y += p.size[1]
+            _sheets[name] = out
+        else:
+            _sheets[name] = Image.open(os.path.join(TILESET_DIR, name + '.png')).convert('RGBA')
     return _sheets[name]
 
 

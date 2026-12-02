@@ -4,11 +4,11 @@
 """
 import math
 import random
-from tiles import Canvas, tid
+from tiles import Canvas, tid, DOCK_BASE
 import features as F
 
 W, H = 66, 58
-TS = 'ExteriorPrimavera'
+TS = 'SAO_Exterior'   # 봄 외부 + 나무 선착장 합본
 rng = random.Random(28)
 
 HOUSE = (157, 0, 7, 11)          # 목조 주택 (문: 열 2, 행 7)
@@ -49,7 +49,7 @@ def build():
     F.water(c, sea)
     reserved |= sea
     # 바다 바위
-    for (x, y) in [(60, 6), (62, 15), (59, 30), (58, 50), (61, 53)]:
+    for (x, y) in [(60, 6), (62, 15), (59, 30), (61, 55)]:
         c.stamp(*ROCK_BIG[:2], 2, 2, x, y)
 
     # ---------------- 고지대
@@ -63,7 +63,7 @@ def build():
     for (x, y) in upper_right_side:
         t = tid(54, 4); c.put(1, x, y, t); c.cliff_ids.add(t)
     reserved |= upper_right_side
-    stairs_cells = rect(30, 14, 31, 17) | rect(7, 11, 8, 14) | rect(30, 40, 31, 43) | rect(44, 40, 45, 43)
+    stairs_cells = rect(30, 14, 32, 17) | rect(7, 11, 9, 14) | rect(30, 40, 32, 43) | rect(44, 40, 46, 43)
     reserved |= stairs_cells
 
     # ---------------- 길
@@ -126,13 +126,30 @@ def build():
     # ---------------- 항구 (하단)
     c.stamp(*CABIN[:2], CABIN[2], CABIN[3], 36, 45)
     reserved |= rect(36, 45, 41, 51)
-    for x in range(46, 58):
-        for y in (46, 47):
-            if (x, y) in sea or x >= 46:
-                t = tid(21, 1); c.put(2, x, y, t); c.stair_ids.add(t)
-    reserved |= rect(46, 46, 57, 47)
-    c.stamp(*BOAT[:2], BOAT[2], BOAT[3], 53, 48, layer=2)
-    c.points['PIER'] = (55, 46)
+    # 나무 선착장 (포켓몬 Z 여름 항구의 구성: 2칸 높이 가로 널길 + 아래 기둥 그림자, 3칸 폭 세로 널길, 끝 발판)
+    def dock(r, col):
+        return tid(r + DOCK_BASE, col)
+    walk = set()
+    for x in range(47, 58):
+        c.put(2, x, 46, dock(351, 3)); c.put(2, x, 47, dock(352, 3))
+        walk |= {(x, 46), (x, 47)}
+    for x in range(47, 58):
+        if not (52 <= x <= 54):
+            t = dock(353, 3); c.put(2, x, 48, t); c.cliff_ids.add(t)
+    for y in range(48, 52):
+        for dx in range(3):
+            c.put(2, 52 + dx, y, dock(354, dx)); walk.add((52 + dx, y))
+    for dx in range(3):
+        c.put(2, 52 + dx, 52, dock(351, dx)); c.put(2, 52 + dx, 53, dock(352, dx))
+        t = dock(353, dx); c.put(2, 52 + dx, 54, t); c.cliff_ids.add(t)
+        walk |= {(52 + dx, 52), (52 + dx, 53)}
+    for (x, y) in walk:
+        c.stair_ids.add(c.layers[2][y][x])
+    for (x, y) in [(50, 49), (57, 49), (51, 51)]:
+        t = dock(353, 6); c.put(2, x, y, t); c.cliff_ids.add(t)
+    reserved |= walk | rect(47, 48, 58, 54)
+    c.stamp(*BOAT[:2], BOAT[2], BOAT[3], 55, 50, layer=1)
+    c.points['PIER'] = (53, 52)
     c.points['SOUTH_GATE'] = (30, H - 1)
     c.stamp(*SIGN[:2], 1, 2, 33, 50); reserved |= rect(33, 50, 33, 51)
 

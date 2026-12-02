@@ -126,9 +126,7 @@ def plateau(c, x0, y0, x1, y1, stairs=(), stair_kind='stone', rim=True, left=Tru
         if left: put(x0 - 1, y, (54, 0))
         if right: put(x1 + 1, y, (54, 4))
     # 앞면 4칸
-    stair_cols = set()
-    for sx in stairs:
-        stair_cols |= {sx, sx + 1}
+    stair_cols = set()   # 앞면은 계단 아래에도 그린다
     for i, row in enumerate((55, 56, 57, 58)):
         y = y1 + 1 + i
         xa = x0 - 1 if left else x0
@@ -142,11 +140,12 @@ def plateau(c, x0, y0, x1, y1, stairs=(), stair_kind='stone', rim=True, left=Tru
             elif x == x1 and right: col = 3
             else: col = 2
             put(x, y, (row, col))
-    # 계단
-    sr, scol = (55, 5) if stair_kind == 'stone' else (59, 5)
+    # 계단: 포켓몬 Z 방식 - 절벽 앞면은 그대로 두고 위층(2)에 나무 계단(361~363행 5~7열)을 덧그린다. 3칸 폭.
     for sx in stairs:
-        for i in range(4):
-            for dx in range(2):
-                t = tid(sr + i, scol + dx)
-                c.put(1, sx + dx, y1 + 1 + i, t); c.stair_ids.add(t)
+        for i, row in enumerate((361, 362, 362, 363)):
+            for dx in range(3):
+                col = 5 if dx == 0 else (7 if dx == 2 else 6)
+                t = tid(row, col)
+                c.put(2, sx + dx, y1 + 1 + i, t); c.stair_ids.add(t)
+                blocked.discard((sx + dx, y1 + 1 + i))
     return blocked

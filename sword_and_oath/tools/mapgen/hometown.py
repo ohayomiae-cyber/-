@@ -43,13 +43,13 @@ def build():
     # ---------------- 바다 (동쪽). 위쪽은 절벽 아래 바다, 아래쪽은 항구 만
     sea = set()
     for y in range(H):
-        edge = 56 + int(1.5 * math.sin(y / 3.5))
+        edge = 55 + (1 if math.sin(y / 3.5) > 0.6 else 0)   # 절벽(x=54) 바로 아래가 바다
         if y >= 44: edge = 48 + int(1.2 * math.sin(y / 2.0))
         sea |= {(x, y) for x in range(edge, W)}
     F.water(c, sea)
     reserved |= sea
     # 바다 바위
-    for (x, y) in [(60, 6), (62, 15), (59, 30), (61, 55)]:
+    for (x, y) in [(60, 6), (62, 15), (60, 30), (61, 55)]:
         c.stamp(*ROCK_BIG[:2], 2, 2, x, y)
 
     # ---------------- 고지대
@@ -69,18 +69,18 @@ def build():
     # ---------------- 길
     path = set()
     path |= rect(30, 18, 31, 39) | rect(30, 44, 31, H - 1)          # 남북 큰길 (장원 계단 -> 남쪽 관문)
-    path |= rect(6, 26, 47, 27)                                        # 해안 초원길 (동서)
+    path |= rect(6, 26, 45, 27)                                        # 해안 초원길 (동서)
     path |= rect(7, 15, 8, 26)                                         # 시험장 계단 -> 초원길
     path |= rect(44, 26, 45, 39) | rect(44, 44, 45, 47) | rect(44, 46, 49, 47)  # 항구 계단 -> 잔교
     path |= rect(22, 35, 31, 36)                                       # 이웃집 골목
     path |= rect(32, 37, 43, 38)                                       # 잡화점 앞 광장
-    path |= rect(30, 4, 31, 13) | rect(26, 12, 31, 13)                 # 장원 앞길 (고지대 위)
+    path |= rect(23, 12, 31, 13)                                       # 장원 문 -> 계단 (고지대 위)
     stream = set()
-    sx = 17
-    for y in range(18, 34):
+    sx = 15
+    for y in range(20, 34):
         if y % 4 == 0: sx += rng.choice([-1, 0, 1])
         stream |= {(sx, y), (sx + 1, y), (sx + 2, y)}
-    pond = rect(13, 33, 21, 37) - {(13, 33), (21, 33), (13, 37), (21, 37)}
+    pond = rect(11, 33, 18, 37) - {(11, 33), (18, 33), (11, 37), (18, 37)}
     stream |= pond
     path -= stream
     F.sand(c, path)
@@ -103,6 +103,11 @@ def build():
         c.stamp(*HEDGE[:2], 1, 1, x, 4)
     reserved |= rect(33, 4, 43, 4)
     c.points['ROWAN_COURT'] = (38, 8)
+    # 장원 정원 (고지대 왼쪽): 꽃
+    for (x, y) in rect(16, 3, 19, 12):
+        if (x + y) % 2 == 0:
+            t = tid(*F.FLOWERS[(x * 3 + y) % len(F.FLOWERS)]); c.put(1, x, y, t); c.ground_ids.add(t)
+    reserved |= rect(16, 2, 19, 13)
     # ⑤ 시험장
     arena = rect(4, 4, 11, 9)
     cobble(c, arena); reserved |= arena
@@ -172,10 +177,9 @@ def build():
     mask = set()
     for y in range(H):
         for x in range(W):
-            if x <= 2 or y <= 1:
+            if x <= 2:   # 위쪽 띠는 맨 끝에서 따로 채운다
                 mask.add((x, y))
-    mask |= rect(13, 0, 15, 17) | rect(46, 0, 53, 17) | rect(16, 0, 19, 13) | rect(27, 0, 29, 3)
-    mask |= rect(32, 0, 45, 3) | rect(0, 0, 13, 2)
+    mask |= rect(13, 2, 15, 17) | rect(46, 2, 53, 17)
     mask |= rect(0, 44, 27, H - 1) | rect(33, 52, 47, H - 1) | rect(0, 28, 2, 39)
     mask |= rect(48, 18, 53, 25) | rect(9, 38, 12, 39)
     F.forest(c, mask, reserved)
@@ -193,14 +197,22 @@ def build():
     c.points['START'] = (44, 26)
 
     # ---------------- 위쪽 숲 띠: 4행 끼워 넣고 채운다
-    TOP = 6
+    TOP = 5   # 나무 몸통(4칸) 간격과 맞춰 고지대 뒤 테두리 바로 위에서 숲이 끝나게
     c.shift_down(TOP)
     F.grass(c, (0, 0, c.w, TOP))
-    taken = {(x, y) for y in range(c.h) for x in range(c.w) if c.layers[1][y][x] and y >= TOP}
+    # 새로 넣은 위쪽 행에도 바다와 동쪽 절벽을 이어 준다
+    sea2 = reserved_shift(sea, TOP) | {(x, y) for y in range(TOP) for x in range(55, c.w)}
+    F.water(c, sea2)
+    for y in range(TOP):
+        t = tid(54, 4); c.put(1, 54, y, t); c.cliff_ids.add(t)
+    reserved |= {(x, y - TOP) for (x, y) in sea2} | {(54, y - TOP) for y in range(TOP)}
+    # 꽃(바닥 장식)은 나무 자리를 막지 않는다 - 나무가 덮을 칸의 꽃은 지운다
+    taken = {(x, y) for y in range(c.h) for x in range(c.w)
+             if c.layers[1][y][x] and y >= TOP and c.layers[1][y][x] not in c.ground_ids}
     taken |= {(x, y) for (x, y) in reserved_shift(reserved, TOP)}
     top_mask = {(x, y) for x in range(c.w) for y in range(0, TOP + 2)}
     left_mask = {(x, y) for x in range(0, 5) for y in range(c.h)}
-    F.forest(c, (top_mask | left_mask) - taken, taken)
+    planted = F.forest(c, (top_mask | left_mask) - taken, taken)
 
     # ---------------- 마을 나무 (작은 나무) · 항구 모래사장
     for (x, y) in [(39, 25), (50, 31), (26, 22), (12, 26), (48, 39), (20, 41)]:

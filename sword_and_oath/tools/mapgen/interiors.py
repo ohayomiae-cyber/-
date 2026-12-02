@@ -96,7 +96,7 @@ def player_house():
 
 def manor_hall():
     c = room(22, 16, 2, 2, 18, 11, WALL_BRICK_TIMBER, FLOOR_PLANK, 10)
-    put(c, 'fireplace_grand', 10, 1)
+    put(c, 'fireplace_grand', 10, 2)
     put(c, 'window', 4, 3); put(c, 'window', 16, 3)
     put(c, 'bookshelf', 2, 3); put(c, 'bookshelf', 18, 3); put(c, 'wardrobe', 7, 3); put(c, 'clock', 14, 2)
     for y in range(6, 12):

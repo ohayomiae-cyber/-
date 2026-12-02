@@ -7,6 +7,8 @@
   python3 gen_gym.py   ->  pokemon_gym.nbt, pokemon_gym_datapack.zip 생성
 """
 import gzip, struct, math, random, json, os, zipfile
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import type_features
 
 # ───────────────────────── NBT writer ─────────────────────────
 class Byte(int): pass
@@ -739,6 +741,7 @@ if __name__ == '__main__':
                     'description': 'Pokemon type gyms (gym:<type>)'}}, ensure_ascii=False, indent=2))
         for key, t in THEMES.items():
             g2, b2 = themed(t)
+            type_features.apply(key, g2, b2, globals())
             data = gzip.compress(nbt_bytes(build_nbt(g2, b2)))
             with open(os.path.join(outdir, f'gym_{key}.nbt'), 'wb') as f: f.write(data)
             zf.writestr(f'data/gym/structure/{key}.nbt', data)

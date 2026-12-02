@@ -23,6 +23,9 @@ class Canvas:
         self.water_ids = set()      # 물 (통행 불가, 지형 태그 물)
         self.grass_ids = set()      # 풀숲 (야생 출현)
         self.object_ids = set()     # 물체: 그림 불투명도로 통행 판정
+        self.overhead_ids = set()   # 나무 윗부분: 통행 가능, 캐릭터 위에 그림(우선순위 1)
+        self.cliff_ids = set()      # 절벽: 막힘
+        self.stair_ids = set()      # 계단: 통행 가능
         self.passable_override = {} # 타일 ID -> True/False (문 등)
         self.points = {}            # 이름 붙인 좌표 (이벤트 배치용)
 
@@ -96,6 +99,13 @@ class Canvas:
     def rect_cells(self, x0, y0, x1, y1):
         return {(x, y) for x in range(x0, x1) for y in range(y0, y1)}
 
+    def shift_down(self, n):
+        """위쪽에 n 행을 끼워 넣는다 (테두리 숲 자리)."""
+        for L in range(3):
+            self.layers[L] = [[0] * self.w for _ in range(n)] + self.layers[L]
+        self.h += n
+        self.points = {k: (x, y + n) for k, (x, y) in self.points.items()}
+
     # ------------------------------------------------------------ 출력
     def passages(self):
         """타일 ID -> (passage 비트, priority, terrain_tag)"""
@@ -107,6 +117,12 @@ class Canvas:
             out[t] = (0, 0, 2)   # Essentials 지형 태그 2 = 풀숲
         for t in self.water_ids:
             out[t] = (0x0f, 0, 7)  # 7 = 물(파도타기 가능)
+        for t in self.cliff_ids:
+            out[t] = (0x0f, 0, 0)
+        for t in self.stair_ids:
+            out[t] = (0, 0, 0)
+        for t in self.overhead_ids:
+            out[t] = (0, 1, 0)
         for t in self.object_ids:
             if t in out:
                 continue

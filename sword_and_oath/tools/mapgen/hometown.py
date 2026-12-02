@@ -1,169 +1,209 @@
 # -*- coding: utf-8 -*-
-"""북동부 고향·애드먼드 영지 (명세서 MAP-028 기반, 새로 그린 배치).
-① 주인공 집 ② 애드먼드 장원 ③ 로언 첫 대결 마당 ④ 해안 초원길 ⑤ 애드먼드 시험장 ⑥ 남쪽 관문 + 북동부 출항항
+"""북동부 고향·애드먼드 영지 v2 (명세서 MAP-028 기반, 새 배치).
+높이: [장원 고지대] > [마을·초원 (중단)] > [항구·남쪽 관문 (하단, 해안 절벽 아래)]
 """
+import math
 import random
 from tiles import Canvas, tid
+import features as F
 
-W, H = 64, 50
+W, H = 66, 58
 TS = 'ExteriorPrimavera'
 rng = random.Random(28)
 
-# 물체 도장: (행, 열, 너비, 높이)
-TREE = (45, 4, 2, 4)
-TREE_B = (45, 6, 2, 4)
-HOUSE = (157, 0, 7, 11)          # 목조 주택(오른쪽 창고), 아래 3행은 그림자
-HOUSE_L = (78, 0, 8, 10)         # 목조 주택(왼쪽 창고)
-TOWNHOUSE = (735, 0, 5, 9)       # 붉은 지붕 2층집
-MANOR = (625, 0, 7, 13)          # 장원
-SHOP = (247, 0, 8, 8)            # 잡화점(노점 지붕)
-CABIN = (705, 0, 6, 7)           # 통나무 창고 (항구)
-TOWER = (639, 3, 5, 7)           # 망루
-WELL = (727, 4, 2, 3)
+HOUSE = (157, 0, 7, 11)          # 목조 주택 (문: 열 2, 행 7)
+HOUSE_L = (78, 0, 8, 10)         # 목조 주택, 왼쪽 창고 (문: 열 4, 행 6)
+TOWNHOUSE = (735, 0, 5, 9)       # 붉은 지붕 2층집 (문: 열 1, 행 5~6)
+MANOR = (625, 0, 7, 12)          # 장원 (문: 열 3, 행 8~9)
+SHOP = (247, 0, 8, 8)            # 노점 지붕 잡화점
+CABIN = (705, 0, 6, 7)           # 통나무 창고
 BOAT = (933, 0, 4, 3)
 SIGN = (26, 5, 1, 2)
-FLOWERS = [(14, 6), (14, 7), (15, 6), (15, 7), (16, 5), (16, 6), (16, 7), (17, 6), (17, 7)]
-TALLGRASS = (14, 4)
+ROCK_BIG = (50, 6, 2, 2)
+ROCK = (52, 6, 1, 1)
+STUMP = (666, 6, 2, 2)
+HEDGE = (64, 1, 1, 1)
+
+
+def cobble(c, cells):
+    for (x, y) in cells:
+        t = tid(652 + (y % 2), 1 + (x % 2))
+        c.put(0, x, y, t); c.ground_ids.add(t)
+
+
+def rect(x0, y0, x1, y1):
+    return {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
 
 
 def build():
     c = Canvas(W, H, TS)
-    # 1) 풀밭
-    c.fill_pattern(0, 0, 4, 4)
+    F.grass(c)
+    reserved = set()
 
-    # 2) 바다 (동쪽 해안 + 남동쪽 만)
+    # ---------------- 바다 (동쪽). 위쪽은 절벽 아래 바다, 아래쪽은 항구 만
     sea = set()
     for y in range(H):
-        edge = 52 + int(2 * __import__('math').sin(y / 4.0)) + (0 if y < 30 else -3)
-        if 30 <= y <= 44: edge -= (y - 30) // 2
-        for x in range(edge, W):
-            sea.add((x, y))
-    c.autotile(sea, 'water')
+        edge = 56 + int(1.5 * math.sin(y / 3.5))
+        if y >= 44: edge = 48 + int(1.2 * math.sin(y / 2.0))
+        sea |= {(x, y) for x in range(edge, W)}
+    F.water(c, sea)
+    reserved |= sea
+    # 바다 바위
+    for (x, y) in [(60, 6), (62, 15), (59, 30), (58, 50), (61, 53)]:
+        c.stamp(*ROCK_BIG[:2], 2, 2, x, y)
 
-    # 3) 개울 (남서쪽, 북→남) - 다리는 아래에서
-    stream = set()
-    x = 14
-    for y in range(20, H):
-        if y % 5 == 0: x += rng.choice([-1, 0, 1])
-        stream |= {(x, y), (x + 1, y), (x + 2, y)}
-    c.autotile(stream, 'water')
+    # ---------------- 고지대
+    top_manor = rect(16, 2, 45, 13)
+    reserved |= F.plateau(c, 16, 2, 45, 13, stairs=[30])
+    top_arena = rect(3, 3, 12, 10)
+    reserved |= F.plateau(c, 3, 3, 12, 10, stairs=[7])
+    # 마을 단(중단) - 남쪽 앞면이 해안 절벽, 동쪽은 바다로 떨어지는 옆면
+    reserved |= F.plateau(c, 0, 18, 53, 39, stairs=[30, 44], rim=False, left=False, right=True)
+    upper_right_side = {(54, y) for y in range(0, 18)}
+    for (x, y) in upper_right_side:
+        t = tid(54, 4); c.put(1, x, y, t); c.cliff_ids.add(t)
+    reserved |= upper_right_side
+    stairs_cells = rect(30, 14, 31, 17) | rect(7, 11, 8, 14) | rect(30, 40, 31, 43) | rect(44, 40, 45, 43)
+    reserved |= stairs_cells
 
-    # 4) 길 (모래길)
+    # ---------------- 길
     path = set()
-    def road(x0, y0, x1, y1, wdt=2):
-        for xx in range(min(x0, x1), max(x0, x1) + wdt):
-            for yy in range(min(y0, y1), max(y0, y1) + wdt):
-                path.add((xx, yy))
-    road(30, 46, 30, 18)          # 남쪽 관문 -> 마을 중심
-    road(30, 18, 30, 15)          # -> 장원 앞
-    road(10, 30, 46, 30)          # 동서 해안 초원길
-    road(36, 22, 47, 22)          # 마을 안 골목 -> 주인공 집
-    road(44, 30, 44, 38)          # -> 항구
-    road(10, 16, 10, 30)          # -> 시험장
-    road(10, 16, 22, 16)
-    road(23, 14, 30, 14)
-    road(44, 38, 50, 38)
-    path -= stream                # 개울 위는 다리로 처리
-    c.autotile(path, 'sand')
+    path |= rect(30, 18, 31, 39) | rect(30, 44, 31, H - 1)          # 남북 큰길 (장원 계단 -> 남쪽 관문)
+    path |= rect(6, 26, 47, 27)                                        # 해안 초원길 (동서)
+    path |= rect(7, 15, 8, 26)                                         # 시험장 계단 -> 초원길
+    path |= rect(44, 26, 45, 39) | rect(44, 44, 45, 47) | rect(44, 46, 49, 47)  # 항구 계단 -> 잔교
+    path |= rect(22, 35, 31, 36)                                       # 이웃집 골목
+    path |= rect(32, 37, 43, 38)                                       # 잡화점 앞 광장
+    path |= rect(30, 4, 31, 13) | rect(26, 12, 31, 13)                 # 장원 앞길 (고지대 위)
+    stream = set()
+    sx = 17
+    for y in range(18, 34):
+        if y % 4 == 0: sx += rng.choice([-1, 0, 1])
+        stream |= {(sx, y), (sx + 1, y), (sx + 2, y)}
+    pond = rect(13, 33, 21, 37) - {(13, 33), (21, 33), (13, 37), (21, 37)}
+    stream |= pond
+    path -= stream
+    F.sand(c, path)
+    F.water(c, stream)
+    reserved |= path | stream
+    # 다리 (초원길이 개울을 건넘)
+    for y in (26, 27):
+        xs = sorted(x for (x, yy) in stream if yy == y)
+        for x in xs:
+            col = 0 if x == xs[0] else (2 if x == xs[-1] else 1)
+            t = tid(21, col); c.put(2, x, y, t); c.stair_ids.add(t)
 
-    # 다리 (개울을 가로지르는 해안 초원길)
-    for (sx, sy) in sorted(stream):
-        if sy in (30, 31):
-            xs = sorted(x for (x, y) in stream if y == sy)
-            col = 0 if sx == xs[0] else (2 if sx == xs[-1] else 1)
-            c.put(2, sx, sy, tid(21, col))
-    for col in range(3):
-        c.passable_override[tid(21, col)] = True
+    # ---------------- 장원 고지대
+    c.stamp(*MANOR[:2], MANOR[2], MANOR[3], 20, 2)
+    c.points['MANOR_DOOR'] = (23, 11)
+    reserved |= rect(20, 2, 26, 13)
+    court = rect(33, 5, 43, 12)                       # ③ 로언 첫 대결 마당
+    cobble(c, court); reserved |= court
+    for x in range(33, 44):
+        c.stamp(*HEDGE[:2], 1, 1, x, 4)
+    reserved |= rect(33, 4, 43, 4)
+    c.points['ROWAN_COURT'] = (38, 8)
+    # ⑤ 시험장
+    arena = rect(4, 4, 11, 9)
+    cobble(c, arena); reserved |= arena
+    c.points['ARENA'] = (7, 6)
 
-    # 5) 장원 마당(로언 첫 대결) - 돌바닥
-    court = c.rect_cells(31, 6, 41, 13)
-    for (x, y) in court:
-        t = tid(652 + (y % 2), 1 + (x % 2))
-        c.put(0, x, y, t); c.ground_ids.add(t)
-    # 시험장 - 돌바닥 원형 느낌의 사각 + 울타리
-    arena = c.rect_cells(5, 6, 16, 14)
-    for (x, y) in arena:
-        t = tid(652 + (y % 2), 1 + (x % 2))
-        c.put(0, x, y, t); c.ground_ids.add(t)
-    for x in range(5, 16):
-        if x not in (10, 11):
-            c.stamp(73, 5, 1, 1, x, 14)   # 아래쪽 나무 울타리 (입구 10~11)
-    for y in range(6, 14):
-        c.stamp(65, 0, 1, 1, 4, y)
-        c.stamp(65, 0, 1, 1, 16, y)
+    # ---------------- 마을 (중단)
+    c.stamp(*HOUSE[:2], HOUSE[2], HOUSE[3], 42, 18)    # ① 주인공 집
+    c.points['PLAYER_DOOR'] = (44, 25)
+    reserved |= rect(42, 18, 48, 28)
+    c.stamp(*TOWNHOUSE[:2], TOWNHOUSE[2], TOWNHOUSE[3], 33, 18)   # 회복소
+    c.points['CLINIC_DOOR'] = (34, 24)
+    reserved |= rect(33, 18, 37, 26)
+    c.stamp(*SHOP[:2], SHOP[2], SHOP[3], 34, 29)       # 잡화점
+    c.points['SHOP_FRONT'] = (37, 37)
+    reserved |= rect(34, 29, 41, 36)
+    c.stamp(*HOUSE_L[:2], HOUSE_L[2], HOUSE_L[3], 20, 28)  # 이웃집
+    c.points['NEIGHBOR_DOOR'] = (24, 34)
+    reserved |= rect(20, 28, 27, 37)
+    c.stamp(*SIGN[:2], 1, 2, 28, 24); reserved |= rect(28, 24, 28, 25)
 
-    # 6) 건물
-    c.stamp(*MANOR[:2], MANOR[2], MANOR[3], 22, 2)          # 장원 (문: 25,12)
-    c.points['MANOR_DOOR'] = (25, 11)
-    # 장원 산울타리
-    for x in range(20, 42):
-        if x not in (30, 31): c.stamp(64, 1, 1, 1, x, 15)
-    c.stamp(*HOUSE[:2], HOUSE[2], HOUSE[3], 41, 15)         # ① 주인공 집 (문: 43,21)
-    c.points['PLAYER_DOOR'] = (43, 21)
-    c.stamp(*TOWNHOUSE[:2], TOWNHOUSE[2], TOWNHOUSE[3], 33, 17)  # 회복소 (문: 34,23)
-    c.points['CLINIC_DOOR'] = (34, 23)
-    c.stamp(*SHOP[:2], SHOP[2], SHOP[3], 33, 31)            # 잡화점 (해안길 남쪽)
-    c.points['SHOP_FRONT'] = (36, 37)
-    c.stamp(*HOUSE_L[:2], HOUSE_L[2], HOUSE_L[3], 20, 31)   # 이웃집 (문: 25,37)
-    c.points['NEIGHBOR_DOOR'] = (25, 37)
-    c.stamp(*CABIN[:2], CABIN[2], CABIN[3], 38, 39)         # 항구 창고
+    # ---------------- 항구 (하단)
+    c.stamp(*CABIN[:2], CABIN[2], CABIN[3], 36, 45)
+    reserved |= rect(36, 45, 41, 51)
+    for x in range(46, 58):
+        for y in (46, 47):
+            if (x, y) in sea or x >= 46:
+                t = tid(21, 1); c.put(2, x, y, t); c.stair_ids.add(t)
+    reserved |= rect(46, 46, 57, 47)
+    c.stamp(*BOAT[:2], BOAT[2], BOAT[3], 53, 48, layer=2)
+    c.points['PIER'] = (55, 46)
+    c.points['SOUTH_GATE'] = (30, H - 1)
+    c.stamp(*SIGN[:2], 1, 2, 33, 50); reserved |= rect(33, 50, 33, 51)
 
-    # 7) 항구 잔교 + 배
-    for x in range(48, 58):
-        for y in (38, 39):
-            t = tid(21, 1)
-            c.put(2, x, y, t)
-    c.stamp(*BOAT[:2], BOAT[2], BOAT[3], 54, 40, layer=2)
-    c.points['PIER'] = (55, 38)
+    # ---------------- 풀숲 (테두리 + 속)
+    RING = dict(TL=(668, 2), T=(668, 3), TR=(668, 4), L=(669, 2), R=(669, 4), BL=(670, 2), B=(670, 3), BR=(670, 4))
+    def tall_grass(cells):
+        cells = set(cells) - reserved
+        for (x, y) in cells:
+            k = F.edge_key(cells, x, y, c.inside)
+            if k in RING:
+                t = tid(*RING[k]); c.put(1, x, y, t); c.ground_ids.add(t)
+            else:
+                t = tid(*F.TALLGRASS[(x + y) % 2]); c.put(1, x, y, t); c.grass_ids.add(t)
+        reserved.update(cells)
+    tall_grass(rect(3, 17, 13, 23))
+    tall_grass(rect(20, 19, 27, 24))
+    tall_grass(rect(3, 29, 11, 37))
 
-    # 8) 남쪽 관문: 길 양옆 망루 + 표지판
-    c.stamp(*SIGN[:2], SIGN[2], SIGN[3], 33, 43)
-    c.points['SOUTH_GATE'] = (30, 49)
+    # ---------------- 숲
+    mask = set()
+    for y in range(H):
+        for x in range(W):
+            if x <= 2 or y <= 1:
+                mask.add((x, y))
+    mask |= rect(13, 0, 15, 17) | rect(46, 0, 53, 17) | rect(16, 0, 19, 13) | rect(27, 0, 29, 3)
+    mask |= rect(32, 0, 45, 3) | rect(0, 0, 13, 2)
+    mask |= rect(0, 44, 27, H - 1) | rect(33, 52, 47, H - 1) | rect(0, 28, 2, 39)
+    mask |= rect(48, 18, 53, 25) | rect(9, 38, 12, 39)
+    F.forest(c, mask, reserved)
 
-    # 9) 숲 (지도 가장자리, 2층을 번갈아 써서 겹치기)
-    occupied = {(x, y) for L in (1, 2) for y in range(H) for x in range(W) if c.layers[L][y][x]}
-    blocked_zone = path | sea | stream | court | arena | occupied
-    def tree_ok(x, y):
-        cells = {(x + dx, y + dy) for dx in range(2) for dy in range(4)}
-        return not (cells & blocked_zone) and x + 1 < W and y + 3 < H + 2
-    row = 0
-    for y in range(-2, H, 2):
-        layer = 1 if row % 2 == 0 else 2
-        off = 0 if row % 2 == 0 else 1
-        for x in range(-1 + off, W, 2):
-            border = x < 3 or y < 1 or y > H - 6 or (x > 46 and y < 14)
-            cluster = (2 <= x <= 7 and 34 <= y <= 44) or (18 <= x <= 26 and 20 <= y <= 27) or (48 <= x <= 52 and 14 <= y <= 24)
-            if (border or cluster) and tree_ok(x, y):
-                t = TREE if (x + y) % 3 else TREE_B
-                c.stamp(t[0], t[1], 2, 4, x, y, layer=layer)
-        row += 1
+    # ---------------- 꽃·바위·그루터기
+    free = [(x, y) for y in range(H) for x in range(W)
+            if (x, y) not in reserved and not c.layers[1][y][x] and not c.layers[2][y][x]]
+    rng.shuffle(free)
+    for (x, y) in free[:70]:
+        t = tid(*rng.choice(F.FLOWERS)); c.put(1, x, y, t); c.ground_ids.add(t)
+    for (x, y) in [(15, 21), (25, 41 + 4), (36, 15 - 12), (9, 41), (50, 30)]:
+        if 0 <= y < H and not c.layers[1][y][x] and (x, y) not in reserved:
+            c.stamp(*ROCK[:2], 1, 1, x, y)
 
-    # 10) 풀숲 (해안 초원길 야생 포켓몬) + 꽃
-    for (x, y) in c.rect_cells(18, 24, 28, 29) | c.rect_cells(5, 20, 12, 28):
-        if (x, y) in blocked_zone or c.layers[1][y][x] or c.layers[2][y][x]:
+    c.points['START'] = (44, 26)
+
+    # ---------------- 위쪽 숲 띠: 4행 끼워 넣고 채운다
+    TOP = 6
+    c.shift_down(TOP)
+    F.grass(c, (0, 0, c.w, TOP))
+    taken = {(x, y) for y in range(c.h) for x in range(c.w) if c.layers[1][y][x] and y >= TOP}
+    taken |= {(x, y) for (x, y) in reserved_shift(reserved, TOP)}
+    top_mask = {(x, y) for x in range(c.w) for y in range(0, TOP + 2)}
+    left_mask = {(x, y) for x in range(0, 5) for y in range(c.h)}
+    F.forest(c, (top_mask | left_mask) - taken, taken)
+
+    # ---------------- 마을 나무 (작은 나무) · 항구 모래사장
+    for (x, y) in [(39, 25), (50, 31), (26, 22), (12, 26), (48, 39), (20, 41)]:
+        y += TOP
+        body = {(x + dx, y + dy) for dx in range(2) for dy in range(4)}
+        if any(c.layers[1][py][px] for (px, py) in body if c.inside(px, py)):
             continue
-        t = tid(*TALLGRASS); c.put(1, x, y, t); c.grass_ids.add(t)
-    for _ in range(90):
-        x, y = rng.randrange(3, 48), rng.randrange(3, 46)
-        if (x, y) in blocked_zone or c.layers[1][y][x] or c.layers[2][y][x]:
+        if body & reserved_shift(reserved, TOP):
             continue
-        t = tid(*rng.choice(FLOWERS)); c.put(1, x, y, t); c.ground_ids.add(t)
-
-    # 바위·통나무 장식
-    for (x, y) in [(6, 32), (24, 44), (45, 12), (8, 18), (40, 45)]:
-        if not c.layers[1][y][x] and (x, y) not in blocked_zone:
-            c.stamp(52, 6, 1, 1, x, y)
-    c.stamp(50, 6, 2, 2, 18, 40)
-
-    # 이벤트 기준점
-    c.points['START'] = (43, 22)
-    c.points['ROWAN_COURT'] = (37, 9)
-    c.points['ARENA'] = (10, 9)
+        r, col = F.TREE_SMALL[(x + y) % 2]
+        c.stamp(r, col, 2, 4, x, y)
     return c
+
+
+def reserved_shift(cells, n):
+    return {(x, y + n) for (x, y) in cells}
 
 
 if __name__ == '__main__':
     import sys
     cv = build()
-    cv.render(scale=0.5, marks=False).save(sys.argv[1] if len(sys.argv) > 1 else 'hometown.png')
+    cv.render(scale=float(sys.argv[2]) if len(sys.argv) > 2 else 0.5, marks=False).save(sys.argv[1] if len(sys.argv) > 1 else 'hometown.png')
     print('ok')

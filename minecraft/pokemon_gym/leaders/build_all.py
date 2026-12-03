@@ -34,8 +34,8 @@ BIG = [
      '1층 비주기(땅) · 2층 야청(물) · 3층 풍란(비행) · 4층 월로(노말) · 옥상 챔피언', -47),
     (16, 'tower', 'tower', 'tower', '배틀타워', '71×140×71 · 프리즘 철탑 · 배틀홀 3개 · 타워 타이쿤',
      '1층 로비 · 2~4층 배틀홀 · 5층 타워 타이쿤 홀 · 꼭대기 크리스탈 프리즘 · 나선 계단과 물기둥 엘리베이터', -35),
-    (17, 'town', 'town', 'town', '태초마을', '64×16×64 · 마크 평원 마을 + 포켓몬센터',
-     '우물과 마을 종 · 작은 목조집 5채 · 밭 2개 · 마을 가로등 · 포켓몬센터(회복 카운터·프렌들리숍·PC)', -32),
+    (17, 'center', 'center', 'center', '포켓몬센터', '35×16×31 · 회복 카운터 · 프렌들리숍 · PC',
+     '흰 벽 + 빨간 지붕 + 몬스터볼 간판 · 회복 카운터 · 회복 장치 자리 · 프렌들리숍 · PC 코너 · 대기 소파 · 앞마당', -17),
 ]
 BIG_TILES = {}     # key -> (size, {(x0,y0,z0): bytes})
 
@@ -62,7 +62,7 @@ def write_datapack(built):
     files = {}
     J = lambda o: json.dumps(o, ensure_ascii=False)
     files['pack.mcmeta'] = json.dumps({'pack': {'pack_format': 48, 'description': [
-        {'text': '포켓몬 관장 체육관 14종 + 리그 + 배틀타워 + 태초마을\n', 'color': 'gold'}, {'text': '/function gym:menu', 'color': 'yellow'}]}},
+        {'text': '포켓몬 관장 체육관 14종 + 리그 + 배틀타워 + 포켓몬센터\n', 'color': 'gold'}, {'text': '/function gym:menu', 'color': 'yellow'}]}},
         ensure_ascii=False, indent=2)
     files['data/minecraft/tags/function/load.json'] = J({'values': ['gym:load']})
     files['data/gym/function/load.mcfunction'] = 'tellraw @a ' + J([
@@ -88,7 +88,7 @@ def write_datapack(built):
             {'text': '[설치]', 'color': 'green', 'underlined': True,
              'clickEvent': {'action': 'run_command', 'value': f'/function gym:place/{f}'},
              'hoverEvent': {'action': 'show_text', 'contents': CONCEPT[key]}}]))
-    menu.append('tellraw @s ' + J({'text': '━━━━━ 포켓몬 리그 · 배틀 시설 · 마을 ━━━━━', 'color': 'gold', 'bold': True}))
+    menu.append('tellraw @s ' + J({'text': '━━━━━ 포켓몬 리그 · 배틀 시설 ━━━━━', 'color': 'gold', 'bold': True}))
     for no, key, mod, fn, title, desc, hover, LX in BIG:
         if key not in BIG_TILES: continue
         (BW, BH, BD), tiles = BIG_TILES[key]

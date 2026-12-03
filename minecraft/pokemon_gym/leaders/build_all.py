@@ -27,8 +27,15 @@ LEADERS = [
     (14, 'guzma', '구즈마', '벌레', 100, '유턴', 'gyms_4', 'guzma'),
 ]
 
-LEAGUE = (15, 'league')   # 사천왕 4층 + 옥상 챔피언 콜로세움 (league.py, 95×64×95 → 48칸 조각)
-LEAGUE_TILES = {}
+# 48칸을 넘는 대형 건물: 48칸 조각으로 나눠 저장하고 데이터팩 함수가 이어 붙여 설치한다.
+# no, key, 모듈, 함수, 이름, 메뉴 설명, 마우스 올렸을 때 설명, 기준점 x 오프셋(건물 중심을 내 앞에)
+BIG = [
+    (15, 'league', 'league', 'league', '포켓몬 리그 콜로세움', '95×64×95 · 5층 · 사천왕 Lv.100 · 옥상 챔피언',
+     '1층 비주기(땅) · 2층 야청(물) · 3층 풍란(비행) · 4층 월로(노말) · 옥상 챔피언', -47),
+    (16, 'tower', 'tower', 'tower', '배틀타워', '63×128×63 · 10층 · 배틀룸 8개 · 타워 타이쿤',
+     '1층 로비 · 2~9층 배틀룸 · 10층 타워 타이쿤 홀(유리 돔) · 물기둥 엘리베이터', -31),
+]
+BIG_TILES = {}     # key -> (size, {(x0,y0,z0): bytes})
 
 
 def fname(no, key):
@@ -53,7 +60,7 @@ def write_datapack(built):
     files = {}
     J = lambda o: json.dumps(o, ensure_ascii=False)
     files['pack.mcmeta'] = json.dumps({'pack': {'pack_format': 48, 'description': [
-        {'text': '포켓몬 관장 체육관 14종 + 리그\n', 'color': 'gold'}, {'text': '/function gym:menu', 'color': 'yellow'}]}},
+        {'text': '포켓몬 관장 체육관 14종 + 리그 + 배틀타워\n', 'color': 'gold'}, {'text': '/function gym:menu', 'color': 'yellow'}]}},
         ensure_ascii=False, indent=2)
     files['data/minecraft/tags/function/load.json'] = J({'values': ['gym:load']})
     files['data/gym/function/load.mcfunction'] = 'tellraw @a ' + J([
@@ -79,34 +86,34 @@ def write_datapack(built):
             {'text': '[설치]', 'color': 'green', 'underlined': True,
              'clickEvent': {'action': 'run_command', 'value': f'/function gym:place/{f}'},
              'hoverEvent': {'action': 'show_text', 'contents': CONCEPT[key]}}]))
-    lf = fname(*LEAGUE)
-    # 리그는 48칸 조각 여러 개: 기준점 표시 → 청크 강제 로드 → 2초 뒤 조각들 설치
-    LX, LZ = -47, 2
-    files[f'data/gym/function/place/{lf}.mcfunction'] = '\n'.join([
-        'kill @e[type=marker,tag=league_origin]',
-        'summon marker ~ ~ ~ {Tags:["league_origin"]}',
-        f'forceload add ~{LX} ~{LZ} ~{LX + 96} ~{LZ + 96}',
-        'tellraw @s ' + J({'text': '[포켓몬 리그] 주변을 불러오는 중... 2초 뒤 콜로세움을 설치합니다.', 'color': 'gold'}),
-        'schedule function gym:league_place 2s']) + '\n'
-    lines = []
-    for (x0, y0, z0) in sorted(LEAGUE_TILES):
-        lines.append(f'execute at @e[type=marker,tag=league_origin,limit=1] run place template gym:{lf}/{x0}_{y0}_{z0} '
-                     f'~{LX + x0} ~{y0 - 1} ~{LZ + z0}')
-    lines += [f'execute at @e[type=marker,tag=league_origin,limit=1] run forceload remove ~{LX} ~{LZ} ~{LX + 96} ~{LZ + 96}',
-              'kill @e[type=marker,tag=league_origin]',
-              'tellraw @a ' + J([{'text': '[포켓몬 리그] ', 'color': 'gold'},
-                                 {'text': '콜로세움 설치 완료 (1~4층 사천왕, 옥상 챔피언)', 'color': 'white'}]),
-              'playsound minecraft:ui.toast.challenge_complete master @a ~ ~ ~ 0.8 1']
-    files['data/gym/function/league_place.mcfunction'] = '\n'.join(lines) + '\n'
-    for (x0, y0, z0), data in LEAGUE_TILES.items():
-        files[f'data/gym/structure/{lf}/{x0}_{y0}_{z0}.nbt'] = data
-    menu.append('tellraw @s ' + J({'text': '━━━━━ 포켓몬 리그 ━━━━━', 'color': 'gold', 'bold': True}))
-    menu.append('tellraw @s ' + J([
-        {'text': '15. ', 'color': 'gray'}, {'text': '포켓몬 리그 콜로세움', 'color': 'white', 'bold': True},
-        {'text': ' 95×64×95 · 5층 · 사천왕 Lv.100 · 옥상 챔피언 ', 'color': 'gray'},
-        {'text': '[설치]', 'color': 'green', 'underlined': True,
-         'clickEvent': {'action': 'run_command', 'value': f'/function gym:place/{lf}'},
-         'hoverEvent': {'action': 'show_text', 'contents': '1층 비주기(땅) · 2층 야청(물) · 3층 풍란(비행) · 4층 월로(노말) · 옥상 챔피언'}}]))
+    menu.append('tellraw @s ' + J({'text': '━━━━━ 포켓몬 리그 · 배틀 시설 ━━━━━', 'color': 'gold', 'bold': True}))
+    for no, key, mod, fn, title, desc, hover, LX in BIG:
+        if key not in BIG_TILES: continue
+        (BW, BH, BD), tiles = BIG_TILES[key]
+        lf, tag, LZ = fname(no, key), f'gym_{key}_origin', 2
+        files[f'data/gym/function/place/{lf}.mcfunction'] = '\n'.join([
+            f'kill @e[type=marker,tag={tag}]',
+            f'summon marker ~ ~ ~ {{Tags:["{tag}"]}}',
+            f'forceload add ~{LX} ~{LZ} ~{LX + BW} ~{LZ + BD}',
+            'tellraw @s ' + J({'text': f'[{title}] 주변을 불러오는 중... 2초 뒤 설치합니다.', 'color': 'gold'}),
+            f'schedule function gym:big_place/{key} 2s']) + '\n'
+        lines = []
+        for (x0, y0, z0) in sorted(tiles):
+            lines.append(f'execute at @e[type=marker,tag={tag},limit=1] run place template gym:{lf}/{x0}_{y0}_{z0} '
+                         f'~{LX + x0} ~{y0 - 1} ~{LZ + z0}')
+        lines += [f'execute at @e[type=marker,tag={tag},limit=1] run forceload remove ~{LX} ~{LZ} ~{LX + BW} ~{LZ + BD}',
+                  f'kill @e[type=marker,tag={tag}]',
+                  'tellraw @a ' + J([{'text': f'[{title}] ', 'color': 'gold'}, {'text': f'설치 완료 ({hover})', 'color': 'white'}]),
+                  'playsound minecraft:ui.toast.challenge_complete master @a ~ ~ ~ 0.8 1']
+        files[f'data/gym/function/big_place/{key}.mcfunction'] = '\n'.join(lines) + '\n'
+        for (x0, y0, z0), data in tiles.items():
+            files[f'data/gym/structure/{lf}/{x0}_{y0}_{z0}.nbt'] = data
+        menu.append('tellraw @s ' + J([
+            {'text': f'{no}. ', 'color': 'gray'}, {'text': title, 'color': 'white', 'bold': True},
+            {'text': f' {desc} ', 'color': 'gray'},
+            {'text': '[설치]', 'color': 'green', 'underlined': True,
+             'clickEvent': {'action': 'run_command', 'value': f'/function gym:place/{lf}'},
+             'hoverEvent': {'action': 'show_text', 'contents': hover}}]))
     menu.append('tellraw @s ' + J([{'text': '체육관 14개를 한꺼번에: ', 'color': 'gray'},
         {'text': '[모두 설치]', 'color': 'aqua', 'underlined': True,
          'clickEvent': {'action': 'suggest_command', 'value': '/function gym:all'},
@@ -152,17 +159,18 @@ def build(keys=None, grid=None):
         built.append((no, key, data))
         print(f'{fname(no, key)}: {g.W}x{g.H}x{g.D}, blocks={len(g.g)}, ents={len(g.ents)}, {len(data)//1024}KB')
         if grid is not None: dump[fname(no, key)] = dict(size=[g.W, g.H, g.D], cells=g.dump(), cut=getattr(g, 'cut', 12))
-    if not keys or LEAGUE[1] in keys:
-        import league, shutil
-        g = league.league(); g.finish()
-        LEAGUE_TILES.clear(); LEAGUE_TILES.update(g.tiles())
-        tdir = os.path.join(OUT, fname(*LEAGUE))
+    import shutil
+    for no, key, mod, fn, *_ in BIG:
+        if keys and key not in keys: continue
+        g = getattr(importlib.import_module(mod), fn)(); g.finish()
+        tiles = g.tiles()
+        BIG_TILES[key] = ((g.W, g.H, g.D), tiles)
+        tdir = os.path.join(OUT, fname(no, key))
         shutil.rmtree(tdir, ignore_errors=True); os.makedirs(tdir)
-        for (x0, y0, z0), data in LEAGUE_TILES.items():
+        for (x0, y0, z0), data in tiles.items():
             open(os.path.join(tdir, f'{x0}_{y0}_{z0}.nbt'), 'wb').write(data)
-        print(f'{fname(*LEAGUE)}: {g.W}x{g.H}x{g.D}, blocks={len(g.g)}, tiles={len(LEAGUE_TILES)}, '
-              f'{sum(map(len, LEAGUE_TILES.values()))//1024}KB')
-        if grid is not None: dump[fname(*LEAGUE)] = dict(size=[g.W, g.H, g.D], cells=g.dump(), cut=g.cut)
+        print(f'{fname(no, key)}: {g.W}x{g.H}x{g.D}, blocks={len(g.g)}, tiles={len(tiles)}, {sum(map(len, tiles.values()))//1024}KB')
+        if grid is not None: dump[fname(no, key)] = dict(size=[g.W, g.H, g.D], cells=g.dump(), cut=g.cut)
     if not keys:
         write_datapack(built)
     if grid: json.dump(dump, open(grid, 'w'))

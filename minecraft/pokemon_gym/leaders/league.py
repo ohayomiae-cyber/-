@@ -1,6 +1,6 @@
 """포켓몬 리그 콜로세움 (대형, 95×64×95, 5층).
 
-1층 비주기(땅) · 2층 풍란(비행) · 3층 야청(물) · 4층 월로(노말) · 옥상 챔피언 경기장.
+1층 비주기(땅) · 2층 야청(물) · 3층 풍란(비행) · 4층 월로(노말) · 옥상 챔피언 경기장.
 구조물 블록 한도(48칸)를 넘기 때문에 build_all 에서 48칸 조각 8개로 나눠 저장하고,
 데이터팩 함수가 조각을 이어 붙여 설치한다.
 
@@ -27,16 +27,16 @@ ELITE = [
          floor=('smooth_sandstone', 'cut_sandstone'), field=['coarse_dirt', 'packed_mud', 'coarse_dirt', 'rooted_dirt'],
          line='smooth_sandstone', seat='sandstone', fill='cut_sandstone', banner=('orange', 'brown'), wood='jungle',
          statue='packed_mud'),
-    dict(name='풍란', type='비행', badge='창공의 증표', candy='XL ×2', title='창공의 방',
-         wall='white_concrete', pil=('calcite', {}), band='light_blue_concrete', glass='light_blue_stained_glass',
-         floor=('white_concrete', 'light_blue_concrete'), field=['light_blue_concrete', 'light_blue_concrete', 'white_concrete'],
-         line='yellow_concrete', seat='quartz', fill='quartz_block', banner=('light_blue', 'white'), wood='birch',
-         statue='light_blue_concrete'),
     dict(name='야청', type='물', badge='해류의 증표', candy='XL ×2', title='해류의 방',
          wall='prismarine', pil=('dark_prismarine', {}), band='sea_lantern', glass='blue_stained_glass',
          floor=('prismarine_bricks', 'dark_prismarine'), field=['prismarine', 'prismarine_bricks'],
          line='light_blue_concrete', seat='prismarine_brick', fill='prismarine_bricks', banner=('blue', 'cyan'), wood='warped',
          statue='prismarine_bricks'),
+    dict(name='풍란', type='비행', badge='창공의 증표', candy='XL ×2', title='창공의 방',
+         wall='white_concrete', pil=('calcite', {}), band='light_blue_concrete', glass='light_blue_stained_glass',
+         floor=('white_concrete', 'light_blue_concrete'), field=['light_blue_concrete', 'light_blue_concrete', 'white_concrete'],
+         line='yellow_concrete', seat='quartz', fill='quartz_block', banner=('light_blue', 'white'), wood='birch',
+         statue='light_blue_concrete'),
     dict(name='월로', type='노말', badge='기원의 증표', candy='XL ×3', title='기원의 방',
          wall='white_terracotta', pil=('stripped_oak_log', {'axis': 'y'}), band='oak_planks', glass='white_stained_glass',
          floor=('oak_planks', 'birch_planks'), field=['grass_block'], line='white_concrete', seat='oak', fill='oak_planks',
@@ -306,7 +306,7 @@ def deco_normal(g, b, T):
             if inside(x, 87, 1.2) and g.air(x, y, 87): g.S(x, y, 87, 'bookshelf')
 
 
-DECO = [deco_ground, deco_flying, deco_water, deco_normal]
+DECO = [deco_ground, deco_water, deco_flying, deco_normal]
 
 
 def crown(g, cx, y, cz):
@@ -335,7 +335,7 @@ def league(L=None):
         g.tree(cx, 1, cz, h=6, r=2.6)
     for x, z in ((14, 14), (80, 14), (14, 80), (80, 80), (47, 92)):
         if g.inb(x, 1, z): g.F(x, 1, z, x, 6, z, 'polished_blackstone_wall'); g.lantern(x, 7, z)
-    flags = [('orange', 'brown'), ('light_blue', 'white'), ('blue', 'cyan'), ('white', 'red')]
+    flags = [('orange', 'brown'), ('blue', 'cyan'), ('light_blue', 'white'), ('white', 'red')]
     for (c1, c2), x in zip(flags, (6, 13, 81, 88)):
         g.F(x, 1, 2, x, 10, 2, 'iron_bars')
         g.banner(x, 11, 2, 'north', c1, [('rhombus', c2), ('border', c2)], wall=False)
@@ -389,7 +389,7 @@ def league(L=None):
     for x in range(58, 68): g.S(x, 1, 16, 'iron_block')
     for x in (60, 63, 66): g.S(x, 2, 16, 'light_blue_stained_glass')
     g.sign(31, 1, 15, 'north', ['', '회복 카운터', '도전 전에', '회복하세요'], wood='birch')
-    g.sign(33, 1, 15, 'north', ['§l층 안내', '1층 비주기 땅', '2층 풍란 비행', '3층 야청 물'], wood='birch')
+    g.sign(33, 1, 15, 'north', ['§l층 안내', '1층 비주기 땅', '2층 야청 물', '3층 풍란 비행'], wood='birch')
     g.sign(61, 1, 15, 'north', ['§l층 안내', '4층 월로 노말', '옥상 챔피언', '계단은 양옆'], wood='birch')
     g.sign(63, 1, 15, 'north', ['§l보상', '사천왕 4명 격파', '마스터볼 ×1', '+ 챔피언 도전'], wood='birch')
     for i, (T, (x, z)) in enumerate(zip(ELITE, ((40, 12), (54, 12), (40, 21), (54, 21)))):

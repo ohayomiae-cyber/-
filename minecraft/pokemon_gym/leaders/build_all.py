@@ -106,7 +106,7 @@ def write_datapack(built):
         {'text': ' 95×64×95 · 5층 · 사천왕 Lv.100 · 옥상 챔피언 ', 'color': 'gray'},
         {'text': '[설치]', 'color': 'green', 'underlined': True,
          'clickEvent': {'action': 'run_command', 'value': f'/function gym:place/{lf}'},
-         'hoverEvent': {'action': 'show_text', 'contents': '1층 비주기(땅) · 2층 풍란(비행) · 3층 야청(물) · 4층 월로(노말) · 옥상 챔피언'}}]))
+         'hoverEvent': {'action': 'show_text', 'contents': '1층 비주기(땅) · 2층 야청(물) · 3층 풍란(비행) · 4층 월로(노말) · 옥상 챔피언'}}]))
     menu.append('tellraw @s ' + J([{'text': '체육관 14개를 한꺼번에: ', 'color': 'gray'},
         {'text': '[모두 설치]', 'color': 'aqua', 'underlined': True,
          'clickEvent': {'action': 'suggest_command', 'value': '/function gym:all'},

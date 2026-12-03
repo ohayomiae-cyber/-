@@ -158,6 +158,9 @@ def chumyeong(L):
                 g.S(x, 1, z, 'mossy_cobblestone')
                 for y in range(2, 7):
                     g.S(x, y, z, 'dark_oak_log' if post else 'spruce_log', axis='y')
+                if not post:                                    # 무늬 띠: 보라 유약 테라코타
+                    if (x + z) % 2 == 0: g.S(x, 4, z, 'purple_glazed_terracotta', facing=('north', 'east', 'south', 'west')[((x + z) // 2) % 4])
+                    else: g.S(x, 4, z, 'stripped_dark_oak_log', axis='x' if z in (Z1, Z2) else 'z')
                 g.S(x, 7, z, 'spruce_fence' if (x + z) % 2 == 0 else 'air')
                 if post: g.S(x, 7, z, 'dark_oak_fence'); g.S(x, 8, z, 'dark_oak_fence')
     g.F(21, 1, Z1, 25, 5, Z1, 'air')
@@ -224,6 +227,10 @@ def chumyeong(L):
                     elif y in (1, 4, 7): g.S(x, y, z, 'stripped_dark_oak_log', axis=ax)
                     elif u % 6 in (2, 3, 4) and y in (2, 3, 5, 6) and y != 2: g.S(x, y, z, 'purple_stained_glass_pane')
                     elif u % 6 == 1 and y == 5 and z == BZ1: g.S(x, y, z, 'verdant_froglight', axis='y')
+                    elif y == 2 and u % 6 in (2, 3, 4):          # 창 아래 무늬 띠
+                        g.S(x, y, z, 'purple_glazed_terracotta', facing=('north', 'east', 'south', 'west')[u % 4])
+                    elif u % 6 in (1, 5) and y in (2, 6): g.S(x, y, z, 'dark_oak_planks')   # 모서리 가새
+                    elif u % 6 in (1, 5) and y in (3, 5): g.S(x, y, z, 'spruce_planks')
                     else: g.S(x, y, z, 'oak_planks')
     g.F(BX1, 8, BZ1, BX2, 8, BZ2, 'dark_oak_planks')
     # 2층 처마 지붕 + 위쪽 작은 지붕 (2단)
@@ -234,7 +241,9 @@ def chumyeong(L):
             g.stair(x, y, z1, m, 'south'); g.stair(x, y, z2, m, 'north')
         for z in range(z1 + 1, z2):
             g.stair(x1, y, z, m, 'east'); g.stair(x2, y, z, m, 'west')
-        g.F(x1 + 1, y, z1 + 1, x2 - 1, y, z2 - 1, 'purpur_block')
+        for x in range(x1 + 1, x2):                             # 연보라 + 나무 마름모 격자
+            for z in range(z1 + 1, z2):
+                g.S(x, y, z, 'dark_oak_planks' if (x + z) % 4 == 0 or (x - z) % 4 == 0 else 'purpur_block')
     # 2층 (안쪽으로 들인 목조 벽)
     UX1, UX2, UZ1, UZ2 = 18, 36, 23, 37
     for x in range(UX1, UX2 + 1):
@@ -245,11 +254,15 @@ def chumyeong(L):
                     if u % 4 == 0: g.S(x, y, z, 'dark_oak_log', axis='y')
                     elif y in (12, 16): g.S(x, y, z, 'stripped_dark_oak_log', axis='x' if z in (UZ1, UZ2) else 'z')
                     elif y in (13, 14) and u % 4 == 2: g.S(x, y, z, 'purple_stained_glass_pane')
-                    else: g.S(x, y, z, 'oak_planks')
+                    elif y == 15: g.S(x, y, z, 'purple_glazed_terracotta', facing=('north', 'east', 'south', 'west')[u % 4])
+                    else: g.S(x, y, z, 'dark_oak_planks' if (u + y) % 2 == 0 else 'oak_planks')
     for x in range(UX1 - 1, UX2 + 2):                           # 2층 난간
         for z in range(UZ1 - 1, UZ2 + 2):
             if (x in (UX1 - 1, UX2 + 1) or z in (UZ1 - 1, UZ2 + 1)) and g.G(x, 12, z) in ('air', 'light'): g.S(x, 12, z, 'dark_oak_fence')
     top2 = g.hip_roof(UX1 - 2, UZ1 - 2, UX2 + 2, UZ2 + 2, 17, 'purpur', 'purpur_block')
+    for (x, y, z), (n, pr) in list(g.g.items()):               # 지붕 줄무늬: 3단마다 나무 계단
+        if n == 'purpur_stairs' and y >= 18 and (y - 17) % 3 == 0: g.g[(x, y, z)] = ('dark_oak_stairs', pr)
+        elif n == 'purpur_block' and y >= 18 and (y - 17) % 3 == 0 and UX1 - 2 <= x <= UX2 + 2 and UZ1 - 2 <= z <= UZ2 + 2: g.g[(x, y, z)] = ('dark_oak_planks', pr)
     for x in range(UX1 - 2, UX2 + 3):                         # 지붕 끝 나무 테두리
         for z in (UZ1 - 2, UZ2 + 2): g.stair(x, 17, z, 'dark_oak', 'south' if z < UZ1 else 'north')
     for x, z in ((UX1 - 2, UZ1 - 2), (UX2 + 2, UZ1 - 2), (UX1 - 2, UZ2 + 2), (UX2 + 2, UZ2 + 2)):

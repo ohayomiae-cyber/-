@@ -27,6 +27,8 @@ LEADERS = [
     (14, 'guzma', '구즈마', '벌레', 100, '유턴', 'gyms_4', 'guzma'),
 ]
 
+LEAGUE = (15, 'league')   # 사천왕 4층 + 옥상 챔피언 콜로세움 (league.py)
+
 
 def fname(no, key):
     return f'{no:02d}_{key}'
@@ -50,7 +52,7 @@ def write_datapack(built):
     files = {}
     J = lambda o: json.dumps(o, ensure_ascii=False)
     files['pack.mcmeta'] = json.dumps({'pack': {'pack_format': 48, 'description': [
-        {'text': '포켓몬 관장 체육관 14종\n', 'color': 'gold'}, {'text': '/function gym:menu', 'color': 'yellow'}]}},
+        {'text': '포켓몬 관장 체육관 14종 + 리그\n', 'color': 'gold'}, {'text': '/function gym:menu', 'color': 'yellow'}]}},
         ensure_ascii=False, indent=2)
     files['data/minecraft/tags/function/load.json'] = J({'values': ['gym:load']})
     files['data/gym/function/load.mcfunction'] = 'tellraw @a ' + J([
@@ -76,7 +78,20 @@ def write_datapack(built):
             {'text': '[설치]', 'color': 'green', 'underlined': True,
              'clickEvent': {'action': 'run_command', 'value': f'/function gym:place/{f}'},
              'hoverEvent': {'action': 'show_text', 'contents': CONCEPT[key]}}]))
-    menu.append('tellraw @s ' + J([{'text': '전체 14개를 한꺼번에: ', 'color': 'gray'},
+    lf = fname(*LEAGUE)
+    files[f'data/gym/function/place/{lf}.mcfunction'] = '\n'.join([
+        f'place template gym:{lf} ~-23 ~-1 ~2',
+        'tellraw @s ' + J([{'text': '[포켓몬 리그] ', 'color': 'gold'},
+                           {'text': '사천왕·챔피언 콜로세움 설치 완료 (1~4층 사천왕, 옥상 챔피언)', 'color': 'white'}]),
+        'playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 0.8 1']) + '\n'
+    menu.append('tellraw @s ' + J({'text': '━━━━━ 포켓몬 리그 ━━━━━', 'color': 'gold', 'bold': True}))
+    menu.append('tellraw @s ' + J([
+        {'text': '15. ', 'color': 'gray'}, {'text': '포켓몬 리그 콜로세움', 'color': 'white', 'bold': True},
+        {'text': ' 5층 · 사천왕 Lv.100 · 옥상 챔피언 ', 'color': 'gray'},
+        {'text': '[설치]', 'color': 'green', 'underlined': True,
+         'clickEvent': {'action': 'run_command', 'value': f'/function gym:place/{lf}'},
+         'hoverEvent': {'action': 'show_text', 'contents': '1층 비주기(땅) · 2층 풍란(비행) · 3층 야청(물) · 4층 월로(노말) · 옥상 챔피언'}}]))
+    menu.append('tellraw @s ' + J([{'text': '체육관 14개를 한꺼번에: ', 'color': 'gray'},
         {'text': '[모두 설치]', 'color': 'aqua', 'underlined': True,
          'clickEvent': {'action': 'suggest_command', 'value': '/function gym:all'},
          'hoverEvent': {'action': 'show_text', 'contents': '내 위치에서 남동쪽으로 약 390×110칸을 사용합니다. 엔터로 실행.'}}]))
@@ -121,6 +136,13 @@ def build(keys=None, grid=None):
         built.append((no, key, data))
         print(f'{fname(no, key)}: {g.W}x{g.H}x{g.D}, blocks={len(g.g)}, ents={len(g.ents)}, {len(data)//1024}KB')
         if grid is not None: dump[fname(no, key)] = dict(size=[g.W, g.H, g.D], cells=g.dump(), cut=getattr(g, 'cut', 12))
+    if not keys or LEAGUE[1] in keys:
+        import league
+        g = league.league(); g.finish(); data = g.nbt()
+        open(os.path.join(OUT, fname(*LEAGUE) + '.nbt'), 'wb').write(data)
+        built.append((*LEAGUE, data))
+        print(f'{fname(*LEAGUE)}: {g.W}x{g.H}x{g.D}, blocks={len(g.g)}, ents={len(g.ents)}, {len(data)//1024}KB')
+        if grid is not None: dump[fname(*LEAGUE)] = dict(size=[g.W, g.H, g.D], cells=g.dump(), cut=g.cut)
     if not keys:
         write_datapack(built)
     if grid: json.dump(dump, open(grid, 'w'))

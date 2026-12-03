@@ -123,7 +123,7 @@ def mari(L):
     return g
 
 
-# ═══════════════════ 10. 추명 — 독안개 닌자의 목조 저택 ═══════════════════
+# ═══════════════════ 10. 추명 — 독안개 닌자의 목조 저택 (연보라 지붕) ═══════════════════
 def chumyeong(L):
     g = Gym(47, 30, 47, seed=1010); r = g.r
     g.cut = 7
@@ -139,7 +139,8 @@ def chumyeong(L):
         for z in range(5, 46):
             ring = (x in (1, 2, 44, 45) or z in (5, 6)) and not (20 <= x <= 26 and z in (5, 6))
             if ring:
-                g.S(x, 0, z, 'purple_terracotta'); g.S(x, 1, z, 'water', level=0)
+                g.S(x, 0, z, 'purple_concrete'); g.S(x, 1, z, 'water', level=0)
+                if r.random() < 0.08: g.S(x, 2, z, 'lily_pad')
     for x in range(0, 47):
         for z in range(4, 47):
             if (x in (0, 46) or z == 4) and not (20 <= x <= 26 and z == 4): g.S(x, 1, z, 'mossy_stone_bricks')
@@ -163,9 +164,9 @@ def chumyeong(L):
     g.F(20, 1, Z1, 20, 8, Z1, 'dark_oak_log', axis='y'); g.F(26, 1, Z1, 26, 8, Z1, 'dark_oak_log', axis='y')
     g.F(20, 8, Z1 - 1, 26, 8, Z1 + 1, 'dark_oak_planks')
     for i, dz in enumerate((-2, -1, 0, 1, 2)):
-        for x in range(18, 29): g.stair(x, 9, Z1 + dz, 'dark_oak', 'south' if dz < 0 else 'north') if dz else g.S(x, 10, Z1, 'dark_oak_slab', type='bottom', waterlogged=False)
-    for x in range(18, 29): g.S(x, 9, Z1, 'dark_oak_planks')
-    for x in (18, 28): g.stair(x, 10, Z1, 'dark_oak', 'east' if x == 18 else 'west', 'top')
+        for x in range(18, 29): g.stair(x, 9, Z1 + dz, 'purpur', 'south' if dz < 0 else 'north') if dz else g.S(x, 10, Z1, 'purpur_slab', type='bottom', waterlogged=False)
+    for x in range(18, 29): g.S(x, 9, Z1, 'purpur_block')
+    for x in (18, 28): g.stair(x, 10, Z1, 'purpur', 'east' if x == 18 else 'west', 'top')
     g.hsign(23, 7, Z1 - 1, 'north', ['§l포켓몬 체육관', '관장 추명', '독 타입', '그림자 저택'], wood='dark_oak')
     g.info_sign(19, 3, Z1 - 1, 'north', L, wood='dark_oak', glow=True, color='purple')
     for x in (19, 27): g.lantern(x, 6, Z1 - 1, soul=True) if False else g.wtorch(x, 5, Z1 - 1, 'north', soul=True)
@@ -183,6 +184,17 @@ def chumyeong(L):
     for cx, cz in ((8, 11), (38, 11)):
         g.F(cx, 1, cz, cx, 4, cz, 'mushroom_stem', up=True, down=False, north=True, south=True, east=True, west=True)
         g.ell(cx, 5, cz, 2.3, 1, 2.3, lambda x, y, z: ('red_mushroom_block', {'up': 'true', 'down': 'false', 'north': 'true', 'south': 'true', 'east': 'true', 'west': 'true'}))
+    # 독 연못 2개 (보라 바닥 + 연잎) 와 이끼
+    for x0 in (11, 29):
+        for x in range(x0, x0 + 7):
+            for z in range(9, 14):
+                edge = x in (x0, x0 + 6) or z in (9, 13)
+                g.S(x, 0, z, 'mossy_cobblestone' if edge else 'purple_concrete')
+                g.S(x, 1, z, 'moss_carpet' if edge else 'water', **({} if edge else {'level': 0}))
+                if not edge and r.random() < 0.25: g.S(x, 2, z, 'lily_pad')
+    for _ in range(40):
+        x, z = r.randint(4, 42), r.randint(8, 15)
+        if g.air(x, 1, z) and g.G(x, 0, z) in ('mycelium', 'podzol', 'mud'): g.S(x, 1, z, 'moss_carpet')
     # 감시탑 (왼쪽 뒤)
     tx, tz = 8, 40
     g.F(tx - 2, 1, tz - 2, tx + 2, 14, tz + 2, 'dark_oak_planks')
@@ -195,8 +207,8 @@ def chumyeong(L):
         for z in range(tz - 3, tz + 4):
             if x in (tx - 3, tx + 3) or z in (tz - 3, tz + 3): g.S(x, 16, z, 'dark_oak_fence')
     for dx, dz in ((-3, -3), (3, -3), (-3, 3), (3, 3)): g.F(tx + dx, 17, tz + dz, tx + dx, 18, tz + dz, 'dark_oak_fence')
-    g.hip_roof(tx - 4, tz - 4, tx + 4, tz + 4, 19, 'spruce', 'spruce_planks')
-    for y in (5, 10): g.F(tx - 2, y, tz, tx - 2, y + 1, tz, 'brown_stained_glass_pane')
+    g.hip_roof(tx - 4, tz - 4, tx + 4, tz + 4, 19, 'purpur', 'purpur_block')
+    for y in (5, 10): g.F(tx - 2, y, tz, tx - 2, y + 1, tz, 'purple_stained_glass_pane')
     g.lantern(tx, 15, tz - 1, soul=True)
     # ── 본채 x 13..41, z 16..44 ──
     BX1, BX2, BZ1, BZ2 = 12, 42, 16, 44
@@ -210,17 +222,19 @@ def chumyeong(L):
                 for y in range(1, 8):
                     if post: g.S(x, y, z, 'dark_oak_log', axis='y')
                     elif y in (1, 4, 7): g.S(x, y, z, 'stripped_dark_oak_log', axis=ax)
-                    elif u % 6 in (2, 3, 4) and y in (2, 3, 5, 6) and y != 2: g.S(x, y, z, 'brown_stained_glass_pane')
+                    elif u % 6 in (2, 3, 4) and y in (2, 3, 5, 6) and y != 2: g.S(x, y, z, 'purple_stained_glass_pane')
+                    elif u % 6 == 1 and y == 5 and z == BZ1: g.S(x, y, z, 'verdant_froglight', axis='y')
                     else: g.S(x, y, z, 'oak_planks')
     g.F(BX1, 8, BZ1, BX2, 8, BZ2, 'dark_oak_planks')
     # 2층 처마 지붕 + 위쪽 작은 지붕 (2단)
     for i in range(3):                                          # 아래 처마 (3단 계단식)
         x1, z1, x2, z2, y = BX1 - 2 + i, BZ1 - 2 + i, BX2 + 2 - i, BZ2 + 2 - i, 9 + i
+        m = 'dark_oak' if i == 0 else 'purpur'
         for x in range(x1, x2 + 1):
-            g.stair(x, y, z1, 'spruce', 'south'); g.stair(x, y, z2, 'spruce', 'north')
+            g.stair(x, y, z1, m, 'south'); g.stair(x, y, z2, m, 'north')
         for z in range(z1 + 1, z2):
-            g.stair(x1, y, z, 'spruce', 'east'); g.stair(x2, y, z, 'spruce', 'west')
-        g.F(x1 + 1, y, z1 + 1, x2 - 1, y, z2 - 1, 'spruce_planks')
+            g.stair(x1, y, z, m, 'east'); g.stair(x2, y, z, m, 'west')
+        g.F(x1 + 1, y, z1 + 1, x2 - 1, y, z2 - 1, 'purpur_block')
     # 2층 (안쪽으로 들인 목조 벽)
     UX1, UX2, UZ1, UZ2 = 18, 36, 23, 37
     for x in range(UX1, UX2 + 1):
@@ -230,12 +244,14 @@ def chumyeong(L):
                 for y in range(12, 17):
                     if u % 4 == 0: g.S(x, y, z, 'dark_oak_log', axis='y')
                     elif y in (12, 16): g.S(x, y, z, 'stripped_dark_oak_log', axis='x' if z in (UZ1, UZ2) else 'z')
-                    elif y in (13, 14) and u % 4 == 2: g.S(x, y, z, 'brown_stained_glass_pane')
+                    elif y in (13, 14) and u % 4 == 2: g.S(x, y, z, 'purple_stained_glass_pane')
                     else: g.S(x, y, z, 'oak_planks')
     for x in range(UX1 - 1, UX2 + 2):                           # 2층 난간
         for z in range(UZ1 - 1, UZ2 + 2):
             if (x in (UX1 - 1, UX2 + 1) or z in (UZ1 - 1, UZ2 + 1)) and g.G(x, 12, z) in ('air', 'light'): g.S(x, 12, z, 'dark_oak_fence')
-    g.hip_roof(UX1 - 2, UZ1 - 2, UX2 + 2, UZ2 + 2, 17, 'spruce', 'spruce_planks')
+    top2 = g.hip_roof(UX1 - 2, UZ1 - 2, UX2 + 2, UZ2 + 2, 17, 'purpur', 'purpur_block')
+    for x in range(UX1 - 2, UX2 + 3):                         # 지붕 끝 나무 테두리
+        for z in (UZ1 - 2, UZ2 + 2): g.stair(x, 17, z, 'dark_oak', 'south' if z < UZ1 else 'north')
     for x, z in ((UX1 - 2, UZ1 - 2), (UX2 + 2, UZ1 - 2), (UX1 - 2, UZ2 + 2), (UX2 + 2, UZ2 + 2)):
         g.lantern(x, 16, z, hang=True, soul=True)
     for x in range(BX1 - 2, BX2 + 3):
@@ -250,6 +266,8 @@ def chumyeong(L):
     for x in range(BX1, BX2 + 1):
         if (x - BX1) % 6 and not 20 <= x <= 26: g.S(x, 2, BZ1 - 3, 'spruce_fence')
     for x in range(BX1 + 3, BX2, 6): g.lantern(x, 7, BZ1 - 2, hang=True, soul=True)
+    for x in range(BX1 + 6, BX2, 6):
+        if not 20 <= x <= 26: g.banner(x, 6, BZ1 - 4, 'north', 'purple', [('skull', 'lime'), ('border', 'lime')])
     g.F(21, 1, BZ1, 25, 5, BZ1, 'air')
     for x in range(20, 27): g.stair(x, 0, BZ1 - 1, 'deepslate_tile', 'north') if False else g.S(x, 0, BZ1 - 1, 'deepslate_tiles')
     # 마당 랜턴 길

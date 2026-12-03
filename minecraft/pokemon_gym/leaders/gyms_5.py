@@ -653,3 +653,273 @@ def mokho(L):
     for x in (kx1 + 1, kx2 - 1):
         g.banner(x, H + 11, kz1 - 1, 'north', 'red', [('flower', 'black'), ('border', 'yellow')])
     return g
+
+
+# ═══════════════════ 11. 카르네 — 동화 속 요정 왕궁 ═══════════════════
+def karne(L):
+    g = Gym(47, 40, 47, seed=1111); r = g.r
+    g.cut = 7
+    W, D = g.W, g.D
+    WALL, TRIM, BASE, GOLD, GLASS = 'smooth_quartz', 'quartz_bricks', 'polished_diorite', 'gold_block', 'light_blue_stained_glass'
+    F0 = 2                                                  # 궁전 바닥 높이 (걷는 높이 y3)
+    X1, X2, Z1, Z2, H = 7, 39, 17, 44, 15
+    for x in range(W):
+        for z in range(D):
+            g.S(x, 0, z, 'grass_block', snowy=False)
+
+    # ── 정원 (z 0..14) ──
+    # 흰 울타리 + 기둥 랜턴
+    for x in range(W):
+        for z in range(0, 16):
+            if (x in (0, W - 1) or z == 0) and not (z == 0 and 19 <= x <= 27):
+                if (x + z) % 5 == 0:
+                    g.F(x, 1, z, x, 2, z, 'quartz_pillar', axis='y'); g.S(x, 3, z, GOLD); g.lantern(x, 4, z)
+                else:
+                    g.S(x, 1, z, 'birch_fence')
+    # 정문
+    for x in (19, 27):
+        g.F(x, 1, 0, x, 6, 0, 'quartz_pillar', axis='y'); g.S(x, 7, 0, 'chiseled_quartz_block'); g.S(x, 8, 0, GOLD)
+        g.S(x, 9, 0, 'end_rod', facing='up')
+    for x in range(20, 27):
+        y = 7 if x in (20, 26) else (8 if x in (21, 25) else 9 if x != 23 else 9)
+        g.S(x, y, 0, TRIM)
+        if x == 23: g.S(x, 10, 0, GOLD)
+    g.hsign(23, 8, 0, 'north', ['§l포켓몬 체육관', '관장 카르네', '페어리 타입', '요정의 왕궁'], wood='birch')
+    g.sign(18, 1, 1, 'north', [f"§l{L['no']}번째 체육관", f"관장 {L['name']}", f"{L['type']}타입 Lv.{L['lv']}", f"TM {L['tm']}"], wood='birch', standing=True)
+    # 중앙 길 + 분수 둘레 길
+    for z in range(0, 13):
+        for x in range(21, 26): g.S(x, 0, z, 'calcite')
+        g.S(20, 0, z, BASE); g.S(26, 0, z, BASE)
+    fx, fz = 23, 6
+    for x in range(fx - 6, fx + 7):
+        for z in range(fz - 6, fz + 7):
+            d = math.hypot(x - fx, z - fz)
+            if d <= 5.6: g.S(x, 0, z, 'calcite' if d > 4.4 else 'quartz_bricks')
+            elif d <= 6.3: g.S(x, 0, z, BASE)
+    # 3단 분수
+    g.cyl(fx, fz, 4.0, 1, 1, TRIM, hollow=True, thick=1.0)
+    g.cyl(fx, fz, 3.1, 1, 1, 'water')
+    g.F(fx, 1, fz, fx, 3, fz, 'quartz_pillar', axis='y')
+    g.cyl(fx, fz, 2.0, 4, 4, TRIM, hollow=True, thick=0.9); g.cyl(fx, fz, 1.2, 4, 4, 'water'); g.S(fx, 4, fz, 'quartz_pillar', axis='y')
+    g.S(fx, 5, fz, 'quartz_pillar', axis='y'); g.S(fx, 6, fz, GOLD); g.S(fx, 7, fz, 'end_rod', facing='up')
+    for (x, y, z), (n, p) in list(g.g.items()):
+        if n == 'water': g.g[(x, y, z)] = ('water', {'level': '0'})
+    g.cyl(fx, fz, 3.1, 0, 0, 'light_blue_concrete')
+    # 화단 (생울타리 + 꽃)
+    FL = ['white_tulip', 'allium', 'cornflower', 'lily_of_the_valley', 'azure_bluet', 'oxeye_daisy', 'white_tulip', 'cornflower', 'pink_tulip']
+    for x0, x1 in ((3, 15), (31, 43)):
+        for x in range(x0, x1 + 1):
+            for z in range(2, 13):
+                edge = x in (x0, x1) or z in (2, 12)
+                if edge and not (z == 7 and x in (x0, x1)):
+                    g.S(x, 1, z, 'azalea_leaves', **LEAF)
+                elif not edge:
+                    g.S(x, 0, z, 'grass_block', snowy=False)
+                    if (x + z) % 2 == 0: g.S(x, 1, z, FL[(x * 3 + z) % len(FL)])
+        cx = (x0 + x1) // 2
+        for z in (4, 10):
+            g.S(cx, 1, z, 'birch_fence'); g.ell(cx, 3, z, 1.2, 1.2, 1.2, lambda a, b, c: ('flowering_azalea_leaves', LEAF), mode='air_only')
+        g.S(cx, 1, 7, 'quartz_pillar', axis='y'); g.S(cx, 2, 7, 'quartz_pillar', axis='y'); g.lantern(cx, 3, 7)
+    for (x, y, z), (n, p) in list(g.g.items()):
+        if n == 'grass_block' and not p: g.g[(x, y, z)] = (n, {'snowy': 'false'})
+    for x, z in ((2, 14), (44, 14), (17, 13), (29, 13)):
+        g.cherry(x, 1, z, 4)
+    for z in range(2, 13, 4):
+        for x in (19, 27): g.S(x, 1, z, 'quartz_pillar', axis='y'); g.lantern(x, 2, z)
+
+    # ── 궁전 본체 ──
+    g.F(X1 - 1, 1, Z1 - 1, X2 + 1, F0, Z2, BASE)               # 기단
+    for x in range(X1, X2 + 1):
+        for z in range(Z1, Z2 + 1):
+            if x in (X1, X2) or z in (Z1, Z2):
+                pil = ((x - X1) % 4 == 0) if z in (Z1, Z2) else ((z - Z1) % 4 == 0)
+                for y in range(F0 + 1, H + 1):
+                    n, p = (('quartz_pillar', {'axis': 'y'}) if pil else ((TRIM, {}) if y in (F0 + 1, H) else (WALL, {})))
+                    g.S(x, y, z, n, **p)
+                if not pil:
+                    for y in range(5, 11): g.S(x, y, z, GLASS)
+                    g.S(x, 4, z, GOLD); g.S(x, 11, z, 'quartz_stairs', facing='south' if z == Z1 else 'north' if z == Z2 else 'east' if x == X1 else 'west', half='top', shape='straight', waterlogged=False)
+                    for y in (12, 13): g.S(x, y, z, 'light_blue_stained_glass' if (x + z) % 2 else WALL) if (x - X1) % 4 == 2 or (z - Z1) % 4 == 2 else None
+    # 처마 + 난간
+    for x in range(X1 - 1, X2 + 2):
+        for z in range(Z1 - 1, Z2 + 2):
+            if x in (X1 - 1, X2 + 1) or z in (Z1 - 1, Z2 + 1):
+                g.S(x, H, z, 'quartz_slab', type='top', waterlogged=False)
+                g.S(x, H + 1, z, 'quartz_pillar' if (x + z) % 2 == 0 else 'quartz_slab', **({'axis': 'y'} if (x + z) % 2 == 0 else {'type': 'bottom', 'waterlogged': False}))
+    for x in range(X1, X2 + 1):
+        for z in range(Z1, Z2 + 1): g.S(x, H + 1, z, WALL) if not (x in (X1 - 1, X2 + 1)) else None
+    for x in range(X1 - 1, X2 + 2):
+        for z in (Z1 - 1, Z2 + 1): g.S(x, H + 2, z, GOLD) if (x - X1) % 8 == 0 else None
+    # 앞쪽 망사르드 지붕 (z17..25)
+    g.hip_roof(X1, Z1, X2, 25, H + 2, 'prismarine_brick', 'prismarine_bricks')
+    for x in range(X1 + 4, X2 - 3, 6):                       # 지붕창
+        if 19 <= x <= 27: continue
+        g.S(x, H + 3, Z1 + 1, GLASS); g.S(x, H + 4, Z1 + 1, 'quartz_slab', type='bottom', waterlogged=False)
+    # 모서리 탑 4개 (요정 첨탑)
+    for tx, tz in ((X1, Z1), (X2, Z1), (X1, Z2), (X2, Z2)):
+        g.cyl(tx, tz, 3.4, 1, 24, lambda x, y, z: ((TRIM, {}) if y in (F0 + 1, 12, 24) else (WALL, {})))
+        g.cyl(tx, tz, 2.3, F0 + 1, 23, 'air')
+        g.cyl(tx, tz, 2.3, 12, 12, 'birch_planks')
+        for a in range(0, 360, 90):
+            x, z = round(tx + 3.4 * math.cos(math.radians(a + 45))), round(tz + 3.4 * math.sin(math.radians(a + 45)))
+            for y in list(range(5, 10)) + list(range(15, 20)): g.S(x, y, z, GLASS)
+        g.cyl(tx, tz, 4.3, 25, 25, 'quartz_slab', hollow=True, thick=1.0)
+        g.cone(tx, tz, 25, 3.6, 35, 0.3, 'prismarine_bricks')
+        g.S(tx, 36, tz, GOLD); g.S(tx, 37, tz, 'end_rod', facing='up')
+        for a in range(0, 360, 60):
+            x, z = round(tx + 3.2 * math.cos(math.radians(a))), round(tz + 3.2 * math.sin(math.radians(a)))
+            if not g.air(x, 27, z): g.S(x, 27, z, GOLD)
+    # 정면 포르티코 (z 11..16)
+    g.F(16, 1, 11, 30, F0, 16, BASE)
+    for x in range(16, 31): g.stair(x, 1, 10, 'quartz', 'south'); g.stair(x, 2, 11, 'quartz', 'south')
+    for x in range(16, 31): g.S(x, 1, 11, BASE)
+    for x in range(17, 30):
+        for z in range(12, 17): g.S(x, F0, z, 'calcite' if (x + z) % 2 else 'smooth_quartz')
+    for x in (17, 20, 26, 29):
+        g.F(x, F0 + 1, 12, x, 11, 12, 'quartz_pillar', axis='y'); g.S(x, 12, 12, 'chiseled_quartz_block')
+    g.F(16, 13, 11, 30, 13, 16, TRIM); g.F(16, 14, 11, 30, 14, 11, GOLD)
+    top = g.gable_roof(15, 10, 31, 16, 15, 'prismarine_brick', 'prismarine_bricks', axis='z')
+    for i in range(1, 8):                                      # 박공벽 (흰색)
+        for x in range(16 + i, 31 - i): g.S(x, 14 + i, 11, WALL)
+    for x, y in ((23, 17), (22, 16), (24, 16), (23, 15), (23, 18)):
+        g.S(x, y, 11, GOLD if (x, y) != (23, 17) else 'pink_concrete')    # 박공 꽃 문장
+    for z in range(10, 13): g.S(23, F0 - 1, z, BASE)
+    for z in range(10, 17):
+        for x in range(21, 26):
+            if g.G(x, F0 + 1, z) in ('air',) and z >= 12: g.S(x, F0 + 1, z, 'light_blue_carpet')
+    # 정문 (금 테두리 아치)
+    g.F(20, F0 + 1, Z1, 26, 10, Z1, 'air')
+    for x in range(20, 27):
+        for y in range(F0 + 1, 11):
+            d = ((x - 23) / 3.4) ** 2 + ((y - F0) / 7.6) ** 2
+            if d > 1: g.S(x, y, Z1, WALL)
+            elif d > 0.72: g.S(x, y, Z1, GOLD)
+    g.info_sign(19, 5, Z1 - 1, 'north', L, wood='birch')
+    for x in (18, 28): g.banner(x, 10, Z1 - 1, 'north', 'white', [('flower', 'pink'), ('border', 'light_blue'), ('stripe_bottom', 'yellow')])
+    for x in (18, 28): g.lantern(x, 12, 13, hang=True)
+
+    # ── 내부 ──
+    for x in range(X1 + 1, X2):
+        for z in range(Z1 + 1, Z2):
+            g.S(x, F0, z, 'calcite' if (x + z) % 2 else 'polished_diorite')
+            g.S(x, H, z, WALL)
+    # 현관 홀 (z18..25): 하늘색 카펫, 양쪽 계단, 회랑
+    for z in range(Z1 + 1, 27):
+        for x in range(21, 26): g.S(x, F0 + 1, z, 'light_blue_carpet' if 22 <= x <= 24 else 'yellow_carpet')
+    for side in (-1, 1):
+        sx = 14 if side < 0 else 31                          # 계단 x (2칸)
+        gx1, gx2 = (X1 + 1, 15) if side < 0 else (31, X2 - 1)
+        for z in (18, 19):
+            for x in range(gx1, gx2 + 1): g.S(x, 8, z, TRIM)
+        for x in range(X1 + 1, 14) if side < 0 else range(33, X2):
+            for z in range(18, 26): g.S(x, 8, z, TRIM)
+        for i in range(6):
+            for dx in (0, 1):
+                x = sx + dx
+                g.stair(x, F0 + 1 + i, 25 - i, 'quartz', 'north')
+                for y in range(F0 + 1, F0 + 1 + i): g.S(x, y, 25 - i, TRIM)
+        for z in range(18, 26):
+            xr = 14 if side < 0 else 32
+            if g.air(xr, 9, z): g.S(xr, 9, z, 'glass_pane')
+        for i in range(6):
+            xo = sx - 1 if side < 0 else sx + 2
+            g.S(xo, F0 + 2 + i, 25 - i, 'glass_pane') if g.air(xo, F0 + 2 + i, 25 - i) else None
+    for x in (13, 33):
+        for z in (21, 24): g.pot(x, 9, z, 'flowering_azalea_bush') if g.air(x, 9, z) else None
+    for x in (11, 23, 35):
+        g.chandelier(x, H - 1, 21, drop=3, core='sea_lantern', ring=GOLD)
+    for x in (17, 29):
+        g.S(x, F0 + 1, 20, 'quartz_pillar', axis='y'); g.pot(x, F0 + 2, 20, 'azure_bluet')
+    # 탑 1층 방: 왼쪽 = 분장실(화장대, 거울), 오른쪽 = 왕실 서재
+    g.S(5, F0 + 1, 17, 'birch_planks'); g.S(5, F0 + 2, 17, 'candle', candles=3, lit=True, waterlogged=False)
+    g.S(5, F0 + 1, 16, 'quartz_stairs', facing='west', half='bottom', shape='straight', waterlogged=False) if False else None
+    g.F(4, F0 + 2, 17, 4, F0 + 4, 18, 'light_blue_stained_glass') if False else None
+    g.S(6, F0 + 1, 15, 'pink_bed', facing='north', part='head', occupied=False) if False else None
+    g.S(8, F0 + 1, 15, 'white_carpet') if g.air(8, F0 + 1, 15) else None
+    g.S(6, F0 + 1, 15, 'light_blue_carpet') if g.air(6, F0 + 1, 15) else None
+    g.bookshelf_wall(41, F0 + 1, 16, 41, F0 + 3, 18)
+    g.S(40, F0 + 1, 15, 'lectern', facing='south', has_book=False, powered=False) if g.air(40, F0 + 1, 15) else None
+    # 알현실 입구 벽 (z26)
+    for x in range(X1 + 1, X2): g.F(x, F0 + 1, 26, x, H - 1, 26, WALL)
+    for x in range(X1 + 1, X2):
+        for y in (F0 + 1, 8): g.S(x, y, 26, TRIM)
+    for x in range(18, 29):
+        for y in range(F0 + 1, 13):
+            d = ((x - 23) / 4.6) ** 2 + ((y - F0) / 9.6) ** 2
+            if d <= 0.78: g.S(x, y, 26, 'air')
+            elif d <= 1: g.S(x, y, 26, GOLD)
+
+    # ── 알현실 = 배틀 필드 (z27..43) + 유리 돔 ──
+    for x in range(X1 + 1, X2):
+        for z in range(27, Z2): g.S(x, F0, z, 'smooth_quartz' if (x + z) % 2 else 'calcite')
+    g.field(14, 29, 32, 41, F0, lambda x, y, z: ('white_concrete' if (x // 2 + z // 2) % 2 else 'light_blue_concrete', {}), line=GOLD, boxes=False)
+    g.pokeball('xz', 23, F0, 35, 2.6, 3.6, red='pink_concrete')
+    # 열주 + 위층 회랑
+    for z in range(28, 43, 3):
+        for x in (11, 35):
+            g.F(x, F0 + 1, z, x, H - 1, z, 'quartz_pillar', axis='y'); g.S(x, 8, z, 'chiseled_quartz_block')
+    for z in range(27, Z2):
+        for x in list(range(X1 + 1, 11)) + list(range(36, X2)): g.S(x, 8, z, TRIM)
+        g.S(11, 9, z, 'glass_pane') if g.air(11, 9, z) else None
+        g.S(35, 9, z, 'glass_pane') if g.air(35, 9, z) else None
+    for z in range(29, 43, 3):
+        g.stair(9, 9, z, 'quartz', 'west'); g.stair(37, 9, z, 'quartz', 'east')
+    for i in range(5):                                       # 회랑으로 오르는 계단 (뒤쪽 모서리)
+        for x in (X1 + 1, X2 - 1):
+            g.stair(x, F0 + 1 + i, 37 + i, 'quartz', 'south')
+            for y in range(F0 + 1, F0 + 1 + i): g.S(x, y, 37 + i, TRIM)
+        g.S(X1 + 1, 8, 37 + i, 'air') if i < 5 else None; g.S(X2 - 1, 8, 37 + i, 'air')
+    g.S(X1 + 1, 8, 42, TRIM); g.S(X2 - 1, 8, 42, TRIM)
+    # 장미창 (뒷벽)
+    rc_y, rc_x = 10, 23
+    for x in range(rc_x - 5, rc_x + 6):
+        for y in range(rc_y - 5, rc_y + 6):
+            d = math.hypot(x - rc_x, y - rc_y)
+            if d > 5.2 or y > H - 1 or y < F0 + 1: continue
+            ang = math.degrees(math.atan2(y - rc_y, x - rc_x)) % 360
+            if d > 4.4: n = GOLD
+            elif d < 1.2: n = 'yellow_stained_glass'
+            elif int(ang + 22.5) % 45 < 8: n = GOLD
+            elif d < 2.8: n = 'pink_stained_glass'
+            else: n = 'light_blue_stained_glass' if int(ang // 45) % 2 else 'white_stained_glass'
+            g.S(x, y, Z2, n)
+    # 왕좌 단상
+    g.F(16, F0 + 1, 41, 30, F0 + 1, 43, TRIM)
+    for x in range(17, 30): g.stair(x, F0 + 1, 40, 'quartz', 'south')
+    g.F(19, F0 + 2, 42, 27, F0 + 2, 43, 'light_blue_carpet')
+    g.S(23, F0 + 2, 43, 'quartz_stairs', facing='south', half='bottom', shape='straight', waterlogged=False)
+    g.F(22, F0 + 2, 43, 22, F0 + 3, 43, GOLD); g.F(24, F0 + 2, 43, 24, F0 + 3, 43, GOLD)
+    g.F(23, F0 + 3, 43, 23, F0 + 5, 43, 'light_blue_wool'); g.S(23, F0 + 6, 43, GOLD); g.S(23, F0 + 7, 43, 'end_rod', facing='up')
+    g.S(22, F0 + 4, 43, 'end_rod', facing='up'); g.S(24, F0 + 4, 43, 'end_rod', facing='up')
+    for x in (18, 28):
+        g.S(x, F0 + 2, 42, 'quartz_pillar', axis='y'); g.pot(x, F0 + 3, 42, 'flowering_azalea_bush')
+    for x in (16, 30): g.banner(x, 10, Z2 - 1, 'north', 'white', [('flower', 'pink'), ('border', 'light_blue'), ('stripe_bottom', 'yellow')])
+    g.sign(21, F0 + 2, 41, 'north', ['§l관장 카르네', '페어리 타입', 'Lv.85', '오늘의 주인공은'], wood='birch', standing=True)
+    g.sign(25, F0 + 2, 41, 'north', ['', '아름답게', '이겨 보세요', ''], wood='birch', standing=True)
+    # 천장 구멍 + 드럼 + 유리 돔 (중심 23,35)
+    dcx, dcz, R = 23, 35, 7.6
+    for x in range(dcx - 9, dcx + 10):
+        for z in range(dcz - 9, dcz + 10):
+            d = math.hypot(x - dcx, z - dcz)
+            if d <= R - 0.8: g.S(x, H, z, 'air'); g.S(x, H + 1, z, 'air')
+    g.cyl(dcx, dcz, R, H + 1, H + 4, lambda x, y, z: ((TRIM, {}) if y in (H + 1, H + 4) or (x + z) % 3 else (GLASS, {})), hollow=True, thick=1.0)
+    for x in range(dcx - 9, dcx + 10):
+        for z in range(dcz - 9, dcz + 10):
+            for y in range(H + 5, H + 14):
+                d = math.sqrt(((x - dcx) / R) ** 2 + ((y - (H + 4)) / 8.6) ** 2 + ((z - dcz) / R) ** 2)
+                if 0.86 < d <= 1.0:
+                    ang = math.degrees(math.atan2(z - dcz, x - dcx)) % 45
+                    rib = ang < 6 or ang > 39 or y in (H + 5, H + 9)
+                    g.S(x, y, z, GOLD if rib else GLASS)
+    ty = g.top_y(dcx, dcz)
+    g.F(dcx - 1, ty + 1, dcz - 1, dcx + 1, ty + 1, dcz + 1, TRIM)
+    for dx, dz in ((-1, -1), (1, -1), (-1, 1), (1, 1)): g.S(dcx + dx, ty + 2, dcz + dz, 'quartz_pillar', axis='y')
+    g.F(dcx - 1, ty + 3, dcz - 1, dcx + 1, ty + 3, dcz + 1, GOLD)
+    g.S(dcx, ty + 2, dcz, 'sea_lantern'); g.S(dcx, ty + 4, dcz, 'end_rod', facing='up')
+    # 돔 아래 큰 샹들리에
+    g.chain(dcx, H - 1, dcz, ty)
+    g.chandelier(dcx, H - 2, dcz, drop=2, core='sea_lantern', ring=GOLD, size=2)
+    for dx, dz in ((-3, 0), (3, 0), (0, -3), (0, 3)): g.S(dcx + dx, H - 4, dcz + dz, 'end_rod', facing='down')
+    for x in (14, 32):
+        for z in (30, 40): g.chandelier(x, H - 1, z, drop=2, core='sea_lantern', ring=GOLD, size=1)
+    return g

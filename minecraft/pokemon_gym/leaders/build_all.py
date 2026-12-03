@@ -17,13 +17,13 @@ LEADERS = [
     (4, 'korni', '코르니', '격투', 50, '드레인펀치', 'gyms_1', 'korni'),
     (5, 'choryeon', '초련', '에스퍼', 55, '사이코키네시스', 'gyms_2', 'choryeon'),
     (6, 'jeonjin', '전진', '전기', 60, '10만볼트', 'gyms_2', 'jeonjin'),
-    (7, 'acerola', '아세로라', '고스트', 65, '섀도볼', 'gyms_2', 'acerola'),
-    (8, 'seongho', '성호', '강철', 70, '러스터캐논', 'gyms_2', 'seongho'),
+    (7, 'acerola', '아세로라', '고스트', 65, '섀도볼', 'gyms_5', 'acerola'),
+    (8, 'seongho', '성호', '강철', 70, '러스터캐논', 'gyms_5', 'seongho'),
     (9, 'mari', '마리', '악', 75, '악의파동', 'gyms_3', 'mari'),
     (10, 'chumyeong', '추명', '독', 80, '오물폭탄', 'gyms_3', 'chumyeong'),
     (11, 'karne', '카르네', '페어리', 85, '문포스', 'gyms_3', 'karne'),
     (12, 'ryuong', '류옹', '얼음', 90, '냉동빔', 'gyms_4', 'ryuong'),
-    (13, 'mokho', '목호', '드래곤', 95, '용성군', 'gyms_4', 'mokho'),
+    (13, 'mokho', '목호', '드래곤', 95, '용성군', 'gyms_5', 'mokho'),
     (14, 'guzma', '구즈마', '벌레', 100, '유턴', 'gyms_4', 'guzma'),
 ]
 

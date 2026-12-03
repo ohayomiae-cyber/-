@@ -9,37 +9,64 @@ def glass_railing(g, x1, z1, x2, z2, y, n='glass_pane'):
             if (x in (x1, x2) or z in (z1, z2)) and g.air(x, y, z): g.S(x, y, z, n)
 
 
-# ═══════════════════ 5. 초련 — 검은 모노리스와 떠 있는 역피라미드 ═══════════════════
+# ═══════════════════ 5. 초련 — 흰 대리석 신전과 유리 돔, 떠 있는 고리 ═══════════════════
 def choryeon(L):
     g = Gym(47, 46, 47, seed=505); r = g.r
     g.cut = 9
     W, D = g.W, g.D
     for x in range(W):
         for z in range(D):
-            g.S(x, 0, z, 'polished_blackstone' if (x + z) % 2 else 'blackstone')
-    # 앞마당: 보라색 길과 떠다니는 수정
+            g.S(x, 0, z, 'smooth_quartz' if (x + z) % 2 else 'calcite')
+            if x in (0, 1, 45, 46) or (z <= 1 and not 18 <= x <= 28): g.S(x, 0, z, 'grass_block', snowy=False)
+    # 앞마당: 보라 길, 양옆 꽃밭, 떠 있는 자수정
     for z in range(0, 4):
-        for x in range(19, 28): g.S(x, 0, z, 'purpur_block')
-    for x in (19, 27):
-        for z in range(0, 4): g.S(x, 0, z, 'crying_obsidian')
-    for x, z, h in ((5, 1, 5), (41, 1, 5), (12, 2, 7), (34, 2, 7)):
-        g.S(x, 1, z, 'polished_blackstone_bricks'); g.S(x, 2, z, 'end_rod', facing='up')
+        for x in range(19, 28): g.S(x, 0, z, 'purpur_block' if 20 <= x <= 26 else 'amethyst_block')
+    for x in range(W):
+        for z in range(D):
+            if g.G(x, 0, z) == 'grass_block' and r.random() < 0.35:
+                g.S(x, 1, z, r.choice(['allium', 'lilac', 'pink_tulip', 'white_tulip', 'lily_of_the_valley']))
+                if g.G(x, 1, z) == 'lilac': g.S(x, 1, z, 'lilac', half='lower'); g.S(x, 2, z, 'lilac', half='upper')
+    for x, z, h in ((5, 2, 6), (41, 2, 6), (12, 2, 8), (34, 2, 8)):
+        g.S(x, 1, z, 'quartz_pillar', axis='y'); g.S(x, 2, z, 'purpur_pillar', axis='y'); g.S(x, 3, z, 'end_rod', facing='up')
         g.ell(x, h, z, 0.9, 1.6, 0.9, 'amethyst_block')
         g.S(x, h + 2, z, 'amethyst_cluster', facing='up', waterlogged=False)
     # ── 로비 (세 개의 방) x 4..42, z 4..16 ──
-    g.F(4, 1, 4, 42, 9, 16, 'polished_blackstone_bricks')
+    g.F(4, 1, 4, 42, 9, 16, 'quartz_bricks')
     g.F(5, 1, 5, 41, 8, 15, 'air')
+    for x in range(4, 43):                                      # 기둥 + 아치 창
+        for z in (4,):
+            if (x - 4) % 4 == 0: g.F(x, 1, z, x, 9, z, 'purpur_pillar', axis='y')
+        if (x - 4) % 4 == 2 and not 18 <= x <= 28:
+            g.F(x - 1, 3, 4, x + 1, 6, 4, 'purple_stained_glass'); g.S(x, 7, 4, 'purple_stained_glass')
+    for z in range(4, 17, 4):
+        g.F(4, 1, z, 4, 9, z, 'purpur_pillar', axis='y'); g.F(42, 1, z, 42, 9, z, 'purpur_pillar', axis='y')
     for x in range(4, 43):
-        g.S(x, 10, 4, 'purpur_block'); g.S(x, 10, 16, 'purpur_block')
+        for z in (4, 16): g.S(x, 10, z, 'purpur_block'); g.S(x, 11, z, 'purpur_slab', type='bottom', waterlogged=False) if x % 2 == 0 else None
     for z in range(4, 17):
-        g.S(4, 10, z, 'purpur_block'); g.S(42, 10, z, 'purpur_block')
-    for x in range(6, 41, 4):
-        if not 19 <= x <= 27: g.F(x, 3, 4, x + 1, 7, 4, 'purple_stained_glass')
+        for x in (4, 42): g.S(x, 10, z, 'purpur_block'); g.S(x, 11, z, 'purpur_slab', type='bottom', waterlogged=False) if z % 2 == 0 else None
+    # 정문: 자수정 아치 + 위쪽 눈 문장 박공
     g.F(21, 1, 4, 25, 6, 4, 'air')
-    g.F(20, 1, 4, 20, 7, 4, 'crying_obsidian'); g.F(26, 1, 4, 26, 7, 4, 'crying_obsidian'); g.F(20, 7, 4, 26, 7, 4, 'crying_obsidian')
+    for x in range(19, 28):
+        for y in range(1, 9):
+            e = ((x - 23) / 3.6) ** 2 + ((y - 0.5) / 7.2) ** 2
+            if 1 < e <= 1.6: g.S(x, y, 4, 'amethyst_block')
     g.F(21, 1, 4, 25, 1, 4, 'purpur_slab', type='bottom', waterlogged=False)
+    for x in range(15, 32):                                     # 박공 (y10..16)
+        top = 16 - abs(x - 23) * 6 // 8
+        for y in range(10, top + 1): g.S(x, y, 4, 'quartz_bricks')
+        g.S(x, top + 1, 4, 'purpur_stairs' if x != 23 else 'purpur_block', **({'facing': 'east' if x < 23 else 'west', 'half': 'bottom', 'shape': 'straight', 'waterlogged': False} if x != 23 else {}))
+    for x in range(18, 29):                                     # 눈 문장 (북쪽에서 보임)
+        for y in range(10, 15):
+            dx, dy = (x - 23) / 5.2, (y - 12) / 2.3
+            if dx * dx + dy * dy <= 1:
+                d = math.hypot(x - 23, (y - 12) * 1.6)
+                g.S(x, y, 4, 'black_concrete' if d < 1.2 else ('magenta_concrete' if d < 2.4 else ('purple_concrete' if d < 3.2 else 'white_concrete')))
+    g.S(23, 18, 4, 'amethyst_block'); g.S(23, 19, 4, 'amethyst_cluster', facing='up', waterlogged=False)
+    for x in range(20, 27):                                     # 차양
+        for z in range(1, 4): g.S(x, 8, z, 'purpur_slab', type='top', waterlogged=False)
+    for x in (20, 26): g.F(x, 1, 1, x, 7, 1, 'purpur_pillar', axis='y'); g.S(x, 1, 1, 'quartz_pillar', axis='y')
     g.info_sign(19, 3, 3, 'north', L, glow=True, color='magenta')
-    g.hsign(23, 8, 3, 'north', ['§l포켓몬 체육관', '관장 초련', '에스퍼 타입', '마음의 방'], wood='crimson')
+    g.hsign(23, 7, 2, 'north', ['§l포켓몬 체육관', '관장 초련', '에스퍼 타입', '마음의 방'], wood='crimson')
     # 방 나누기
     for x in (16, 30):
         g.F(x, 1, 5, x, 8, 15, 'polished_blackstone_bricks')
@@ -80,7 +107,11 @@ def choryeon(L):
     g.clear(40, 1, 16, 40, 2, 16)
     # ── 배틀홀 x 3..43, z 16..46 ──
     def wallmat(x, y, z):
-        return ('crying_obsidian', {}) if (x + z) % 6 == 0 and y < 18 else ('black_concrete', {})
+        u = x if z in (16, 46) else z
+        if u % 5 == 3 or (x in (3, 43) and z in (16, 46)): return ('purpur_pillar', {'axis': 'y'})
+        if y in (1, 19): return ('purpur_block', {})
+        if 5 <= y <= 16 and u % 5 in (0, 1): return ('purple_stained_glass', {})
+        return ('quartz_bricks', {})
     for x in range(3, 44):
         for z in range(16, 47):
             if x in (3, 43) or z in (16, 46):
@@ -89,8 +120,8 @@ def choryeon(L):
     g.clear(6, 1, 16, 6, 2, 16); g.clear(40, 1, 16, 40, 2, 16)
     for x in range(3, 44):
         for z in range(16, 47):
-            g.S(x, 20, z, 'black_concrete')
-            if 6 <= x <= 40 and 19 <= z <= 43 and (x % 5 == 3 and z % 5 == 1): g.S(x, 20, z, 'purple_stained_glass')
+            edge = x in (3, 43) or z in (16, 46)
+            g.S(x, 20, z, 'purpur_block' if edge or x % 5 == 3 or z % 5 == 1 else 'white_stained_glass')
     for x in range(4, 43):
         for z in range(17, 46):
             g.S(x, 0, z, 'black_concrete' if ((x // 2) + (z // 2)) % 2 else 'purple_concrete')
@@ -127,33 +158,32 @@ def choryeon(L):
     # 천장 샹들리에
     for x in (12, 23, 34):
         for z in (24, 34): g.chandelier(x, 19, z, drop=3, core='pearlescent_froglight', ring='purpur_block', soul=True)
-    # ── 지붕 위: 떠 있는 역피라미드 + 숟가락 + 모노리스 ──
-    for i in range(9):
-        y = 24 + i
-        hs = i + 1
-        for x in range(23 - hs, 24 + hs):
-            for z in range(31 - hs, 32 + hs):
-                edge = x in (23 - hs, 23 + hs) or z in (31 - hs, 31 + hs)
-                g.S(x, y, z, 'purpur_block' if edge or i == 8 else 'obsidian')
-    g.S(23, 23, 31, 'end_rod', facing='down')
-    for x in range(14, 33):
-        for z in (22, 40):
-            if x % 2 == 0: g.S(x, 33, z, 'end_rod', facing='up')
-    # 숟가락 (휘어진)
-    for t in range(16):
-        x, y = 40 - t // 5, 22 + t
-        g.S(x, y, 16, 'iron_block')
-    g.ell(37.6, 40.5, 16, 1.7, 2.6, 1.1, 'iron_block')
-    g.ell(38.4, 40.5, 15.7, 1.1, 1.9, 0.6, 'air')
-    # 모노리스 (뒤쪽 위)
-    for x in range(18, 29):
-        for z in range(40, 46):
-            for y in range(21, 46):
-                strip = x in (20, 26) and z == 40 and y % 3 != 0
-                g.S(x, y, z, 'crying_obsidian' if strip else ('obsidian' if (x in (18, 28) or z in (40, 45)) else 'black_concrete'))
-    for y in range(37, 44): g.S(23, y, 39, 'magenta_stained_glass') if False else None
-    g.ell(23, 40, 39.6, 2.5, 2.5, 0.4, 'magenta_concrete')
-    g.S(23, 40, 39, 'black_concrete'); g.S(22, 41, 39, 'white_concrete')
+    # ── 지붕: 유리 돔 + 떠 있는 고리 + 수정 첨탑 ──
+    cx, cz = 23, 31
+    for x in range(3, 44):
+        for z in range(16, 47):
+            for y in range(21, 37):
+                dd = ((x - cx) / 19.5) ** 2 + ((y - 20) / 15.5) ** 2 + ((z - cz) / 14.5) ** 2
+                if 0.84 < dd <= 1.0:
+                    a_ = math.degrees(math.atan2(z - cz, (x - cx) * 14.5 / 19.5)) % 45
+                    rib = a_ < 4 or a_ > 41 or y in (24, 29)
+                    g.S(x, y, z, 'purpur_block' if rib else ('white_stained_glass' if (y // 3) % 2 else 'purple_stained_glass'))
+    top = max(y for y in range(21, 37) if g.G(cx, y, cz) != 'air')
+    g.S(cx, top + 1, cz, 'purpur_block'); g.ell(cx, top + 3, cz, 1.2, 2.2, 1.2, 'amethyst_block')
+    g.F(cx, top + 6, cz, cx, min(g.H - 2, top + 9), cz, 'end_rod', facing='up')
+    for a_ in range(0, 360, 6):                                 # 떠 있는 고리
+        x = round(cx + 11 * math.cos(math.radians(a_))); z = round(cz + 11 * math.sin(math.radians(a_)))
+        g.S(x, top + 3, z, 'purpur_block')
+        if a_ % 30 == 0: g.S(x, top + 4, z, 'end_rod', facing='up')
+    for x, z in ((7, 20), (39, 20), (7, 42), (39, 42)):         # 떠 있는 자수정 구슬
+        g.ell(x, 26, z, 1.5, 1.5, 1.5, 'amethyst_block'); g.S(x, 28, z, 'amethyst_cluster', facing='up', waterlogged=False)
+        g.S(x, 21, z, 'end_rod', facing='up')
+    # 숟가락 (휘어진) — 로비 지붕 위
+    for t in range(12):
+        x, y = 38 - t // 4, 11 + t
+        g.S(x, y, 10, 'iron_block')
+    g.ell(35.6, 25.5, 10, 1.7, 2.6, 1.1, 'iron_block')
+    g.ell(36.4, 25.5, 9.7, 1.1, 1.9, 0.6, 'air')
     return g
 
 

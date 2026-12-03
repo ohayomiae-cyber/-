@@ -578,7 +578,7 @@ class Gym:
                     blocks.append(b)
         return gzip.compress(nbt_bytes({'DataVersion': Int(3955), 'size': TList(3, [Int(s.W), Int(s.H), Int(s.D)]),
                                         'palette': TList(10, palette), 'blocks': TList(10, blocks),
-                                        'entities': TList(10, s.ents)}))
+                                        'entities': TList(10, s.ents)}), mtime=0)
 
     def dump(s):
         return [[x, y, z, n] for (x, y, z), (n, p) in s.g.items()]

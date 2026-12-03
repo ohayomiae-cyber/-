@@ -50,9 +50,9 @@ def build(keys=None, grid=None):
     if not keys:
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
-            z.writestr('pack.mcmeta', json.dumps({'pack': {'pack_format': 48, 'description': '포켓몬 관장 체육관 14종 (/place template gym:<이름>)'}}, ensure_ascii=False, indent=2))
+            z.writestr(zipfile.ZipInfo('pack.mcmeta', (1980, 1, 1, 0, 0, 0)), json.dumps({'pack': {'pack_format': 48, 'description': '포켓몬 관장 체육관 14종 (/place template gym:<이름>)'}}, ensure_ascii=False, indent=2))
             for no, key, data in built:
-                z.writestr(f'data/gym/structure/{fname(no, key)}.nbt', data)
+                z.writestr(zipfile.ZipInfo(f'data/gym/structure/{fname(no, key)}.nbt', (1980, 1, 1, 0, 0, 0)), data, zipfile.ZIP_DEFLATED)
         open(os.path.join(OUT, 'leader_gyms_datapack.zip'), 'wb').write(buf.getvalue())
     if grid: json.dump(dump, open(grid, 'w'))
 

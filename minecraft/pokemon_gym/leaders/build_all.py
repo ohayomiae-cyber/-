@@ -47,7 +47,7 @@ TYPE_COLOR = {'풀': 'green', '바위': 'gold', '불꽃': 'red', '격투': 'dark
               '얼음': 'aqua', '드래곤': 'blue', '벌레': 'green'}
 CONCEPT = {'minhwa': '동양식 정원과 유리 온실', 'woong': '산을 깎은 요새와 동굴 경기장', 'kiawe': '알로라 해변과 화산',
            'korni': '롤러 링크와 수련의 탑', 'choryeon': '흰 대리석 신전과 유리 돔', 'jeonjin': '해안 등대와 발전소',
-           'acerola': '귀신의 집', 'seongho': '강철 박물관', 'mari': '뒷골목 라이브 하우스', 'chumyeong': '독안개 닌자 저택',
+           'acerola': '귀신의 집', 'seongho': '강철 박물관', 'mari': '뒷골목 라이브 하우스', 'chumyeong': '독안개 닌자의 목조 저택',
            'karne': '동화 속 요정 왕궁', 'ryuong': '설산 오두막과 얼음 동굴', 'mokho': '용머리를 단 용의 성',
            'guzma': '낙서 저택과 리그로 가는 문'}
 ROW = 7            # 한꺼번에 설치할 때 한 줄에 7개

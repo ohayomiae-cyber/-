@@ -113,7 +113,7 @@ def side_field(g, y, x1, x2, z1, z2, surf, line):
             else: g.S(x, y, z, surf[(x // 2 + z // 2) % len(surf)])
     rr = min(2.6, (z2 - z1) / 2 - 1.2)
     g.pokeball('xz', cx, y, cz, rr, rr + 1)
-    for x in (x1 + 1, x2 - 1): g.S(x, y, cz, 'gold_block')
+    for x in (x1 + 1, x2 - 1): g.S(x, y, cz, 'quartz_block')
 
 
 # ── 나선 계단 + 엘리베이터 ──
@@ -150,14 +150,14 @@ def core(g):
     for y in (1, 2): g.sign(CX, y, CZ - 1, 'east', ['', '엘리베이터', '입구', ''], wood='birch')
     for dx in (-1, 0, 1):
         for dz in (-1, 0, 1):
-            if dx or dz: g.S(CX + dx, SHAFT_TOP, CZ + dz, 'gold_block')
+            if dx or dz: g.S(CX + dx, SHAFT_TOP, CZ + dz, 'iron_block')
     return exits
 
 
 def prism(g):
     """꼭대기 무지개 유리 프리즘 + 첨탑."""
     cy, base, top = 125, 116, 136
-    colors = ['red', 'orange', 'yellow', 'lime', 'cyan', 'light_blue', 'blue', 'purple', 'magenta']
+    colors = ['light_gray', 'white', 'clear', 'white', 'clear', 'white', 'clear', 'white', 'clear']
     for y in range(base, top + 1):
         r = 10 * (1 - (y - cy) / (top - cy + 0.5)) if y >= cy else 10 * (1 - (cy - y) / (cy - base + 0.5))
         r = max(0.6, r)
@@ -166,7 +166,7 @@ def prism(g):
             for z in range(CZ - 11, CZ + 12):
                 d = abs(x - CX) + abs(z - CZ)
                 if d <= r + 0.4:
-                    if d > r - 1.2: g.S(x, y, z, f'{band}_stained_glass')
+                    if d > r - 1.2: g.S(x, y, z, 'glass' if band == 'clear' else f'{band}_stained_glass')
                     elif d <= 1.2: g.S(x, y, z, 'sea_lantern')
     g.F(CX, top + 1, CZ, CX, H - 2, CZ, 'end_rod', facing='up')
     g.S(CX, H - 1, CZ, 'lightning_rod', facing='up', powered=False, waterlogged=False)
@@ -200,32 +200,32 @@ def tower(L=None):
 
     # ── 1층 로비 파빌리온 ──
     f, top, h = ROOMS[0]
-    room_box(g, f, top, h, 'light_blue_stained_glass', ('white_concrete', 'light_gray_concrete'))
+    room_box(g, f, top, h, 'white_stained_glass', ('white_concrete', 'light_gray_concrete'))
     for x in range(CX - 3, CX + 4):                              # 정문
         for y in range(1, 6): g.S(x, y, CZ - h, 'air')
     for x in range(CX - 4, CX + 5):                              # 차양
-        for z in range(CZ - h - 4, CZ - h + 1): g.S(x, 6, z, 'white_concrete' if z > CZ - h - 4 else 'light_blue_concrete')
+        for z in range(CZ - h - 4, CZ - h + 1): g.S(x, 6, z, 'white_concrete' if z > CZ - h - 4 else 'light_gray_concrete')
     for x in (CX - 4, CX + 4): g.F(x, 1, CZ - h - 4, x, 5, CZ - h - 4, 'quartz_pillar', axis='y')
     for x in range(CX - 11, CX + 12):
         for y in range(7, 11): g.S(x, y, CZ - h, 'white_concrete')
-    g.text('BATTLE', CX + 11, 10, CZ - h, 'blue_concrete')
+    g.text('BATTLE', CX + 11, 10, CZ - h, 'gray_concrete')
     g.S(CX - 6, 1, CZ - h - 1, 'quartz_block'); g.S(CX - 6, 2, CZ - h - 1, 'quartz_block')
     g.sign(CX - 6, 2, CZ - h - 2, 'north', ['§l배틀타워', '1층 로비', '2~4층 배틀홀', '5층 타이쿤'], wood='birch')
     for x0 in (CX - 10, CX + 5):                                 # 접수 카운터 2개
         for x in range(x0, x0 + 6):
-            g.S(x, 1, CZ - 8, 'light_blue_concrete'); g.slab(x, 2, CZ - 8, 'smooth_quartz')
+            g.S(x, 1, CZ - 8, 'light_gray_concrete'); g.slab(x, 2, CZ - 8, 'smooth_quartz')
     g.sign(CX - 7, 1, CZ - 9, 'north', ['', '배틀 접수', '싱글·더블', ''], wood='birch')
     g.sign(CX + 8, 1, CZ - 9, 'north', ['', '렌탈 포켓몬', '대여 카운터', ''], wood='birch')
     for x in range(CX - 12, CX - 6): g.S(x, 1, CZ + 8, 'white_concrete')
     g.S(CX - 10, 2, CZ + 8, 'red_concrete'); g.S(CX - 8, 2, CZ + 8, 'red_concrete')
     g.sign(CX - 9, 1, CZ + 7, 'north', ['', '포켓몬 회복', '', ''], wood='birch')
     for x in range(CX + 7, CX + 13): g.S(x, 1, CZ + 8, 'iron_block')
-    g.S(CX + 9, 2, CZ + 8, 'light_blue_stained_glass'); g.S(CX + 11, 2, CZ + 8, 'light_blue_stained_glass')
+    g.S(CX + 9, 2, CZ + 8, 'glass'); g.S(CX + 11, 2, CZ + 8, 'glass')
     g.sign(CX + 10, 1, CZ + 7, 'north', ['', 'PC', '박스 관리', ''], wood='birch')
     for z in range(CZ - 4, CZ + 5):                              # 기록판 (동쪽 벽 안쪽)
         for y in range(1, 6): g.S(CX + h - 1, y, z, 'black_concrete')
-    g.sign(CX + h - 2, 3, CZ - 2, 'west', ['§l연승 기록', '1위 ???', '2위 ???', '3위 ???'], wood='dark_oak', glow=True, color='yellow')
-    g.sign(CX + h - 2, 3, CZ + 2, 'west', ['§l층 안내', '2·3층 배틀홀', '4층 배틀홀', '5층 타이쿤'], wood='dark_oak', glow=True, color='aqua')
+    g.sign(CX + h - 2, 3, CZ - 2, 'west', ['§l연승 기록', '1위 ???', '2위 ???', '3위 ???'], wood='dark_oak', glow=True, color='white')
+    g.sign(CX + h - 2, 3, CZ + 2, 'west', ['§l층 안내', '2·3층 배틀홀', '4층 배틀홀', '5층 타이쿤'], wood='dark_oak', glow=True, color='white')
     for x, z in ((CX - 12, CZ - 12), (CX + 12, CZ - 12), (CX - 12, CZ + 12), (CX + 12, CZ + 12)):
         g.pot(x, 1, z, 'flowering_azalea_bush')
     for cx_, cz_ in ((CX - 8, CZ - 10), (CX + 8, CZ - 10), (CX - 8, CZ + 10), (CX + 8, CZ + 10)):
@@ -237,7 +237,7 @@ def tower(L=None):
     room_box(g, f, top, h, 'white_stained_glass', ('polished_andesite', 'smooth_stone'))
     for x in range(CX - h + 1, CX + h):                          # 3층 바닥
         for z in range(CZ - h + 1, CZ + h): g.S(x, 40, z, ('birch_planks', 'oak_planks')[(x + z) % 2])
-    side_field(g, f, CX - 11, CX + 11, CZ - 12, CZ - 5, ['light_blue_concrete', 'white_concrete'], 'yellow_concrete')
+    side_field(g, f, CX - 11, CX + 11, CZ - 12, CZ - 5, ['light_blue_concrete', 'white_concrete'], 'white_concrete')
     side_field(g, 40, CX - 11, CX + 11, CZ - 12, CZ - 5, ['moss_block', 'grass_block'], 'white_concrete')
     deck(g, top, h + 1)
     for fl, lines, wood in ((f, ['§l2층', '배틀홀', '스카이', ''], 'birch'), (40, ['§l3층', '배틀홀', '포레스트', ''], 'oak')):
@@ -254,7 +254,7 @@ def tower(L=None):
     # ── 4층 배틀홀 (위 데크) ──
     f, top, h = ROOMS[2]
     deck(g, f, 15)
-    room_box(g, f, top, h, 'light_blue_stained_glass', ('purpur_block', 'smooth_quartz'))
+    room_box(g, f, top, h, 'white_stained_glass', ('purpur_block', 'smooth_quartz'))
     side_field(g, f, CX - 9, CX + 9, CZ - 10, CZ - 5, ['purple_concrete', 'magenta_concrete'], 'white_concrete')
     deck(g, top, h + 1)
     g.sign(CX + 10, f + 1, CZ - 7, 'west', ['§l4층', '배틀홀', '프리즘', ''], wood='birch', standing=True)
@@ -265,13 +265,13 @@ def tower(L=None):
     # ── 5층 타워 타이쿤 홀 ──
     f, top, h = ROOMS[3]
     deck(g, f, h + 2)
-    room_box(g, f, top, h, 'yellow_stained_glass', ('polished_blackstone', 'polished_blackstone_bricks'), band='gold_block')
-    side_field(g, f, CX - 7, CX + 7, CZ - 8, CZ - 4, ['black_concrete', 'gray_concrete'], 'gold_block')
-    g.F(CX - 4, f + 1, CZ + 5, CX + 4, f + 1, CZ + 8, 'gold_block')
+    room_box(g, f, top, h, 'glass', ('polished_blackstone', 'polished_blackstone_bricks'), band='quartz_bricks')
+    side_field(g, f, CX - 7, CX + 7, CZ - 8, CZ - 4, ['black_concrete', 'gray_concrete'], 'white_concrete')
+    g.F(CX - 4, f + 1, CZ + 5, CX + 4, f + 1, CZ + 8, 'quartz_block')
     for x in range(CX - 4, CX + 5): g.stair(x, f + 1, CZ + 4, 'quartz', 'south')
     g.F(CX - 3, f + 2, CZ + 6, CX + 3, f + 2, CZ + 8, 'red_wool')
     g.stair(CX, f + 3, CZ + 7, 'quartz', 'south'); g.slab(CX - 1, f + 3, CZ + 7, 'smooth_quartz'); g.slab(CX + 1, f + 3, CZ + 7, 'smooth_quartz')
-    g.F(CX - 1, f + 3, CZ + 8, CX + 1, f + 6, CZ + 8, 'gold_block'); g.S(CX, f + 7, CZ + 8, 'diamond_block')
+    g.F(CX - 1, f + 3, CZ + 8, CX + 1, f + 6, CZ + 8, 'iron_block'); g.S(CX, f + 7, CZ + 8, 'diamond_block')
     g.sign(CX - 3, f + 3, CZ + 6, 'north', ['§l배틀타워 5층', '타워 타이쿤', '최강의 도전자를', '기다린다'], wood='dark_oak', standing=True)
     g.sign(CX + 3, f + 3, CZ + 6, 'north', ['§l연승 달성 시', '타이쿤에게', '도전 가능', ''], wood='dark_oak', standing=True)
     prism(g)

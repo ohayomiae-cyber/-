@@ -16,7 +16,7 @@ MORE = {
     'note_block': (100, 65, 45), 'prismarine': (99, 156, 151), 'prismarine_bricks': (99, 171, 158), 'quartz_block': (236, 230, 222),
     'short_grass': (90, 150, 50), 'dead_bush': (140, 100, 40), 'wall_torch': (250, 200, 80), 'soul_wall_torch': (90, 210, 230),
     'waxed_weathered_cut_copper': (108, 153, 110), 'mud': (60, 55, 60), 'red_nether_bricks': (69, 7, 9), 'wither_rose': (30, 30, 20),
-    'purpur_block': (169, 125, 169), 'purple_glazed_terracotta': (110, 48, 152), 'gold_block': (240, 200, 50),
+    'purpur_block': (169, 125, 169), 'purple_glazed_terracotta': (110, 48, 152), 'bricks': (150, 97, 83), 'brick_slab': (150, 97, 83), 'brick_stairs': (150, 97, 83), 'beetroots': (90, 140, 50), 'carrots': (80, 150, 40), 'potatoes': (90, 150, 50), 'wheat': (200, 180, 80), 'farmland': (100, 70, 45), 'crafter': (110, 100, 100), 'furnace': (110, 110, 110), 'gravel': (130, 125, 122), 'gold_block': (240, 200, 50),
     'calcite': (223, 224, 220), 'clay': (160, 166, 179), 'water': (50, 90, 200, 170), 'lily_pad': (40, 110, 30),
     'crimson_planks': (101, 48, 70), 'crimson_fence': (101, 48, 70), 'crimson_slab': (101, 48, 70),
     'bamboo_mosaic': (190, 170, 75), 'bamboo_planks': (193, 173, 80), 'stripped_bamboo_block': (190, 170, 80), 'bamboo': (110, 150, 40),

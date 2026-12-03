@@ -70,8 +70,8 @@ def _props(p):
 
 
 class Gym:
-    def __init__(s, W, H, D, seed=1):
-        assert W <= 48 and H <= 48 and D <= 48
+    def __init__(s, W, H, D, seed=1, big=False):
+        assert big or (W <= 48 and H <= 48 and D <= 48)
         s.W, s.H, s.D = W, H, D
         s.g, s.b, s.ents = {}, {}, []
         s.r = random.Random(seed)
@@ -579,6 +579,21 @@ class Gym:
         return gzip.compress(nbt_bytes({'DataVersion': Int(3955), 'size': TList(3, [Int(s.W), Int(s.H), Int(s.D)]),
                                         'palette': TList(10, palette), 'blocks': TList(10, blocks),
                                         'entities': TList(10, s.ents)}), mtime=0)
+
+    def tiles(s, T=48):
+        """48칸 이하 조각들로 나눈 nbt: {(x0, y0, z0): bytes}."""
+        out = {}
+        for x0 in range(0, s.W, T):
+            for y0 in range(0, s.H, T):
+                for z0 in range(0, s.D, T):
+                    w, h, d = min(T, s.W - x0), min(T, s.H - y0), min(T, s.D - z0)
+                    sub = Gym(w, h, d)
+                    for (x, y, z), v in s.g.items():
+                        if x0 <= x < x0 + w and y0 <= y < y0 + h and z0 <= z < z0 + d: sub.g[(x - x0, y - y0, z - z0)] = v
+                    for (x, y, z), v in s.b.items():
+                        if x0 <= x < x0 + w and y0 <= y < y0 + h and z0 <= z < z0 + d: sub.b[(x - x0, y - y0, z - z0)] = v
+                    out[(x0, y0, z0)] = sub.nbt()
+        return out
 
     def dump(s):
         return [[x, y, z, n] for (x, y, z), (n, p) in s.g.items()]

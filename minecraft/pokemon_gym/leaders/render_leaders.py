@@ -8,7 +8,7 @@ from PIL import Image
 MORE = {
     'cut_sandstone': (217, 206, 159), 'sandstone_stairs': (216, 203, 155), 'mud_bricks': (137, 104, 79),
     'brain_coral_block': (207, 91, 159), 'tube_coral_block': (49, 87, 207), 'fire_coral_block': (164, 35, 47),
-    'horn_coral_block': (216, 199, 66),
+    'horn_coral_block': (216, 199, 66), 'bubble_coral_block': (165, 26, 162), 'coal_block': (16, 16, 16),
     'azure_bluet': (200, 220, 240), 'oxeye_daisy': (240, 240, 220), 'blast_furnace': (90, 90, 95), 'cauldron': (60, 60, 70),
     'chest': (160, 110, 40), 'chiseled_bookshelf': (120, 90, 55), 'cobbled_deepslate': (77, 77, 80), 'copper_block': (192, 107, 79),
     'cracked_deepslate_bricks': (68, 68, 70), 'crafting_table': (130, 95, 60), 'deepslate_bricks': (70, 70, 72), 'enchanting_table': (130, 30, 40),

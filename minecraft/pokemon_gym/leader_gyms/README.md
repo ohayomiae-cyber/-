@@ -32,10 +32,13 @@
 5. 불러오기를 누릅니다.
 
 ### 2) 데이터팩 (추천)
-1. `leader_gyms_datapack.zip` 을 월드의 `datapacks/` 폴더에 넣습니다.
-2. `/reload` 를 실행합니다.
-3. 원하는 위치에서 `/place template gym:01_minhwa ~ ~ ~` 처럼 실행합니다.
-   - 이름 목록: `01_minhwa` … `14_guzma`.
+1. `leader_gyms_datapack.zip` 을 압축을 풀지 말고 그대로 월드의 `datapacks/` 폴더에 넣습니다.
+2. `/reload` 를 실행하면 채팅에 안내가 뜹니다.
+3. `/function gym:menu` 를 실행합니다. 14개 체육관 목록(관장·타입·Lv·TM)이 채팅에 나옵니다.
+4. 원하는 체육관의 **[설치]** 를 누르면 내 앞(남쪽)에 입구가 나를 향하게 지어집니다.
+   - 직접 쓰려면 `/function gym:place/01_minhwa` … `/function gym:place/14_guzma`.
+   - 위치를 정해서 놓으려면 `/place template gym:01_minhwa ~ ~ ~` (구조물의 북서쪽 아래 모서리 기준).
+5. `/function gym:all` 은 14개를 한꺼번에 설치합니다. 내 위치에서 동쪽으로 7개, 그 남쪽 줄에 7개가 놓이고, 약 390×120칸이 필요합니다.
 
 ## 크기와 주의사항
 - 모두 가로·세로 최대 47칸, 높이 26~48칸입니다. 정면은 북쪽(-Z)을 향하고, 입구는 z=0 쪽에 있습니다.

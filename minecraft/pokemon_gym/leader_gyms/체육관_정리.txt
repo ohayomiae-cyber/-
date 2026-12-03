@@ -87,9 +87,12 @@
 ■ 불러오는 방법
 
 [데이터팩 - 추천]
-1. leader_gyms_datapack.zip 을 월드의 datapacks 폴더에 넣기
+1. leader_gyms_datapack.zip 을 압축을 풀지 말고 그대로 월드의 datapacks 폴더에 넣기
 2. 게임에서 /reload 실행
-3. 원하는 위치에서 /place template gym:01_minhwa ~ ~ ~ 실행 (이름: 01_minhwa ~ 14_guzma)
+3. /function gym:menu 실행 → 채팅에 14개 체육관 목록이 뜸
+4. 원하는 체육관의 [설치]를 클릭 → 내 앞(남쪽)에 입구가 나를 향하게 설치됨
+   (직접 입력: /function gym:place/01_minhwa ~ /function gym:place/14_guzma)
+5. /function gym:all → 14개를 한꺼번에 설치 (동쪽으로 7개씩 2줄, 약 390×120칸 필요)
 
 [구조물 블록]
 1. .nbt 파일을 월드 폴더의 generated/minecraft/structures/ 에 넣기

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>사진 전송기</title>
+<style>
+  :root { color-scheme: light dark; --accent:#2f6fed; --bg:#f6f7f9; --card:#fff; --line:#e3e6ea; --muted:#6b7280; --code:#f1f3f6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14161a; --card:#1e2127; --line:#2c3038; --muted:#9aa1ac; --code:#15171b; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); line-height:1.5; }
+  main { max-width:900px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:22px; margin:4px 0 2px; }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; }
+  h2 { font-size:16px; margin:0 0 12px; }
+  h3 { font-size:15px; margin:18px 0 6px; }
+  .drop { border:2px dashed var(--line); border-radius:12px; padding:28px 12px; text-align:center; cursor:pointer; }
+  .drop.over { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent); }
+  .btn { display:inline-block; background:var(--accent); color:#fff; border:0; border-radius:10px; padding:12px 18px; font-size:16px; font-weight:600; cursor:pointer; text-decoration:none; }
+  .btn.ghost { background:transparent; color:var(--accent); border:1px solid var(--accent); padding:8px 12px; font-size:14px; }
+  .btn.small { padding:4px 10px; font-size:13px; }
+  .hint { color:var(--muted); font-size:13px; margin-top:10px; }
+  .bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin-top:6px; }
+  .bar > i { display:block; height:100%; width:0; background:var(--accent); transition:width .15s; }
+  .job { font-size:14px; margin-top:12px; }
+  .job .row, .dev { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .dev { padding:8px 0; border-top:1px solid var(--line); font-size:14px; }
+  .job .name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ok { color:#16a34a; } .err { color:#dc2626; }
+  .toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; }
+  .item { border:1px solid var(--line); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; }
+  .thumb { text-decoration:none; aspect-ratio:1; background:var(--line); display:flex; align-items:center; justify-content:center; font-size:34px; overflow:hidden; }
+  .thumb img, .thumb video { width:100%; height:100%; object-fit:cover; }
+  .meta { padding:6px 8px; font-size:12px; }
+  .meta .n { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .meta .s { color:var(--muted); }
+  .meta a { color:var(--accent); font-weight:600; text-decoration:none; }
+  .empty { grid-column:1/-1; color:var(--muted); text-align:center; padding:20px; }
+  label { display:block; font-size:14px; margin:10px 0 4px; }
+  input[type=text], select { width:100%; font-size:16px; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:inherit; }
+  ol { padding-left:22px; margin:6px 0; } li { margin:4px 0; font-size:14px; }
+  .code { position:relative; background:var(--code); border:1px solid var(--line); border-radius:8px; padding:10px 64px 10px 12px; margin:6px 0; font:13px/1.5 ui-monospace,Menlo,Consolas,monospace; white-space:pre-wrap; word-break:break-all; }
+  .code button { position:absolute; top:6px; right:6px; }
+  b.k { background:var(--code); border:1px solid var(--line); border-radius:6px; padding:0 5px; font-weight:600; }
+  .hidden { display:none; }
+</style></head>
+<body><main>
+  <h1>📷 사진 전송기</h1>
+  <div class="sub" id="who">모체 · 다른 내 기기들의 사진이 원본 화질 그대로 이곳에 모여요.</div>
+
+  <!-- 주인 화면: 기기 등록 -->
+  <section class="card hidden" id="ownerCard">
+    <h2>보낼 기기 등록하기 (기기마다 한 번)</h2>
+    <div id="already" class="hint hidden"></div>
+    <label>기기 이름</label>
+    <input type="text" id="devName" placeholder="예: 내 아이폰, 갤럭시 탭, 노트북">
+    <label>기기 종류</label>
+    <select id="devKind">
+      <option value="ios">아이폰 / 아이패드</option>
+      <option value="android">안드로이드 폰 / 태블릿</option>
+      <option value="pc">컴퓨터 (Windows / Mac / Linux)</option>
+    </select>
+    <div style="margin-top:14px"><button class="btn" id="regBtn">등록하기</button></div>
+    <div class="hint">사진을 보낼 기기에서 이 페이지를 열고 누르세요. 그 기기 브라우저에 이 주소를 입력하면 돼요: <b class="k" id="lanUrl"></b></div>
+    <h3>등록된 산하 기기</h3>
+    <div id="devList"></div>
+  </section>
+
+  <!-- 기기 화면: 자동 전송 설정 방법 -->
+  <section class="card hidden" id="setupCard">
+    <h2>모체로 자동 보내기 설정</h2>
+    <div id="setup"></div>
+  </section>
+
+  <section class="card">
+    <h2>지금 직접 모체로 보내기</h2>
+    <div class="drop" id="drop">
+      <button class="btn" id="pick">사진·파일 고르기</button>
+      <div class="hint">여러 장을 한꺼번에 고를 수 있어요. 컴퓨터에서는 여기로 끌어다 놓아도 됩니다.</div>
+    </div>
+    <input type="file" id="file" multiple hidden>
+    <div id="jobs"></div>
+  </section>
+
+  <section class="card">
+    <div class="toolbar">
+      <h2 style="margin:0">모체가 받은 사진</h2>
+      <button class="btn ghost" id="refresh">새로고침</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    
+  </section>
+</main>
+<script>
+const P = new URLSearchParams(location.search);
+const AUTH = P.get('k') ? 'k=' + encodeURIComponent(P.get('k')) : 't=' + encodeURIComponent(P.get('t') || '');
+const q = s => document.querySelector(s);
+const enc = encodeURIComponent;
+const fileUrl = (rel, dl) => '/files/' + rel.split('/').map(enc).join('/') + '?' + AUTH + (dl ? '&dl=1' : '');
+function size(n){ for (const u of ['B','KB','MB','GB']) { if (n < 1024) return (u==='B'? n : n.toFixed(1)) + u; n /= 1024; } return n.toFixed(1)+'TB'; }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const api = (path, opt) => fetch(path + (path.includes('?') ? '&' : '?') + AUTH, opt);
+const codeBox = t => `<div class="code"><button class="btn ghost small" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.nextElementSibling.textContent).then(()=>this.textContent='복사됨')">복사</button><span>${esc(t)}</span></div>`;
+
+// ---------------- 기기별 설정 안내
+function setupHtml(info){
+  const base = location.origin, k = info.device.key;
+  if (info.device.kind === 'ios') return `
+    <p>아이폰 기본 앱인 <b>단축어</b>로, 집 Wi-Fi에 연결되면 오늘 찍은 사진을 모체로 알아서 보내게 만들어요. 이미 보낸 사진은 모체가 알아보고 한 장만 남겨요.</p>
+    <h3>1. 단축어 만들기</h3>
+    <ol>
+      <li><b>단축어</b> 앱 → 오른쪽 위 <b>＋</b> → 이름을 <b class="k">모체로 사진 보내기</b>로 정해요.</li>
+      <li>동작 <b class="k">사진 찾기</b> 추가 → 필터: <b class="k">촬영일</b> <b class="k">지난 1일 이내</b></li>
+      <li><b class="k">각 항목을 반복</b> 추가 → 그 안에 <b class="k">URL 콘텐츠 가져오기</b> 추가 → URL에 아래 주소를 붙여넣고, ▸를 눌러 방법 <b class="k">POST</b>, 요청 본문 <b class="k">파일</b> → 파일에 <b class="k">반복 항목</b> 선택.</li>
+    </ol>
+    ${codeBox(base + '/upload?k=' + k)}
+    <ol start="4">
+      <li>▶ 버튼으로 한 번 실행해 보세요. 사진 접근·네트워크 허용을 물어보면 <b>허용</b>을 누르세요. 모체 화면에 ‘받음’이 뜨면 성공이에요.</li>
+    </ol>
+    <h3>2. 자동으로 실행되게 하기</h3>
+    <ol>
+      <li>단축어 앱 아래 <b>자동화</b> → <b>＋</b> → <b class="k">Wi-Fi</b> → 집 Wi-Fi 선택, <b class="k">연결할 때</b> (또는 <b class="k">충전기</b> → 연결될 때, <b class="k">특정 시간</b> → 매일 여러 번)</li>
+      <li><b class="k">즉시 실행</b>을 고르고, 실행할 단축어로 <b class="k">모체로 사진 보내기</b>를 선택해요.</li>
+    </ol>
+    <p class="hint">모체 기기가 켜져 있고 같은 Wi-Fi일 때만 보내져요. 모체 기기의 IP가 바뀌면 위 주소도 바뀌니, 공유기 설정에서 모체 기기 IP를 고정(DHCP 예약)해 두면 편해요.</p>`;
+
+  const py = info.device.kind === 'android' ? 'python' : 'python3';
+  const setupCmd = watch => `${py} photo_sender.py setup --server ${base} --key ${k} ${watch.map(w => '--watch ' + w).join(' ')}`;
+  if (info.device.kind === 'android') return `
+    <p>안드로이드 폰·태블릿은 <b>사진 전송기 앱</b>으로 연결해요. Termux는 필요 없어요.</p>
+    <ol>
+      <li>이 기기에서 앱을 내려받아 설치하세요. (‘출처를 알 수 없는 앱’ 허용을 물으면 허용)</li>
+    </ol>
+    <p><a class="btn" href="https://github.com/ohayomiae-cyber/-/releases/download/photo-app/photo-transfer.apk">사진 전송기 앱 내려받기</a></p>
+    <ol start="2">
+      <li>앱을 열고 <b class="k">📤 이 기기에서 보내기</b> → <b class="k">QR 코드 찍기</b> → 받는 기기 화면의 QR을 찍으면 끝이에요.</li>
+    </ol>
+    <p class="hint">이 페이지에서 만든 등록은 쓰지 않아도 돼요. 앱이 알아서 등록해요. 받는 기기의 등록 목록에서 이 항목은 지워도 됩니다.</p>`;
+
+  return `
+    <p>이 컴퓨터에서 산하 프로그램을 켜 두면, 지정한 폴더에 새 사진이 생길 때마다 모체로 보내요.</p>
+    <h3>1. 산하 프로그램 받기</h3>
+    <p><a class="btn ghost small" href="/client.py?${AUTH}" download="photo_sender.py">photo_sender.py 내려받기</a> → 받은 파일이 있는 폴더에서 터미널(명령 프롬프트)을 여세요.</p>
+    <h3>2. 등록 (한 번)</h3>
+    <p class="hint">보낼 폴더(--watch)는 원하는 곳으로 바꾸세요. 여러 개면 --watch를 여러 번 쓰면 돼요. Windows에서는 <b class="k">python</b>으로 쓰세요.</p>
+    ${codeBox(setupCmd(['~/Pictures']))}
+    <h3>3. 켜 두기</h3>
+    ${codeBox(`${py} photo_sender.py`)}
+    <p class="hint">컴퓨터를 켤 때 자동으로 시작하려면: Windows는 <b class="k">Win+R</b> → <b class="k">shell:startup</b> 폴더에 <b class="k">pythonw 경로\\photo_sender.py</b> 바로가기를 넣고, Mac은 시스템 설정 › 일반 › 로그인 항목에 실행 파일을 추가하세요.</p>`;
+}
+
+// ---------------- 시작
+async function init(){
+  const r = await api('/api/info');
+  if (!r.ok) { document.body.innerHTML = '<main><div class="card empty">접속 주소가 올바르지 않거나 등록이 취소된 기기예요. 컴퓨터에 나온 주소를 다시 열어 주세요.</div></main>'; return; }
+  const info = await r.json();
+  if (info.role === 'owner') {
+    q('#ownerCard').classList.remove('hidden');
+    q('#lanUrl').textContent = info.owner_url;
+    const saved = localStorage.getItem('ps_key');
+    if (saved) { q('#already').classList.remove('hidden'); q('#already').innerHTML = `이 기기는 이미 산하 기기로 등록돼 있어요. <a href="/?k=${enc(saved)}">내 기기 페이지로 →</a>`; }
+    loadDevices();
+  } else {
+    q('#who').textContent = `산하 기기 ‘${info.device.name}’ 페이지 · 이 페이지를 북마크하거나 홈 화면에 추가해 두세요.`;
+    localStorage.setItem('ps_key', info.device.key);
+    q('#setupCard').classList.remove('hidden');
+    q('#setup').innerHTML = setupHtml(info);
+  }
+  loadList();
+}
+const KIND = {ios:'아이폰/아이패드', android:'안드로이드', pc:'컴퓨터'};
+async function loadDevices(){
+  const ds = await (await api('/api/devices')).json();
+  q('#devList').innerHTML = ds.length ? ds.map(d => `<div class="dev"><span><b>${esc(d.name)}</b> · ${KIND[d.kind]||''} · 마지막 접속 ${d.last_seen ? new Date(d.last_seen*1000).toLocaleString() : '없음'}</span>
+    <button class="btn ghost small" onclick="delDev('${esc(d.id)}', '${esc(d.name)}')">등록 해제</button></div>`).join('') : '<div class="hint">아직 없어요.</div>';
+}
+async function delDev(id, name){
+  if (!confirm(`‘${name}’의 등록을 해제할까요? 그 기기는 더 이상 모체로 보낼 수 없어요.`)) return;
+  await api('/api/devices/delete?id=' + enc(id), {method:'POST'});
+  loadDevices();
+}
+q('#regBtn').onclick = async () => {
+  const name = q('#devName').value.trim();
+  if (!name) { q('#devName').focus(); return; }
+  const r = await api('/api/register', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name, kind: q('#devKind').value})});
+  if (!r.ok) { alert('등록하지 못했어요: ' + await r.text()); return; }
+  const d = await r.json();
+  localStorage.setItem('ps_key', d.key);
+  location.href = '/?k=' + enc(d.key);
+};
+
+// ---------------- 직접 보내기: 한 파일씩 차례로 보내고 진행률 표시
+const queue = []; let busy = false;
+function addFiles(list){
+  for (const f of list) {
+    const el = document.createElement('div');
+    el.className = 'job';
+    el.innerHTML = `<div class="row"><span class="name">${esc(f.name)}</span><span class="st">대기 중 · ${size(f.size)}</span></div><div class="bar"><i></i></div>`;
+    q('#jobs').prepend(el);
+    queue.push({f, el});
+  }
+  next();
+}
+function next(){
+  if (busy || !queue.length) return;
+  busy = true;
+  const {f, el} = queue.shift();
+  const st = el.querySelector('.st'), bar = el.querySelector('i');
+  const x = new XMLHttpRequest();
+  x.open('POST', `/upload?${AUTH}&name=${enc(f.name)}`);
+  if (f.lastModified) x.setRequestHeader('X-File-Mtime', String(f.lastModified / 1000));
+  x.upload.onprogress = e => { if (e.lengthComputable) { const p = e.loaded / e.total * 100; bar.style.width = p + '%'; st.textContent = `${p.toFixed(0)}% · ${size(f.size)}`; } };
+  x.onload = () => {
+    if (x.status === 200) {
+      bar.style.width = '100%';
+      const res = JSON.parse(x.responseText);
+      st.innerHTML = res.status === 'exists' ? '<span class="ok">✓ 이미 있음</span>' : '<span class="ok">✓ 완료</span>';
+      loadList();
+    } else { st.innerHTML = `<span class="err">실패 (${x.status})</span>`; }
+    busy = false; next();
+  };
+  x.onerror = () => { st.innerHTML = '<span class="err">연결 끊김</span>'; busy = false; next(); };
+  x.send(f);
+}
+q('#pick').onclick = e => { e.stopPropagation(); q('#file').click(); };
+q('#drop').onclick = () => q('#file').click();
+q('#file').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+const drop = q('#drop');
+['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+
+// ---------------- 모체가 받은 사진
+async function loadList(){
+  const r = await api('/api/files');
+  if (!r.ok) return;
+  const items = await r.json();
+  if (!items.length) { q('#grid').innerHTML = '<div class="empty">아직 아무것도 없어요.</div>'; return; }
+  q('#grid').innerHTML = items.map(it => {
+    const u = fileUrl(it.path);
+    const th = it.kind === 'image' ? `<img loading="lazy" src="${u}" alt="" onerror="this.replaceWith('🖼️')">`
+             : it.kind === 'video' ? `<video src="${u}#t=0.1" preload="metadata" muted></video>`
+             : '📄';
+    return `<div class="item"><a class="thumb" href="${u}" target="_blank">${th}</a>
+      <div class="meta"><div class="n" title="${esc(it.path)}">${esc(it.name)}</div>
+      <div class="s">${esc(it.from)} · ${size(it.size)} · <a href="${fileUrl(it.path, true)}" download="${esc(it.name)}">받기</a></div></div></div>`;
+  }).join('');
+}
+q('#refresh').onclick = loadList;
+init();
+</script>
+</body></html>

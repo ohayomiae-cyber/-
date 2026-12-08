@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """
-사진 전송기 (허브) — 같은 Wi-Fi에 있는 내 기기끼리 사진·동영상을 주고받는 프로그램.
+사진 전송기 · 모체 프로그램 — 내 탭(또는 컴퓨터)이 다른 내 기기들의 사진을 자동으로 받습니다.
 
-이 컴퓨터가 '허브'가 됩니다. 각 기기를 한 번 등록해 두면
-  - 아이폰/아이패드 : 단축어 자동화로 새 사진을 알아서 올리고, 다른 기기 사진을 받아 앨범에 저장
-  - 안드로이드/갤럭시 탭 : Termux에서 photo_sync.py가 주기적으로 올리고 받음
-  - 다른 컴퓨터 : photo_sync.py를 켜 두면 폴더를 지켜보며 올리고 받음
-어느 기기에서 찍은 사진이든 허브를 거쳐 나머지 등록 기기로 자동으로 퍼집니다.
-브라우저로 열면 지금처럼 직접 골라 보내고 받을 수도 있어요.
+모체(이 프로그램)는 받는 기기에 깔아 켜 둡니다. 갤럭시 탭이면 Termux에서 돌리고,
+받은 사진은 탭 갤러리에 보낸 기기 이름의 앨범으로 바로 들어갑니다.
+보내는 기기는 브라우저로 모체 주소를 열어 한 번 등록하면, 그 기기에 맞는 '산하' 설정이 나옵니다.
+  - 아이폰/아이패드 : 단축어 자동화가 새 사진을 모체로 보냄
+  - 안드로이드 폰   : Termux에서 산하 프로그램(photo_sender.py)이 15분마다 보냄
+  - 컴퓨터          : 산하 프로그램(photo_sender.py)을 켜 두면 폴더를 지켜보며 보냄
 
 파이썬 기본 기능만 씁니다(추가 설치 없음).
 
 사용법:
-    python3 photo_transfer.py                 # 받은 파일은 ./받은사진 폴더에 저장
-    python3 photo_transfer.py -d ~/Pictures   # 저장·공유할 폴더 지정
-    python3 photo_transfer.py -p 9000         # 포트 지정
+    python photo_hub.py                 # 받은 사진 폴더: 탭은 Pictures/사진전송기, 컴퓨터는 ./받은사진
+    python photo_hub.py -d ~/Pictures   # 받을 폴더 지정
+    python photo_hub.py --autostart     # (탭) 켤 때마다 자동으로 시작되게 등록 (Termux:Boot 필요)
 """
 
 import argparse
@@ -23,6 +23,8 @@ import json
 import mimetypes
 import os
 import secrets
+import shutil
+import subprocess
 import socket
 import sys
 import threading
@@ -42,7 +44,7 @@ SHARE_DIR: Path = Path(".")
 PORT = 8000
 LOCK = threading.RLock()
 # owner: 주인 코드(등록·관리용), devices: 기기키 → 기기정보,
-# files: 상대경로 → {sha,size,mtime,from,added}, delivered: 기기id → 이미 받은 파일들
+# files: 상대경로 → {sha,size,mtime,from,added}
 STATE: dict = {}
 SHA_INDEX: dict = {}
 
@@ -63,7 +65,7 @@ def load_state(token_override=None):
     STATE.setdefault("server_id", secrets.token_hex(4))
     STATE.setdefault("devices", {})
     STATE.setdefault("files", {})
-    STATE["delivered"] = {k: set(v) for k, v in STATE.get("delivered", {}).items()}
+    STATE.pop("delivered", None)
     if token_override:
         STATE["owner"] = token_override
     rebuild_sha_index()
@@ -73,7 +75,6 @@ def load_state(token_override=None):
 def save_state():
     with LOCK:
         data = dict(STATE)
-        data["delivered"] = {k: sorted(v) for k, v in STATE["delivered"].items()}
         p = state_path()
         tmp = p.with_suffix(".tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -212,15 +213,32 @@ def device_label(dev_id: str) -> str:
     return "삭제된 기기"
 
 
-def pending_for(dev: dict):
-    """이 기기가 아직 받지 않은, 다른 기기에서 온 파일들(등록한 뒤에 생긴 것만)."""
-    scan()
-    with LOCK:
-        got = STATE["delivered"].get(dev["id"], set())
-        items = [(rel, e) for rel, e in STATE["files"].items()
-                 if e["from"] != dev["id"] and e["added"] >= dev["registered"] and rel not in got]
-    items.sort(key=lambda x: x[1]["added"])
-    return items
+def media_scan(p: Path):
+    """안드로이드(Termux)에서 받은 사진이 갤러리에 바로 보이게 알림. Termux:API가 없으면 그냥 넘어감."""
+    if shutil.which("termux-media-scan"):
+        subprocess.Popen(["termux-media-scan", str(p)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def default_dir() -> str:
+    pics = Path.home() / "storage" / "pictures"  # Termux에서 termux-setup-storage를 하면 생기는 경로
+    return str(pics / "사진전송기") if pics.is_dir() else "받은사진"
+
+
+AUTOSTART = Path.home() / ".termux" / "boot" / "photo_hub.sh"
+
+
+def install_autostart(args):
+    """Termux:Boot가 탭을 켤 때마다 모체를 실행하도록 스크립트를 만듦."""
+    script = Path(__file__).resolve()
+    extra = f" -d '{SHARE_DIR}' -p {PORT}"
+    AUTOSTART.parent.mkdir(parents=True, exist_ok=True)
+    AUTOSTART.write_text(
+        "#!/data/data/com.termux/files/usr/bin/sh\n"
+        "termux-wake-lock\n"
+        f"python '{script}'{extra} >> ~/photo_hub.log 2>&1\n", encoding="utf-8")
+    AUTOSTART.chmod(0o755)
+    print(f"✓ 자동 시작 등록: {AUTOSTART}")
+    print("  F-Droid에서 'Termux:Boot' 앱을 설치하고 한 번 열어 두면, 탭을 켤 때마다 모체가 켜져요.")
 
 
 def print_qr(url: str):
@@ -237,7 +255,7 @@ def print_qr(url: str):
 
 
 def discovery_loop(port: int):
-    """photo_sync.py가 허브 IP를 잃어버렸을 때(공유기가 IP를 바꿈) 찾을 수 있게 응답."""
+    """산하 프로그램이 모체 IP를 잃어버렸을 때(공유기가 IP를 바꿈) 찾을 수 있게 응답."""
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -306,34 +324,34 @@ PAGE = r"""<!DOCTYPE html>
 </style></head>
 <body><main>
   <h1>📷 사진 전송기</h1>
-  <div class="sub" id="who">같은 Wi-Fi에 있는 내 기기끼리 원본 화질 그대로 주고받아요.</div>
+  <div class="sub" id="who">모체 · 다른 내 기기들의 사진이 원본 화질 그대로 이곳에 모여요.</div>
 
   <!-- 주인 화면: 기기 등록 -->
   <section class="card hidden" id="ownerCard">
-    <h2>이 기기 등록하기 (한 번만)</h2>
+    <h2>보낼 기기 등록하기 (기기마다 한 번)</h2>
     <div id="already" class="hint hidden"></div>
     <label>기기 이름</label>
     <input type="text" id="devName" placeholder="예: 내 아이폰, 갤럭시 탭, 노트북">
     <label>기기 종류</label>
     <select id="devKind">
       <option value="ios">아이폰 / 아이패드</option>
-      <option value="android">안드로이드 폰 / 갤럭시 탭</option>
+      <option value="android">안드로이드 폰 / 태블릿</option>
       <option value="pc">컴퓨터 (Windows / Mac / Linux)</option>
     </select>
     <div style="margin-top:14px"><button class="btn" id="regBtn">등록하기</button></div>
-    <div class="hint">등록할 기기에서 이 페이지를 열고 누르세요. 다른 기기에서는 이 주소를 열면 돼요: <b class="k" id="lanUrl"></b></div>
-    <h3>등록된 기기</h3>
+    <div class="hint">사진을 보낼 기기에서 이 페이지를 열고 누르세요. 그 기기 브라우저에 이 주소를 입력하면 돼요: <b class="k" id="lanUrl"></b></div>
+    <h3>등록된 산하 기기</h3>
     <div id="devList"></div>
   </section>
 
   <!-- 기기 화면: 자동 전송 설정 방법 -->
   <section class="card hidden" id="setupCard">
-    <h2>자동 주고받기 설정</h2>
+    <h2>모체로 자동 보내기 설정</h2>
     <div id="setup"></div>
   </section>
 
   <section class="card">
-    <h2>지금 직접 보내기</h2>
+    <h2>지금 직접 모체로 보내기</h2>
     <div class="drop" id="drop">
       <button class="btn" id="pick">사진·파일 고르기</button>
       <div class="hint">여러 장을 한꺼번에 고를 수 있어요. 컴퓨터에서는 여기로 끌어다 놓아도 됩니다.</div>
@@ -344,11 +362,11 @@ PAGE = r"""<!DOCTYPE html>
 
   <section class="card">
     <div class="toolbar">
-      <h2 style="margin:0">허브에 있는 사진</h2>
+      <h2 style="margin:0">모체가 받은 사진</h2>
       <button class="btn ghost" id="refresh">새로고침</button>
     </div>
     <div class="grid" id="grid"></div>
-    <div class="hint">휴대폰에서는 사진을 길게 누르거나 열어서 '사진에 저장'을 고르면 갤러리에 들어가요.</div>
+    
   </section>
 </main>
 <script>
@@ -366,35 +384,28 @@ const codeBox = t => `<div class="code"><button class="btn ghost small" onclick=
 function setupHtml(info){
   const base = location.origin, k = info.device.key;
   if (info.device.kind === 'ios') return `
-    <p>아이폰 기본 앱인 <b>단축어</b>로, 집 Wi-Fi에 연결되면 새 사진을 알아서 올리고 다른 기기 사진은 받아서 앨범에 넣도록 만들어요.</p>
+    <p>아이폰 기본 앱인 <b>단축어</b>로, 집 Wi-Fi에 연결되면 오늘 찍은 사진을 모체로 알아서 보내게 만들어요. 이미 보낸 사진은 모체가 알아보고 한 장만 남겨요.</p>
     <h3>1. 단축어 만들기</h3>
     <ol>
-      <li><b>단축어</b> 앱 → 오른쪽 위 <b>＋</b> → 이름을 <b class="k">사진 주고받기</b>로 정해요.</li>
-      <li><b>사진 앨범</b> 앱에 <b class="k">사진전송기</b> 앨범을 하나 만들어 두세요. (받은 사진이 들어갈 곳)</li>
-      <li><b>[보내기]</b> 동작 <b class="k">사진 찾기</b> 추가 → 필터: <b class="k">촬영일</b> <b class="k">지난 1일 이내</b>, 필터 추가: <b class="k">앨범</b> <b class="k">아님</b> <b class="k">사진전송기</b></li>
-      <li><b class="k">각 항목을 반복</b> 추가 → 그 안에 <b class="k">URL 콘텐츠 가져오기</b> 추가 → URL에 아래 주소 붙여넣기, ▸를 눌러 방법 <b class="k">POST</b>, 요청 본문 <b class="k">파일</b> → 파일에 <b class="k">반복 항목</b> 선택.</li>
+      <li><b>단축어</b> 앱 → 오른쪽 위 <b>＋</b> → 이름을 <b class="k">모체로 사진 보내기</b>로 정해요.</li>
+      <li>동작 <b class="k">사진 찾기</b> 추가 → 필터: <b class="k">촬영일</b> <b class="k">지난 1일 이내</b></li>
+      <li><b class="k">각 항목을 반복</b> 추가 → 그 안에 <b class="k">URL 콘텐츠 가져오기</b> 추가 → URL에 아래 주소를 붙여넣고, ▸를 눌러 방법 <b class="k">POST</b>, 요청 본문 <b class="k">파일</b> → 파일에 <b class="k">반복 항목</b> 선택.</li>
     </ol>
     ${codeBox(base + '/upload?k=' + k)}
-    <ol start="5">
-      <li><b>[받기]</b> 반복 밖, 맨 아래에 <b class="k">URL 콘텐츠 가져오기</b> 추가 → 아래 주소.</li>
-    </ol>
-    ${codeBox(base + '/api/pull?format=text&k=' + k)}
-    <ol start="6">
-      <li><b class="k">텍스트 분할</b> 추가 → 기준 <b class="k">새로운 줄</b>.</li>
-      <li><b class="k">각 항목을 반복</b> 추가 → 그 안에 <b class="k">만약</b>(반복 항목 <b class="k">값이 있음</b>) → 그 안에 <b class="k">URL 콘텐츠 가져오기</b>(URL: 반복 항목) → <b class="k">사진 앨범에 저장</b>(앨범: 사진전송기).</li>
-      <li>▶ 버튼으로 한 번 실행해 보세요. 처음엔 사진 접근·네트워크 허용을 물어보면 <b>허용</b>을 누르세요.</li>
+    <ol start="4">
+      <li>▶ 버튼으로 한 번 실행해 보세요. 사진 접근·네트워크 허용을 물어보면 <b>허용</b>을 누르세요. 모체 화면에 ‘받음’이 뜨면 성공이에요.</li>
     </ol>
     <h3>2. 자동으로 실행되게 하기</h3>
     <ol>
       <li>단축어 앱 아래 <b>자동화</b> → <b>＋</b> → <b class="k">Wi-Fi</b> → 집 Wi-Fi 선택, <b class="k">연결할 때</b> (또는 <b class="k">충전기</b> → 연결될 때, <b class="k">특정 시간</b> → 매일 여러 번)</li>
-      <li><b class="k">즉시 실행</b>을 고르고, 실행할 단축어로 <b class="k">사진 주고받기</b>를 선택해요.</li>
+      <li><b class="k">즉시 실행</b>을 고르고, 실행할 단축어로 <b class="k">모체로 사진 보내기</b>를 선택해요.</li>
     </ol>
-    <p class="hint">허브 컴퓨터가 켜져 있고 같은 Wi-Fi일 때만 오가요. 같은 사진을 또 보내도 허브가 알아서 한 장만 남겨요.</p>`;
+    <p class="hint">모체 기기가 켜져 있고 같은 Wi-Fi일 때만 보내져요. 모체 기기의 IP가 바뀌면 위 주소도 바뀌니, 공유기 설정에서 모체 기기 IP를 고정(DHCP 예약)해 두면 편해요.</p>`;
 
   const py = info.device.kind === 'android' ? 'python' : 'python3';
-  const setupCmd = (watch, save) => `${py} photo_sync.py setup --server ${base} --key ${k} ${watch.map(w => '--watch ' + w).join(' ')} --save-to ${save}`;
+  const setupCmd = watch => `${py} photo_sender.py setup --server ${base} --key ${k} ${watch.map(w => '--watch ' + w).join(' ')}`;
   if (info.device.kind === 'android') return `
-    <p>안드로이드에는 기본 자동 실행 기능이 없어서, 무료 앱 <b>Termux</b>에서 작은 프로그램이 15분마다 새 사진을 올리고, 다른 기기 사진을 받아 갤러리에 넣게 해요.</p>
+    <p>안드로이드 폰에서는 무료 앱 <b>Termux</b>에서 산하 프로그램이 15분마다 새 사진을 모체로 보내요.</p>
     <h3>1. 앱 설치 (한 번)</h3>
     <ol>
       <li><b>F-Droid</b>(f-droid.org)에서 <b class="k">Termux</b>와 <b class="k">Termux:API</b>를 설치하세요. 플레이스토어 판은 오래돼서 동작하지 않아요.</li>
@@ -402,23 +413,23 @@ function setupHtml(info){
     </ol>
     ${codeBox('pkg install -y python curl termux-api')}
     ${codeBox('termux-setup-storage')}
-    <h3>2. 프로그램 받기와 등록 (한 번)</h3>
-    ${codeBox(`curl -o photo_sync.py "${base}/client.py?k=${k}"`)}
-    ${codeBox(setupCmd(['~/storage/dcim/Camera'], '~/storage/pictures/사진전송기'))}
+    <h3>2. 산하 프로그램 받기와 등록 (한 번)</h3>
+    ${codeBox(`curl -o photo_sender.py "${base}/client.py?k=${k}"`)}
+    ${codeBox(setupCmd(['~/storage/dcim/Camera']))}
     <h3>3. 15분마다 자동 실행</h3>
-    ${codeBox(`echo 'python ~/photo_sync.py --once' > ~/photo_sync.sh && chmod +x ~/photo_sync.sh && termux-job-scheduler -s ~/photo_sync.sh --period-ms 900000 --persisted true --network unmetered`)}
-    <p class="hint">휴대폰 설정 › 애플리케이션 › Termux › 배터리에서 <b>제한 없음</b>으로 두면 더 잘 돌아요. 받은 사진은 갤러리의 <b>사진전송기</b> 앨범에 들어가요. 스크린샷도 보내려면 2번 명령에 <b class="k">--watch ~/storage/dcim/Screenshots</b>를 더하세요.</p>`;
+    ${codeBox(`echo 'python ~/photo_sender.py --once' > ~/photo_sender.sh && chmod +x ~/photo_sender.sh && termux-job-scheduler -s ~/photo_sender.sh --period-ms 900000 --persisted true --network unmetered`)}
+    <p class="hint">휴대폰 설정 › 애플리케이션 › Termux › 배터리에서 <b>제한 없음</b>으로 두면 더 잘 돌아요. 스크린샷도 보내려면 2번 명령에 <b class="k">--watch ~/storage/dcim/Screenshots</b>를 더하세요.</p>`;
 
   return `
-    <p>이 컴퓨터에서 작은 프로그램을 켜 두면, 지정한 폴더에 새 사진이 생길 때마다 허브로 보내고, 다른 기기 사진은 받아서 폴더에 넣어요.</p>
-    <h3>1. 프로그램 받기</h3>
-    <p><a class="btn ghost small" href="/client.py?${AUTH}" download="photo_sync.py">photo_sync.py 내려받기</a> → 받은 파일이 있는 폴더에서 터미널(명령 프롬프트)을 여세요.</p>
+    <p>이 컴퓨터에서 산하 프로그램을 켜 두면, 지정한 폴더에 새 사진이 생길 때마다 모체로 보내요.</p>
+    <h3>1. 산하 프로그램 받기</h3>
+    <p><a class="btn ghost small" href="/client.py?${AUTH}" download="photo_sender.py">photo_sender.py 내려받기</a> → 받은 파일이 있는 폴더에서 터미널(명령 프롬프트)을 여세요.</p>
     <h3>2. 등록 (한 번)</h3>
-    <p class="hint">보낼 폴더(--watch)와 받을 폴더(--save-to)는 원하는 곳으로 바꾸세요. Windows에서는 <b class="k">python</b>으로 쓰세요.</p>
-    ${codeBox(setupCmd(['~/Pictures'], '~/Pictures/사진전송기'))}
+    <p class="hint">보낼 폴더(--watch)는 원하는 곳으로 바꾸세요. 여러 개면 --watch를 여러 번 쓰면 돼요. Windows에서는 <b class="k">python</b>으로 쓰세요.</p>
+    ${codeBox(setupCmd(['~/Pictures']))}
     <h3>3. 켜 두기</h3>
-    ${codeBox(`${py} photo_sync.py`)}
-    <p class="hint">컴퓨터를 켤 때 자동으로 시작하려면: Windows는 <b class="k">Win+R</b> → <b class="k">shell:startup</b> 폴더에 <b class="k">pythonw 경로\\photo_sync.py</b> 바로가기를 넣고, Mac은 시스템 설정 › 일반 › 로그인 항목에 실행 파일을 추가하세요.</p>`;
+    ${codeBox(`${py} photo_sender.py`)}
+    <p class="hint">컴퓨터를 켤 때 자동으로 시작하려면: Windows는 <b class="k">Win+R</b> → <b class="k">shell:startup</b> 폴더에 <b class="k">pythonw 경로\\photo_sender.py</b> 바로가기를 넣고, Mac은 시스템 설정 › 일반 › 로그인 항목에 실행 파일을 추가하세요.</p>`;
 }
 
 // ---------------- 시작
@@ -430,10 +441,10 @@ async function init(){
     q('#ownerCard').classList.remove('hidden');
     q('#lanUrl').textContent = info.owner_url;
     const saved = localStorage.getItem('ps_key');
-    if (saved) { q('#already').classList.remove('hidden'); q('#already').innerHTML = `이 기기는 이미 등록돼 있어요. <a href="/?k=${enc(saved)}">내 기기 페이지로 →</a>`; }
+    if (saved) { q('#already').classList.remove('hidden'); q('#already').innerHTML = `이 기기는 이미 산하 기기로 등록돼 있어요. <a href="/?k=${enc(saved)}">내 기기 페이지로 →</a>`; }
     loadDevices();
   } else {
-    q('#who').textContent = `‘${info.device.name}’ 기기 페이지 · 이 페이지를 북마크하거나 홈 화면에 추가해 두세요.`;
+    q('#who').textContent = `산하 기기 ‘${info.device.name}’ 페이지 · 이 페이지를 북마크하거나 홈 화면에 추가해 두세요.`;
     localStorage.setItem('ps_key', info.device.key);
     q('#setupCard').classList.remove('hidden');
     q('#setup').innerHTML = setupHtml(info);
@@ -447,7 +458,7 @@ async function loadDevices(){
     <button class="btn ghost small" onclick="delDev('${esc(d.id)}', '${esc(d.name)}')">등록 해제</button></div>`).join('') : '<div class="hint">아직 없어요.</div>';
 }
 async function delDev(id, name){
-  if (!confirm(`‘${name}’의 등록을 해제할까요? 그 기기는 더 이상 주고받을 수 없어요.`)) return;
+  if (!confirm(`‘${name}’의 등록을 해제할까요? 그 기기는 더 이상 모체로 보낼 수 없어요.`)) return;
   await api('/api/devices/delete?id=' + enc(id), {method:'POST'});
   loadDevices();
 }
@@ -502,7 +513,7 @@ const drop = q('#drop');
 ['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
 
-// ---------------- 허브에 있는 사진
+// ---------------- 모체가 받은 사진
 async function loadList(){
   const r = await api('/api/files');
   if (!r.ok) return;
@@ -528,7 +539,7 @@ init();
 # ---------------------------------------------------------------- 서버
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "PhotoTransfer/2.0"
+    server_version = "PhotoHub/3.0"
 
     def log_message(self, fmt, *args):
         pass  # 기본 접속 기록은 생략, 중요한 일만 따로 출력
@@ -602,25 +613,12 @@ class Handler(BaseHTTPRequestHandler):
             sha = qs.get("sha", [""])[0]
             with LOCK:
                 rel = SHA_INDEX.get(sha)
-                if rel:  # 그 기기도 이미 가진 파일이니 되돌려 보내지 않음
-                    STATE["delivered"].setdefault(dev["id"], set()).add(rel)
             return self._json({"has": bool(rel)})
 
-        if url.path == "/api/pull" and dev:
-            items = pending_for(dev)
-            base = self._base_url()
-            k = urllib.parse.quote(dev["key"])
-            out = [{"path": rel, "name": rel.split("/")[-1], "size": e["size"], "mtime": e["mtime"],
-                    "from": device_label(e["from"]),
-                    "url": f"{base}/files/{urllib.parse.quote(rel)}?k={k}&ack=1"} for rel, e in items]
-            if qs.get("format", [""])[0] == "text":  # 아이폰 단축어용: 한 줄에 주소 하나
-                return self._send(200, "\n".join(o["url"] for o in out).encode())
-            return self._json(out)
-
         if url.path == "/client.py":
-            p = Path(__file__).with_name("photo_sync.py")
+            p = Path(__file__).with_name("photo_sender.py")
             if not p.exists():
-                return self._send(404, "photo_sync.py가 photo_transfer.py 옆에 없어요.".encode())
+                return self._send(404, "photo_sender.py가 photo_hub.py 옆에 없어요.".encode())
             return self._serve_file(p, download=True)
 
         if url.path.startswith("/files/"):
@@ -628,13 +626,7 @@ class Handler(BaseHTTPRequestHandler):
             path = resolve_rel(rel)
             if not path:
                 return self._send(404, b"not found")
-            done = self._serve_file(path, download="dl" in qs)
-            if done and dev and "ack" in qs:  # 끝까지 받았으면 '받음'으로 기록
-                rel = path.relative_to(SHARE_DIR).as_posix()
-                with LOCK:
-                    STATE["delivered"].setdefault(dev["id"], set()).add(rel)
-                    save_state()
-                print(f"  → 보냄: {rel} → {dev['name']}")
+            self._serve_file(path, download="dl" in qs)
             return
 
         self._send(404, b"not found")
@@ -708,7 +700,6 @@ class Handler(BaseHTTPRequestHandler):
                     if d["id"] == dev_id:
                         del STATE["devices"][k]
                         print(f"  − 등록 해제: {d['name']}")
-                STATE["delivered"].pop(dev_id, None)
                 save_state()
             return self._json({"ok": True})
         self._send(404, b"not found")
@@ -771,9 +762,6 @@ class Handler(BaseHTTPRequestHandler):
             existing = SHA_INDEX.get(sha)
             if existing:  # 똑같은 파일이 이미 있음 → 하나만 남김
                 tmp.unlink(missing_ok=True)
-                if dev:
-                    STATE["delivered"].setdefault(dev["id"], set()).add(existing)
-                    save_state()
                 return self._json({"status": "exists", "saved": existing})
 
             if given:
@@ -786,7 +774,7 @@ class Handler(BaseHTTPRequestHandler):
                 mt = float(self.headers.get("X-File-Mtime", ""))
                 if 0 < mt < time.time() + 86400:
                     os.utime(target, (mt, mt))  # 원래 찍은 시각 유지
-            except ValueError:
+            except (ValueError, OSError):
                 pass
             st = target.stat()
             rel = target.relative_to(SHARE_DIR).as_posix()
@@ -795,21 +783,25 @@ class Handler(BaseHTTPRequestHandler):
             SHA_INDEX[sha] = rel
             save_state()
 
+        media_scan(target)
         print(f"  ✓ 받음: {rel} ({human_size(length)}) ← {who}")
         self._json({"status": "saved", "saved": rel})
 
 
 def main():
     global SHARE_DIR, PORT
-    ap = argparse.ArgumentParser(description="같은 Wi-Fi의 내 기기끼리 사진·파일 주고받기 (허브)")
-    ap.add_argument("-d", "--dir", default="받은사진", help="받은 파일을 저장하고, 다른 기기와 공유할 폴더 (기본: ./받은사진)")
+    ap = argparse.ArgumentParser(description="사진 전송기 모체: 다른 내 기기들의 사진을 자동으로 받음")
+    ap.add_argument("-d", "--dir", default=default_dir(), help="받은 사진을 저장할 폴더 (기본: 탭은 Pictures/사진전송기, 컴퓨터는 ./받은사진)")
     ap.add_argument("-p", "--port", type=int, default=8000, help="포트 번호 (기본: 8000)")
     ap.add_argument("--token", help="주인 접속 코드를 직접 정함 (기본: 처음 실행할 때 만들어 계속 씀)")
+    ap.add_argument("--autostart", action="store_true", help="(탭/Termux) 켤 때마다 자동으로 시작되게 등록하고 끝냄")
     args = ap.parse_args()
 
     SHARE_DIR = Path(args.dir).expanduser().resolve()
     SHARE_DIR.mkdir(parents=True, exist_ok=True)
     PORT = args.port
+    if args.autostart:
+        return install_autostart(args)
     load_state(args.token)
     # 비정상 종료로 남은 임시 파일 정리
     for p in SHARE_DIR.rglob(".upload-*.part"):
@@ -824,13 +816,13 @@ def main():
 
     url = f"http://{lan_ip()}:{PORT}/?t={STATE['owner']}"
     print()
-    print("  📷 사진 전송기(허브)가 켜졌어요")
-    print(f"  공유 폴더 : {SHARE_DIR}")
-    print(f"  등록 기기 : {', '.join(d['name'] for d in STATE['devices'].values()) or '아직 없음'}")
+    print("  📷 사진 전송기 모체가 켜졌어요 — 다른 기기에서 오는 사진을 기다리는 중")
+    print(f"  받는 폴더 : {SHARE_DIR}")
+    print(f"  산하 기기 : {', '.join(d['name'] for d in STATE['devices'].values()) or '아직 없음'}")
     print()
-    print("  새 기기를 등록하려면 그 기기(같은 Wi-Fi)의 브라우저에서 아래 주소를 여세요:")
+    print("  보낼 기기(같은 Wi-Fi)의 브라우저에서 아래 주소를 열어 한 번 등록하세요:")
     print(f"    {url}")
-    print("  (이 주소는 주인용이라 남에게 알려 주지 마세요)")
+    print("  (이 주소로 기기를 등록할 수 있으니 남에게 알려 주지 마세요)")
     print()
     print_qr(url)
     print("  끝내려면 Ctrl+C")

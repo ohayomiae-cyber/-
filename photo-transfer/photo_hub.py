@@ -405,20 +405,14 @@ function setupHtml(info){
   const py = info.device.kind === 'android' ? 'python' : 'python3';
   const setupCmd = watch => `${py} photo_sender.py setup --server ${base} --key ${k} ${watch.map(w => '--watch ' + w).join(' ')}`;
   if (info.device.kind === 'android') return `
-    <p>안드로이드 폰에서는 무료 앱 <b>Termux</b>에서 산하 프로그램이 15분마다 새 사진을 모체로 보내요.</p>
+    <p>안드로이드 폰·태블릿은 무료 앱 <b>Termux</b>에서 산하 프로그램이 15분마다 새 사진을 모체로 보내요. 알림은 뜨지 않게 할 수 있어요.</p>
     <h3>1. 앱 설치 (한 번)</h3>
-    <ol>
-      <li><b>F-Droid</b>(f-droid.org)에서 <b class="k">Termux</b>와 <b class="k">Termux:API</b>를 설치하세요. 플레이스토어 판은 오래돼서 동작하지 않아요.</li>
-      <li>Termux를 열고 아래를 한 줄씩 붙여넣어 실행하세요. 저장공간 허용을 물으면 <b>허용</b>.</li>
-    </ol>
-    ${codeBox('pkg install -y python curl termux-api')}
-    ${codeBox('termux-setup-storage')}
-    <h3>2. 산하 프로그램 받기와 등록 (한 번)</h3>
-    ${codeBox(`curl -o photo_sender.py "${base}/client.py?k=${k}"`)}
-    ${codeBox(setupCmd(['~/storage/dcim/Camera']))}
-    <h3>3. 15분마다 자동 실행</h3>
-    ${codeBox(`echo 'python ~/photo_sender.py --once' > ~/photo_sender.sh && chmod +x ~/photo_sender.sh && termux-job-scheduler -s ~/photo_sender.sh --period-ms 900000 --persisted true --network unmetered`)}
-    <p class="hint">휴대폰 설정 › 애플리케이션 › Termux › 배터리에서 <b>제한 없음</b>으로 두면 더 잘 돌아요. 스크린샷도 보내려면 2번 명령에 <b class="k">--watch ~/storage/dcim/Screenshots</b>를 더하세요.</p>`;
+    <p><b>F-Droid</b>(f-droid.org)에서 <b class="k">Termux</b>와 <b class="k">Termux:API</b>를 설치하세요. 플레이스토어 판은 동작하지 않아요.</p>
+    <h3>2. 이 한 줄을 Termux에 붙여넣고 엔터</h3>
+    ${codeBox(`apt update && apt -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold full-upgrade && apt install -y curl && curl -s "${base}/install.sh?k=${k}" | bash`)}
+    <p class="hint">엔터 전에 앞에 <b class="k">^[[200~</b>, 끝에 <b class="k">~</b>가 붙었으면 지우세요. 몇 분 걸려요. 중간에 <b>저장공간 허용</b> 창이 뜨면 <b>허용</b>을 누르세요. <b class="k">✓ 설치 끝</b>이 나오면 완료예요.</p>
+    <h3>3. 알림 끄기</h3>
+    <p class="hint">설정 › 애플리케이션 › Termux › <b>알림 끄기</b>, 배터리 › <b>제한 없음</b>. 그다음 Termux에서 <b class="k">exit</b>를 입력해 닫으세요. 카메라 사진과 스크린샷(DCIM 폴더)을 보내요.</p>`;
 
   return `
     <p>이 컴퓨터에서 산하 프로그램을 켜 두면, 지정한 폴더에 새 사진이 생길 때마다 모체로 보내요.</p>
@@ -536,6 +530,35 @@ init();
 """
 
 
+INSTALL_SH = r"""#!/data/data/com.termux/files/usr/bin/bash
+# 사진 전송기 · 산하 설치 (모체가 이 기기에 맞게 채워 보낸 스크립트)
+set -e
+BASE="__BASE__"
+KEY="__KEY__"
+echo
+echo "📷 사진 전송기 산하 설치를 시작해요"
+apt install -y python termux-api >/dev/null
+if [ ! -d "$HOME/storage" ]; then
+  echo "→ 저장공간 허용 창이 뜨면 '허용'을 눌러 주세요"
+  termux-setup-storage
+fi
+n=0
+until ls /sdcard/DCIM >/dev/null 2>&1; do
+  sleep 1; n=$((n+1))
+  if [ $n -gt 120 ]; then echo "✗ 저장공간 허용이 안 됐어요. 한 줄 명령을 다시 실행해 주세요."; exit 1; fi
+done
+curl -s -o "$HOME/photo_sender.py" "$BASE/client.py?k=$KEY"
+python "$HOME/photo_sender.py" setup --server "$BASE" --key "$KEY" --watch /sdcard/DCIM
+echo 'python ~/photo_sender.py --once' > "$HOME/photo_sender.sh"
+chmod +x "$HOME/photo_sender.sh"
+termux-job-scheduler --cancel-all >/dev/null 2>&1 || true
+termux-job-scheduler -s "$HOME/photo_sender.sh" --period-ms 900000 --persisted true --network unmetered >/dev/null
+echo
+echo "✓ 설치 끝! 이제 15분마다 새 사진을 모체로 보내요."
+echo "  설정 › 애플리케이션 › Termux 에서 알림을 끄고, 여기서 exit 를 입력해 닫으세요."
+"""
+
+
 # ---------------------------------------------------------------- 서버
 
 class Handler(BaseHTTPRequestHandler):
@@ -614,6 +637,10 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 rel = SHA_INDEX.get(sha)
             return self._json({"has": bool(rel)})
+
+        if url.path == "/install.sh" and dev:  # 안드로이드 한 줄 설치용, 이 기기 값으로 채움
+            sh = INSTALL_SH.replace("__BASE__", self._base_url()).replace("__KEY__", dev["key"])
+            return self._send(200, sh.encode(), "text/x-shellscript; charset=utf-8")
 
         if url.path == "/client.py":
             p = Path(__file__).with_name("photo_sender.py")

@@ -136,10 +136,14 @@ class MainActivity : Activity() {
         heading("보낼 기기 연결하기")
         para("• 안드로이드 폰·탭: 그 기기에도 이 앱을 설치 → ‘이 기기에서 보내기’ → 아래 QR 찍기\n" +
             "• 아이폰·아이패드·컴퓨터: 카메라로 아래 QR을 찍어 열리는 페이지에서 등록")
-        add(ImageView(this).apply {
-            setImageBitmap(qr(url, (260 * dp).toInt()))
-            adjustViewBounds = true
-        }).also { (it.layoutParams as LinearLayout.LayoutParams).gravity = Gravity.CENTER_HORIZONTAL }
+        // QR은 화면 폭에 맞춰 늘이지 않고 작게(160dp) 가운데에
+        val qrSize = (160 * dp).toInt()
+        box.addView(ImageView(this).apply { setImageBitmap(qr(url, qrSize)) },
+            LinearLayout.LayoutParams(qrSize, qrSize).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                topMargin = (8 * dp).toInt()
+                bottomMargin = (4 * dp).toInt()
+            })
         para(url, small = true)
         para("이 QR로 기기를 등록할 수 있으니 남에게 보여 주지 마세요.", small = true)
 

@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
     // 실행 중 표시
     private LinearLayout infoBox;
     private ImageView qrView;
-    private TextView runStatus, addressView, codeView, clientsView, stopNote;
+    private TextView runStatus, addressView, codeView, clientsView;
     private String qrShown;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -187,7 +187,6 @@ public class MainActivity extends Activity {
         startButton.setVisibility(running ? View.GONE : View.VISIBLE);
         infoBox.setVisibility(running ? View.VISIBLE : View.GONE);
         runStatus.setVisibility(running ? View.VISIBLE : View.GONE);
-        stopNote.setVisibility(running ? View.VISIBLE : View.GONE);
 
         if (running) {
             String url = RemoteService.connectUrl();
@@ -260,13 +259,6 @@ public class MainActivity extends Activity {
         runStatus = text("🟢 원격 제어 켜짐", 16, true);
         runStatus.setGravity(Gravity.CENTER);
         root.addView(runStatus, margins(0, dp(4), 0, 0));
-
-        // 일단 시작하면 이 폰의 앱에서는 끌 수 없다. 끄는 방법만 안내.
-        stopNote = text("이 폰에서는 끌 수 없습니다.\n끄려면 상태바 위쪽의 화면 전송(캐스트) 아이콘을 누르거나,\n조작하는 기기(Link2)에서 '⏻ 종료'를 누르세요.", 13, false);
-        stopNote.setGravity(Gravity.CENTER);
-        stopNote.setAlpha(0.75f);
-        stopNote.setLineSpacing(dp(3), 1f);
-        root.addView(stopNote, margins(0, dp(10), 0, 0));
 
         // ----- 실행 중: QR 안내 -----
         infoBox = new LinearLayout(this);

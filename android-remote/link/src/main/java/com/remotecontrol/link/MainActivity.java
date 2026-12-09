@@ -1,17 +1,14 @@
 package com.remotecontrol.link;
 
-import android.Manifest;
 import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -28,16 +25,15 @@ import android.widget.Toast;
 
 /**
  * 설치 후 단계별로 설정을 안내하는 화면.
- * 필수 단계(접근성 + 알림)가 모두 끝나야 '원격 제어 시작' 버튼이 켜진다.
+ * 필수 단계(제한된 설정 허용 → 접근성)가 끝나야 '원격 제어 시작' 버튼이 켜진다.
  */
 public class MainActivity extends Activity {
     private static final int REQ_CAPTURE = 1;
-    private static final int REQ_NOTIFY = 2;
 
     // 설정 단계
-    private LinearLayout setupSection;
+    private LinearLayout setupSection, step1Card, step2Card;
     private TextView step1Title, step1Desc, step2Title, step2Desc, lockHint;
-    private Button step1Btn, step1Restricted, step2Btn, startButton;
+    private Button step1Btn, step2Btn, startButton;
     // 실행 중 표시
     private LinearLayout infoBox;
     private ImageView qrView;
@@ -76,13 +72,8 @@ public class MainActivity extends Activity {
         return ControlService.isEnabled();
     }
 
-    private boolean notifOn() {
-        return Build.VERSION.SDK_INT < 33
-                || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
-    }
-
     private boolean ready() {
-        return accessOn() && notifOn();
+        return accessOn();
     }
 
     // ------------------------------------------------------------ 각 단계 동작
@@ -114,35 +105,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** 알림 권한: 처음엔 시스템 창으로 요청하고, 영구 거부되면 알림 설정으로 보낸다 (항상 완료 가능하게). */
-    private void setupNotif() {
-        if (notifOn()) { openNotifSettings(); return; }
-        boolean asked = getPreferences(MODE_PRIVATE).getBoolean("notifAsked", false);
-        if (!asked || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
-            getPreferences(MODE_PRIVATE).edit().putBoolean("notifAsked", true).apply();
-            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFY);
-        } else {
-            openNotifSettings();
-            Toast.makeText(this, "'알림'을 켜 주세요", Toast.LENGTH_LONG).show();
-        }
-    }
-
-    private void openNotifSettings() {
-        try {
-            Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
-            startActivity(i);
-        } catch (Exception e) {
-            openAppInfo();
-        }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        refresh();
-    }
-
     private void startRemote() {
         if (!ready()) { Toast.makeText(this, "위 단계를 먼저 끝내세요", Toast.LENGTH_SHORT).show(); return; }
         MediaProjectionManager mpm = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
@@ -168,20 +130,19 @@ public class MainActivity extends Activity {
     // ------------------------------------------------------------ 화면 갱신
 
     private void refresh() {
-        boolean access = accessOn(), notif = notifOn(), running = RemoteService.isRunning();
+        boolean access = accessOn(), running = RemoteService.isRunning();
 
-        step1Title.setText(access ? "✅ 1단계 · 조작 권한 (완료)" : "① 1단계 · 조작 권한 (접근성)");
-        step1Btn.setText(access ? "접근성 설정 다시 열기" : "접근성 켜기");
-        step1Restricted.setVisibility(access ? View.GONE : View.VISIBLE);
+        // 1단계(제한된 설정 허용)는 접근성이 켜지면 이미 해결된 것이므로 숨긴다
+        step1Card.setVisibility(access ? View.GONE : View.VISIBLE);
 
-        step2Title.setText(notif ? "✅ 2단계 · 알림 권한 (완료)" : "② 2단계 · 알림 권한");
-        step2Btn.setVisibility(notif ? View.GONE : View.VISIBLE);
+        step2Title.setText(access ? "✅ 접근성 권한 (완료)" : "② 2단계 · 접근성 권한");
+        step2Btn.setText(access ? "접근성 설정 다시 열기" : "접근성 켜기");
 
-        boolean ready = access && notif;
+        boolean ready = access;
         startButton.setEnabled(ready);
         startButton.setAlpha(ready ? 1f : 0.45f);
         startButton.setText(ready ? "▶ 원격 제어 시작" : "원격 제어 시작");
-        lockHint.setText(ready ? "모든 준비 완료! 아래 버튼으로 시작하세요." : "🔒 위 단계를 모두 끝내면 시작할 수 있어요.");
+        lockHint.setText(ready ? "준비 완료! 아래 버튼으로 시작하세요." : "🔒 위 단계를 끝내면 시작할 수 있어요.");
 
         setupSection.setVisibility(running ? View.GONE : View.VISIBLE);
         startButton.setVisibility(running ? View.GONE : View.VISIBLE);
@@ -223,29 +184,28 @@ public class MainActivity extends Activity {
         setupSection.setOrientation(LinearLayout.VERTICAL);
         root.addView(setupSection, margins(0, 0, 0, 0));
 
-        // 1단계: 접근성
-        LinearLayout c1 = card();
-        step1Title = text("", 17, true);
-        c1.addView(step1Title);
-        step1Desc = text("다른 기기의 터치·스와이프·글자 입력을 이 폰에 전달하려면 켜야 합니다.", 13, false);
+        // 1단계: 제한된 설정 허용
+        step1Card = card();
+        step1Title = text("① 1단계 · 제한된 설정 허용", 17, true);
+        step1Card.addView(step1Title);
+        step1Desc = text("직접 설치한 앱은 접근성이 회색으로 막혀 있습니다. 먼저 이걸 허용해야 2단계를 켤 수 있습니다.\n"
+                + "버튼을 누른 뒤 → 오른쪽 위 ⋮ → '제한된 설정 허용'.", 13, false);
         step1Desc.setAlpha(0.7f);
-        c1.addView(step1Desc, margins(0, dp(4), 0, dp(10)));
-        step1Btn = button("접근성 켜기", v -> openAccessibilitySettings(), true);
-        c1.addView(step1Btn);
-        step1Restricted = linkButton("접근성에서 Link가 회색인가요? → '제한된 설정 허용' 하기", v -> openAppInfo());
-        c1.addView(step1Restricted, margins(0, dp(8), 0, 0));
-        setupSection.addView(c1, margins(0, 0, 0, dp(14)));
+        step1Card.addView(step1Desc, margins(0, dp(4), 0, dp(10)));
+        step1Btn = button("앱 정보 열기 (제한된 설정 허용)", v -> openAppInfo(), true);
+        step1Card.addView(step1Btn);
+        setupSection.addView(step1Card, margins(0, 0, 0, dp(14)));
 
-        // 2단계: 알림
-        LinearLayout c2 = card();
+        // 2단계: 접근성 권한
+        step2Card = card();
         step2Title = text("", 17, true);
-        c2.addView(step2Title);
-        step2Desc = text("원격 제어 중임을 알려 주고, 빠르게 '중지'할 수 있게 합니다.", 13, false);
+        step2Card.addView(step2Title);
+        step2Desc = text("다른 기기의 터치·스와이프·글자 입력을 이 폰에 전달하려면 켜야 합니다.", 13, false);
         step2Desc.setAlpha(0.7f);
-        c2.addView(step2Desc, margins(0, dp(4), 0, dp(10)));
-        step2Btn = button("알림 허용", v -> setupNotif(), true);
-        c2.addView(step2Btn);
-        setupSection.addView(c2, margins(0, 0, 0, dp(16)));
+        step2Card.addView(step2Desc, margins(0, dp(4), 0, dp(10)));
+        step2Btn = button("접근성 켜기", v -> openAccessibilitySettings(), true);
+        step2Card.addView(step2Btn);
+        setupSection.addView(step2Card, margins(0, 0, 0, dp(16)));
 
         // 잠금 안내 + 시작 버튼
         lockHint = text("", 13, true);

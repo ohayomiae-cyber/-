@@ -91,7 +91,13 @@ public class MainActivity extends Activity {
     }
 
     private void openAppInfo() {
-        startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+        try {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+            // 이 화면에서는 '제한된 설정 허용'이 ⋮ 메뉴 안에 있고, 거기로 바로 가는 링크는 안드로이드가 제공하지 않는다.
+            Toast.makeText(this, "오른쪽 위 ⋮ 를 누르고 → '제한된 설정 허용'을 누르세요", Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "앱 정보를 열 수 없습니다.", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void startRemote() {

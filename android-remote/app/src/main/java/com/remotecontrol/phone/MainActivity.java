@@ -1,0 +1,229 @@
+package com.remotecontrol.phone;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.media.projection.MediaProjectionManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.util.List;
+
+public class MainActivity extends Activity {
+    private static final int REQ_CAPTURE = 1;
+    private static final int REQ_NOTIFY = 2;
+
+    private TextView accessStatus, runStatus, addressView, codeView, clientsView;
+    private Button accessButton, startButton, stopButton;
+    private LinearLayout infoBox;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable ticker = new Runnable() {
+        @Override public void run() {
+            refresh();
+            handler.postDelayed(this, 1000);
+        }
+    };
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(buildUi());
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFY);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        handler.post(ticker);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        handler.removeCallbacks(ticker);
+    }
+
+    // ------------------------------------------------------------ 동작
+
+    private void openAccessibilitySettings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+            Toast.makeText(this, "'설치된 앱'(또는 '다운로드한 앱')에서 '폰 원격제어'를 켜세요", Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "설정을 열 수 없습니다.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void openAppInfo() {
+        startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+    }
+
+    private void startRemote() {
+        MediaProjectionManager mpm = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
+        startActivityForResult(mpm.createScreenCaptureIntent(), REQ_CAPTURE);
+    }
+
+    private void stopRemote() {
+        startService(new Intent(this, RemoteService.class).setAction(RemoteService.ACTION_STOP));
+        handler.postDelayed(this::refresh, 300);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_CAPTURE) return;
+        if (resultCode != RESULT_OK || data == null) {
+            Toast.makeText(this, "화면 공유를 허용해야 원격 제어를 쓸 수 있습니다.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent svc = new Intent(this, RemoteService.class)
+                .setAction(RemoteService.ACTION_START)
+                .putExtra(RemoteService.EXTRA_RESULT_CODE, resultCode)
+                .putExtra(RemoteService.EXTRA_DATA, data);
+        startForegroundService(svc);
+        handler.postDelayed(this::refresh, 500);
+    }
+
+    private void refresh() {
+        boolean access = ControlService.isEnabled();
+        accessStatus.setText(access ? "✅ 조작 권한(접근성) 켜짐" : "⚠️ 조작 권한(접근성) 꺼짐 — 화면 보기만 됩니다");
+        accessButton.setText(access ? "접근성 설정 열기" : "1. 조작 권한 켜기 (접근성)");
+
+        boolean running = RemoteService.isRunning();
+        startButton.setVisibility(running ? View.GONE : View.VISIBLE);
+        stopButton.setVisibility(running ? View.VISIBLE : View.GONE);
+        infoBox.setVisibility(running ? View.VISIBLE : View.GONE);
+        runStatus.setText(running ? "🟢 원격 제어 켜짐" : "⚪ 원격 제어 꺼짐");
+        if (running) {
+            List<String> ips = RemoteService.localAddresses();
+            StringBuilder sb = new StringBuilder();
+            for (String ip : ips) {
+                if (sb.length() > 0) sb.append('\n');
+                sb.append("http://").append(ip).append(':').append(RemoteService.PORT);
+            }
+            addressView.setText(sb.length() > 0 ? sb.toString() : "네트워크에 연결되어 있지 않습니다");
+            codeView.setText(RemoteService.accessCode());
+            int n = RemoteService.clientCount();
+            clientsView.setText(n > 0 ? "지금 " + n + "대가 이 폰을 보고 있습니다" : "아직 연결된 기기가 없습니다");
+        }
+    }
+
+    // ------------------------------------------------------------ 화면 구성
+
+    private View buildUi() {
+        int pad = dp(20);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(pad, pad + dp(16), pad, pad);
+
+        root.addView(text("폰 원격제어", 26, true));
+        TextView sub = text("다른 기기(폰·태블릿·PC)의 웹 브라우저로 이 폰의 화면을 보고 앱을 조작합니다.", 14, false);
+        sub.setAlpha(0.7f);
+        root.addView(sub, margins(0, dp(6), 0, dp(20)));
+
+        accessStatus = text("", 15, false);
+        root.addView(accessStatus);
+        accessButton = button("", v -> openAccessibilitySettings(), false);
+        root.addView(accessButton, margins(0, dp(8), 0, 0));
+        TextView restricted = text("접근성 목록에서 회색으로 막혀 있으면: 아래 '앱 정보' → 오른쪽 위 ⋮ → '제한된 설정 허용'을 누른 뒤 다시 켜세요.", 12, false);
+        restricted.setAlpha(0.6f);
+        root.addView(restricted, margins(0, dp(6), 0, 0));
+        root.addView(button("앱 정보 열기", v -> openAppInfo(), false), margins(0, dp(6), 0, dp(24)));
+
+        runStatus = text("", 15, false);
+        root.addView(runStatus);
+        startButton = button("2. 원격 제어 시작", v -> startRemote(), true);
+        root.addView(startButton, margins(0, dp(8), 0, 0));
+        stopButton = button("원격 제어 중지", v -> stopRemote(), false);
+        root.addView(stopButton, margins(0, dp(8), 0, 0));
+
+        infoBox = new LinearLayout(this);
+        infoBox.setOrientation(LinearLayout.VERTICAL);
+        infoBox.setPadding(dp(16), dp(16), dp(16), dp(16));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(dp(14));
+        bg.setColor(0x224F8CFF);
+        infoBox.setBackground(bg);
+        infoBox.addView(text("다른 기기의 브라우저에서 이 주소를 여세요", 13, false));
+        addressView = text("", 18, true);
+        addressView.setTextIsSelectable(true);
+        infoBox.addView(addressView, margins(0, dp(4), 0, dp(14)));
+        infoBox.addView(text("접속 코드", 13, false));
+        codeView = text("", 34, true);
+        codeView.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        codeView.setLetterSpacing(0.15f);
+        codeView.setTextIsSelectable(true);
+        infoBox.addView(codeView);
+        clientsView = text("", 13, false);
+        infoBox.addView(clientsView, margins(0, dp(10), 0, 0));
+        root.addView(infoBox, margins(0, dp(16), 0, 0));
+
+        TextView help = text("• 두 기기가 같은 Wi‑Fi에 연결되어 있어야 합니다. 밖에서 쓰려면 두 기기에 Tailscale 앱을 설치하세요.\n"
+                + "• 접속 코드는 시작할 때마다 바뀝니다. 코드를 아는 사람은 이 폰을 조작할 수 있으니 조심하세요.\n"
+                + "• 은행·결제 앱처럼 화면 캡처를 막은 앱은 검게 보입니다.\n"
+                + "• 화면이 꺼져 있으면 원격에서 '화면 켜기'를 누르세요. 잠금(PIN) 화면은 보안상 원격으로 볼 수 없습니다.", 13, false);
+        help.setAlpha(0.7f);
+        help.setLineSpacing(dp(3), 1f);
+        root.addView(help, margins(0, dp(24), 0, 0));
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(root);
+        return scroll;
+    }
+
+    private TextView text(String s, int sp, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        return t;
+    }
+
+    private Button button(String s, View.OnClickListener l, boolean primary) {
+        Button b = new Button(this);
+        b.setText(s);
+        b.setAllCaps(false);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        b.setOnClickListener(l);
+        b.setGravity(Gravity.CENTER);
+        if (primary) {
+            GradientDrawable bg = new GradientDrawable();
+            bg.setCornerRadius(dp(12));
+            bg.setColor(0xFF4F8CFF);
+            b.setBackground(bg);
+            b.setTextColor(Color.WHITE);
+            b.setMinHeight(dp(52));
+        }
+        return b;
+    }
+
+    private LinearLayout.LayoutParams margins(int l, int t, int r, int b) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        p.setMargins(l, t, r, b);
+        return p;
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+}

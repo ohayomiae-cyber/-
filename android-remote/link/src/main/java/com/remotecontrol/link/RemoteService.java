@@ -419,6 +419,10 @@ public class RemoteService extends Service implements WebServer.Handler {
             case "action":
                 handleAction(c, msg.optString("name"));
                 return;
+            case "shutdown":   // 조작하는 기기(Link2)에서 원격 제어를 완전히 종료
+                send(c, obj("type", "notice", "message", "원격 제어를 종료합니다."));
+                mainHandler.post(this::stopSelf);
+                return;
             default:
                 break;
         }
@@ -560,12 +564,9 @@ public class RemoteService extends Service implements WebServer.Handler {
     }
 
     private Notification buildNotification() {
+        // 실수로 꺼지는 것을 막기 위해 알림에는 '중지' 버튼을 두지 않는다.
+        // 종료는 조작하는 기기(Link2)에서 하거나, 앱을 열어 확인 창을 거쳐서만 가능하다.
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class),
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        // 실수로 꺼지지 않도록, 알림의 '중지'는 바로 끄지 않고 앱을 열어 확인 창을 띄운다
-        PendingIntent stop = PendingIntent.getActivity(this, 1,
-                new Intent(this, MainActivity.class).setAction(MainActivity.ACTION_CONFIRM_STOP)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         int n = clientCount();
         String text = "접속 코드 " + code + (n > 0 ? " · " + n + "대 연결됨" : " · 연결 기다리는 중");
@@ -575,7 +576,6 @@ public class RemoteService extends Service implements WebServer.Handler {
                 .setContentText(text)
                 .setContentIntent(open)
                 .setOngoing(true)
-                .addAction(new Notification.Action.Builder(null, "중지(확인 필요)", stop).build())
                 .build();
     }
 

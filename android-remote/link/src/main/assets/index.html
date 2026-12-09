@@ -32,6 +32,7 @@
     padding:6px 10px; font-size:13px; cursor:pointer; white-space:nowrap; }
   #top button:active, #nav button:active { background:var(--line); }
   #top button.on { border-color:var(--accent); color:var(--accent); }
+  #btnShutdown { border-color:var(--bad); color:var(--bad); }
   .sep { flex:none; width:1px; height:22px; background:var(--line); }
   #status { flex:none; margin-left:auto; color:var(--dim); font-size:12px; padding-left:8px; white-space:nowrap; }
   #nav { justify-content:space-around; border-top:1px solid var(--line); padding-bottom:max(6px, env(safe-area-inset-bottom)); }
@@ -95,6 +96,7 @@
     </select>
     <button id="btnFull">⛶</button>
     <button id="btnQuit">끊기</button>
+    <button id="btnShutdown">⏻ 종료</button>
     <span id="status"></span>
   </div>
   <div id="stage" tabindex="0">
@@ -173,6 +175,13 @@
   }
   function showLogin() { $("viewer").style.display = "none"; $("login").style.display = "flex"; document.title = "폰 원격제어"; }
   $("btnQuit").onclick = () => { manualClose = true; ws && ws.close(); };
+  $("btnShutdown").onclick = () => {
+    if (confirm("상대 기기의 원격 제어를 완전히 종료할까요?\n(상대 폰의 화면 공유가 꺼집니다)")) {
+      send({ type: "shutdown" });
+      manualClose = true;
+      setTimeout(() => ws && ws.close(), 300);
+    }
+  };
 
   setInterval(() => {
     $("status").textContent = ws && ws.readyState === 1 ? `${frames} fps · ${(bytes * 8 / 1e6).toFixed(1)} Mbps` : "";

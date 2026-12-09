@@ -17,9 +17,9 @@ jobs:
       run:
         working-directory: android-remote
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -28,12 +28,20 @@ jobs:
         run: |
           chmod +x gradlew
           set -o pipefail
-          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
+          # 저장소 다운로드가 가끔 일시적으로 실패하므로 3번까지 다시 시도
+          for i in 1 2 3; do
+            ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log && exit 0
+            grep -qE "Could not (resolve|GET|HEAD)|status code (429|5[0-9][0-9])|timed out" build.log || exit 1
+            echo "다운로드 실패, $((i * 30))초 뒤 다시 시도"; sleep $((i * 30))
+          done
+          exit 1
 
       - name: Show build errors
         if: failure()
         run: |
-          grep -E "error:|e: |What went wrong|AAPT|ERROR|Exception|> " build.log | head -40 | while IFS= read -r l; do echo "::error::${l}"; done
+          # 오류 줄들을 한 개의 주석으로 모아서 표시 (주석은 단계마다 10개 제한)
+          msg=$(grep -E "error:|What went wrong|AAPT|ERROR|status code|Could not|Caused by|Received|\.java:[0-9]+" build.log | grep -vE "^\s+at " | head -40 | sed -e 's/%/%25/g' | sed -e ':a;N;$!ba;s/\n/%0A/g')
+          echo "::error title=build errors::${msg}"
 
       - name: Rename APK
         run: cp app/build/outputs/apk/release/app-release.apk PhoneRemote.apk

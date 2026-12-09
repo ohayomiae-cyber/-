@@ -1,5 +1,14 @@
 # Link / Link2 — 안드로이드 원격 제어
 
+## ⬇️ 바로 받기 (링크 누르면 바로 다운로드)
+
+- **조작당할 기기 → [Link.apk 받기](https://github.com/ohayomiae-cyber/-/releases/download/link-latest/Link.apk)** (파란 아이콘)
+- **조작하는 기기 → [Link2.apk 받기](https://github.com/ohayomiae-cyber/-/releases/download/link-latest/Link2.apk)** (빨간 후크 아이콘)
+
+폰·패드 브라우저에서 위 링크를 누르면 APK가 바로 받아지고, 받은 파일을 열면 설치됩니다.
+
+---
+
 앱이 두 개입니다.
 
 | 앱 | 아이콘 | 설치할 곳 | 하는 일 |

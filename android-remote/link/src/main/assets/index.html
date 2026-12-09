@@ -24,7 +24,7 @@
   .card button:disabled { opacity:.5; }
   #loginError { color:var(--bad); font-size:14px; min-height:20px; margin-top:12px; text-align:center; }
 
-  #viewer { display:none; height:100%; flex-direction:column; }
+  #viewer { display:none; height:100%; height:100dvh; flex-direction:column; }
   .bar { display:flex; gap:6px; align-items:center; padding:6px 8px; background:var(--panel); overflow-x:auto; scrollbar-width:none; flex:none; }
   .bar::-webkit-scrollbar { display:none; }
   #top { border-bottom:1px solid var(--line); padding-top:max(6px, env(safe-area-inset-top)); }
@@ -48,6 +48,19 @@
   #overlay { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.6);
     font-size:16px; text-align:center; padding:20px; }
   #waiting { color:var(--dim); font-size:14px; }
+
+  /* 가로로 넓은 화면(태블릿): 막대를 양옆 세로로 옮겨, 세로로 긴 상대 화면이 높이를 꽉 쓰게 한다 */
+  @media (orientation: landscape) and (min-width: 720px) {
+    #viewer { flex-direction: row; }
+    .bar { flex-direction: column; overflow-x: hidden; overflow-y: auto; align-items: stretch; width: 118px; }
+    #top { border-bottom: 0; border-right: 1px solid var(--line); padding-top: max(6px, env(safe-area-inset-top)); }
+    #top button, #top select { width: 100%; text-align: center; }
+    .sep { width: auto; height: 1px; margin: 2px 6px; }
+    #status { margin-left: 0; margin-top: auto; padding-left: 0; padding-top: 10px; text-align: center; }
+    #nav { border-top: 0; border-left: 1px solid var(--line); justify-content: center; gap: 12px;
+           padding-bottom: max(6px, env(safe-area-inset-bottom)); width: 100px; }
+    #nav button { flex: none; width: 100%; max-width: none; padding: 10px 0; }
+  }
 </style>
 </head>
 <body>
@@ -181,8 +194,25 @@
     for (const c of [canvas, trail]) { c.style.width = w + "px"; c.style.height = h + "px"; }
     const dpr = devicePixelRatio || 1;
     trail.width = w * dpr; trail.height = h * dpr;
+    maybeRotateHint(sw, sh, w);
   }
   new ResizeObserver(fit).observe(stage);
+  // 기기를 돌리거나 브라우저 막대가 나타났다 사라질 때도 다시 맞춘다
+  addEventListener("orientationchange", () => setTimeout(fit, 250));
+  visualViewport?.addEventListener("resize", fit);
+
+  // 가로 화면에서 상대 화면(세로)이 작게 나올 때, 세로로 돌리라고 한 번 안내
+  let rotateHinted = false;
+  function maybeRotateHint(sw, sh, shownW) {
+    if (rotateHinted || !canvas.width) return;
+    const landscape = sw > sh * 1.2;
+    const remotePortrait = canvas.height > canvas.width * 1.2;
+    const wasted = shownW < sw * 0.6;   // 좌우 여백이 40% 이상
+    if (landscape && remotePortrait && wasted) {
+      rotateHinted = true;
+      hint("기기를 세로로 돌리면 상대 화면이 꽉 차게 보여요", 5000);
+    }
+  }
 
   function norm(e) {
     const r = canvas.getBoundingClientRect();

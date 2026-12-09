@@ -562,8 +562,10 @@ public class RemoteService extends Service implements WebServer.Handler {
     private Notification buildNotification() {
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        PendingIntent stop = PendingIntent.getService(this, 1,
-                new Intent(this, RemoteService.class).setAction(ACTION_STOP),
+        // 실수로 꺼지지 않도록, 알림의 '중지'는 바로 끄지 않고 앱을 열어 확인 창을 띄운다
+        PendingIntent stop = PendingIntent.getActivity(this, 1,
+                new Intent(this, MainActivity.class).setAction(MainActivity.ACTION_CONFIRM_STOP)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         int n = clientCount();
         String text = "접속 코드 " + code + (n > 0 ? " · " + n + "대 연결됨" : " · 연결 기다리는 중");
@@ -573,7 +575,7 @@ public class RemoteService extends Service implements WebServer.Handler {
                 .setContentText(text)
                 .setContentIntent(open)
                 .setOngoing(true)
-                .addAction(new Notification.Action.Builder(null, "중지", stop).build())
+                .addAction(new Notification.Action.Builder(null, "중지(확인 필요)", stop).build())
                 .build();
     }
 

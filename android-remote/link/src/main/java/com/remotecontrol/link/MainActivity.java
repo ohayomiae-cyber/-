@@ -2,6 +2,7 @@ package com.remotecontrol.link;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -31,6 +32,7 @@ import android.widget.Toast;
  * 필수 단계(접근성 + 알림)가 모두 끝나야 '원격 제어 시작' 버튼이 켜진다.
  */
 public class MainActivity extends Activity {
+    public static final String ACTION_CONFIRM_STOP = "com.remotecontrol.link.CONFIRM_STOP";
     private static final int REQ_CAPTURE = 1;
     private static final int REQ_NOTIFY = 2;
 
@@ -56,6 +58,20 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(buildUi());
+        handleIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleIntent(intent);
+    }
+
+    private void handleIntent(Intent intent) {
+        if (intent != null && ACTION_CONFIRM_STOP.equals(intent.getAction()) && RemoteService.isRunning()) {
+            confirmStop();
+        }
     }
 
     @Override
@@ -147,6 +163,17 @@ public class MainActivity extends Activity {
         if (!ready()) { Toast.makeText(this, "위 단계를 먼저 끝내세요", Toast.LENGTH_SHORT).show(); return; }
         MediaProjectionManager mpm = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
         startActivityForResult(mpm.createScreenCaptureIntent(), REQ_CAPTURE);
+    }
+
+    /** 실수로 끄는 것을 막기 위해 확인 창을 거친다. */
+    private void confirmStop() {
+        if (!RemoteService.isRunning()) return;
+        new AlertDialog.Builder(this)
+                .setTitle("원격 제어를 중지할까요?")
+                .setMessage("중지하면 상대 기기에서 더 이상 이 폰을 볼 수도, 조작할 수도 없습니다.")
+                .setPositiveButton("중지", (d, w) -> stopRemote())
+                .setNegativeButton("계속 사용", null)
+                .show();
     }
 
     private void stopRemote() {
@@ -262,7 +289,7 @@ public class MainActivity extends Activity {
         startButton.setMinHeight(dp(58));
         root.addView(startButton, margins(0, 0, 0, dp(8)));
 
-        stopButton = button("원격 제어 중지", v -> stopRemote(), false);
+        stopButton = button("원격 제어 중지", v -> confirmStop(), false);
         root.addView(stopButton, margins(0, 0, 0, dp(8)));
 
         runStatus = text("🟢 원격 제어 켜짐", 15, true);

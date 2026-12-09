@@ -2,6 +2,7 @@ package com.remotecontrol.link;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -34,6 +35,7 @@ public class MainActivity extends Activity {
     private Button accessButton, startButton, stopButton;
     private LinearLayout infoBox;
     private ImageView qrView;
+    private boolean settingUp;
     private String qrShown;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable ticker = new Runnable() {
@@ -68,11 +70,23 @@ public class MainActivity extends Activity {
     // ------------------------------------------------------------ 동작
 
     private void openAccessibilitySettings() {
+        settingUp = true;   // 돌아와서 켜져 있으면 바로 다음 단계로 넘어가게
+        String svc = new ComponentName(this, ControlService.class).flattenToString();
         try {
-            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-            Toast.makeText(this, "'설치된 앱'(또는 '다운로드한 앱')에서 '폰 원격제어'를 켜세요", Toast.LENGTH_LONG).show();
+            // 가능하면 접근성 목록에서 바로 이 앱 항목을 펼쳐/강조해 준다 (기기에 따라 무시될 수 있음)
+            Intent i = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+            Bundle args = new Bundle();
+            args.putString(":settings:fragment_args_key", svc);
+            i.putExtra(":settings:fragment_args_key", svc);
+            i.putExtra(":settings:show_fragment_args", args);
+            startActivity(i);
+            Toast.makeText(this, "목록에서 'Link'를 찾아 켜세요", Toast.LENGTH_LONG).show();
         } catch (Exception e) {
-            Toast.makeText(this, "설정을 열 수 없습니다.", Toast.LENGTH_SHORT).show();
+            try {
+                startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+            } catch (Exception e2) {
+                Toast.makeText(this, "설정을 열 수 없습니다.", Toast.LENGTH_SHORT).show();
+            }
         }
     }
 
@@ -86,6 +100,7 @@ public class MainActivity extends Activity {
     }
 
     private void stopRemote() {
+        settingUp = false;
         startService(new Intent(this, RemoteService.class).setAction(RemoteService.ACTION_STOP));
         handler.postDelayed(this::refresh, 300);
     }
@@ -112,6 +127,13 @@ public class MainActivity extends Activity {
         accessButton.setText(access ? "접근성 설정 열기" : "1. 조작 권한 켜기 (접근성)");
 
         boolean running = RemoteService.isRunning();
+        // 접근성을 막 켜고 돌아왔으면, 곧바로 화면 공유 단계로 넘어간다 (탭 수 줄이기)
+        if (access && settingUp && !running) {
+            settingUp = false;
+            Toast.makeText(this, "권한 완료 — 화면 공유를 허용하면 바로 시작됩니다", Toast.LENGTH_SHORT).show();
+            startRemote();
+            return;
+        }
         startButton.setVisibility(running ? View.GONE : View.VISIBLE);
         stopButton.setVisibility(running ? View.VISIBLE : View.GONE);
         infoBox.setVisibility(running ? View.VISIBLE : View.GONE);

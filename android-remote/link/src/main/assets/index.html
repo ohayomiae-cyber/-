@@ -94,6 +94,7 @@
       <option value="mid" selected>화질: 보통</option>
       <option value="high">화질: 높음</option>
     </select>
+    <button id="btnDim">🌙 어둡게 유지</button>
     <button id="btnFull">⛶</button>
     <button id="btnQuit">끊기</button>
     <button id="btnShutdown">⏻ 종료</button>
@@ -166,6 +167,7 @@
           showViewer(msg); applyQuality(); startPing();
         }
         else if (msg.type === "pong") { /* 생존 확인 응답 */ }
+        else if (msg.type === "dim") setDimUI(!!msg.on);
         else if (msg.type === "error") { $("loginError").textContent = msg.message; stopRetry = true; }
         else if (msg.type === "notice") hint(msg.message, 4000);
         return;
@@ -214,9 +216,20 @@
   function showViewer(msg) {
     $("login").style.display = "none"; $("viewer").style.display = "flex"; overlay.style.display = "none";
     document.title = `원격 – ${msg.device}`;
+    setDimUI(!!msg.dim);
     if (!msg.control) hint("폰에서 접근성 권한을 켜야 조작할 수 있습니다 (지금은 보기만 가능)", 6000);
     else hint(isTouch ? "탭=터치 · 길게 누르기=길게 터치 · 두 손가락=확대/축소" : "클릭=터치 · 끌기=스와이프 · 휠=스크롤 · 우클릭=뒤로", 4000);
   }
+
+  // 어둡게 유지 모드 토글 (상대 폰 화면을 켠 채 밝기를 낮춰 '꺼진 듯' 보이게)
+  let dimOn = false;
+  function setDimUI(on) {
+    dimOn = on;
+    const b = $("btnDim");
+    b.classList.toggle("on", on);
+    b.textContent = on ? "🌙 어둡게 끄기" : "🌙 어둡게 유지";
+  }
+  $("btnDim").onclick = () => send({ type: "dim", on: !dimOn });
   function showLogin() { $("viewer").style.display = "none"; $("login").style.display = "flex"; document.title = "폰 원격제어"; }
   $("btnQuit").onclick = () => { stopRetry = true; clearTimeout(retryTimer); ws && ws.close(); showLogin(); };
   $("btnShutdown").onclick = () => {

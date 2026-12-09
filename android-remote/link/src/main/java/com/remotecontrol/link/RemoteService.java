@@ -17,6 +17,8 @@ import android.media.Image;
 import android.media.ImageReader;
 import android.media.projection.MediaProjection;
 import android.media.projection.MediaProjectionManager;
+import android.content.ContentResolver;
+import android.net.Uri;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Handler;
@@ -25,6 +27,7 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Display;
@@ -116,7 +119,10 @@ public class RemoteService extends Service implements WebServer.Handler {
     private volatile boolean alive;
     private String code;
     private PowerManager.WakeLock cpuLock;
+    private PowerManager.WakeLock screenLock;   // '어둡게 유지 모드'에서 화면을 켠 채 유지
     private WifiManager.WifiLock wifiLock;
+    private volatile boolean dimMode;
+    private int savedBrightness = -1, savedBrightnessMode = -1;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     @Override
@@ -229,6 +235,8 @@ public class RemoteService extends Service implements WebServer.Handler {
             p.stop();
         }
         if (captureThread != null) captureThread.quitSafely();
+        restoreBrightness();   // 어둡게 유지 모드였다면 밝기 원복
+        if (screenLock != null && screenLock.isHeld()) screenLock.release();
         if (cpuLock != null && cpuLock.isHeld()) cpuLock.release();
         if (wifiLock != null && wifiLock.isHeld()) wifiLock.release();
         super.onDestroy();
@@ -406,6 +414,10 @@ public class RemoteService extends Service implements WebServer.Handler {
                 c.ready = true;
                 wakeSender();
                 return;
+            case "dim":   // 조작하는 기기에서 '어둡게 유지 모드' 켜고 끄기
+                final boolean on = msg.optBoolean("on", false);
+                mainHandler.post(() -> applyDim(on, c));
+                return;
             case "refresh":
                 c.sentVersion = -1;
                 wakeSender();
@@ -489,7 +501,8 @@ public class RemoteService extends Service implements WebServer.Handler {
         Point real = realSize();
         JSONObject hello = obj("type", "hello", "device", Build.MANUFACTURER + " " + Build.MODEL);
         try {
-            hello.put("width", real.x).put("height", real.y).put("control", ControlService.isEnabled());
+            hello.put("width", real.x).put("height", real.y)
+                    .put("control", ControlService.isEnabled()).put("dim", dimMode);
         } catch (JSONException ignored) { }
         send(c, hello);
         c.authed = true;
@@ -529,6 +542,87 @@ public class RemoteService extends Service implements WebServer.Handler {
 
     private void wakeSender() {
         synchronized (frameLock) { frameLock.notifyAll(); }
+    }
+
+    // ------------------------------------------------------------ 어둡게 유지 모드
+    // 화면을 켠 채 유지(잠기지 않게) + 밝기를 최소로 낮춘다. 옆에서는 꺼진 듯 보이지만
+    // 원격 화면·조작은 그대로 된다. 밝기 조절은 '설정 변경' 권한이 있을 때만 적용된다.
+
+    @SuppressWarnings("deprecation")
+    private void applyDim(boolean on, WebServer.Client c) {
+        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+        if (on) {
+            if (screenLock == null) {
+                screenLock = pm.newWakeLock(
+                        PowerManager.SCREEN_DIM_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP,
+                        "PhoneRemote:screen");
+                screenLock.setReferenceCounted(false);
+            }
+            if (!screenLock.isHeld()) screenLock.acquire();
+            dimMode = true;
+            if (canWriteSettings()) {
+                applyBrightnessZero();
+                if (c != null) notice(c, "어둡게 유지 모드 켜짐 (상대 화면 밝기 최소)");
+            } else {
+                if (c != null) notice(c, "화면을 켠 채 유지합니다. 완전히 어둡게 하려면 상대 폰의 '설정 변경' 권한이 필요합니다. 지금 그 설정 화면을 엽니다 — 여기서 바로 허용으로 켜 주세요.");
+                openWriteSettings();
+            }
+        } else {
+            dimMode = false;
+            restoreBrightness();
+            if (screenLock != null && screenLock.isHeld()) screenLock.release();
+            if (c != null) notice(c, "어둡게 유지 모드 꺼짐");
+        }
+        broadcastDim();
+    }
+
+    private void broadcastDim() {
+        JSONObject o = new JSONObject();
+        try { o.put("type", "dim").put("on", dimMode); } catch (JSONException ignored) { }
+        for (WebServer.Client cl : clients) if (cl.authed) cl.sendText(o.toString());
+    }
+
+    private boolean canWriteSettings() {
+        return Settings.System.canWrite(this);
+    }
+
+    private void applyBrightnessZero() {
+        try {
+            ContentResolver cr = getContentResolver();
+            if (savedBrightness < 0) {
+                savedBrightnessMode = Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE,
+                        Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
+                savedBrightness = Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS, 100);
+            }
+            Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE,
+                    Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
+            Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, 0);
+        } catch (Exception e) {
+            Log.w(TAG, "밝기 낮추기 실패", e);
+        }
+    }
+
+    private void restoreBrightness() {
+        if (savedBrightness < 0) return;
+        try {
+            ContentResolver cr = getContentResolver();
+            Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, savedBrightnessMode);
+            Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, savedBrightness);
+        } catch (Exception e) {
+            Log.w(TAG, "밝기 되돌리기 실패", e);
+        }
+        savedBrightness = -1;
+        savedBrightnessMode = -1;
+    }
+
+    private void openWriteSettings() {
+        try {
+            Intent i = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + getPackageName()))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception e) {
+            Log.w(TAG, "설정 변경 화면 열기 실패", e);
+        }
     }
 
     private static void send(WebServer.Client c, JSONObject o) { c.sendText(o.toString()); }

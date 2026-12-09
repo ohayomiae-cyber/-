@@ -399,6 +399,9 @@ public class RemoteService extends Service implements WebServer.Handler {
             return;
         }
         switch (type) {
+            case "ping":   // 연결 생존 확인 (브라우저가 주기적으로 보냄)
+                send(c, obj("type", "pong"));
+                return;
             case "ack":
                 c.ready = true;
                 wakeSender();

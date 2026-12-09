@@ -26,6 +26,8 @@ public class WebServer {
     private static final String TAG = "WebServer";
     private static final String WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
     private static final int MAX_FRAME = 1024 * 1024;
+    // 브라우저는 몇 초마다 ping을 보낸다. 이 시간 동안 아무것도 안 오면 죽은 연결로 보고 정리한다.
+    private static final int WS_READ_TIMEOUT = 25000;
 
     public interface Handler {
         void onOpen(Client client);
@@ -33,7 +35,12 @@ public class WebServer {
         void onClose(Client client);
     }
 
-    /** 연결된 브라우저 하나. 보내기는 여러 스레드에서 호출될 수 있어 동기화한다. */
+    /**
+     * 연결된 브라우저 하나. 실제 쓰기는 이 클라이언트 전용 스레드 한 개에서만 한다.
+     * 그래야 한 클라이언트가 느리거나 죽어도(소켓 쓰기가 막혀도) 다른 클라이언트
+     * 전송이나 서버 전체가 멈추지 않는다. 화면(바이너리)은 가장 최신 것만 유지하고
+     * 밀린 프레임은 버린다(coalescing); 텍스트·제어 프레임은 순서대로 보낸다.
+     */
     public static class Client {
         public final String ip;
         private final Socket socket;
@@ -45,24 +52,53 @@ public class WebServer {
         public volatile long sentVersion = -1;   // 마지막으로 보낸 프레임 번호
         public volatile long sentAt;             // 마지막 프레임을 보낸 시각
 
+        private final java.util.ArrayDeque<byte[]> textFrames = new java.util.ArrayDeque<>();
+        private byte[] pendingBinary;            // 아직 못 보낸 최신 화면 (한 장만)
+        private final Object q = new Object();
+
         Client(Socket socket, OutputStream out) {
             this.socket = socket;
             this.out = out;
             this.ip = socket.getInetAddress() != null ? socket.getInetAddress().getHostAddress() : "?";
         }
 
+        void startWriter() {
+            Thread writer = new Thread(this::writeLoop, "ws-writer");
+            writer.setDaemon(true);
+            writer.start();
+        }
+
         public boolean isClosed() { return closed; }
 
-        public void sendText(String text) { send(0x1, text.getBytes(StandardCharsets.UTF_8)); }
+        public void sendText(String text) { enqueue(frame(0x1, text.getBytes(StandardCharsets.UTF_8)), false); }
 
-        public void sendBinary(byte[] data) { send(0x2, data); }
+        public void sendBinary(byte[] data) { enqueue(frame(0x2, data), true); }
 
-        private synchronized void send(int opcode, byte[] payload) {
-            if (closed) return;
+        void sendControl(int opcode, byte[] payload) { enqueue(frame(opcode, payload), false); }
+
+        private void enqueue(byte[] framed, boolean binary) {
+            synchronized (q) {
+                if (closed) return;
+                if (binary) pendingBinary = framed;      // 최신 화면만 남기고 밀린 건 버림
+                else textFrames.addLast(framed);
+                q.notifyAll();
+            }
+        }
+
+        private void writeLoop() {
             try {
-                writeFrame(out, opcode, payload);
-                out.flush();
-            } catch (IOException e) {
+                while (true) {
+                    byte[] data;
+                    synchronized (q) {
+                        while (!closed && textFrames.isEmpty() && pendingBinary == null) q.wait();
+                        if (closed) return;
+                        if (!textFrames.isEmpty()) data = textFrames.pollFirst();   // 제어·텍스트 우선
+                        else { data = pendingBinary; pendingBinary = null; }
+                    }
+                    out.write(data);
+                    out.flush();
+                }
+            } catch (IOException | RuntimeException | InterruptedException e) {
                 close();
             }
         }
@@ -70,6 +106,7 @@ public class WebServer {
         public void close() {
             if (closed) return;
             closed = true;
+            synchronized (q) { q.notifyAll(); }   // 쓰기 스레드 깨우기
             try { socket.close(); } catch (IOException ignored) { }
         }
     }
@@ -118,7 +155,7 @@ public class WebServer {
     private void handleSocket(Socket socket) {
         try {
             socket.setTcpNoDelay(true);
-            socket.setSoTimeout(0);
+            socket.setSoTimeout(15000);   // 요청 헤더가 안 오면 끊는다 (연결만 하고 방치 방지)
             InputStream in = new BufferedInputStream(socket.getInputStream());
             OutputStream out = socket.getOutputStream();
 
@@ -194,7 +231,9 @@ public class WebServer {
         out.write(resp.getBytes(StandardCharsets.US_ASCII));
         out.flush();
 
+        socket.setSoTimeout(WS_READ_TIMEOUT);   // 연결 후에는 ping 간격보다 넉넉히
         Client client = new Client(socket, out);
+        client.startWriter();
         handler.onOpen(client);
         ByteArrayOutputStream fragments = new ByteArrayOutputStream();
         try {
@@ -231,10 +270,10 @@ public class WebServer {
                         }
                         break;
                     case 0x8: // 닫기
-                        client.send(0x8, new byte[0]);
+                        client.sendControl(0x8, new byte[0]);
                         return;
                     case 0x9: // ping
-                        client.send(0xA, payload);
+                        client.sendControl(0xA, payload);
                         break;
                     default: // pong, 바이너리 등은 무시
                         break;
@@ -245,6 +284,13 @@ public class WebServer {
             client.close();
             handler.onClose(client);
         }
+    }
+
+    /** opcode+payload를 하나의 WebSocket 프레임 바이트 배열로 만든다 (전용 쓰기 스레드가 그대로 보냄). */
+    private static byte[] frame(int opcode, byte[] payload) {
+        ByteArrayOutputStream b = new ByteArrayOutputStream(payload.length + 10);
+        try { writeFrame(b, opcode, payload); } catch (IOException ignored) { }  // 메모리 버퍼라 예외 없음
+        return b.toByteArray();
     }
 
     private static void writeFrame(OutputStream out, int opcode, byte[] payload) throws IOException {

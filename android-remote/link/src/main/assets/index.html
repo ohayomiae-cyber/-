@@ -123,27 +123,50 @@
   const trail = $("trail"), tctx = trail.getContext("2d");
   const stage = $("stage"), wrap = $("wrap"), kbd = $("kbd"), overlay = $("overlay");
   const isTouch = matchMedia("(pointer: coarse)").matches;
-  let ws = null, lastCode = "", frames = 0, bytes = 0, manualClose = false;
+  let ws = null, lastCode = "", frames = 0, bytes = 0;
+  let stopRetry = false, authedEver = false, retryTimer = null, backoff = 1000, lastRecv = 0;
 
   // ---------------- 연결 ----------------
   const hashCode = new URLSearchParams(location.hash.slice(1)).get("code");
   if (hashCode) { $("code").value = hashCode; history.replaceState(null, "", location.pathname); }
   else $("code").focus();
-  $("loginForm").addEventListener("submit", (e) => { e.preventDefault(); connect($("code").value.trim()); });
+  $("loginForm").addEventListener("submit", (e) => {
+    e.preventDefault(); stopRetry = false; backoff = 1000; connect($("code").value.trim());
+  });
+
+  // 끊기면 간격을 조금씩 늘려 가며(최대 5초) 계속 다시 연결한다.
+  function scheduleReconnect() {
+    if (stopRetry) return;
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(() => { if (!stopRetry) connect(lastCode); }, backoff);
+    backoff = Math.min(Math.round(backoff * 1.5), 5000);
+  }
 
   function connect(code) {
     if (!code) return;
-    lastCode = code; manualClose = false;
-    $("connectBtn").disabled = true; $("loginError").textContent = "";
-    ws = new WebSocket(`${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/ws`);
-    ws.binaryType = "blob";
+    lastCode = code;
+    clearTimeout(retryTimer);
+    $("connectBtn").disabled = true;
+    if (!authedEver) $("loginError").textContent = "";
+    let sock;
+    try {
+      sock = new WebSocket(`${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/ws`);
+    } catch (e) { scheduleReconnect(); return; }
+    ws = sock;
+    sock.binaryType = "blob";
     let authed = false;
-    ws.onopen = () => ws.send(JSON.stringify({ type: "auth", code }));
-    ws.onmessage = async (ev) => {
+    sock.onopen = () => { if (ws === sock) sock.send(JSON.stringify({ type: "auth", code })); };
+    sock.onmessage = async (ev) => {
+      if (ws !== sock) return;
+      lastRecv = Date.now();   // 무엇이든 받으면 살아있는 것
       if (typeof ev.data === "string") {
         const msg = JSON.parse(ev.data);
-        if (msg.type === "hello") { authed = true; showViewer(msg); applyQuality(); }
-        else if (msg.type === "error") { $("loginError").textContent = msg.message; manualClose = true; }
+        if (msg.type === "hello") {
+          authed = true; authedEver = true; backoff = 1000;
+          showViewer(msg); applyQuality(); startPing();
+        }
+        else if (msg.type === "pong") { /* 생존 확인 응답 */ }
+        else if (msg.type === "error") { $("loginError").textContent = msg.message; stopRetry = true; }
         else if (msg.type === "notice") hint(msg.message, 4000);
         return;
       }
@@ -157,15 +180,36 @@
         frames++; bytes += ev.data.size;
       } finally { send({ type: "ack" }); }
     };
-    ws.onclose = () => {
+    sock.onclose = () => {
+      if (ws !== sock) return;
+      stopPing();
       $("connectBtn").disabled = false;
-      if (!authed) { if (!$("loginError").textContent) $("loginError").textContent = "폰에 연결할 수 없습니다. 주소와 Wi‑Fi를 확인하세요."; return; }
-      if (manualClose) { showLogin(); return; }
-      overlay.style.display = "flex"; overlay.textContent = "연결이 끊겼습니다. 다시 연결하는 중…";
-      setTimeout(() => { if (!manualClose) connect(lastCode); }, 2000);
+      if (stopRetry) { if (authedEver) showLogin(); return; }
+      if (!authedEver) {
+        $("loginError").textContent = "폰에 연결하는 중… (주소·Wi‑Fi 확인)";
+        scheduleReconnect();
+        return;
+      }
+      overlay.style.display = "flex";
+      overlay.textContent = "연결이 끊겼습니다. 다시 연결하는 중…";
+      scheduleReconnect();
     };
   }
   const send = (o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
+
+  // 연결이 살아있는지 주기적으로 확인한다. 반쪽 끊김(half-open)·대기모드로
+  // 아무 응답이 없으면 강제로 끊고 자동 재연결로 넘긴다.
+  let pingTimer = null;
+  function startPing() {
+    stopPing();
+    lastRecv = Date.now();
+    pingTimer = setInterval(() => {
+      if (!ws || ws.readyState !== 1) return;
+      if (Date.now() - lastRecv > 12000) { try { ws.close(); } catch (e) {} return; }
+      send({ type: "ping" });
+    }, 4000);
+  }
+  function stopPing() { clearInterval(pingTimer); pingTimer = null; }
 
   function showViewer(msg) {
     $("login").style.display = "none"; $("viewer").style.display = "flex"; overlay.style.display = "none";
@@ -174,11 +218,11 @@
     else hint(isTouch ? "탭=터치 · 길게 누르기=길게 터치 · 두 손가락=확대/축소" : "클릭=터치 · 끌기=스와이프 · 휠=스크롤 · 우클릭=뒤로", 4000);
   }
   function showLogin() { $("viewer").style.display = "none"; $("login").style.display = "flex"; document.title = "폰 원격제어"; }
-  $("btnQuit").onclick = () => { manualClose = true; ws && ws.close(); };
+  $("btnQuit").onclick = () => { stopRetry = true; clearTimeout(retryTimer); ws && ws.close(); showLogin(); };
   $("btnShutdown").onclick = () => {
     if (confirm("상대 기기의 원격 제어를 완전히 종료할까요?\n(상대 폰의 화면 공유가 꺼집니다)")) {
       send({ type: "shutdown" });
-      manualClose = true;
+      stopRetry = true; clearTimeout(retryTimer);
       setTimeout(() => ws && ws.close(), 300);
     }
   };

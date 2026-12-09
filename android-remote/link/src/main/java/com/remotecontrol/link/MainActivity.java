@@ -26,17 +26,24 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-
+/**
+ * 설치 후 단계별로 설정을 안내하는 화면.
+ * 필수 단계(접근성 + 알림)가 모두 끝나야 '원격 제어 시작' 버튼이 켜진다.
+ */
 public class MainActivity extends Activity {
     private static final int REQ_CAPTURE = 1;
     private static final int REQ_NOTIFY = 2;
 
-    private TextView accessStatus, runStatus, addressView, codeView, clientsView;
-    private Button accessButton, startButton, stopButton;
+    // 설정 단계
+    private LinearLayout setupSection;
+    private TextView step1Title, step1Desc, step2Title, step2Desc, lockHint;
+    private Button step1Btn, step1Restricted, step2Btn, startButton, stopButton;
+    // 실행 중 표시
     private LinearLayout infoBox;
     private ImageView qrView;
-    private boolean settingUp;
+    private TextView runStatus, addressView, codeView, clientsView;
     private String qrShown;
+
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable ticker = new Runnable() {
         @Override public void run() {
@@ -49,10 +56,6 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(buildUi());
-        if (Build.VERSION.SDK_INT >= 33
-                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFY);
-        }
     }
 
     @Override
@@ -67,13 +70,27 @@ public class MainActivity extends Activity {
         handler.removeCallbacks(ticker);
     }
 
-    // ------------------------------------------------------------ 동작
+    // ------------------------------------------------------------ 상태 판단
+
+    private boolean accessOn() {
+        return ControlService.isEnabled();
+    }
+
+    private boolean notifOn() {
+        return Build.VERSION.SDK_INT < 33
+                || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean ready() {
+        return accessOn() && notifOn();
+    }
+
+    // ------------------------------------------------------------ 각 단계 동작
 
     private void openAccessibilitySettings() {
-        settingUp = true;   // 돌아와서 켜져 있으면 바로 다음 단계로 넘어가게
         String svc = new ComponentName(this, ControlService.class).flattenToString();
         try {
-            // 가능하면 접근성 목록에서 바로 이 앱 항목을 펼쳐/강조해 준다 (기기에 따라 무시될 수 있음)
+            // 가능하면 접근성 목록에서 바로 Link 항목을 강조해 준다 (기기에 따라 무시될 수 있음)
             Intent i = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
             Bundle args = new Bundle();
             args.putString(":settings:fragment_args_key", svc);
@@ -82,31 +99,57 @@ public class MainActivity extends Activity {
             startActivity(i);
             Toast.makeText(this, "목록에서 'Link'를 찾아 켜세요", Toast.LENGTH_LONG).show();
         } catch (Exception e) {
-            try {
-                startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-            } catch (Exception e2) {
-                Toast.makeText(this, "설정을 열 수 없습니다.", Toast.LENGTH_SHORT).show();
-            }
+            try { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
+            catch (Exception e2) { Toast.makeText(this, "설정을 열 수 없습니다.", Toast.LENGTH_SHORT).show(); }
         }
     }
 
     private void openAppInfo() {
         try {
             startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
-            // 이 화면에서는 '제한된 설정 허용'이 ⋮ 메뉴 안에 있고, 거기로 바로 가는 링크는 안드로이드가 제공하지 않는다.
-            Toast.makeText(this, "오른쪽 위 ⋮ 를 누르고 → '제한된 설정 허용'을 누르세요", Toast.LENGTH_LONG).show();
+            // '제한된 설정 허용'은 ⋮ 메뉴 안에 있고, 거기로 바로 가는 링크는 안드로이드가 제공하지 않는다.
+            Toast.makeText(this, "오른쪽 위 ⋮ → '제한된 설정 허용'을 누르세요", Toast.LENGTH_LONG).show();
         } catch (Exception e) {
             Toast.makeText(this, "앱 정보를 열 수 없습니다.", Toast.LENGTH_SHORT).show();
         }
     }
 
+    /** 알림 권한: 처음엔 시스템 창으로 요청하고, 영구 거부되면 알림 설정으로 보낸다 (항상 완료 가능하게). */
+    private void setupNotif() {
+        if (notifOn()) { openNotifSettings(); return; }
+        boolean asked = getPreferences(MODE_PRIVATE).getBoolean("notifAsked", false);
+        if (!asked || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+            getPreferences(MODE_PRIVATE).edit().putBoolean("notifAsked", true).apply();
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFY);
+        } else {
+            openNotifSettings();
+            Toast.makeText(this, "'알림'을 켜 주세요", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void openNotifSettings() {
+        try {
+            Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+            startActivity(i);
+        } catch (Exception e) {
+            openAppInfo();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        refresh();
+    }
+
     private void startRemote() {
+        if (!ready()) { Toast.makeText(this, "위 단계를 먼저 끝내세요", Toast.LENGTH_SHORT).show(); return; }
         MediaProjectionManager mpm = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
         startActivityForResult(mpm.createScreenCaptureIntent(), REQ_CAPTURE);
     }
 
     private void stopRemote() {
-        settingUp = false;
         startService(new Intent(this, RemoteService.class).setAction(RemoteService.ACTION_STOP));
         handler.postDelayed(this::refresh, 300);
     }
@@ -127,23 +170,30 @@ public class MainActivity extends Activity {
         handler.postDelayed(this::refresh, 500);
     }
 
-    private void refresh() {
-        boolean access = ControlService.isEnabled();
-        accessStatus.setText(access ? "✅ 조작 권한(접근성) 켜짐" : "⚠️ 조작 권한(접근성) 꺼짐 — 화면 보기만 됩니다");
-        accessButton.setText(access ? "접근성 설정 열기" : "1. 조작 권한 켜기 (접근성)");
+    // ------------------------------------------------------------ 화면 갱신
 
-        boolean running = RemoteService.isRunning();
-        // 접근성을 막 켜고 돌아왔으면, 곧바로 화면 공유 단계로 넘어간다 (탭 수 줄이기)
-        if (access && settingUp && !running) {
-            settingUp = false;
-            Toast.makeText(this, "권한 완료 — 화면 공유를 허용하면 바로 시작됩니다", Toast.LENGTH_SHORT).show();
-            startRemote();
-            return;
-        }
+    private void refresh() {
+        boolean access = accessOn(), notif = notifOn(), running = RemoteService.isRunning();
+
+        step1Title.setText(access ? "✅ 1단계 · 조작 권한 (완료)" : "① 1단계 · 조작 권한 (접근성)");
+        step1Btn.setText(access ? "접근성 설정 다시 열기" : "접근성 켜기");
+        step1Restricted.setVisibility(access ? View.GONE : View.VISIBLE);
+
+        step2Title.setText(notif ? "✅ 2단계 · 알림 권한 (완료)" : "② 2단계 · 알림 권한");
+        step2Btn.setVisibility(notif ? View.GONE : View.VISIBLE);
+
+        boolean ready = access && notif;
+        startButton.setEnabled(ready);
+        startButton.setAlpha(ready ? 1f : 0.45f);
+        startButton.setText(ready ? "▶ 원격 제어 시작" : "원격 제어 시작");
+        lockHint.setText(ready ? "모든 준비 완료! 아래 버튼으로 시작하세요." : "🔒 위 단계를 모두 끝내면 시작할 수 있어요.");
+
+        setupSection.setVisibility(running ? View.GONE : View.VISIBLE);
         startButton.setVisibility(running ? View.GONE : View.VISIBLE);
         stopButton.setVisibility(running ? View.VISIBLE : View.GONE);
         infoBox.setVisibility(running ? View.VISIBLE : View.GONE);
-        runStatus.setText(running ? "🟢 원격 제어 켜짐" : "⚪ 원격 제어 꺼짐");
+        runStatus.setVisibility(running ? View.VISIBLE : View.GONE);
+
         if (running) {
             String url = RemoteService.connectUrl();
             if (url != null && !url.equals(qrShown)) {
@@ -170,29 +220,56 @@ public class MainActivity extends Activity {
         root.setPadding(pad, pad + dp(16), pad, pad);
 
         root.addView(text("Link", 28, true));
-        TextView sub = text("이 폰을 다른 기기에서 조작할 수 있게 합니다. 켜면 나오는 QR을 상대 기기의 Link2 앱으로 찍으세요.", 14, false);
+        TextView sub = text("이 폰을 다른 기기에서 조작할 수 있게 합니다. 아래 단계를 차례로 끝낸 뒤 시작하세요.", 14, false);
         sub.setAlpha(0.7f);
-        root.addView(sub, margins(0, dp(6), 0, dp(20)));
+        root.addView(sub, margins(0, dp(6), 0, dp(18)));
 
-        accessStatus = text("", 15, false);
-        root.addView(accessStatus);
-        accessButton = button("", v -> openAccessibilitySettings(), false);
-        root.addView(accessButton, margins(0, dp(8), 0, 0));
-        TextView restricted = text("접근성에서 Link가 회색이고 '제한된 설정으로 제어됨 / 액세스가 거부됨'이 뜨나요?\n"
-                + "→ 아래 '앱 정보 열기'를 누르고 → 오른쪽 위 ⋮ → '제한된 설정 허용'을 누른 뒤,\n"
-                + "   다시 '조작 권한 켜기'로 돌아와 Link를 켜세요. (한 번만 하면 됩니다)", 12, false);
-        restricted.setAlpha(0.75f);
-        restricted.setLineSpacing(dp(2), 1f);
-        root.addView(restricted, margins(0, dp(8), 0, dp(6)));
-        root.addView(button("앱 정보 열기 (제한된 설정 허용)", v -> openAppInfo(), false), margins(0, dp(2), 0, dp(24)));
+        // ----- 설정 단계 묶음 -----
+        setupSection = new LinearLayout(this);
+        setupSection.setOrientation(LinearLayout.VERTICAL);
+        root.addView(setupSection, margins(0, 0, 0, 0));
 
-        runStatus = text("", 15, false);
-        root.addView(runStatus);
-        startButton = button("2. 원격 제어 시작", v -> startRemote(), true);
-        root.addView(startButton, margins(0, dp(8), 0, 0));
+        // 1단계: 접근성
+        LinearLayout c1 = card();
+        step1Title = text("", 17, true);
+        c1.addView(step1Title);
+        step1Desc = text("다른 기기의 터치·스와이프·글자 입력을 이 폰에 전달하려면 켜야 합니다.", 13, false);
+        step1Desc.setAlpha(0.7f);
+        c1.addView(step1Desc, margins(0, dp(4), 0, dp(10)));
+        step1Btn = button("접근성 켜기", v -> openAccessibilitySettings(), true);
+        c1.addView(step1Btn);
+        step1Restricted = linkButton("접근성에서 Link가 회색인가요? → '제한된 설정 허용' 하기", v -> openAppInfo());
+        c1.addView(step1Restricted, margins(0, dp(8), 0, 0));
+        setupSection.addView(c1, margins(0, 0, 0, dp(14)));
+
+        // 2단계: 알림
+        LinearLayout c2 = card();
+        step2Title = text("", 17, true);
+        c2.addView(step2Title);
+        step2Desc = text("원격 제어 중임을 알려 주고, 빠르게 '중지'할 수 있게 합니다.", 13, false);
+        step2Desc.setAlpha(0.7f);
+        c2.addView(step2Desc, margins(0, dp(4), 0, dp(10)));
+        step2Btn = button("알림 허용", v -> setupNotif(), true);
+        c2.addView(step2Btn);
+        setupSection.addView(c2, margins(0, 0, 0, dp(16)));
+
+        // 잠금 안내 + 시작 버튼
+        lockHint = text("", 13, true);
+        lockHint.setGravity(Gravity.CENTER);
+        setupSection.addView(lockHint, margins(0, 0, 0, dp(8)));
+
+        startButton = button("원격 제어 시작", v -> startRemote(), true);
+        startButton.setMinHeight(dp(58));
+        root.addView(startButton, margins(0, 0, 0, dp(8)));
+
         stopButton = button("원격 제어 중지", v -> stopRemote(), false);
-        root.addView(stopButton, margins(0, dp(8), 0, 0));
+        root.addView(stopButton, margins(0, 0, 0, dp(8)));
 
+        runStatus = text("🟢 원격 제어 켜짐", 15, true);
+        runStatus.setGravity(Gravity.CENTER);
+        root.addView(runStatus, margins(0, dp(4), 0, 0));
+
+        // ----- 실행 중: QR 안내 -----
         infoBox = new LinearLayout(this);
         infoBox.setOrientation(LinearLayout.VERTICAL);
         infoBox.setPadding(dp(16), dp(16), dp(16), dp(16));
@@ -237,20 +314,33 @@ public class MainActivity extends Activity {
         clientsView = text("", 13, false);
         clientsView.setGravity(Gravity.CENTER);
         infoBox.addView(clientsView, margins(0, dp(12), 0, 0));
-        root.addView(infoBox, margins(0, dp(16), 0, 0));
+        root.addView(infoBox, margins(0, dp(12), 0, 0));
 
-        TextView help = text("• 조작하는 기기에는 Link2 앱을 설치하고, 이 QR을 찍으면 됩니다.\n"
-                + "• 두 기기가 같은 Wi‑Fi에 연결되어 있어야 합니다. 밖에서 쓰려면 두 기기에 Tailscale 앱을 설치하세요.\n"
-                + "• 접속 코드는 시작할 때마다 바뀝니다. QR을 아는 사람은 이 폰을 조작할 수 있으니 조심하세요.\n"
-                + "• 은행·결제 앱처럼 화면 캡처를 막은 앱은 검게 보입니다.\n"
-                + "• 화면이 꺼져 있으면 원격에서 '화면 켜기'를 누르세요. 잠금(PIN) 화면은 보안상 원격으로 볼 수 없습니다.", 13, false);
-        help.setAlpha(0.7f);
+        TextView help = text("• 조작하는 기기에는 Link2 앱을 설치하고 이 QR을 찍으면 됩니다.\n"
+                + "• 두 기기가 같은 Wi‑Fi에 있어야 합니다. 밖에서 쓰려면 두 기기에 Tailscale 앱을 설치하세요.\n"
+                + "• 은행·결제 앱과 잠금(PIN) 화면은 보안상 검게 보입니다.\n"
+                + "• PC로 한 번에 설정하려면 저장소의 setup 스크립트를 쓰면 접근성까지 자동으로 켜집니다.", 13, false);
+        help.setAlpha(0.6f);
         help.setLineSpacing(dp(3), 1f);
-        root.addView(help, margins(0, dp(24), 0, 0));
+        root.addView(help, margins(0, dp(22), 0, 0));
 
         ScrollView scroll = new ScrollView(this);
         scroll.addView(root);
         return scroll;
+    }
+
+    // ------------------------------------------------------------ 위젯 헬퍼
+
+    private LinearLayout card() {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        int p = dp(16);
+        c.setPadding(p, p, p, p);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(dp(14));
+        bg.setColor(0x22808080);
+        c.setBackground(bg);
+        return c;
     }
 
     private TextView text(String s, int sp, boolean bold) {
@@ -274,8 +364,22 @@ public class MainActivity extends Activity {
             bg.setColor(0xFF4F8CFF);
             b.setBackground(bg);
             b.setTextColor(Color.WHITE);
-            b.setMinHeight(dp(52));
+            b.setMinHeight(dp(50));
         }
+        return b;
+    }
+
+    /** 테두리 없는 작은 보조 버튼 (강조색 글자). */
+    private Button linkButton(String s, View.OnClickListener l) {
+        Button b = new Button(this);
+        b.setText(s);
+        b.setAllCaps(false);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        b.setTextColor(0xFF4F8CFF);
+        b.setBackgroundColor(Color.TRANSPARENT);
+        b.setPadding(0, dp(4), 0, dp(4));
+        b.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        b.setOnClickListener(l);
         return b;
     }
 

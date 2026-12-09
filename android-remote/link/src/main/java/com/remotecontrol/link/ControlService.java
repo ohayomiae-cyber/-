@@ -1,4 +1,4 @@
-package com.remotecontrol.phone;
+package com.remotecontrol.link;
 
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.GestureDescription;

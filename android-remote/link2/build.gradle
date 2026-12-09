@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.remotecontrol.phone'
+    namespace 'com.remotecontrol.link2'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.remotecontrol.phone'
+        applicationId 'com.remotecontrol.link2'
         minSdk 26
         targetSdk 35
         versionCode 1
@@ -17,7 +17,6 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            // 직접 설치용: 별도 키 없이 디버그 키로 서명
             signingConfig signingConfigs.debug
         }
     }
@@ -31,4 +30,10 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    // QR 스캔 (카메라 UI까지 포함된 라이브러리)
+    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
 }

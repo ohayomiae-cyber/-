@@ -1,9 +1,10 @@
-package com.remotecontrol.phone;
+package com.remotecontrol.link;
 
 import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -18,12 +19,12 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.util.List;
 
 public class MainActivity extends Activity {
     private static final int REQ_CAPTURE = 1;
@@ -32,6 +33,8 @@ public class MainActivity extends Activity {
     private TextView accessStatus, runStatus, addressView, codeView, clientsView;
     private Button accessButton, startButton, stopButton;
     private LinearLayout infoBox;
+    private ImageView qrView;
+    private String qrShown;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable ticker = new Runnable() {
         @Override public void run() {
@@ -114,16 +117,19 @@ public class MainActivity extends Activity {
         infoBox.setVisibility(running ? View.VISIBLE : View.GONE);
         runStatus.setText(running ? "🟢 원격 제어 켜짐" : "⚪ 원격 제어 꺼짐");
         if (running) {
-            List<String> ips = RemoteService.localAddresses();
-            StringBuilder sb = new StringBuilder();
-            for (String ip : ips) {
-                if (sb.length() > 0) sb.append('\n');
-                sb.append("http://").append(ip).append(':').append(RemoteService.PORT);
+            String url = RemoteService.connectUrl();
+            if (url != null && !url.equals(qrShown)) {
+                qrShown = url;
+                Bitmap qr = Qr.encode(url, dp(220));
+                if (qr != null) qrView.setImageBitmap(qr);
             }
-            addressView.setText(sb.length() > 0 ? sb.toString() : "네트워크에 연결되어 있지 않습니다");
+            String ip = RemoteService.bestAddress();
+            addressView.setText(ip != null ? "http://" + ip + ":" + RemoteService.PORT : "네트워크에 연결되어 있지 않습니다");
             codeView.setText(RemoteService.accessCode());
             int n = RemoteService.clientCount();
-            clientsView.setText(n > 0 ? "지금 " + n + "대가 이 폰을 보고 있습니다" : "아직 연결된 기기가 없습니다");
+            clientsView.setText(n > 0 ? "🟢 지금 " + n + "대가 조작 중" : "상대 기기의 QR 스캔을 기다리는 중…");
+        } else {
+            qrShown = null;
         }
     }
 
@@ -135,8 +141,8 @@ public class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(pad, pad + dp(16), pad, pad);
 
-        root.addView(text("폰 원격제어", 26, true));
-        TextView sub = text("다른 기기(폰·태블릿·PC)의 웹 브라우저로 이 폰의 화면을 보고 앱을 조작합니다.", 14, false);
+        root.addView(text("Link", 28, true));
+        TextView sub = text("이 폰을 다른 기기에서 조작할 수 있게 합니다. 켜면 나오는 QR을 상대 기기의 Link2 앱으로 찍으세요.", 14, false);
         sub.setAlpha(0.7f);
         root.addView(sub, margins(0, dp(6), 0, dp(20)));
 
@@ -163,22 +169,48 @@ public class MainActivity extends Activity {
         bg.setCornerRadius(dp(14));
         bg.setColor(0x224F8CFF);
         infoBox.setBackground(bg);
-        infoBox.addView(text("다른 기기의 브라우저에서 이 주소를 여세요", 13, false));
-        addressView = text("", 18, true);
+        infoBox.setGravity(Gravity.CENTER_HORIZONTAL);
+        TextView qrTitle = text("상대 기기의 Link2 앱으로 이 QR을 찍으세요", 14, true);
+        qrTitle.setGravity(Gravity.CENTER);
+        infoBox.addView(qrTitle, margins(0, 0, 0, dp(12)));
+
+        qrView = new ImageView(this);
+        GradientDrawable white = new GradientDrawable();
+        white.setColor(0xFFFFFFFF);
+        white.setCornerRadius(dp(8));
+        qrView.setBackground(white);
+        int qp = dp(10);
+        qrView.setPadding(qp, qp, qp, qp);
+        LinearLayout.LayoutParams qlp = new LinearLayout.LayoutParams(dp(230), dp(230));
+        qlp.gravity = Gravity.CENTER_HORIZONTAL;
+        infoBox.addView(qrView, qlp);
+
+        TextView manual = text("QR이 안 되면 브라우저에 직접 입력", 12, false);
+        manual.setGravity(Gravity.CENTER);
+        manual.setAlpha(0.7f);
+        infoBox.addView(manual, margins(0, dp(16), 0, dp(2)));
+        addressView = text("", 15, true);
+        addressView.setGravity(Gravity.CENTER);
         addressView.setTextIsSelectable(true);
-        infoBox.addView(addressView, margins(0, dp(4), 0, dp(14)));
-        infoBox.addView(text("접속 코드", 13, false));
-        codeView = text("", 34, true);
+        infoBox.addView(addressView);
+        TextView codeLabel = text("접속 코드", 12, false);
+        codeLabel.setGravity(Gravity.CENTER);
+        codeLabel.setAlpha(0.7f);
+        infoBox.addView(codeLabel, margins(0, dp(6), 0, 0));
+        codeView = text("", 24, true);
         codeView.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         codeView.setLetterSpacing(0.15f);
+        codeView.setGravity(Gravity.CENTER);
         codeView.setTextIsSelectable(true);
         infoBox.addView(codeView);
         clientsView = text("", 13, false);
-        infoBox.addView(clientsView, margins(0, dp(10), 0, 0));
+        clientsView.setGravity(Gravity.CENTER);
+        infoBox.addView(clientsView, margins(0, dp(12), 0, 0));
         root.addView(infoBox, margins(0, dp(16), 0, 0));
 
-        TextView help = text("• 두 기기가 같은 Wi‑Fi에 연결되어 있어야 합니다. 밖에서 쓰려면 두 기기에 Tailscale 앱을 설치하세요.\n"
-                + "• 접속 코드는 시작할 때마다 바뀝니다. 코드를 아는 사람은 이 폰을 조작할 수 있으니 조심하세요.\n"
+        TextView help = text("• 조작하는 기기에는 Link2 앱을 설치하고, 이 QR을 찍으면 됩니다.\n"
+                + "• 두 기기가 같은 Wi‑Fi에 연결되어 있어야 합니다. 밖에서 쓰려면 두 기기에 Tailscale 앱을 설치하세요.\n"
+                + "• 접속 코드는 시작할 때마다 바뀝니다. QR을 아는 사람은 이 폰을 조작할 수 있으니 조심하세요.\n"
                 + "• 은행·결제 앱처럼 화면 캡처를 막은 앱은 검게 보입니다.\n"
                 + "• 화면이 꺼져 있으면 원격에서 '화면 켜기'를 누르세요. 잠금(PIN) 화면은 보안상 원격으로 볼 수 없습니다.", 13, false);
         help.setAlpha(0.7f);

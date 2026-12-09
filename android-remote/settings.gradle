@@ -12,5 +12,6 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "PhoneRemote"
-include ':app'
+rootProject.name = "LinkRemote"
+include ':link'
+include ':link2'

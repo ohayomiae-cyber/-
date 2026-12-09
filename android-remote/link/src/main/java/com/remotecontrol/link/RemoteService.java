@@ -1,4 +1,4 @@
-package com.remotecontrol.phone;
+package com.remotecontrol.link;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -58,8 +58,8 @@ import java.util.concurrent.CopyOnWriteArraySet;
  */
 public class RemoteService extends Service implements WebServer.Handler {
     private static final String TAG = "RemoteService";
-    public static final String ACTION_START = "com.remotecontrol.phone.START";
-    public static final String ACTION_STOP = "com.remotecontrol.phone.STOP";
+    public static final String ACTION_START = "com.remotecontrol.link.START";
+    public static final String ACTION_STOP = "com.remotecontrol.link.STOP";
     public static final String EXTRA_RESULT_CODE = "resultCode";
     public static final String EXTRA_DATA = "data";
     public static final int PORT = 8765;
@@ -606,5 +606,24 @@ public class RemoteService extends Service implements WebServer.Handler {
             }
         } catch (Exception ignored) { }
         return list;
+    }
+
+    /** QR·수동 접속에 쓸 가장 알맞은 주소를 고른다 (조작하는 기기와 같은 Wi‑Fi일 가능성이 높은 것). */
+    public static String bestAddress() {
+        List<String> ips = localAddresses();
+        if (ips.isEmpty()) return null;
+        // 일반 가정용 Wi‑Fi 대역을 먼저, Tailscale(100.x) 같은 것은 나중에
+        for (String ip : ips) if (ip.startsWith("192.168.")) return ip;
+        for (String ip : ips) if (ip.startsWith("10.") || ip.startsWith("172.")) return ip;
+        for (String ip : ips) if (!ip.startsWith("100.")) return ip;
+        return ips.get(0);
+    }
+
+    /** Link2가 QR로 읽어 접속할 전체 주소. 예: http://192.168.0.5:8765/#code=abcd1234 */
+    public static String connectUrl() {
+        RemoteService s = instance;
+        String ip = bestAddress();
+        if (s == null || ip == null) return null;
+        return "http://" + ip + ":" + PORT + "/#code=" + s.code;
     }
 }

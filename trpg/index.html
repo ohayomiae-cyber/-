@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>잿빛 등불의 고분</title>
+<meta name="claude:search" content="판타지 세계를 배경으로 한 1인용 TRPG. 종족과 직업을 고르고 4d6으로 능력치를 굴려 캐릭터를 만든 뒤, 게임 마스터의 서술을 따라 기술 판정과 턴제 전투를 주사위로 해결하며 고분을 탐험한다. 어두운 와인빛 테이블 위에 캐릭터 시트, 모험 기록, 주사위 트레이가 놓인 모습. D&D 5판 규칙을 닮은 솔로 어드벤처, 텍스트 RPG.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Gowun+Dodum&family=Nanum+Myeongjo:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a candle-lit game night, hushed and a little ominous
+   IDEA the real tabletop: character sheet at left, GM's story in the middle, a felt dice tray at right
+   PICTURE the live table itself, headed by a painted scene banner that changes with each location
+   COLOUR wine-black leather ground, ivory dice, ash-grey ghost light, brass for crits, verdigris for success, red for failure
+   TYPE Nanum Myeongjo for titles, Gowun Dodum for text, Cinzel for numbers on dice and stats
+   LAYOUT laptop: sheet | story | tray; 760–1100px: story | tray over sheet; phone: story, tray, sheet */
+:root{color-scheme:dark;--bg:#1b0e11;--pan:#2a161a;--pan2:#371e23;--line:#56313a;--ink:#f3e9dd;--dim:#cbb8aa;--brass:#e6bf62;--ok:#6fd3bf;--bad:#ff7a6b;--ash:#c3c8d0;--ivory:#f4ecdf}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+h1,h2,h3,h4{font-family:"Nanum Myeongjo",serif;margin:0;letter-spacing:-.02em;line-height:1.15}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:14px max(16px,3vw);border-bottom:1px solid var(--line);background:#160b0e}
+.top h1{font-size:clamp(22px,3vw,30px);font-weight:800}
+.top small{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+.menu{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--pan2)}
+.btn:hover{border-color:var(--brass)}
+.btn.pri{background:var(--brass);color:#2a1612;border-color:var(--brass);font-weight:700}
+.app{display:grid;gap:16px;padding:16px max(16px,3vw) 40px;max-width:1500px;margin:auto;grid-template-columns:290px minmax(0,1fr) 300px;grid-template-areas:"sheet stage tray";align-items:start}
+.pan{background:var(--pan);border:1px solid var(--line);border-radius:14px}
+#sheet{grid-area:sheet;padding:16px}
+#stage{grid-area:stage;overflow:hidden}
+#tray{grid-area:tray;padding:16px}
+@media(min-width:1101px){#sheet,#tray{position:sticky;top:12px}}
+@media(max-width:1100px){.app{grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"stage tray" "stage sheet"}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "tray" "sheet"}}
+/* story */
+#art svg{display:block;width:100%;height:clamp(130px,18vw,200px)}
+.scn{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 18px 0}
+.scn h2{font-size:clamp(24px,2.6vw,32px);font-weight:800}
+.scn span{color:var(--dim);font-size:14px;white-space:nowrap}
+#log{margin:12px 18px 0;padding:6px 14px;max-height:clamp(260px,44vh,520px);overflow-y:auto;background:#1f1014;border:1px solid var(--line);border-radius:10px}
+#log p{margin:10px 0}
+#log .gm{font-size:17px}
+#log .scene{font-family:"Nanum Myeongjo",serif;font-weight:800;color:var(--brass);font-size:18px;margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+#log .roll{color:var(--dim);font-size:15px;padding-left:12px;border-left:3px solid var(--line)}
+#log .sys{color:var(--ash);font-size:15px}
+#log .ok2{color:var(--ok)}
+#log .bad2{color:var(--bad)}
+.ok{color:var(--ok);font-weight:700}
+.bad{color:var(--bad);font-weight:700}
+.crt{color:var(--brass);font-weight:700}
+#acts{display:grid;gap:8px;padding:14px 18px 18px}
+.act{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;text-align:left;min-height:48px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--pan2)}
+.act:hover:not(:disabled){border-color:var(--brass);background:#43242a}
+.act b{font-weight:400;font-size:16px}
+.act i{font-style:normal;font-size:13px;color:var(--brass);white-space:nowrap}
+.act:disabled{opacity:.45;cursor:not-allowed}
+.busy .act,.busy [data-roll],.busy [data-chk],.busy [data-sk]{pointer-events:none;opacity:.55}
+.hint{color:var(--dim);font-size:14px;margin:0}
+/* foes */
+#foes{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;padding:12px 18px 0}
+.foe{text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#24131a;min-height:44px}
+.foe.tg{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.foe.dead{opacity:.4}
+.foe .fn{display:flex;justify-content:space-between;gap:6px;font-weight:700}
+.foe .fn small{font-weight:400;color:var(--dim);white-space:nowrap}
+.foe .fd{font-size:13px;color:var(--dim);margin-top:4px}
+.bar{height:8px;border-radius:4px;background:#12080a;overflow:hidden;margin-top:6px}
+.bar>div{height:100%;background:var(--bad);transition:width .4s}
+.bar.hp>div{background:var(--ok)}
+.bar.xp>div{background:var(--brass)}
+.order{padding:10px 18px 0;font-size:14px;color:var(--dim)}
+.order b{color:var(--ink)}
+/* creation */
+.cr{padding:18px}
+.cr h2{font-size:clamp(26px,3vw,34px);font-weight:800}
+.cr h3{font-size:18px;margin:20px 0 8px}
+.cr .note{color:var(--dim);font-size:14px;margin:6px 0 0}
+.cr label{display:block;margin-top:14px;font-size:15px;color:var(--dim)}
+.cr input{display:block;margin-top:6px;width:min(100%,320px);font:16px "Gowun Dodum",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#1f1014;color:var(--ink)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.opt{text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--pan2)}
+.opt.on{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.opt b{display:block;font-family:"Nanum Myeongjo",serif;font-size:18px}
+.opt span{display:block;font-size:13px;color:var(--dim);line-height:1.45;margin-top:4px}
+.rbtn{display:flex;flex-wrap:wrap;gap:8px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{min-width:64px;min-height:52px;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:var(--ivory);color:#2a1a1c;font:700 22px Cinzel,serif;line-height:1}
+.chip small{display:block;font:12px "Gowun Dodum",sans-serif;color:#6b5853;margin-top:3px}
+.chip.used{opacity:.35}
+.chip.sel{outline:3px solid var(--brass);outline-offset:2px}
+.abgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.abs{text-align:left;padding:10px 12px;border-radius:10px;border:1px dashed var(--line);background:#1f1014;min-height:64px}
+.abs.set{border-style:solid}
+.abs .an{font-size:14px;color:var(--dim)}
+.abs .av{font:700 22px Cinzel,serif}
+.abs .av small{font:13px "Gowun Dodum",sans-serif;color:var(--brass)}
+.go{margin-top:20px;width:100%;min-height:52px;font-size:18px}
+/* sheet */
+.nm{font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:26px;line-height:1.1}
+.sub{color:var(--dim);font-size:14px;margin-top:4px}
+.lbl{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-top:12px}
+.lbl b{font:700 15px Cinzel,serif;color:var(--ink)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}
+.trio div{text-align:center;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:#1f1014}
+.trio b{display:block;font:700 22px Cinzel,serif}
+.trio span{font-size:12px;color:var(--dim)}
+.six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.six button{padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);text-align:center;min-height:44px}
+.six button:hover{border-color:var(--brass)}
+.six b{display:block;font:700 22px Cinzel,serif;line-height:1.1}
+.six span{font-size:12px;color:var(--dim)}
+#sheet h4{font-size:15px;margin:16px 0 6px;color:var(--brass)}
+.skl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}
+.skl button{width:100%;display:flex;justify-content:space-between;gap:4px;padding:5px 6px;border:0;border-radius:6px;background:none;font-size:14px;min-height:34px}
+.skl button:hover{background:var(--pan2)}
+.skl .p{color:var(--brass)}
+.skl em{font-style:normal;font-family:Cinzel,serif}
+.inv{margin:0;padding-left:18px;font-size:14px}
+.inv li{margin:3px 0}
+.pips{letter-spacing:2px;color:var(--brass)}
+/* tray */
+#tray h3{font-size:18px}
+.felt{margin-top:10px;min-height:190px;border-radius:12px;padding:12px;background:radial-gradient(circle at 50% 40%,#4a1e26,#22090e);border:6px solid #3d2418;box-shadow:inset 0 0 24px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.dl{font-size:14px;color:var(--dim)}
+.dl.foe{color:var(--bad)}
+.dl.ally{color:var(--ash)}
+.drow{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}
+.die{width:56px;height:56px;transition:transform .07s}
+.die .bd polygon,.die .bd rect{fill:var(--ivory);stroke:#2a1a1c;stroke-width:3;stroke-linejoin:round}
+.die .fc{fill:none;stroke:#b5a596;stroke-width:2}
+.die text{font:700 30px Cinzel,serif;fill:#2a1a1c;text-anchor:middle;dominant-baseline:central}
+.foe-d .die .bd polygon,.foe-d .die .bd rect{fill:#cfd5dc}
+.die.off{opacity:.3}
+.die.crit .bd polygon,.die.crit .bd rect{fill:#ffdf8a;stroke:#9a6a00}
+.die.fum .bd polygon,.die.fum .bd rect{fill:#ffb0a4;stroke:#9c2416}
+.dt{font:700 40px Cinzel,serif;line-height:1}
+.dt.crit{color:var(--brass)}
+.dt.fum{color:var(--bad)}
+.df{font-size:13px;color:var(--dim);margin-top:4px}
+.dpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.dpick button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);font:700 15px Cinzel,serif}
+.dpick button.on{background:var(--ivory);color:#2a1a1c;border-color:var(--ivory)}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.stp{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:2px;background:#1f1014}
+.stp span{font-size:13px;color:var(--dim);padding-left:8px;white-space:nowrap}
+.stp b{font:700 16px Cinzel,serif;min-width:1.8em;text-align:center}
+.stp button{width:32px;height:40px;border:0;background:none;font-size:20px;flex:none}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:8px}
+.seg button{min-height:40px;border-radius:8px;border:1px solid var(--line);background:none;font-size:14px}
+.seg button.on{border-color:var(--brass);color:var(--brass)}
+.seg button:disabled{opacity:.35}
+[data-roll]{width:100%;margin-top:10px}
+.hist{list-style:none;margin:12px 0 0;padding:0;font-size:13px;max-height:220px;overflow-y:auto}
+.hist li{display:flex;justify-content:space-between;gap:8px;padding:5px 2px;border-bottom:1px solid #3a2026}
+.hist li span{color:var(--dim)}
+.hist li b{font-family:Cinzel,serif;white-space:nowrap}
+.hist li.fo span{color:#e7a49b}
+#toast{position:fixed;left:50%;bottom:14px;transform:translate(-50%,140%);z-index:9;background:#22090eee;border:1px solid var(--brass);border-radius:14px;padding:10px 18px;text-align:center;transition:transform .2s,visibility .2s;visibility:hidden;display:none;max-width:calc(100vw - 32px)}
+#toast .die{width:44px;height:44px}
+#toast .dt{font-size:30px}
+@media(max-width:760px){#toast{display:block}#toast.show{transform:translate(-50%,0);visibility:visible}}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+@media(prefers-reduced-motion:reduce){.bar>div,#toast,.die{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>잿빛 등불의 고분</h1><small>솔로 판타지 TRPG · 5판식 규칙 · 진행은 이 브라우저에 자동 저장</small></div>
+  <div class="menu" id="menu"></div>
+</header>
+<main class="app">
+  <section id="stage" class="pan">
+    <div id="art"></div>
+    <div id="cr"></div>
+    <div id="play">
+      <div class="scn"><h2 id="stitle"></h2><span id="sinfo"></span></div>
+      <div id="order" class="order"></div>
+      <div id="foes"></div>
+      <div id="log" aria-live="polite"></div>
+      <div id="acts"></div>
+    </div>
+  </section>
+  <section id="tray" class="pan">
+    <h3>주사위 트레이</h3>
+    <div class="felt" id="dstage"><div class="dl">판정이 필요하면 여기에서 주사위가 굴러갑니다</div></div>
+    <div id="tctl"></div>
+    <ol class="hist" id="hist"></ol>
+  </section>
+  <aside id="sheet" class="pan"></aside>
+</main>
+<div id="toast" aria-hidden="true"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=n=>1+Math.floor(Math.random()*n);
+const sg=n=>(n>=0?'+':'−')+Math.abs(n);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KEY='ashlantern-trpg-v1';
+const AB=['STR','DEX','CON','INT','WIS','CHA'];
+const ABN={STR:'근력',DEX:'민첩',CON:'건강',INT:'지능',WIS:'지혜',CHA:'매력'};
+const SK={'운동':'STR','곡예':'DEX','은신':'DEX','손재주':'DEX','지식':'INT','조사':'INT','감지':'WIS','통찰':'WIS','설득':'CHA','위협':'CHA'};
+const SAVES={fighter:['STR','CON'],wizard:['INT','WIS'],rogue:['DEX','INT'],cleric:['WIS','CHA']};
+const RACES={
+  human:{n:'인간',b:{STR:1,DEX:1,CON:1,INT:1,WIS:1,CHA:1},d:'모든 능력치 +1. 어디서든 적응하는 다재다능함.'},
+  elf:{n:'엘프',b:{DEX:2,INT:1},sk:['감지'],d:'민첩 +2, 지능 +1. 예리한 감각으로 감지 기술에 숙련.'},
+  dwarf:{n:'드워프',b:{CON:2,STR:1},d:'건강 +2, 근력 +1. 강인함: 레벨마다 최대 HP +1.'},
+  halfling:{n:'하플링',b:{DEX:2,CHA:1},d:'민첩 +2, 매력 +1. 행운: d20에서 1이 나오면 다시 굴린다.'}
+};
+const CLS={
+  fighter:{n:'전사',hd:10,ac:()=>16,acd:'사슬 갑옷 16',wpn:{n:'장검',d:8,ab:'STR'},sk:['운동','위협'],pri:['STR','CON','DEX','WIS','CHA','INT'],d:'d10 생명력, 사슬 갑옷. 연속 공격과 재정비로 버틴다.'},
+  wizard:{n:'마법사',hd:6,ac:c=>10+mod(c,'DEX'),acd:'로브 10+민첩',wpn:{n:'지팡이',d:6,ab:'STR'},sk:['지식','조사'],pri:['INT','DEX','CON','WIS','CHA','STR'],d:'d6 생명력. 불꽃 화살과 마법 화살, 주문 슬롯으로 싸운다.'},
+  rogue:{n:'도적',hd:8,ac:c=>11+mod(c,'DEX'),acd:'가죽 갑옷 11+민첩',wpn:{n:'소검',d:6,ab:'DEX'},sk:['은신','손재주','곡예','감지'],pri:['DEX','CON','WIS','INT','CHA','STR'],d:'d8 생명력. 숨어서 유리함을 얻고 기습 공격으로 큰 피해.'},
+  cleric:{n:'성직자',hd:8,ac:()=>16,acd:'비늘 갑옷+방패 16',wpn:{n:'철퇴',d:6,ab:'STR'},sk:['통찰','설득'],pri:['WIS','CON','STR','CHA','DEX','INT'],d:'d8 생명력. 신성한 불꽃, 유도 화살, 치유의 말.'}
+};
+const XPL=[0,300,900,99999];
+const PB=2;
+let S, busy=false, cur=[], askNew=false;
+
+const score=(c,a)=>(c.base[a]||10)+(RACES[c.race].b[a]||0);
+const mod=(c,a)=>Math.floor((score(c,a)-10)/2);
+const hasSk=(c,k)=>CLS[c.cls].sk.includes(k)||(RACES[c.race].sk||[]).includes(k);
+const skB=(c,k)=>mod(c,SK[k])+(hasSk(c,k)?PB:0);
+const svB=(c,a)=>mod(c,a)+(SAVES[c.cls].includes(a)?PB:0);
+const AC=c=>CLS[c.cls].ac(c);
+const atkB=c=>mod(c,CLS[c.cls].wpn.ab)+PB;
+const spA=c=>c.cls==='wizard'?'INT':'WIS';
+const spAtk=c=>mod(c,spA(c))+PB;
+const spDC=c=>8+PB+mod(c,spA(c));
+const hp1=c=>Math.max(1,CLS[c.cls].hd+mod(c,'CON')+(c.race==='dwarf'?1:0))+4;
+const sneakN=c=>Math.ceil(c.lvl/2);
+const caster=c=>c.cls==='wizard'||c.cls==='cleric';
+const N=()=>esc(S.ch.name);
+const F=()=>S.flags;
+
+function autoAssign(cr){
+  const idx=cr.pool.map((p,i)=>i).sort((a,b)=>cr.pool[b].v-cr.pool[a].v);
+  cr.asg={};CLS[cr.cls].pri.forEach((a,i)=>{if(idx[i]!==undefined)cr.asg[a]=idx[i]});
+}
+function newState(){
+  const sets=[[6,5,4,2],[5,5,4,1],[4,4,5,3],[6,3,3,2],[4,3,4,1],[3,3,3,2]];
+  const pool=sets.map(d=>({d,v:d.reduce((a,b)=>a+b)-Math.min(...d)}));
+  const create={name:'세린',race:'elf',cls:'rogue',pool,asg:{},sel:null,sample:true};
+  autoAssign(create);
+  return {v:1,phase:'create',create,ch:null,scene:null,log:[],flags:{},combat:null,hist:[],stats:{rolls:0,n20:0,n1:0},tray:{s:20,n:1,m:0,adv:0}};
+}
+function preview(cr){
+  const base={};AB.forEach(a=>{const i=cr.asg[a];base[a]=i===undefined?10:cr.pool[i].v});
+  return {name:cr.name||'이름 없음',race:cr.race,cls:cr.cls,base,lvl:1,xp:0};
+}
+
+/* ---------- dice ---------- */
+const SH={4:'50,7 94,88 6,88',8:'50,3 95,50 50,97 5,50',10:'50,3 94,42 50,97 6,42',12:'50,4 95,37 78,94 22,94 5,37',20:'50,3 93,27 93,73 50,97 7,73 7,27'};
+function dieSVG(s,v,cl,rot){
+  const shape=s===6?'<rect x="8" y="8" width="84" height="84" rx="16"/>':`<polygon points="${SH[s===100?10:s]}"/>`;
+  const face=s===20?'<polygon class="fc" points="50,20 80,68 20,68"/>':'';
+  const fs=String(v).length>2?22:30, y=s===4?64:s===10||s===100?46:52;
+  return `<svg class="die ${cl||''}" viewBox="0 0 100 100" style="transform:rotate(${rot||0}deg)" aria-label="d${s} ${v}"><g class="bd">${shape}${face}</g><text x="50" y="${y}" style="font-size:${fs}px">${v}</text></svg>`;
+}
+async function roll(o){
+  const s=o.sides,m=o.mod||0,adv=s===20?(o.adv||0):0,cnt=adv?2:(o.count||1);
+  let dice=[];for(let i=0;i<cnt;i++)dice.push(R(s));
+  let note='';
+  if(o.who==='pc'&&s===20&&S.ch&&S.ch.race==='halfling'&&dice.includes(1)){dice=dice.map(v=>v===1?R(20):v);note='하플링의 행운: 1을 다시 굴림'}
+  let keep=dice.map(()=>true);
+  if(adv){const t=adv>0?Math.max(...dice):Math.min(...dice),k=dice.indexOf(t);keep=dice.map((_,i)=>i===k)}
+  if(o.drop){const k=dice.indexOf(Math.min(...dice));keep[k]=false}
+  const sum=dice.reduce((a,v,i)=>a+(keep[i]?v:0),0),total=sum+m;
+  const nat=s===20?dice[keep.indexOf(true)]:null;
+  const fm=`${adv?'2d20 '+(adv>0?'유리':'불리'):(o.count||1)+'d'+s}${o.drop?' (최저 버림)':''}${m?' '+sg(m):''}`;
+  await animate(o,dice,keep,total,nat,fm,note);
+  if(o.who==='pc'&&nat===20)S.stats.n20++;
+  if(o.who==='pc'&&nat===1)S.stats.n1++;
+  S.stats.rolls++;
+  S.hist.unshift({l:o.label||'굴림',t:total,f:fm,w:o.who||'free',n:nat});S.hist.length=Math.min(S.hist.length,16);
+  renderHist();
+  return {dice,keep,sum,total,nat,note};
+}
+async function animate(o,dice,keep,total,nat,fm,note){
+  const st=$('#dstage'),tt=$('#toast');
+  const head=`<div class="dl ${o.who==='foe'?'foe':o.who==='ally'?'ally':''}">${esc(o.label||'굴림')}</div>`;
+  const wrap=o.who==='foe'?'drow foe-d':'drow';
+  const row=(vals,fin)=>`<div class="${wrap}">${vals.map((v,i)=>{let c='';if(fin){if(!keep[i])c='off';else if(o.sides===20&&v===20)c='crit';else if(o.sides===20&&v===1)c='fum'}return dieSVG(o.sides,v,c,fin?0:Math.round(Math.random()*70-35))}).join('')}</div>`;
+  const dur=RM?0:(o.fast?380:720);
+  tt.classList.add('show');
+  if(dur){const t0=performance.now();while(performance.now()-t0<dur){st.innerHTML=tt.innerHTML=head+row(dice.map(()=>R(o.sides)),false)+'<div class="dt">·</div>';await sleep(70)}}
+  st.innerHTML=tt.innerHTML=head+row(dice,true)+`<div class="dt ${nat===20?'crit':nat===1?'fum':''}">${total}</div><div class="df">${esc(fm)}${note?'<br>'+note:''}</div>`;
+  clearTimeout(animate.h);animate.h=setTimeout(()=>tt.classList.remove('show'),1700);
+  await sleep(RM?120:(o.fast?160:420));
+}
+const rd=r=>`d20[${r.dice.map((v,i)=>r.keep[i]?v:`<s>${v}</s>`).join(', ')}]`;
+
+/* ---------- log & core helpers ---------- */
+function log(h,c='gm'){S.log.push({h,c});if(S.log.length>220)S.log.splice(0,S.log.length-220);renderLog()}
+async function ck(sk,dc,o={}){
+  const c=S.ch,ab=SK[sk],b=skB(c,sk),bl=o.bless?R(4):0;
+  const r=await roll({sides:20,mod:b+bl,adv:o.adv||0,label:`${ABN[ab]}(${sk}) 판정 · DC ${dc}`,who:'pc'});
+  const ok=r.nat===20||(r.nat!==1&&r.total>=dc);
+  log(`<b>${ABN[ab]}(${sk}) 판정</b>${o.adv?(o.adv>0?' · 유리':' · 불리'):''} ${rd(r)} ${sg(b)}${bl?` +축복 ${bl}`:''} = <b>${r.total}</b> / DC ${dc} → ${ok?'<span class="ok">성공</span>':'<span class="bad">실패</span>'}${r.nat===20?' <span class="crt">자연 20!</span>':r.nat===1?' <span class="bad">자연 1…</span>':''}`,'roll');
+  return ok;
+}
+async function sv(ab,dc){
+  const c=S.ch,b=svB(c,ab);
+  const r=await roll({sides:20,mod:b,label:`${ABN[ab]} 내성 굴림 · DC ${dc}`,who:'pc'});
+  const ok=r.nat===20||(r.nat!==1&&r.total>=dc);
+  log(`<b>${ABN[ab]} 내성</b> ${rd(r)} ${sg(b)} = <b>${r.total}</b> / DC ${dc} → ${ok?'<span class="ok">성공</span>':'<span class="bad">실패</span>'}`,'roll');
+  return ok;
+}
+async function hurt(cnt,sides,b,why){
+  const r=await roll({sides,count:cnt,mod:b||0,label:why+' 피해',who:'foe',fast:1});
+  const c=S.ch;c.hp=Math.max(1,c.hp-r.total);
+  log(`${why}: <b>${r.total}</b> 피해. (HP ${c.hp}/${c.max})${c.hp===1?' 간신히 버텼다.':''}`,'bad2');
+}
+function heal(n){const c=S.ch,o=c.hp;c.hp=Math.min(c.max,c.hp+n);return c.hp-o}
+async function xp(n){
+  const c=S.ch;c.xp+=n;log(`경험치 <b>+${n}</b> (총 ${c.xp})`,'sys');
+  while(c.lvl<3&&c.xp>=XPL[c.lvl]){
+    c.lvl++;
+    const r=await roll({sides:CLS[c.cls].hd,label:`레벨 ${c.lvl} · 생명력 주사위`,who:'pc'});
+    const g=Math.max(1,r.total+mod(c,'CON')+(c.race==='dwarf'?1:0));
+    c.max+=g;c.hp+=g;
+    if(caster(c)){c.slotMax=c.lvl+1;c.slots=Math.min(c.slotMax,c.slots+1)}
+    log(`<span class="crt">레벨 업! 레벨 ${c.lvl}</span> 최대 HP +${g} (d${CLS[c.cls].hd} ${r.total} ${sg(mod(c,'CON'))}${c.race==='dwarf'?' +1':''})${caster(c)?` · 주문 슬롯 ${c.slotMax}개`:''}${c.cls==='rogue'?(c.lvl===2?' · 교활한 행동: 숨기가 보너스 행동이 된다':' · 기습 공격 2d6'):''}`,'ok2');
+  }
+}
+function go(id){
+  S.scene=id;const sc=SC[id];
+  if(sc.on)sc.on();
+  log(sc.t,'scene');log(sc.x(),'gm');
+  render();
+}
+
+/* ---------- scene art ---------- */
+function art(k){
+  let sd=11;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
+  const P={tavern:['#2a120e','#5a2c1c'],forest:['#101b26','#2b3f52'],bridge:['#141c2b','#44566e'],gate:['#17151f','#4b4459'],crypt:['#140f16','#2c2230'],boss:['#0f0a11','#2b1f30'],end:['#33284a','#f0a77a'],dead:['#0c0a0d','#2a2228']}[k]||['#111','#333'];
+  let g=`<defs><linearGradient id="sk${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P[0]}"/><stop offset="1" stop-color="${P[1]}"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="#e9eef2" stop-opacity=".85"/><stop offset="1" stop-color="#e9eef2" stop-opacity="0"/></radialGradient><radialGradient id="fi"><stop offset="0" stop-color="#ffd27a" stop-opacity=".95"/><stop offset="1" stop-color="#ff7a30" stop-opacity="0"/></radialGradient></defs><rect width="800" height="220" fill="url(#sk${k})"/>`;
+  const tree=(x,y,h,c)=>`<path d="M${x} ${y-h}L${x+h*.32} ${y-h*.45}H${x+h*.14}L${x+h*.42} ${y}H${x-h*.42}L${x-h*.14} ${y-h*.45}H${x-h*.32}Z" fill="${c}"/>`;
+  if(k==='forest'||k==='end'||k==='dead'){
+    if(k==='end')g+=`<circle cx="400" cy="200" r="70" fill="#ffd9a0"/><circle cx="400" cy="200" r="150" fill="url(#fi)" opacity=".5"/>`;
+    else g+=`<circle cx="640" cy="52" r="70" fill="url(#gl)" opacity=".5"/><circle cx="640" cy="52" r="24" fill="#ece6d6"/>`;
+    const cols=k==='end'?['#7a5a6e','#5a3f55','#3a2638']:['#22364a','#172636','#0b131c'];
+    cols.forEach((c,L)=>{const y=150+L*28;for(let i=0;i<16;i++){const x=i*55+rn()*40-20+L*20;g+=tree(x,y,60+rn()*50+L*15,c)}g+=`<rect y="${y-2}" width="800" height="${230-y}" fill="${c}"/>`});
+    if(k==='end')for(let i=0;i<7;i++){const x=150+i*80,h=30+rn()*20;g+=`<rect x="${x}" y="${190-h}" width="56" height="${h+30}" fill="#2a1a28"/><path d="M${x-8} ${192-h}L${x+28} ${165-h}L${x+64} ${192-h}Z" fill="#45263a"/><rect x="${x+20}" y="${200-h}" width="12" height="12" fill="#ffcf7a"/>`}
+  }else if(k==='tavern'){
+    for(let i=0;i<9;i++)g+=`<rect x="0" y="${i*26}" width="800" height="25" fill="${i%2?'#3b1a12':'#33160f'}"/>`;
+    g+=`<rect x="540" y="30" width="150" height="110" rx="6" fill="#1a2533"/><g stroke="#8aa0b8" stroke-width="1.5" opacity=".55">${Array.from({length:22},()=>{const x=545+rn()*140,y=34+rn()*90;return `<path d="M${x} ${y}l-4 14"/>`}).join('')}</g><path d="M615 30V140M540 85H690" stroke="#2a120e" stroke-width="8"/><rect x="540" y="30" width="150" height="110" rx="6" fill="none" stroke="#2a120e" stroke-width="10"/>`;
+    g+=`<rect x="60" y="70" width="170" height="150" fill="#1d0c09"/><rect x="40" y="56" width="210" height="20" fill="#4a2618"/><ellipse cx="145" cy="190" rx="110" ry="80" fill="url(#fi)"/><path d="M110 210q12-60 30-50q10-40 25 0q25-20 15 50z" fill="#ffb347"/>`;
+    g+=`<path d="M400 0V40" stroke="#1a0c08" stroke-width="3"/><circle cx="400" cy="62" r="60" fill="url(#fi)" opacity=".6"/><rect x="388" y="40" width="24" height="34" rx="4" fill="#2a1a10" stroke="#c99a4a" stroke-width="2"/><rect x="394" y="48" width="12" height="18" fill="#ffd27a"/>`;
+    g+=`<rect x="280" y="176" width="380" height="16" rx="3" fill="#1a0b08"/><rect x="300" y="190" width="14" height="40" fill="#1a0b08"/><rect x="626" y="190" width="14" height="40" fill="#1a0b08"/><rect x="360" y="150" width="22" height="28" rx="3" fill="#6b4226"/><rect x="520" y="154" width="22" height="24" rx="3" fill="#6b4226"/>`;
+  }else if(k==='bridge'){
+    g+=`<path d="M0 120L120 70L240 110L380 60L520 105L660 55L800 100V220H0Z" fill="#26334a" opacity=".8"/><rect y="190" width="800" height="40" fill="#1e3a4a"/>`;
+    for(let i=0;i<14;i++)g+=`<path d="M${i*60+rn()*30} ${200+rn()*14}q14-6 28 0" stroke="#7fb3c4" stroke-width="2" fill="none" opacity=".6"/>`;
+    g+=`<path d="M0 90L150 96L170 220H0Z" fill="#141823"/><path d="M800 84L650 92L630 220H800Z" fill="#141823"/><path d="M0 90L150 96" stroke="#3a4558" stroke-width="3"/>`;
+    for(let i=1;i<24;i++){const t=i/24,x=150+500*t,y=96+(1-t)*t*4*48-4*t;if(i%5!==3)g+=`<rect x="${x-6}" y="${y}" width="12" height="7" fill="#8a6440" transform="rotate(${(t-.5)*20} ${x} ${y})"/>`}
+    g+=`<path d="M150 96Q400 190 650 92M150 76Q400 170 650 72" stroke="#c9a46a" stroke-width="2.5" fill="none"/>`;
+  }else if(k==='gate'){
+    g+=`<circle cx="160" cy="50" r="18" fill="#cfd3da" opacity=".7"/><path d="M60 200Q400 30 740 200Z" fill="#2a2834"/><path d="M60 200Q400 30 740 200" stroke="#5a5568" stroke-width="3" fill="none"/>`;
+    g+=`<ellipse cx="400" cy="150" rx="120" ry="70" fill="url(#gl)" opacity=".55"/><path d="M350 200V140Q400 96 450 140V200Z" fill="#141219" stroke="#7d7790" stroke-width="5"/><path d="M372 200V146Q400 120 428 146V200Z" fill="#b9bfc8" opacity=".35"/>`;
+    [[110,150,26,60],[220,160,20,46],[590,156,22,50],[690,148,26,62]].forEach(([x,y,w,h])=>g+=`<path d="M${x} ${y+h}V${y+8}Q${x+w/2} ${y-6} ${x+w} ${y+8}V${y+h}Z" fill="#3e3a4a"/><path d="M${x+w*.6} ${y+h}V${y+6}Q${x+w*.85} ${y+2} ${x+w} ${y+8}V${y+h}Z" fill="#2a2734"/>`);
+    g+=`<rect y="200" width="800" height="20" fill="#1a1820"/>`;for(let i=0;i<40;i++){const x=rn()*800;g+=`<path d="M${x} 205l${rn()*6-3} -12" stroke="#6b6450" stroke-width="1.5"/>`}
+  }else{
+    const boss=k==='boss';
+    for(let i=0;i<5;i++){const x=i*180-20;g+=`<path d="M${x} 220V90Q${x+80} 10 ${x+160} 90V220Z" fill="#20182a"/><path d="M${x+20} 220V96Q${x+80} 34 ${x+140} 96V220Z" fill="${boss?'#0d0910':'#120c15'}"/>`}
+    if(!boss)[110,470].forEach(x=>g+=`<circle cx="${x}" cy="100" r="50" fill="url(#fi)" opacity=".7"/><rect x="${x-4}" y="102" width="8" height="26" fill="#3a2a20"/><path d="M${x-7} 102q7-24 14 0z" fill="#ffc062"/>`);
+    else{g+=`<circle cx="430" cy="110" r="120" fill="url(#gl)" opacity=".6"/><path d="M430 20V46" stroke="#555" stroke-width="3"/><path d="M400 50H460L470 70V150L460 166H400L390 150V70Z" fill="#1e1a22" stroke="#9aa0aa" stroke-width="4"/><path d="M405 72H455V148H405Z" fill="#dfe5ea" opacity=".75"/><path d="M430 140q-18-30 0-58q18 28 0 58z" fill="#f5f8fa"/><path d="M415 50V166M445 50V166" stroke="#9aa0aa" stroke-width="3"/>`;
+      g+=`<path d="M190 220L215 120Q240 92 265 120L290 220Z" fill="#100c12"/><circle cx="240" cy="108" r="17" fill="#d8d2c4"/><circle cx="234" cy="106" r="3.5" fill="#9fe0ff"/><circle cx="246" cy="106" r="3.5" fill="#9fe0ff"/><path d="M215 140L170 120M265 140L300 118" stroke="#100c12" stroke-width="10" stroke-linecap="round"/>`}
+    g+=`<rect y="200" width="800" height="20" fill="#1a1219"/>`;
+  }
+  return `<svg viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="장면 그림">${g}</svg>`;
+}
+
+/* ---------- combat ---------- */
+async function fight(foes,o){
+  const c=S.ch;
+  S.combat={foes:foes.map(f=>({...f,max:f.hp})),win:o.win,flee:o.flee||null,sur:o.sur||null,boss:!!o.boss,round:1,ti:0,order:[],init:{},tg:0,bonus:false,dodge:false,hidden:false,surge:false};
+  log('<b>전투 개시!</b> 우선권(민첩)을 굴린다.','sys');render();
+  const r=await roll({sides:20,mod:mod(c,'DEX'),label:'우선권',who:'pc'});
+  const L=[{id:'pc',v:r.total,d:mod(c,'DEX')}];
+  S.combat.foes.forEach((f,i)=>L.push({id:i,v:f.lantern?-99:R(20)+(f.dex||0),d:f.dex||0}));
+  L.sort((a,b)=>b.v-a.v||b.d-a.d);
+  S.combat.order=L.map(x=>x.id);L.forEach(x=>S.combat.init[x.id]=x.v);
+  log(`우선권: ${L.filter(x=>x.v>-99).map(x=>`${x.id==='pc'?N():S.combat.foes[x.id].n} ${x.v}`).join(' → ')}`,'sys');
+  if(o.sur==='pc')log('기습! 첫 라운드 동안 적은 움직이지 못하고, 당신은 유리하게 공격한다.','ok2');
+  if(o.sur==='foe')log('기습당했다! 첫 라운드 동안 당신은 움직일 수 없다.','bad2');
+  retarget();
+  await beginTurn();
+}
+function retarget(){const cb=S.combat;if(!cb)return;if(cb.foes[cb.tg]&&cb.foes[cb.tg].hp>0)return;let i=cb.foes.findIndex(f=>f.hp>0&&!f.lantern);if(i<0)i=cb.foes.findIndex(f=>f.hp>0);cb.tg=Math.max(0,i)}
+async function beginTurn(){
+  const cb=S.combat;if(!cb)return;
+  if(await endCheck())return;
+  const id=cb.order[cb.ti];
+  if(id==='pc'){
+    cb.bonus=false;cb.dodge=false;
+    if(cb.round===1&&cb.sur==='foe'){log('기습당해 이번 차례를 넘긴다.','sys');return nextTurn()}
+    render();return;
+  }
+  const e=cb.foes[id];
+  if(e.hp>0&&!e.lantern&&!(cb.round===1&&cb.sur==='pc')){render();await sleep(RM?50:350);await foeTurn(e)}
+  return nextTurn();
+}
+async function nextTurn(){
+  const cb=S.combat;if(!cb)return;
+  cb.ti++;
+  if(cb.ti>=cb.order.length){
+    cb.ti=0;cb.round++;log(`${cb.round} 라운드`,'sys');
+    const b=cb.foes.find(f=>f.boss&&f.hp>0);
+    if(F().ghost&&b){const r=await roll({sides:6,label:'망령 기사의 검',who:'ally',fast:1});log(`망령 기사가 ${b.n}을(를) 베어 <b>${r.total}</b> 피해!`,'ok2');await hitFoe(b,r.total)}
+  }
+  await beginTurn();
+}
+async function endTurn(){if(await endCheck())return;await nextTurn()}
+async function endCheck(){
+  const cb=S.combat;if(!cb)return true;
+  if(cb.foes.some(f=>f.hp>0&&!f.lantern))return false;
+  const gx=cb.foes.reduce((a,f)=>a+(f.xp||0),0),win=cb.win,c=S.ch;
+  S.combat=null;c.ds=null;if(c.hp<1)c.hp=1;
+  log('<b>승리!</b> 모든 적을 쓰러뜨렸다.','ok2');
+  await xp(gx);go(win);return true;
+}
+async function foeTurn(e){
+  const c=S.ch,cb=S.combat;
+  if(e.boss&&cb.foes.some(f=>f.lantern&&f.hp>0)&&e.hp<e.max){const r=await roll({sides:4,label:'잿빛 등불의 기운',who:'foe',fast:1});e.hp=Math.min(e.max,e.hp+r.total);log(`잿빛 등불이 일렁이며 ${e.n}의 상처가 <b>${r.total}</b> 아문다.`,'bad2');render()}
+  if(c.hp<=0){log(`${e.n}은(는) 쓰러진 당신을 내려다보며 웃는다.`,'sys');return}
+  const adv=cb.dodge?-1:0;
+  const r=await roll({sides:20,mod:e.atk,adv,label:`${e.n}의 ${e.w}`,who:'foe'});
+  const ac=AC(c),crit=r.nat===20,hit=crit||(r.nat!==1&&r.total>=ac);
+  log(`${e.n}의 ${e.w}${adv?' (회피로 불리)':''}: ${rd(r)} ${sg(e.atk)} = <b>${r.total}</b> / AC ${ac} → ${hit?(crit?'<span class="bad">치명타!</span>':'<span class="bad">명중</span>'):'<span class="ok">빗나감</span>'}`,'roll');
+  if(!hit)return;
+  const d=await roll({sides:e.dmg[1],count:e.dmg[0]*(crit?2:1),mod:e.dmg[2],label:`${e.n}의 피해`,who:'foe',fast:1});
+  c.hp=Math.max(0,c.hp-d.total);
+  log(`<b>${d.total}</b> 피해를 입었다. (HP ${c.hp}/${c.max})`,'bad2');
+  if(c.hp===0){c.ds={s:0,f:0};log(`${N()}이(가) 쓰러졌다! 자기 차례마다 사망 내성을 굴린다. (10 이상 성공, 성공 3번이면 HP 1로 일어나는 하우스 룰)`,'bad2')}
+  render();
+}
+async function hitFoe(t,n){
+  t.hp=Math.max(0,t.hp-n);
+  if(t.hp===0){
+    log(`<b>${t.n}</b>을(를) 쓰러뜨렸다!`,'ok2');
+    if(t.lantern){
+      log('등불이 산산조각 나며 잿빛 불꽃이 비명처럼 흩어진다!','ok2');
+      const b=S.combat.foes.find(f=>f.boss&&f.hp>0);
+      if(b){const r=await roll({sides:6,count:2,label:'등불의 붕괴',who:'pc',fast:1});b.hp=Math.max(0,b.hp-r.total);log(`${b.n}이(가) 휘청이며 <b>${r.total}</b> 피해를 입는다.`,'ok2');if(b.hp===0)log(`<b>${b.n}</b>이(가) 재가 되어 무너진다!`,'ok2')}
+    }
+    retarget();
+  }
+  render();
+}
+async function attack(name,bonus,dice,o={}){
+  const cb=S.combat,t=cb.foes[cb.tg],bl=(F().bless&&cb.boss)?R(4):0;
+  const r=await roll({sides:20,mod:bonus+bl,adv:o.adv||0,label:`${name} → ${t.n}`,who:'pc'});
+  const crit=r.nat===20,hit=crit||(r.nat!==1&&r.total>=t.ac);
+  log(`<b>${name}</b>${o.adv?' (유리)':''}: ${rd(r)} ${sg(bonus)}${bl?` +축복 ${bl}`:''} = <b>${r.total}</b> / AC ${t.ac} → ${hit?(crit?'<span class="crt">치명타! 피해 주사위 두 배</span>':'<span class="ok">명중</span>'):'<span class="bad">빗나감</span>'}`,'roll');
+  if(!hit)return false;
+  let tot=0;
+  const d=await roll({sides:dice[1],count:dice[0]*(crit?2:1),mod:dice[2],label:'피해',who:'pc',fast:1});tot+=d.total;
+  let ex='';
+  if(o.sneak){const s=await roll({sides:6,count:sneakN(S.ch)*(crit?2:1),label:'기습 공격',who:'pc',fast:1});tot+=s.total;ex=` (기습 공격 +${s.total})`}
+  log(`${t.n}에게 <b>${tot}</b> 피해${ex}.`,'ok2');
+  await hitFoe(t,tot);return true;
+}
+async function weapon(){
+  const c=S.ch,cb=S.combat,w=CLS[c.cls].wpn;
+  let adv=0;if(cb.hidden||(cb.round===1&&cb.sur==='pc'))adv=1;
+  const sneak=c.cls==='rogue'&&(adv>0||(F().ghost&&cb.boss));
+  cb.hidden=false;
+  await attack(`${w.n} 공격`,atkB(c),[1,w.d,mod(c,w.ab)],{adv,sneak});
+}
+function actions(){
+  const c=S.ch,cb=S.combat,a=[],t=cb.foes[cb.tg],w=CLS[c.cls].wpn;
+  if(cb.order[cb.ti]!=='pc')return [{t:'적의 차례…',tag:'',dis:()=>true,fn:async()=>{}}];
+  if(c.hp<=0)return [{t:'사망 내성 굴림',tag:`d20 · 10 이상 성공 (성공 ${c.ds.s} / 실패 ${c.ds.f})`,fn:deathSave}];
+  const T=async f=>{await f();await endTurn()};
+  a.push({t:`${w.n} 공격 → ${t.n}`,tag:`명중 ${sg(atkB(c))} · 1d${w.d}${sg(mod(c,w.ab))}${c.cls==='rogue'?` · 유리할 때 기습 ${sneakN(c)}d6`:''}`,fn:()=>T(weapon)});
+  if(c.cls==='fighter'){
+    a.push({t:'연속 공격',tag:'두 번 공격 · 휴식당 1회',dis:()=>!c.res.surge,fn:()=>T(async()=>{c.res.surge=false;log('숨을 몰아쉬고 연달아 검을 휘두른다!','gm');await weapon();if(await endCheck())return;await weapon()})});
+    a.push({t:'재정비',tag:`보너스 행동 · 1d10+${c.lvl} 회복 · 휴식당 1회`,dis:()=>!c.res.wind||cb.bonus,fn:async()=>{c.res.wind=false;cb.bonus=true;const r=await roll({sides:10,mod:c.lvl,label:'재정비',who:'pc',fast:1});log(`재정비로 HP <b>${heal(r.total)}</b> 회복. (HP ${c.hp}/${c.max})`,'ok2')}});
+  }
+  if(c.cls==='wizard'){
+    a.push({t:`불꽃 화살 → ${t.n}`,tag:`소마법 · 명중 ${sg(spAtk(c))} · 1d10`,fn:()=>T(()=>attack('불꽃 화살',spAtk(c),[1,10,0]))});
+    a.push({t:`마법 화살 → ${t.n}`,tag:`슬롯 1 · 자동 명중 3×(1d4+1)`,dis:()=>c.slots<1,fn:()=>T(async()=>{c.slots--;const r=await roll({sides:4,count:3,mod:3,label:'마법 화살',who:'pc',fast:1});log(`빛나는 화살 세 발이 ${t.n}에게 꽂힌다: <b>${r.total}</b> 피해.`,'ok2');await hitFoe(t,r.total)})});
+  }
+  if(c.cls==='rogue'){
+    const lv2=c.lvl>=2;
+    a.push({t:'숨기',tag:`민첩(은신) DC 12 · 성공 시 다음 공격 유리${lv2?' · 보너스 행동':''}`,dis:()=>cb.hidden||(lv2&&cb.bonus),fn:async()=>{if(lv2)cb.bonus=true;if(await ck('은신',12)){cb.hidden=true;log('그림자 속으로 몸을 감췄다.','gm')}if(!lv2)await endTurn()}});
+  }
+  if(c.cls==='cleric'){
+    a.push({t:`신성한 불꽃 → ${t.n}`,tag:`소마법 · 민첩 내성 DC ${spDC(c)} · 1d8`,fn:()=>T(async()=>{const r=await roll({sides:20,mod:t.dex||0,label:`${t.n}의 민첩 내성`,who:'foe',fast:1});if(r.total>=spDC(c)){log(`${t.n}이(가) 불꽃을 피했다. (${r.total} / DC ${spDC(c)})`,'roll')}else{const d=await roll({sides:8,label:'신성한 불꽃',who:'pc',fast:1});log(`하늘에서 내린 불꽃이 ${t.n}을(를) 태운다: <b>${d.total}</b> 피해. (내성 ${r.total})`,'ok2');await hitFoe(t,d.total)}})});
+    a.push({t:`유도 화살 → ${t.n}`,tag:`슬롯 1 · 명중 ${sg(spAtk(c))} · 4d6`,dis:()=>c.slots<1,fn:()=>T(async()=>{c.slots--;await attack('유도 화살',spAtk(c),[4,6,0])})});
+    a.push({t:'치유의 말',tag:`보너스 행동 · 슬롯 1 · 1d8${sg(mod(c,'WIS'))}`,dis:()=>c.slots<1||cb.bonus,fn:async()=>{c.slots--;cb.bonus=true;const r=await roll({sides:8,mod:mod(c,'WIS'),label:'치유의 말',who:'pc',fast:1});log(`기도와 함께 상처가 닫힌다: HP <b>${heal(Math.max(1,r.total))}</b> 회복.`,'ok2')}});
+  }
+  if(c.items.potion>0)a.push({t:'치유 물약 마시기',tag:`2d4+2 · 남은 ${c.items.potion}개`,dis:()=>c.hp>=c.max,fn:()=>T(async()=>{c.items.potion--;const r=await roll({sides:4,count:2,mod:2,label:'치유 물약',who:'pc',fast:1});log(`물약을 들이켰다. HP <b>${heal(r.total)}</b> 회복.`,'ok2')})});
+  if(c.items.holy>0&&t.undead)a.push({t:`성수 투척 → ${t.n}`,tag:`언데드에게 2d6 · 남은 ${c.items.holy}개`,fn:()=>T(async()=>{c.items.holy--;const r=await roll({sides:6,count:2,label:'성수',who:'pc',fast:1});log(`성수가 ${t.n}에게 부딪혀 지글거린다: <b>${r.total}</b> 피해.`,'ok2');await hitFoe(t,r.total)})});
+  a.push({t:'회피',tag:'다음 차례까지 적의 공격이 불리',fn:()=>T(async()=>{cb.dodge=true;log('방어 자세를 취했다.','gm')})});
+  if(cb.flee)a.push({t:'도주',tag:'민첩(곡예) DC 12',fn:async()=>{if(await ck('곡예',12)){const to=cb.flee;S.combat=null;log('적의 손아귀를 벗어나 달아났다.','gm');go(to)}else{log('도망칠 틈이 없다!','bad2');await endTurn()}}});
+  return a;
+}
+async function deathSave(){
+  const c=S.ch,r=await roll({sides:20,label:'사망 내성',who:'pc'});
+  if(r.nat===20){c.hp=1;c.ds=null;log('<span class="crt">자연 20!</span> 눈을 번쩍 뜨고 HP 1로 일어선다.','ok2')}
+  else{
+    if(r.nat===1)c.ds.f+=2;else if(r.total>=10)c.ds.s++;else c.ds.f++;
+    log(`사망 내성 ${r.total}${r.nat===1?' (자연 1: 실패 2회)':''} → 성공 ${c.ds.s} / 실패 ${c.ds.f}`,'roll');
+    if(c.ds.f>=3){S.combat=null;log(`${N()}의 숨이 멎었다…`,'bad2');go('dead');return}
+    if(c.ds.s>=3){c.hp=1;c.ds=null;log('이를 악물고 HP 1로 다시 일어선다.','ok2')}
+  }
+  await endTurn();
+}
+
+/* ---------- adventure ---------- */
+const C=(t,fn,o={})=>({t,fn,...o});
+const once=k=>()=>!F()[k];
+const GOB=()=>[{n:'고블린 척후병',hp:7,ac:13,atk:3,dmg:[1,6,0],dex:2,xp:50,w:'시미터 베기'},{n:'고블린 궁수',hp:5,ac:12,atk:3,dmg:[1,4,1],dex:2,xp:50,w:'짧은 활'}];
+const SKEL=()=>[{n:'해골 병사',hp:12,ac:13,atk:3,dmg:[1,6,1],dex:2,xp:75,undead:1,w:'녹슨 검'},{n:'해골 사냥개',hp:7,ac:12,atk:3,dmg:[1,4,1],dex:2,xp:50,undead:1,w:'물어뜯기'}];
+const SC={
+  tavern:{art:'tavern',t:'녹슨 닻 선술집',x:()=>`비가 지붕을 두드리는 밤, 에벤홀 마을의 선술집 '녹슨 닻'. 벽난로 앞의 ${N()}에게 백발의 촌장 하랄드가 다가온다. "사흘 전, 내 딸 리나가 북쪽 고분 근처로 약초를 캐러 갔다가 돌아오지 않았소. 그 뒤로 밤마다 고분 위에 잿빛 불빛이 떠오르오." 그는 떨리는 손으로 금화 주머니를 탁자에 내려놓는다.`,ch:()=>[
+    C('의뢰를 수락한다',async()=>{S.ch.gold+=10;log('촌장이 선금으로 10골드를 건넨다. "부디… 리나를 데려와 주시오."');go('village')}),
+    C('촌장의 표정을 살핀다',async()=>{F().ins=1;if(await ck('통찰',12)){F().lore=1;await xp(25);log('그는 무언가를 숨기고 있다. 조용히 묻자 털어놓는다. "그 등불은… 내 조부가 봉인한 망령의 것이오. 가문에는 등불을 깨뜨리면 망령이 힘을 잃는다는 말이 전해지오."')}else log('촌장은 그저 지친 아버지로만 보인다.')},{tag:'지혜(통찰) DC 12',if:once('ins')}),
+    C('보수를 더 요구한다',async()=>{F().hag=1;if(await ck('설득',13)){S.ch.gold+=15;log('촌장이 한숨을 쉬며 15골드를 더 얹는다. "딸이 돌아온다면야."')}else log('촌장의 얼굴이 굳는다. "목숨이 걸린 일에 흥정이라니…"')},{tag:'매력(설득) DC 13',if:once('hag')})
+  ]},
+  village:{art:'end',t:'에벤홀 장터',x:()=>`새벽, 비가 그쳤다. 떠나기 전 잡화상 모르타가 좌판을 연다. "고분에 간다고? 그럼 이게 필요할 거야." 치유 물약과 신전에서 받아 온 성수가 놓여 있다.`,ch:()=>[
+    C('치유 물약을 산다',async()=>{S.ch.gold-=15;S.ch.items.potion++;log(`치유 물약을 샀다. (보유 ${S.ch.items.potion}개)`,'sys')},{tag:'15골드 · 2d4+2 회복',dis:()=>S.ch.gold<15}),
+    C('성수를 산다',async()=>{S.ch.gold-=20;S.ch.items.holy++;log(`성수를 샀다. (보유 ${S.ch.items.holy}개)`,'sys')},{tag:'20골드 · 언데드에게 2d6',dis:()=>S.ch.gold<20}),
+    C('북쪽 숲길로 떠난다',async()=>go('road'))
+  ]},
+  road:{art:'forest',t:'북쪽 숲길',x:()=>`젖은 낙엽을 밟으며 한나절을 걸었다. 길이 좁아지는 곳에서 덤불이 흔들리고, 쉰 목소리의 고블린 말이 들려온다. 둘, 어쩌면 셋.`,ch:()=>[
+    C('몰래 다가가 기습한다',async()=>{if(await ck('은신',12)){log('고블린들은 당신이 바로 뒤에 설 때까지 눈치채지 못했다.');await fight(GOB(),{win:'loot',flee:'bridge',sur:'pc'})}else{log('발밑에서 나뭇가지가 부러졌다! 고블린들이 먼저 달려든다.');await fight(GOB(),{win:'loot',flee:'bridge',sur:'foe'})}},{tag:'민첩(은신) DC 12'}),
+    C('큰 소리로 위협한다',async()=>{if(await ck('위협',13)){log('당신의 고함에 고블린들이 비명을 지르며 달아난다. 허둥대다 떨어뜨린 주머니가 남았다.');await xp(100);go('loot')}else{log('고블린들이 낄낄거리며 무기를 뽑는다.');await fight(GOB(),{win:'loot',flee:'bridge'})}},{tag:'매력(위협) DC 13'}),
+    C('무기를 뽑고 정면으로 나선다',async()=>{log('당신은 덤불 앞으로 걸어 나간다.');await fight(GOB(),{win:'loot',flee:'bridge'})})
+  ]},
+  loot:{art:'forest',t:'고블린의 흔적',x:()=>`조용해진 숲길에 고블린의 가죽 주머니가 떨어져 있다.`,ch:()=>[
+    C('주머니를 뒤진다',async()=>{F().loot=1;const r=await roll({sides:6,count:2,label:'찾은 골드',who:'pc'});S.ch.gold+=r.total;F().map=1;log(`${r.total}골드와 함께, 숯으로 그린 낡은 지도가 나왔다. 고분 옆쪽에 X 표시가 있다.`)},{tag:'2d6 골드',if:once('loot')}),
+    C('길을 계속 간다',async()=>go('bridge'))
+  ]},
+  bridge:{art:'bridge',t:'까마귀 협곡',x:()=>`협곡 위로 낡은 밧줄 다리가 걸려 있다. 판자 몇 개는 이미 떨어져 나갔고, 아래로는 거센 물살이 바위를 때린다.`,ch:()=>[
+    C('균형을 잡으며 건넌다',async()=>{if(await ck('곡예',11)){log('바람에 흔들리는 다리를 가볍게 건넜다.');await xp(25)}else{log('판자가 부서진다! 밧줄에 매달려 간신히 기어오른다.');await hurt(1,6,0,'추락할 뻔한 충격')}go('gate')},{tag:'민첩(곡예) DC 11'}),
+    C('밧줄을 다시 묶어 보강한다',async()=>{if(await ck('운동',12)){log('삭은 밧줄을 단단히 다시 묶고 안전하게 건넜다.');await xp(25)}else{log('밧줄이 손바닥을 쓸며 미끄러진다. 결국 건너긴 했지만 손이 쓰라리다.');await hurt(1,4,0,'밧줄 화상')}go('gate')},{tag:'근력(운동) DC 12'}),
+    C('하류로 돌아간다',async()=>{F().late=1;log('안전하지만 먼 길이다. 반나절이 흘렀다.');go('gate')},{tag:'안전 · 반나절 지체'})
+  ]},
+  gate:{art:'gate',t:'잿빛 고분',x:()=>`풀이 말라 죽은 둥근 무덤 언덕. 입구를 막은 석문에는 고대 문자가 새겨져 있고, 틈새로 차가운 잿빛 빛이 새어 나온다.${F().late?' 해가 벌써 기울었다. 서둘러야 한다.':''}`,ch:()=>[
+    C('비문을 해독한다',async()=>{F().read=1;if(await ck('지식',12)){F().lore=1;await xp(25);log('"등불이 꺼지지 않는 한 문지기는 잠들지 않으리. 등불을 깨뜨려 그를 쉬게 하라."')}else log('글자가 너무 닳아 읽을 수 없다.')},{tag:'지능(지식) DC 12',if:once('read')}),
+    C('숨겨진 입구를 찾는다',async()=>{F().search=1;if(await ck('조사',14,{adv:F().map?1:0})){log('언덕 옆 덩굴 뒤에서 좁은 도굴꾼의 굴을 찾았다. 함정 회랑을 건너뛸 수 있다.');await xp(50);go('crypt')}else log('한참을 뒤졌지만 아무것도 찾지 못했다.')},{tag:()=>`지능(조사) DC 14${F().map?' · 지도로 유리':''}`,if:once('search')}),
+    C('석문을 밀어 연다',async()=>{if(await ck('운동',10))log('석문이 묵직하게 밀려 열린다.');else{F().noise=1;log('석문이 끼익 비명을 지르며 겨우 열린다. 그 소리가 고분 깊숙이 울려 퍼진다.')}go('hall')},{tag:'근력(운동) DC 10'})
+  ]},
+  hall:{art:'crypt',t:'함정 회랑',x:()=>`좁은 회랑. 바닥에 먼지가 두껍게 쌓였는데, 이상하게도 가운데 한 줄만 깨끗하다.`,ch:()=>F().seen?[
+    C('압력판을 해제한다',async()=>{if(await ck('손재주',12)){log('쐐기를 끼워 압력판을 고정했다.');await xp(50)}else{log('딸깍. 벽에서 화살이 쏟아진다!');if(!await sv('DEX',13))await hurt(2,4,0,'독침 화살');else log('몸을 날려 피했다.')}go('crypt')},{tag:'민첩(손재주) DC 12'}),
+    C('벽에 붙어 압력판을 피해 간다',async()=>{log('숨을 참고 벽을 따라 조심스럽게 지나갔다.');go('crypt')})
+  ]:[
+    C('바닥을 살피며 나아간다',async()=>{if(await ck('감지',13)){F().seen=1;log('벽의 작은 구멍들과, 깨끗한 줄 한가운데의 압력판이 눈에 들어온다.');render()}else{log('딸깍. 발밑이 꺼지며 벽에서 화살이 쏟아진다!');if(!await sv('DEX',13))await hurt(2,4,0,'독침 화살');else log('몸을 날려 피했다.');go('crypt')}},{tag:'지혜(감지) DC 13'}),
+    C('빠르게 달려 지나간다',async()=>{log('딸깍. 벽에서 화살이 쏟아진다!');if(!await sv('DEX',13))await hurt(2,4,0,'독침 화살');else log('몸을 날려 피했다.');go('crypt')},{tag:'민첩 내성 DC 13'})
+  ]},
+  crypt:{art:'crypt',t:'해골 납골당',x:()=>`양쪽 벽감에 누운 유골들이 달그락거리며 일어선다. 텅 빈 눈구멍마다 잿빛 불꽃이 켜진다.${F().noise?' 석문 소리에 이미 깨어 있었던 모양이다!':''}`,ch:()=>[
+    C('맞서 싸운다',async()=>fight(SKEL(),{win:'shrine',sur:F().noise?'foe':null}))
+  ]},
+  shrine:{art:'crypt',t:'잊힌 사당',x:()=>`납골당 너머, 머리가 떨어져 나간 여신상이 있는 작은 사당. 이곳만은 잿빛 기운이 닿지 않는다. 숨을 고를 수 있겠다.`,ch:()=>[
+    C('짧은 휴식을 취한다',async()=>{F().rest=1;const c=S.ch;const r=await roll({sides:CLS[c.cls].hd,mod:mod(c,'CON'),label:'휴식 · 생명력 주사위',who:'pc'});log(`휴식으로 HP <b>${heal(Math.max(1,r.total))}</b> 회복. (HP ${c.hp}/${c.max})`,'ok2');c.res={surge:true,wind:true};if(c.cls==='wizard'&&c.slots<c.slotMax){c.slots++;log('비전 회복: 주문 슬롯 1개를 되찾았다.','ok2')}if(c.cls==='fighter')log('연속 공격과 재정비를 다시 쓸 수 있다.','ok2')},{tag:'생명력 주사위 1개',if:once('rest')}),
+    C('여신상 앞에서 기도한다',async()=>{F().pray=1;if(await ck('통찰',12)){F().bless=1;log('희미한 온기가 몸을 감싼다. 마지막 싸움에서 공격할 때마다 축복 +1d4.')}else log('차가운 돌에서는 아무 대답도 없다.')},{tag:'지혜(통찰) DC 12',if:once('pray')}),
+    C('안쪽으로 나아간다',async()=>go('captive'))
+  ]},
+  captive:{art:'crypt',t:'쇠사슬의 방',x:()=>`희미한 촛불 아래 리나가 쇠사슬에 묶여 있다.${F().late?' 의식이 흐릿하다.':' 당신을 보고 눈을 크게 뜬다.'} 그 옆에는 녹슨 갑옷을 입은 반투명한 기사의 망령이 서서 당신을 바라본다. "산 자여… 저 안의 등불지기를 끝내 다오."`,ch:()=>[
+    C('망령 기사와 대화한다',async()=>{F().talk=1;if(await ck('설득',13,{adv:F().lore?1:0})){F().ghost=1;await xp(50);log('"그대의 눈에서 결의를 보았다. 내 검을 빌려주마." 망령이 당신 곁에 선다. (마지막 싸움에서 매 라운드 1d6 피해)')}else log('망령은 고개를 젓고 안개처럼 흩어진다.')},{tag:()=>`매력(설득) DC 13${F().lore?' · 전승을 알아 유리':''}`,if:once('talk')}),
+    C('자물쇠를 딴다',async()=>{F().pick=1;if(await ck('손재주',12)){F().freed=1;await xp(50);log('철컥. 사슬이 풀렸다. 리나가 떨리는 목소리로 고마워하며 벽감에 몸을 숨긴다.')}else{F().alert=1;log('도구가 부러지며 날카로운 소리가 울린다. 안쪽 방에서 무언가가 움직인다.')}},{tag:'민첩(손재주) DC 12',if:()=>!F().freed&&!F().pick}),
+    C('사슬을 힘으로 끊는다',async()=>{F().brk=1;if(await ck('운동',14)){F().freed=1;await xp(50);log('녹슨 고리가 튕겨 나갔다! 리나가 벽감에 몸을 숨긴다.')}else{F().alert=1;await hurt(1,4,0,'튕긴 사슬');log('쇠사슬이 요란하게 울렸다.')}},{tag:'근력(운동) DC 14',if:()=>!F().freed&&!F().brk}),
+    C('등불의 방으로 들어간다',async()=>go('boss'),{tag:()=>F().freed?'':'리나는 아직 묶여 있다'})
+  ]},
+  boss:{art:'boss',t:'등불의 방',x:()=>`둥근 석실 한가운데, 잿빛 불꽃이 타오르는 거대한 등불. 그 아래 해진 사제복을 걸친 해골, 등불지기가 고개를 든다. "또 하나의 영혼이 내 등불의 기름이 되러 왔구나."${F().lore?' 전승이 떠오른다. 등불을 깨뜨려라.':''}${F().alert?' 놈은 이미 당신을 기다리고 있었다!':''}`,ch:()=>[
+    C('맞선다',async()=>{const fs=[{n:'등불지기',hp:32,ac:13,atk:4,dmg:[1,8,1],dex:1,xp:450,undead:1,boss:1,w:'저주받은 지팡이'},{n:'잿빛 등불',hp:12,ac:15,atk:0,dmg:[0,1,0],dex:-5,xp:0,lantern:1,w:''}];if(F().alert)fs.push({n:'해골 시종',hp:8,ac:12,atk:3,dmg:[1,6,0],dex:1,xp:50,undead:1,w:'뼈 발톱'});await fight(fs,{win:'end',boss:true,sur:F().alert?'foe':null})})
+  ]},
+  end:{art:'end',t:'새벽의 귀환',on:()=>{const g=F().late?30:50;S.ch.gold+=g;F().reward=g;S.phase='end'},x:()=>`등불지기가 재가 되어 흩어지자 고분을 덮던 잿빛 빛이 사라진다.${F().freed?'':' 당신은 서둘러 리나의 사슬을 풀었다.'} ${F().late?'리나는 지쳐 있었지만 살아 있다. 늦은 귀환에 촌장은 눈물부터 쏟는다.':'리나의 손을 잡고 고분을 나서자 동쪽 하늘이 밝아 온다.'}${F().ghost?' 망령 기사는 고개 숙여 인사한 뒤 새벽빛 속으로 사라졌다.':''} 촌장은 약속한 보수 ${F().reward}골드를 건넨다. 모험 끝. 레벨 ${S.ch.lvl}, 경험치 ${S.ch.xp}, 소지금 ${S.ch.gold}골드. 굴린 주사위 ${S.stats.rolls}번, 자연 20 ${S.stats.n20}번, 자연 1 ${S.stats.n1}번.`,ch:()=>restartChoices()},
+  dead:{art:'dead',t:'모험의 끝',on:()=>{S.phase='end'},x:()=>`어둠이 ${N()}을(를) 삼킨다. 에벤홀의 선술집에서는 오래도록 돌아오지 않은 모험가의 이야기가 전해질 것이다. 굴린 주사위 ${S.stats.rolls}번, 자연 20 ${S.stats.n20}번, 자연 1 ${S.stats.n1}번.`,ch:()=>restartChoices()}
+};
+function restartChoices(){return [
+  C('같은 캐릭터로 다시 도전한다',async()=>{const o=S.ch;S.flags={};S.log=[];S.combat=null;S.phase='play';S.stats={rolls:0,n20:0,n1:0};await beginAdventure({name:o.name,race:o.race,cls:o.cls,base:o.base})}),
+  C('새 캐릭터를 만든다',async()=>{S=newState();render()})
+]}
+async function beginAdventure(p){
+  const c={...p,lvl:1,xp:0,gold:0,items:{potion:2,holy:0},res:{surge:true,wind:true},ds:null};
+  c.max=c.hp=hp1(c);if(caster(c)){c.slotMax=2;c.slots=2}
+  S.ch=c;S.phase='play';S.create=null;render();
+  log(`${N()}, ${RACES[c.race].n} ${CLS[c.cls].n}. 최대 HP ${c.max} (d${CLS[c.cls].hd} 최댓값 ${sg(mod(c,'CON'))}${c.race==='dwarf'?' +1':''} +4 영웅 보정), AC ${AC(c)}.`,'sys');
+  const r=await roll({sides:6,count:3,mod:10,label:'시작 자금 3d6+10',who:'pc'});
+  c.gold=r.total;log(`시작 자금 ${r.total}골드, 치유 물약 2개를 챙겼다.`,'sys');
+  go('tavern');
+}
+
+/* ---------- rendering ---------- */
+function render(){
+  document.body.classList.toggle('busy',busy);
+  renderMenu();renderSheet();renderStage();renderTray();
+}
+function renderMenu(){
+  $('#menu').innerHTML=askNew?`<div class="confirm">진행 중인 모험을 지우고 새로 시작할까요? <button class="btn pri" data-m="yes">새로 시작</button><button class="btn" data-m="no">취소</button></div>`:(S.phase==='create'?'':`<button class="btn" data-m="new">새 캐릭터</button>`);
+}
+function renderSheet(){
+  const c=S.phase==='create'?preview(S.create):S.ch,cl=CLS[c.cls],pv=S.phase==='create';
+  const max=pv?hp1(c):c.max,hp=pv?max:c.hp,lvl=c.lvl,nx=XPL[lvl];
+  const res=pv?'':[
+    caster(c)?`<li>주문 슬롯 <span class="pips">${'●'.repeat(c.slots)}${'○'.repeat(c.slotMax-c.slots)}</span></li>`:'',
+    c.cls==='fighter'?`<li>연속 공격 ${c.res.surge?'사용 가능':'사용함'} · 재정비 ${c.res.wind?'사용 가능':'사용함'}</li>`:'',
+    c.cls==='rogue'?`<li>기습 공격 ${sneakN(c)}d6${c.lvl>=2?' · 교활한 행동':''}</li>`:'',
+    c.race==='halfling'?'<li>행운: d20의 1을 다시 굴림</li>':'',c.race==='dwarf'?'<li>드워프의 강인함</li>':''
+  ].join('');
+  $('#sheet').innerHTML=`
+  <div class="nm">${esc(c.name)}</div>
+  <div class="sub">${RACES[c.race].n} ${cl.n} · 레벨 ${lvl}${pv?' · 미리보기':''}</div>
+  <div class="lbl"><span>생명력</span><b>${hp} / ${max}</b></div><div class="bar hp"><div style="width:${Math.round(hp/max*100)}%"></div></div>
+  ${!pv&&c.ds?`<div class="lbl"><span>사망 내성</span><b class="bad">성공 ${c.ds.s} · 실패 ${c.ds.f}</b></div>`:''}
+  <div class="lbl"><span>경험치 (다음 레벨 ${lvl<3?nx:'최대'})</span><b>${c.xp}</b></div><div class="bar xp"><div style="width:${lvl<3?Math.round((c.xp-XPL[lvl-1])/(nx-XPL[lvl-1])*100):100}%"></div></div>
+  <div class="trio"><div><b>${AC(c)}</b><span>방어도</span></div><div><b>${sg(mod(c,'DEX'))}</b><span>우선권</span></div><div><b>+${PB}</b><span>숙련</span></div></div>
+  <div class="six">${AB.map(a=>`<button data-chk="${a}" ${pv?'disabled':''} title="${ABN[a]} 판정 굴리기"><span>${ABN[a]}</span><b>${sg(mod(c,a))}</b><span>${score(c,a)}${SAVES[c.cls].includes(a)?' · 내성':''}</span></button>`).join('')}</div>
+  <h4>기술 <small style="color:var(--dim);font-weight:400">${pv?'':'눌러서 판정'}</small></h4>
+  <ul class="skl">${Object.keys(SK).map(k=>`<li><button data-sk="${k}" ${pv?'disabled':''}><span class="${hasSk(c,k)?'p':''}">${hasSk(c,k)?'●':'○'} ${k}</span><em>${sg(skB(c,k))}</em></button></li>`).join('')}</ul>
+  <h4>장비와 소지품</h4>
+  <ul class="inv"><li>${cl.wpn.n} · 명중 ${sg(atkB(c))} · 1d${cl.wpn.d}${sg(mod(c,cl.wpn.ab))}</li><li>${cl.acd}</li>${pv?'<li>치유 물약 2개, 시작 자금 3d6+10골드</li>':`<li>${c.gold}골드</li><li>치유 물약 ${c.items.potion}개${c.items.holy?` · 성수 ${c.items.holy}개`:''}</li>${F().map?'<li>숯으로 그린 지도</li>':''}`}</ul>
+  ${res?`<h4>특성과 자원</h4><ul class="inv">${res}</ul>`:''}`;
+}
+function renderStage(){
+  const cr=S.phase==='create';
+  $('#cr').hidden=!cr;$('#play').hidden=cr;
+  if(cr){$('#art').innerHTML=art('tavern');renderCreate();return}
+  const sc=SC[S.scene]||{art:'tavern',t:'',ch:()=>[]};
+  const k=S.combat&&S.combat.boss?'boss':sc.art;
+  if($('#art').dataset.k!==k){$('#art').innerHTML=art(k);$('#art').dataset.k=k}
+  $('#stitle').textContent=S.combat?(S.combat.boss?'결전':'전투'):sc.t;
+  $('#sinfo').textContent=S.combat?`${S.combat.round} 라운드`:'';
+  const cb=S.combat;
+  if(cb){
+    $('#order').innerHTML='차례: '+cb.order.filter(id=>id==='pc'||!cb.foes[id].lantern).map(id=>{const nm=id==='pc'?N():esc(cb.foes[id].n),now=cb.order[cb.ti]===id,dead=id!=='pc'&&cb.foes[id].hp<=0;return now?`<b>▶ ${nm}</b>`:dead?`<s>${nm}</s>`:nm}).join(' · ');
+    $('#foes').innerHTML=cb.foes.map((f,i)=>`<button class="foe ${i===cb.tg?'tg':''} ${f.hp<=0?'dead':''}" data-tg="${i}" ${f.hp<=0?'disabled':''} aria-label="${esc(f.n)} 목표로 지정"><div class="fn">${esc(f.n)}<small>AC ${f.ac}</small></div><div class="bar"><div style="width:${Math.round(f.hp/f.max*100)}%"></div></div><div class="fd">HP ${f.hp}/${f.max}${f.lantern?(F().lore?' · 깨뜨리면 등불지기가 2d6 피해, 재생 중단':' · 등불지기를 감싸는 기운'):f.boss?' · 등불이 있으면 매 차례 1d4 재생':''}${f.undead?' · 언데드':''}${i===cb.tg&&f.hp>0?' · 목표':''}</div></button>`).join('');
+  }else{$('#order').innerHTML='';$('#foes').innerHTML=''}
+  renderLog();
+  cur=cb?actions():sc.ch().filter(o=>!o.if||o.if());
+  $('#acts').innerHTML=(cb&&cb.foes.filter(f=>f.hp>0).length>1&&cb.order[cb.ti]==='pc'&&S.ch.hp>0?'<p class="hint">적 카드를 눌러 목표를 바꿀 수 있다.</p>':'')+cur.map((o,i)=>{const tag=typeof o.tag==='function'?o.tag():o.tag;return `<button class="act" data-act="${i}" ${busy||(o.dis&&o.dis())?'disabled':''}><b>${o.t}</b>${tag?`<i>${tag}</i>`:''}</button>`}).join('');
+}
+function renderLog(){
+  const el=$('#log');if(!el||S.phase==='create')return;
+  el.innerHTML=S.log.map(e=>`<p class="${e.c==='ok2'?'roll ok2':e.c==='bad2'?'roll bad2':e.c}">${e.h}</p>`).join('');
+  el.scrollTop=el.scrollHeight;
+}
+function renderCreate(){
+  const cr=S.create,pv=preview(cr);
+  $('#cr').innerHTML=`<div class="cr">
+  <h2>캐릭터 만들기</h2>
+  <p class="note">${cr.sample?'예시 캐릭터가 미리 굴려져 있다. 그대로 시작하거나 마음껏 바꿔도 된다.':'이름, 종족, 직업을 고르고 능력치를 배치하자.'}</p>
+  <label for="cname">이름</label><input id="cname" maxlength="16" value="${esc(cr.name)}" autocomplete="off">
+  <h3>종족</h3><div class="opts">${Object.entries(RACES).map(([k,r])=>`<button class="opt ${cr.race===k?'on':''}" data-race="${k}"><b>${r.n}</b><span>${r.d}</span></button>`).join('')}</div>
+  <h3>직업</h3><div class="opts">${Object.entries(CLS).map(([k,r])=>`<button class="opt ${cr.cls===k?'on':''}" data-cls="${k}"><b>${r.n}</b><span>${r.d} 숙련: ${r.sk.join(', ')}</span></button>`).join('')}</div>
+  <h3>능력치</h3>
+  <div class="rbtn"><button class="btn pri" data-cr="roll">4d6 굴리기 (최저 버림)</button><button class="btn" data-cr="std">표준 배열 15·14·13·12·10·8</button><button class="btn" data-cr="auto">직업에 맞게 자동 배치</button></div>
+  <p class="note">숫자를 고른 뒤 능력치 칸을 누르면 배치된다. 배치된 칸을 다시 누르면 빠진다.</p>
+  <div class="pool">${cr.pool.map((p,i)=>{const used=Object.values(cr.asg).includes(i);return `<button class="chip ${used?'used':''} ${cr.sel===i?'sel':''}" data-pool="${i}">${p.v}<small>${p.d?p.d.join('·'):'표준'}</small></button>`}).join('')}</div>
+  <div class="abgrid">${AB.map(a=>{const i=cr.asg[a],b=RACES[cr.race].b[a]||0;return `<button class="abs ${i!==undefined?'set':''}" data-ab="${a}"><div class="an">${ABN[a]}${CLS[cr.cls].pri[0]===a?' · 주능력':''}</div><div class="av">${i===undefined?'—':score(pv,a)} ${i!==undefined?`<small>${b?`(${cr.pool[i].v}+${b}) `:''}${sg(mod(pv,a))}</small>`:''}</div></button>`}).join('')}</div>
+  <button class="btn pri go" data-cr="start" ${Object.keys(cr.asg).length<6?'disabled':''}>모험 시작</button>
+  </div>`;
+}
+function renderTray(){
+  const t=S.tray,lbl=`${t.n}d${t.s}${t.s===20&&t.adv?(t.adv>0?' 유리':' 불리'):''}${t.m?' '+sg(t.m):''}`;
+  $('#tctl').innerHTML=`<div class="dpick">${[4,6,8,10,12,20,100].map(s=>`<button class="${t.s===s?'on':''}" data-ds="${s}">d${s}</button>`).join('')}<button data-cr="clr" title="기록 지우기">지우기</button></div>
+  <div class="ctl"><div class="stp"><span>개수</span><button data-tn="-1" aria-label="개수 줄이기">−</button><b>${t.n}</b><button data-tn="1" aria-label="개수 늘리기">+</button></div><div class="stp"><span>보정</span><button data-tm="-1" aria-label="보정 줄이기">−</button><b>${sg(t.m)}</b><button data-tm="1" aria-label="보정 늘리기">+</button></div></div>
+  <div class="seg">${[[0,'보통'],[1,'유리'],[-1,'불리']].map(([v,n])=>`<button class="${t.adv===v?'on':''}" data-adv="${v}" ${t.s!==20?'disabled':''}>${n}</button>`).join('')}</div>
+  <button class="btn pri" data-roll ${busy?'disabled':''}>굴리기 · ${lbl}</button>`;
+  renderHist();
+}
+function renderHist(){
+  $('#hist').innerHTML=S.hist.map(h=>`<li class="${h.w==='foe'?'fo':''}"><span>${esc(h.l)} · ${esc(h.f)}</span><b class="${h.n===20?'crt':h.n===1?'bad':''}">${h.t}</b></li>`).join('')||'<li><span>아직 굴린 주사위가 없다</span></li>';
+}
+function save(){if(busy)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- events ---------- */
+async function run(fn){
+  if(busy)return;busy=true;render();
+  try{await fn()}catch(err){console.error(err);log('오류가 발생했다: '+esc(err.message),'bad2')}
+  busy=false;render();save();
+}
+document.addEventListener('input',e=>{if(e.target.id==='cname'&&S.create){S.create.name=e.target.value;S.create.sample=false;renderSheet();save()}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const d=b.dataset,cr=S.create,t=S.tray;
+  if(d.m){if(d.m==='new')askNew=true;else if(d.m==='no')askNew=false;else{askNew=false;if(!busy)S=newState()}render();save();return}
+  if(d.race&&cr){cr.race=d.race;cr.sample=false}
+  else if(d.cls&&cr){cr.cls=d.cls;cr.sample=false;autoAssign(cr);cr.sel=null}
+  else if(d.pool!==undefined&&cr){const i=+d.pool;cr.sel=cr.sel===i?null:i}
+  else if(d.ab&&cr){const a=d.ab;if(cr.sel!==null){for(const k in cr.asg)if(cr.asg[k]===cr.sel)delete cr.asg[k];cr.asg[a]=cr.sel;cr.sel=null}else if(cr.asg[a]!==undefined){cr.sel=cr.asg[a];delete cr.asg[a]}cr.sample=false}
+  else if(d.cr==='auto'&&cr){autoAssign(cr);cr.sel=null}
+  else if(d.cr==='std'&&cr){cr.pool=[15,14,13,12,10,8].map(v=>({v,d:null}));autoAssign(cr);cr.sel=null;cr.sample=false}
+  else if(d.cr==='clr'){S.hist=[]}
+  else if(d.cr==='roll'&&cr){return run(async()=>{const pool=[];for(let i=0;i<6;i++){const r=await roll({sides:6,count:4,drop:1,label:`능력치 ${i+1}/6 · 4d6 최저 버림`,who:'pc',fast:1});pool.push({v:r.sum,d:r.dice})}cr.pool=pool;cr.asg={};cr.sel=null;cr.sample=false;autoAssign(cr)})}
+  else if(d.cr==='start'&&cr){if(!cr.name.trim())cr.name='이름 없는 모험가';const p={name:cr.name.trim().slice(0,16),race:cr.race,cls:cr.cls,base:preview(cr).base};S.log=[];S.flags={};return run(()=>beginAdventure(p))}
+  else if(d.act!==undefined){const o=cur[+d.act];if(o)return run(o.fn);return}
+  else if(d.tg!==undefined&&S.combat){S.combat.tg=+d.tg}
+  else if(d.ds){t.s=+d.ds;if(t.s!==20)t.adv=0}
+  else if(d.tn){t.n=Math.max(1,Math.min(10,t.n+ +d.tn))}
+  else if(d.tm){t.m=Math.max(-10,Math.min(20,t.m+ +d.tm))}
+  else if(d.adv!==undefined){t.adv=+d.adv}
+  else if(d.roll!==undefined){return run(async()=>{const r=await roll({sides:t.s,count:t.s===20&&t.adv?1:t.n,mod:t.m,adv:t.adv,label:'자유 굴림',who:'free'});if(S.phase!=='create')log(`자유 굴림 ${t.n}d${t.s}${t.m?sg(t.m):''} = <b>${r.total}</b>`,'roll')})}
+  else if(d.chk&&S.ch){const a=d.chk;return run(async()=>{const c=S.ch,r=await roll({sides:20,mod:mod(c,a),label:`${ABN[a]} 판정`,who:'pc'});log(`자유 판정 · ${ABN[a]} ${rd(r)} ${sg(mod(c,a))} = <b>${r.total}</b>`,'roll')})}
+  else if(d.sk&&S.ch){const k=d.sk;return run(async()=>{const c=S.ch,r=await roll({sides:20,mod:skB(c,k),label:`${k} 판정`,who:'pc'});log(`자유 판정 · ${ABN[SK[k]]}(${k}) ${rd(r)} ${sg(skB(c,k))} = <b>${r.total}</b>`,'roll')})}
+  else return;
+  render();save();
+});
+
+/* ---------- boot ---------- */
+function start(data){
+  let s=data&&data.v===1?data:null;
+  if(!s){try{const j=localStorage.getItem(KEY);if(j){const p=JSON.parse(j);if(p&&p.v===1)s=p}}catch(e){}}
+  S=s||newState();
+  if(S.phase!=='create'&&!S.ch)S=newState();
+  render();
+  if(S.combat&&S.combat.order[S.combat.ti]!=='pc')run(beginTurn);
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

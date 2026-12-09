@@ -172,10 +172,13 @@ public class MainActivity extends Activity {
         root.addView(accessStatus);
         accessButton = button("", v -> openAccessibilitySettings(), false);
         root.addView(accessButton, margins(0, dp(8), 0, 0));
-        TextView restricted = text("접근성 목록에서 회색으로 막혀 있으면: 아래 '앱 정보' → 오른쪽 위 ⋮ → '제한된 설정 허용'을 누른 뒤 다시 켜세요.", 12, false);
-        restricted.setAlpha(0.6f);
-        root.addView(restricted, margins(0, dp(6), 0, 0));
-        root.addView(button("앱 정보 열기", v -> openAppInfo(), false), margins(0, dp(6), 0, dp(24)));
+        TextView restricted = text("접근성에서 Link가 회색이고 '제한된 설정으로 제어됨 / 액세스가 거부됨'이 뜨나요?\n"
+                + "→ 아래 '앱 정보 열기'를 누르고 → 오른쪽 위 ⋮ → '제한된 설정 허용'을 누른 뒤,\n"
+                + "   다시 '조작 권한 켜기'로 돌아와 Link를 켜세요. (한 번만 하면 됩니다)", 12, false);
+        restricted.setAlpha(0.75f);
+        restricted.setLineSpacing(dp(2), 1f);
+        root.addView(restricted, margins(0, dp(8), 0, dp(6)));
+        root.addView(button("앱 정보 열기 (제한된 설정 허용)", v -> openAppInfo(), false), margins(0, dp(2), 0, dp(24)));
 
         runStatus = text("", 15, false);
         root.addView(runStatus);

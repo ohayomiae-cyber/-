@@ -33,6 +33,9 @@ android {
 }
 
 dependencies {
+    // Kotlin stdlib 버전을 하나로 맞춘다 (zxing 라이브러리의 옛 버전과 appcompat의 새 버전이 충돌하는 것 방지)
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+
     // QR 스캔 (카메라 UI까지 포함된 라이브러리)
     implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
     implementation 'androidx.appcompat:appcompat:1.7.0'

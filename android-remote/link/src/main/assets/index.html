@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#111418">
+<title>폰 원격제어</title>
+<style>
+  :root { --bg:#111418; --panel:#1b2027; --line:#2c333d; --text:#e8ecf1; --dim:#8b95a3; --accent:#4f8cff; --bad:#ff6b6b; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); overscroll-behavior:none;
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  button, input, select { font:inherit; color:inherit; }
+
+  #login { height:100%; display:flex; align-items:center; justify-content:center; padding:24px; }
+  .card { width:100%; max-width:360px; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:28px; }
+  .card h1 { margin:0 0 6px; font-size:22px; }
+  .card p { margin:0 0 20px; color:var(--dim); font-size:14px; line-height:1.5; }
+  .card input { width:100%; padding:14px; border-radius:10px; border:1px solid var(--line); background:var(--bg);
+    font-size:20px; letter-spacing:3px; text-align:center; outline:none; }
+  .card input:focus { border-color:var(--accent); }
+  .card button { width:100%; margin-top:12px; padding:14px; border:0; border-radius:10px; background:var(--accent);
+    font-weight:600; font-size:16px; cursor:pointer; }
+  .card button:disabled { opacity:.5; }
+  #loginError { color:var(--bad); font-size:14px; min-height:20px; margin-top:12px; text-align:center; }
+
+  #viewer { display:none; height:100%; height:100dvh; flex-direction:column; }
+  .bar { display:flex; gap:6px; align-items:center; padding:6px 8px; background:var(--panel); overflow-x:auto; scrollbar-width:none; flex:none; }
+  .bar::-webkit-scrollbar { display:none; }
+  #top { border-bottom:1px solid var(--line); padding-top:max(6px, env(safe-area-inset-top)); }
+  #top button, #top select { flex:none; background:var(--bg); border:1px solid var(--line); border-radius:8px;
+    padding:6px 10px; font-size:13px; cursor:pointer; white-space:nowrap; }
+  #top button:active, #nav button:active { background:var(--line); }
+  #top button.on { border-color:var(--accent); color:var(--accent); }
+  #btnShutdown { border-color:var(--bad); color:var(--bad); }
+  .sep { flex:none; width:1px; height:22px; background:var(--line); }
+  #status { flex:none; margin-left:auto; color:var(--dim); font-size:12px; padding-left:8px; white-space:nowrap; }
+  #nav { justify-content:space-around; border-top:1px solid var(--line); padding-bottom:max(6px, env(safe-area-inset-bottom)); }
+  #nav button { flex:1; max-width:140px; background:none; border:0; border-radius:10px; padding:8px 0; font-size:20px; cursor:pointer; }
+  #nav small { display:block; font-size:11px; color:var(--dim); }
+
+  #stage { flex:1; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; outline:none; }
+  #wrap { position:relative; touch-action:none; }
+  #screen { display:block; cursor:pointer; }
+  #trail { position:absolute; inset:0; pointer-events:none; }
+  #kbd { position:absolute; left:0; top:0; width:1px; height:1px; opacity:0; border:0; padding:0; resize:none; }
+  #hint { position:absolute; bottom:12px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.78); color:#fff;
+    padding:8px 14px; border-radius:20px; font-size:13px; pointer-events:none; transition:opacity .4s; max-width:92%; text-align:center; }
+  #overlay { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.6);
+    font-size:16px; text-align:center; padding:20px; }
+  #waiting { color:var(--dim); font-size:14px; }
+
+  /* 가로로 넓은 화면(태블릿): 막대를 양옆 세로로 옮겨, 세로로 긴 상대 화면이 높이를 꽉 쓰게 한다 */
+  @media (orientation: landscape) and (min-width: 720px) {
+    #viewer { flex-direction: row; }
+    .bar { flex-direction: column; overflow-x: hidden; overflow-y: auto; align-items: stretch; width: 118px; }
+    #top { border-bottom: 0; border-right: 1px solid var(--line); padding-top: max(6px, env(safe-area-inset-top)); }
+    #top button, #top select { width: 100%; text-align: center; }
+    .sep { width: auto; height: 1px; margin: 2px 6px; }
+    #status { margin-left: 0; margin-top: auto; padding-left: 0; padding-top: 10px; text-align: center; }
+    #nav { border-top: 0; border-left: 1px solid var(--line); justify-content: center; gap: 12px;
+           padding-bottom: max(6px, env(safe-area-inset-bottom)); width: 100px; }
+    #nav button { flex: none; width: 100%; max-width: none; padding: 10px 0; }
+  }
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form class="card" id="loginForm" autocomplete="off">
+    <h1>폰 원격제어</h1>
+    <p>조작할 폰의 '폰 원격제어' 앱에 나온 <b>접속 코드</b>를 입력하세요.</p>
+    <input id="code" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="접속 코드" maxlength="32">
+    <button id="connectBtn" type="submit">연결</button>
+    <div id="loginError"></div>
+  </form>
+</div>
+
+<div id="viewer">
+  <div class="bar" id="top">
+    <button id="btnKbd">⌨ 키보드</button>
+    <button data-action="notifications">알림</button>
+    <button data-action="quick_settings">빠른 설정</button>
+    <span class="sep"></span>
+    <button data-action="volume_down">🔉</button>
+    <button data-action="volume_up">🔊</button>
+    <button data-action="wake">💡 화면 켜기</button>
+    <button data-action="lock">🔒 잠금</button>
+    <button data-action="power">⏻ 전원</button>
+    <button data-action="screenshot">📷 캡처</button>
+    <span class="sep"></span>
+    <select id="quality">
+      <option value="low">화질: 낮음 (빠름)</option>
+      <option value="mid" selected>화질: 보통</option>
+      <option value="high">화질: 높음</option>
+    </select>
+    <button id="btnDim">🌙 어둡게 유지</button>
+    <button id="btnFull">⛶</button>
+    <button id="btnQuit">끊기</button>
+    <button id="btnShutdown">⏻ 종료</button>
+    <span id="status"></span>
+  </div>
+  <div id="stage" tabindex="0">
+    <div id="waiting">화면을 기다리는 중…</div>
+    <div id="wrap" style="display:none">
+      <canvas id="screen"></canvas>
+      <canvas id="trail"></canvas>
+    </div>
+    <textarea id="kbd" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"></textarea>
+    <div id="hint" style="opacity:0"></div>
+    <div id="overlay"></div>
+  </div>
+  <div class="bar" id="nav">
+    <button data-action="back">◀<small>뒤로</small></button>
+    <button data-action="home">●<small>홈</small></button>
+    <button data-action="recents">▣<small>최근 앱</small></button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("screen"), ctx = canvas.getContext("2d");
+  const trail = $("trail"), tctx = trail.getContext("2d");
+  const stage = $("stage"), wrap = $("wrap"), kbd = $("kbd"), overlay = $("overlay");
+  const isTouch = matchMedia("(pointer: coarse)").matches;
+  let ws = null, lastCode = "", frames = 0, bytes = 0;
+  let stopRetry = false, authedEver = false, retryTimer = null, backoff = 1000, lastRecv = 0;
+
+  // ---------------- 연결 ----------------
+  const hashCode = new URLSearchParams(location.hash.slice(1)).get("code");
+  if (hashCode) { $("code").value = hashCode; history.replaceState(null, "", location.pathname); }
+  else $("code").focus();
+  $("loginForm").addEventListener("submit", (e) => {
+    e.preventDefault(); stopRetry = false; backoff = 1000; connect($("code").value.trim());
+  });
+
+  // 끊기면 간격을 조금씩 늘려 가며(최대 5초) 계속 다시 연결한다.
+  function scheduleReconnect() {
+    if (stopRetry) return;
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(() => { if (!stopRetry) connect(lastCode); }, backoff);
+    backoff = Math.min(Math.round(backoff * 1.5), 5000);
+  }
+
+  function connect(code) {
+    if (!code) return;
+    lastCode = code;
+    clearTimeout(retryTimer);
+    $("connectBtn").disabled = true;
+    if (!authedEver) $("loginError").textContent = "";
+    let sock;
+    try {
+      sock = new WebSocket(`${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/ws`);
+    } catch (e) { scheduleReconnect(); return; }
+    ws = sock;
+    sock.binaryType = "blob";
+    let authed = false;
+    sock.onopen = () => { if (ws === sock) sock.send(JSON.stringify({ type: "auth", code })); };
+    sock.onmessage = async (ev) => {
+      if (ws !== sock) return;
+      lastRecv = Date.now();   // 무엇이든 받으면 살아있는 것
+      if (typeof ev.data === "string") {
+        const msg = JSON.parse(ev.data);
+        if (msg.type === "hello") {
+          authed = true; authedEver = true; backoff = 1000;
+          showViewer(msg); applyQuality(); startPing();
+        }
+        else if (msg.type === "pong") { /* 생존 확인 응답 */ }
+        else if (msg.type === "dim") setDimUI(!!msg.on);
+        else if (msg.type === "error") { $("loginError").textContent = msg.message; stopRetry = true; }
+        else if (msg.type === "notice") hint(msg.message, 4000);
+        return;
+      }
+      try {
+        const bmp = await createImageBitmap(ev.data);
+        if (canvas.width !== bmp.width || canvas.height !== bmp.height) {
+          canvas.width = bmp.width; canvas.height = bmp.height;
+          wrap.style.display = ""; $("waiting").style.display = "none"; fit();
+        }
+        ctx.drawImage(bmp, 0, 0); bmp.close?.();
+        frames++; bytes += ev.data.size;
+      } finally { send({ type: "ack" }); }
+    };
+    sock.onclose = () => {
+      if (ws !== sock) return;
+      stopPing();
+      $("connectBtn").disabled = false;
+      if (stopRetry) { if (authedEver) showLogin(); return; }
+      if (!authedEver) {
+        $("loginError").textContent = "폰에 연결하는 중… (주소·Wi‑Fi 확인)";
+        scheduleReconnect();
+        return;
+      }
+      overlay.style.display = "flex";
+      overlay.textContent = "연결이 끊겼습니다. 다시 연결하는 중…";
+      scheduleReconnect();
+    };
+  }
+  const send = (o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
+
+  // 연결이 살아있는지 주기적으로 확인한다. 반쪽 끊김(half-open)·대기모드로
+  // 아무 응답이 없으면 강제로 끊고 자동 재연결로 넘긴다.
+  let pingTimer = null;
+  function startPing() {
+    stopPing();
+    lastRecv = Date.now();
+    pingTimer = setInterval(() => {
+      if (!ws || ws.readyState !== 1) return;
+      if (Date.now() - lastRecv > 12000) { try { ws.close(); } catch (e) {} return; }
+      send({ type: "ping" });
+    }, 4000);
+  }
+  function stopPing() { clearInterval(pingTimer); pingTimer = null; }
+
+  function showViewer(msg) {
+    $("login").style.display = "none"; $("viewer").style.display = "flex"; overlay.style.display = "none";
+    document.title = `원격 – ${msg.device}`;
+    setDimUI(!!msg.dim);
+    if (!msg.control) hint("폰에서 접근성 권한을 켜야 조작할 수 있습니다 (지금은 보기만 가능)", 6000);
+    else hint(isTouch ? "탭=터치 · 길게 누르기=길게 터치 · 두 손가락=확대/축소" : "클릭=터치 · 끌기=스와이프 · 휠=스크롤 · 우클릭=뒤로", 4000);
+  }
+
+  // 어둡게 유지 모드 토글 (상대 폰 화면을 켠 채 밝기를 낮춰 '꺼진 듯' 보이게)
+  let dimOn = false;
+  function setDimUI(on) {
+    dimOn = on;
+    const b = $("btnDim");
+    b.classList.toggle("on", on);
+    b.textContent = on ? "🌙 어둡게 끄기" : "🌙 어둡게 유지";
+  }
+  $("btnDim").onclick = () => send({ type: "dim", on: !dimOn });
+  function showLogin() { $("viewer").style.display = "none"; $("login").style.display = "flex"; document.title = "폰 원격제어"; }
+  $("btnQuit").onclick = () => { stopRetry = true; clearTimeout(retryTimer); ws && ws.close(); showLogin(); };
+  $("btnShutdown").onclick = () => {
+    if (confirm("상대 기기의 원격 제어를 완전히 종료할까요?\n(상대 폰의 화면 공유가 꺼집니다)")) {
+      send({ type: "shutdown" });
+      stopRetry = true; clearTimeout(retryTimer);
+      setTimeout(() => ws && ws.close(), 300);
+    }
+  };
+
+  setInterval(() => {
+    $("status").textContent = ws && ws.readyState === 1 ? `${frames} fps · ${(bytes * 8 / 1e6).toFixed(1)} Mbps` : "";
+    frames = 0; bytes = 0;
+  }, 1000);
+
+  let hintTimer;
+  function hint(text, ms = 3000) {
+    const h = $("hint"); h.textContent = text; h.style.opacity = 1;
+    clearTimeout(hintTimer); hintTimer = setTimeout(() => h.style.opacity = 0, ms);
+  }
+
+  // ---------------- 크기 맞추기 ----------------
+  function fit() {
+    const sw = stage.clientWidth, sh = stage.clientHeight;
+    if (!canvas.width || !sw) return;
+    const r = Math.min(sw / canvas.width, sh / canvas.height);
+    const w = Math.floor(canvas.width * r), h = Math.floor(canvas.height * r);
+    for (const c of [canvas, trail]) { c.style.width = w + "px"; c.style.height = h + "px"; }
+    const dpr = devicePixelRatio || 1;
+    trail.width = w * dpr; trail.height = h * dpr;
+    maybeRotateHint(sw, sh, w);
+  }
+  new ResizeObserver(fit).observe(stage);
+  // 기기를 돌리거나 브라우저 막대가 나타났다 사라질 때도 다시 맞춘다
+  addEventListener("orientationchange", () => setTimeout(fit, 250));
+  visualViewport?.addEventListener("resize", fit);
+
+  // 가로 화면에서 상대 화면(세로)이 작게 나올 때, 세로로 돌리라고 한 번 안내
+  let rotateHinted = false;
+  function maybeRotateHint(sw, sh, shownW) {
+    if (rotateHinted || !canvas.width) return;
+    const landscape = sw > sh * 1.2;
+    const remotePortrait = canvas.height > canvas.width * 1.2;
+    const wasted = shownW < sw * 0.6;   // 좌우 여백이 40% 이상
+    if (landscape && remotePortrait && wasted) {
+      rotateHinted = true;
+      hint("기기를 세로로 돌리면 상대 화면이 꽉 차게 보여요", 5000);
+    }
+  }
+
+  function norm(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) };
+  }
+
+  // ---------------- 터치·마우스 → 제스처 ----------------
+  // 손가락(또는 마우스) 하나하나의 움직임을 기록했다가, 모두 떼면 폰에서 그대로 재현한다.
+  const active = new Map();
+  let gStart = 0, strokes = [], clearTimer;
+
+  wrap.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse") {
+      if (e.button === 2) { e.preventDefault(); action("back"); return; }
+      if (e.button === 1) { e.preventDefault(); action("home"); return; }
+      if (e.button !== 0) return;
+      kbd.focus({ preventScroll: true });  // PC에서는 바로 타자 칠 수 있게
+    }
+    e.preventDefault();
+    wrap.setPointerCapture(e.pointerId);
+    const now = performance.now();
+    if (active.size === 0) { gStart = now; strokes = []; clearTrail(); }
+    const p = norm(e);
+    active.set(e.pointerId, { pts: [[p.x, p.y, 0]], sx: e.clientX, sy: e.clientY, moved: false, lastT: 0 });
+    dot(p);
+  });
+  wrap.addEventListener("pointermove", (e) => {
+    const s = active.get(e.pointerId); if (!s) return;
+    const t = Math.round(performance.now() - gStart);
+    if (!s.moved && Math.hypot(e.clientX - s.sx, e.clientY - s.sy) > 8) s.moved = true;
+    if (!s.moved || t - s.lastT < 16) return;
+    const p = norm(e), prev = s.pts[s.pts.length - 1];
+    s.pts.push([p.x, p.y, t]); s.lastT = t;
+    line(prev, p);
+  });
+  const end = (e) => {
+    const s = active.get(e.pointerId); if (!s) return;
+    active.delete(e.pointerId);
+    const t = Math.max(1, Math.round(performance.now() - gStart));
+    const first = s.pts[0];
+    if (!s.moved) s.pts = [first, [first[0], first[1], t]];   // 제자리 누르기: 누른 시간만큼 (길게 누르기 포함)
+    else { const p = norm(e); s.pts.push([p.x, p.y, t]); }
+    strokes.push(s.pts);
+    if (active.size === 0) {
+      send({ type: "gesture", strokes });
+      clearTimeout(clearTimer); clearTimer = setTimeout(clearTrail, 350);
+    }
+  };
+  wrap.addEventListener("pointerup", end);
+  wrap.addEventListener("pointercancel", end);
+  wrap.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  // 손가락 궤적 표시 (폰에서는 손을 뗀 뒤에 동작이 실행되므로)
+  function px(p) { return [p.x * trail.width, p.y * trail.height]; }
+  function dot(p) { const [x, y] = px(p); tctx.fillStyle = "rgba(79,140,255,.55)"; tctx.beginPath(); tctx.arc(x, y, 14 * devicePixelRatio, 0, 7); tctx.fill(); }
+  function line(a, b) {
+    const [x1, y1] = px({ x: a[0], y: a[1] }), [x2, y2] = px(b);
+    tctx.strokeStyle = "rgba(79,140,255,.75)"; tctx.lineWidth = 6 * devicePixelRatio; tctx.lineCap = "round";
+    tctx.beginPath(); tctx.moveTo(x1, y1); tctx.lineTo(x2, y2); tctx.stroke();
+  }
+  function clearTrail() { tctx.clearRect(0, 0, trail.width, trail.height); }
+
+  // 마우스 휠 → 짧은 스와이프
+  let wheelAcc = 0, wheelPos = null, wheelTimer = null;
+  wrap.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    wheelAcc += e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+    wheelPos = norm(e);
+    if (!wheelTimer) wheelTimer = setTimeout(() => {
+      const dist = Math.max(-0.5, Math.min(0.5, wheelAcc / 100 * 0.12));
+      let y1 = wheelPos.y, y2 = y1 - dist;
+      if (y2 < 0.05) { y1 += 0.05 - y2; y2 = 0.05; }
+      if (y2 > 0.95) { y1 -= y2 - 0.95; y2 = 0.95; }
+      send({ type: "scroll", x1: wheelPos.x, y1, x2: wheelPos.x, y2, duration: 250 });
+      wheelAcc = 0; wheelTimer = null;
+    }, 90);
+  }, { passive: false });
+
+  // ---------------- 버튼 ----------------
+  function action(name) { send({ type: "action", name }); }
+  document.querySelectorAll("[data-action]").forEach((b) => b.addEventListener("click", () => action(b.dataset.action)));
+
+  const QUALITY = { low: { maxSize: 800, quality: 40, fps: 10 }, mid: { maxSize: 1280, quality: 60, fps: 15 }, high: { maxSize: 1920, quality: 80, fps: 24 } };
+  function applyQuality() { send({ type: "settings", ...QUALITY[$("quality").value] }); }
+  $("quality").onchange = applyQuality;
+  $("btnFull").onclick = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen?.().catch(() => {});
+  };
+
+  // ---------------- 글자 입력 ----------------
+  // 숨은 입력칸으로 받은 글자를 폰의 입력칸에 넣는다. (한글·붙여넣기 지원)
+  // 안드로이드 키보드는 지우기 키 이벤트를 안 주는 경우가 많아, 빈칸 하나를 두고 지워지는지로 판단한다.
+  const SENTINEL = " ";
+  let composing = false;
+  function resetKbd() { kbd.value = SENTINEL; kbd.setSelectionRange(1, 1); }
+  resetKbd();
+  $("btnKbd").onclick = () => {
+    if (document.activeElement === kbd && isTouch) { kbd.blur(); return; }
+    resetKbd(); kbd.focus({ preventScroll: true });
+    hint("폰 화면에서 입력칸을 먼저 탭한 뒤 입력하세요");
+  };
+  kbd.addEventListener("focus", () => $("btnKbd").classList.add("on"));
+  kbd.addEventListener("blur", () => $("btnKbd").classList.remove("on"));
+  kbd.addEventListener("compositionstart", () => composing = true);
+  kbd.addEventListener("compositionend", () => { composing = false; flushKbd(); });
+  kbd.addEventListener("input", () => { if (!composing) flushKbd(); });
+  kbd.addEventListener("keydown", (e) => {
+    if (composing || e.isComposing) return;
+    if (e.key === "Enter") { e.preventDefault(); send({ type: "key", key: "Enter" }); }
+    else if (e.key === "Backspace" && kbd.value === SENTINEL) { e.preventDefault(); send({ type: "key", key: "Backspace" }); }
+    else if (e.key === "Escape") { e.preventDefault(); action("back"); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a") { e.preventDefault(); send({ type: "key", key: "SelectAll" }); }
+  });
+  function flushKbd() {
+    const v = kbd.value;
+    if (v.length < SENTINEL.length) send({ type: "key", key: "Backspace" });
+    else {
+      const text = v.slice(SENTINEL.length);
+      const parts = text.split("\n");
+      parts.forEach((part, i) => {
+        if (part) send({ type: "text", text: part });
+        if (i < parts.length - 1) send({ type: "key", key: "Enter" });
+      });
+    }
+    resetKbd();
+  }
+})();
+</script>
+</body>
+</html>

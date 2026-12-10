@@ -631,7 +631,9 @@ body{background:#100c0a}
 .bk:focus-visible .bkimg{filter:brightness(1.18) drop-shadow(0 0 .4cqw #f2e2b8)}
 .bk.chosen{z-index:7}
 .bk.chosen .bkimg{transform:none!important}
-.hand{position:absolute;left:55.6%;top:10%;width:250.7%;max-width:none;height:auto;opacity:0;pointer-events:none;transform-origin:16% 19%;filter:drop-shadow(-1cqw 1.4cqw 1.2cqw #000b);user-select:none}
+.hand{position:absolute;left:35.4%;top:10%;margin-top:-24.24%;width:270.9%;aspect-ratio:1341/1465;opacity:0;pointer-events:none;transform-origin:22.4% 25.3%;filter:drop-shadow(-1cqw 1.4cqw 1.2cqw #000b);user-select:none}
+.hand img{position:absolute;inset:0;width:100%;height:100%;opacity:0;max-width:none}
+.hand[data-f="0"] .h0,.hand[data-f="1"] .h1,.hand[data-f="2"] .h2,.hand[data-f="3"] .h3,.hand[data-f="4"] .h4,.hand[data-f="5"] .h5{opacity:1}
 .plq{position:absolute;z-index:3;display:grid;place-items:center;text-align:center;font:800 1.5cqw/1.2 "Nanum Myeongjo",serif;color:#3a2510;text-shadow:0 1px 0 #f6dfa5aa;letter-spacing:.04em;pointer-events:none;padding:0 1.6cqw}
 .sh-h{position:absolute;left:8.6%;top:4.2%;margin:0;font:800 2.9cqw/1.2 "Nanum Myeongjo",serif;color:#f1e3c3;letter-spacing:.05em;text-shadow:0 2px 12px #000}
 .sh-h::after{content:'';display:block;width:118%;height:1px;margin-top:.7cqw;background:linear-gradient(90deg,#e4c58466,#e4c584,#e4c58466,transparent)}
@@ -666,13 +668,22 @@ body.picking .bk:not(.chosen){pointer-events:none}
 .rbtn:hover{filter:brightness(1.12)}
 .rbtn:focus-visible{outline:none;filter:brightness(1.18)}
 .dark{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4}
-.cover{position:absolute;left:52.2%;top:8%;width:43.6%;height:89%;opacity:0;pointer-events:none;z-index:5;transform-origin:0 50%;backface-visibility:hidden;border-radius:.6cqw;box-shadow:0 2cqw 4cqw #000c;background-repeat:no-repeat}
+.cvw{position:absolute;left:52.2%;top:8%;width:43.6%;height:89%;z-index:5;pointer-events:none;container-type:normal}
+.cover{position:absolute;inset:0;opacity:0;pointer-events:none;transform-origin:0 50%;backface-visibility:hidden;border-radius:.6cqw;box-shadow:0 2cqw 4cqw #000c;background-repeat:no-repeat}
+.lmask{position:absolute;left:0;top:0;bottom:0;width:52.6%;background:linear-gradient(90deg,#000 92%,#0000);opacity:0;pointer-events:none;z-index:4}
+.opening .lmask{animation:lm 1.9s linear forwards}
+@keyframes lm{0%,50%{opacity:1}80%,100%{opacity:0}}
 .opening .dark{animation:dk 1.9s ease-out forwards}
-.opening .cover{animation:cv 1.7s cubic-bezier(.55,0,.3,1) forwards}
-.opening .rp,.opening .rbtn,.opening .lp{animation:fi 1.9s ease-out both}
+.opening .cvw{animation:mv 1.9s cubic-bezier(.45,0,.25,1) both}
+.opening .cover{animation:cv 1.9s cubic-bezier(.55,0,.3,1) forwards}
+.opening .ohand{animation:hout 1.9s ease-in forwards}
+.ohand{opacity:0}
+.opening .rp,.opening .rbtn{animation:fi 1.9s ease-out both}
 @keyframes dk{0%{opacity:.96}40%{opacity:.8}100%{opacity:0}}
-@keyframes cv{0%,22%{opacity:1;transform:perspective(150cqw) rotateY(0)}99%{opacity:1}100%{opacity:0;transform:perspective(150cqw) rotateY(-178deg)}}
-@keyframes fi{0%,55%{opacity:0}100%{opacity:1}}
+@keyframes mv{0%{transform:translateX(-55%) scale(.8) rotate(-4deg)}30%,100%{transform:none}}
+@keyframes cv{0%,34%{opacity:1;transform:perspective(150cqw) rotateY(0)}99%{opacity:1}100%{opacity:0;transform:perspective(150cqw) rotateY(-178deg)}}
+@keyframes hout{0%,8%{opacity:1;transform:none}32%,100%{opacity:0;transform:translate(10%,14%) rotate(4deg)}}
+@keyframes fi{0%,62%{opacity:0}100%{opacity:1}}
 .hostnote{position:absolute;right:18px;bottom:18px;z-index:8;margin:0;padding:8px 14px;border-radius:6px;background:#140f0bd9;color:#e9dcbf;font-size:13px}
 /* top bar over full screens */
 body.fullscr .top{position:fixed;left:auto;right:0;top:0;background:none;border:0;pointer-events:none}
@@ -712,6 +723,9 @@ body.fullscr #setb{background:#140f0bd9;border-color:#d9b46a55;color:#f1e4c6}
 @media (max-aspect-ratio:1/1){
   .tstage{width:255vw;height:143.3vw;left:-36vw;top:10vh;translate:none}
   .full.title-scr{background:linear-gradient(180deg,#0e1520,#090c11 70%)}
+  .tstage,.mstage,.bstage{-webkit-mask-image:linear-gradient(180deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(180deg,transparent,#000 9%,#000 91%,transparent)}
+  .sstage{-webkit-mask-image:linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent)}
+  .menu-scr{background:#121b26}
   .mstage{width:261vw;height:146.9vw}
   .swrap{overflow-x:auto}
   .mi{font-size:3.3cqw}.mi small{font-size:1.45cqw;max-width:34cqw}
@@ -2314,6 +2328,7 @@ const SHELF=[
   {x:1003,y:278,w:269,h:320,k:'fogbell'},
   {x:1268,y:278,w:297,h:320,k:null,n:'고목과 선돌'}];
 const SCHOOK={ashlantern:['촌장의 딸이 사라진 밤,','고분에 다시 불이 켜졌다.'],fogbell:['종이 울린 밤마다','어부가 한 명씩 사라졌다.']};
+const SCBLURB={ashlantern:'비 내리는 에벤홀 마을. 해가 지기 전에 마을을 살피고, 모은 단서에 따라 고분으로 가는 길을 정한다. 함정과 해골, 그리고 등불을 지키는 망령.',fogbell:'안개 낀 항구 소금곶. 물이 차기 전에 항구를 살피고, 모래톱이나 배로 바위섬에 건넌다. 암호와 거짓말, 잠입과 협상이 모두 통하는 이야기.'};
 const SCICO=['users','gem','hour'];
 const GLYPH={
   users:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M2 19c0-3.6 2.7-6 6-6s6 2.4 6 6Z"/><path d="M13.5 19c.2-2.4-.6-4.2-1.8-5.2 1.3-.8 2.6-1.1 4.8-1 3 .3 5.5 2.4 5.5 6.2Z"/></svg>',
@@ -2321,13 +2336,15 @@ const GLYPH={
   hour:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="1.8"><path d="M6 2.5h12M6 21.5h12M7 2.5c0 5 10 5 10 9.5S7 17 7 21.5M17 2.5c0 5-10 5-10 9.5s10 5 10 9.5"/></svg>'};
 const ORN=`<svg class="orn2" viewBox="0 0 400 24" aria-hidden="true"><path d="M8 12H170M230 12H392" stroke="currentColor" stroke-width="1.6"/><g transform="translate(200 12)" fill="currentColor"><circle r="3.2"/><path d="M0-11c3 4 3 7 0 8-3-1-3-4 0-8ZM0 11c3-4 3-7 0-8-3 1-3 4 0 8ZM-11 0c4-3 7-3 8 0-1 3-4 3-8 0ZM11 0c-4-3-7-3-8 0 1 3 4 3 8 0Z"/></g><circle cx="170" cy="12" r="2" fill="currentColor"/><circle cx="230" cy="12" r="2" fill="currentColor"/></svg>`;
 const KNOT=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1 19 10 10 19 1 10Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 6 14 10 10 14 6 10Z" fill="currentColor"/></svg>`;
-const ARROW=`<svg viewBox="0 0 100 24" aria-hidden="true"><defs><linearGradient id="arg" x1="0" x2="1"><stop offset="0" stop-color="#d9b46a" stop-opacity=".1"/><stop offset=".35" stop-color="#e9c983"/><stop offset="1" stop-color="#f6dfa6"/></linearGradient></defs><path d="M2 12H70" stroke="url(#arg)" stroke-width="2.6"/><path d="M60 12 74 3 70 12 74 21Z" fill="#e9c983"/><path d="M78 12 90 5 100 12 90 19Z" fill="#f2d79a"/><circle cx="89" cy="12" r="3" fill="#2a3446"/></svg>`;
+const ARROW=`<svg viewBox="0 0 100 24" aria-hidden="true"><defs><linearGradient id="arg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="84" y2="0"><stop offset="0" stop-color="#d9b46a" stop-opacity="0"/><stop offset=".5" stop-color="#e2c07c"/><stop offset="1" stop-color="#f3d99c"/></linearGradient></defs><path d="M4 12H84" stroke="url(#arg)" stroke-width="2.2"/><path d="M40 12 46 8 52 12 46 16Z" fill="#e2c07c"/><path d="M76 4 96 12 76 20 81 12Z" fill="#f3d99c"/></svg>`;
 /* engraved line drawings for the right page */
 const ENGR={
   ashlantern:`<svg viewBox="0 0 200 130" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="1.4" opacity=".7"><path d="M30 120c25-8 50-10 70-10s45 2 70 10"/><path d="M40 122l6-6M52 120l4-6M140 118l6 4M150 120l6 3M60 118l3-5M132 117l4 5"/></g><g stroke-width="1.2" opacity=".75"><path d="M62 42 46 34M60 56H40M64 70 48 78M138 42l16-8M140 56h20M136 70l16 8"/></g><path d="M86 18c0-9 28-9 28 0" stroke-width="2.2"/><path d="M92 18h16l8 10H84Z" stroke-width="2"/><path d="M80 28h40v6H80Z" stroke-width="2"/><path d="M84 34h32l4 64H80Z" stroke-width="2.2"/><path d="M92 34v64M108 34v64" stroke-width="1.4"/><path d="M100 48c8 10 8 22 0 30-8-8-8-20 0-30Z" stroke-width="1.6"/><path d="M100 58c3 5 3 11 0 14-3-3-3-9 0-14Z" stroke-width="1.2"/><path d="M76 98h48v8H76Z" stroke-width="2.2"/></svg>`,
   fogbell:`<svg viewBox="0 0 200 130" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="1.3" opacity=".7"><path d="M20 112c14-6 26-6 40 0s26 6 40 0 26-6 40 0 26 6 40 0"/><path d="M34 122c14-5 26-5 40 0s26 5 40 0 26-5 40 0"/></g><g stroke-width="1.2" opacity=".7"><path d="M58 40 42 30M56 56H36M140 40l16-10M142 56h20"/></g><path d="M70 14h60M100 14v8" stroke-width="2.2"/><path d="M100 22c-20 2-26 20-26 40 0 14-4 22-10 30h72c-6-8-10-16-10-30 0-20-6-38-26-40Z" stroke-width="2.2"/><path d="M66 84h68" stroke-width="1.6"/><path d="M84 34c-4 8-6 18-6 30M92 28c-3 10-4 22-4 36" stroke-width="1.2" opacity=".8"/><circle cx="100" cy="100" r="6" stroke-width="2"/></svg>`};
-/* the black hand: silhouette made of rounded strokes so the fingers can curl */
-const HAND=`<img class="hand" src="${AS('hand')}" alt="" draggable="false">`;
+/* the black hand: six frames from open to clenched, traced from the reference silhouette */
+const HANDI=`${[0,1,2,3,4,5].map(i=>`<img class="h${i}" src="${AS('hand'+i)}" alt="" draggable="false">`).join('')}`;
+const HAND=`<div class="hand" data-f="0">${HANDI}</div>`;
+async function clench(h,from=0,to=5,ms=46){for(let i=from;from<to?i<=to:i>=to;i+=from<to?1:-1){h.dataset.f=i;await sleep(ms)}}
 
 function ensureTitle(){
   const el=$('#tbg');if(!el)return;
@@ -2337,7 +2354,7 @@ function ensureTitle(){
 function menuItem(go,label,sub,dis,extra=''){return `<button class="mi" ${go} ${dis?'disabled':''} ${extra}><i class="arw">${ARROW}</i><span>${label}</span>${sub?`<small>${sub}</small>`:''}</button>`}
 function titleHTML(){
   return `<div class="full title-scr"><button class="stg-btn" data-go="menu" aria-label="화면을 눌러 시작"></button><div class="stg tstage" aria-hidden="true"><i class="tglow g1"></i><i class="tglow g2"></i><div class="rainl"></div><div class="mist m1"></div><div class="mist m2"></div></div>
-  <p class="tpress"><i></i>화면을 눌러 시작<i></i></p><p class="tver">판타지 테이블탑 RPG · 시나리오 ${Object.keys(SCN).length}편 · 1~4인</p></div>`;
+  <p class="tpress"><i></i>화면을 눌러 시작<i></i></p></div>`;
 }
 function menuHTML(){
   const sv=saveSummary(loadSave()),mps=mpState();
@@ -2350,16 +2367,15 @@ function menuHTML(){
       ${menuItem('data-go="join"','방 참여하기','',mps!=='ok',`style="top:72.3%" title="${mps==='ok'?'받은 방 코드로 들어간다':mpSub}"`)}
       ${menuItem('data-m="set"','설정','',0,'style="top:81.3%"')}
     </nav>
-    ${mps!=='ok'?`<p class="mnote2">${mps==='wait'?'멀티플레이 연결을 확인하는 중…':'멀티플레이는 이 아티팩트를 claude.ai에서 ‘상호작용 가능’ 이상으로 공유받아 열었을 때 쓸 수 있다.'}</p>`:''}
+
   </div></div>`;
 }
 function bookBg(b){return `background-image:url(${AS('shelf')});background-size:${(IW/b.w*100).toFixed(2)}% ${(IH/b.h*100).toFixed(2)}%;background-position:${(b.x/(IW-b.w)*100).toFixed(2)}% ${(b.y/(IH-b.h)*100).toFixed(2)}%`}
 function shelfHTML(){
   return `<div class="full shelf-scr"><div class="swrap"><div class="stg sstage"><div class="cam">
     ${SHELF.map((b,i)=>`<button class="bk ${b.k?'':'lock'}" data-book="${b.k||'x'+i}" style="left:${PX(b.x,IW)};top:${PX(b.y,IH)};width:${PX(b.w,IW)};height:${PX(b.h,IH)}" aria-label="${esc(b.k?SCN[b.k].n:b.n+' (아직 쓰이지 않은 이야기)')}"><i class="bkimg" style="${bookBg(b)}"></i>${b.k?HAND:''}</button>`).join('')}
-    <div class="plq" style="left:${PX(700,IW)};top:${PX(655,IH)};width:${PX(295,IW)};height:${PX(52,IH)}"><span id="plq">책을 한 권 골라라</span></div>
+    <div class="plq" style="left:${PX(700,IW)};top:${PX(655,IH)};width:${PX(295,IW)};height:${PX(52,IH)}"><span id="plq"></span></div>
     <h2 class="sh-h">시나리오 선택</h2>
-    <p class="sh-sub">${APP.mode==='host'?'방 만들기 · 함께할 이야기를 고른다':'서가에서 펼칠 이야기를 고른다'}</p>
   </div><div class="shade"></div></div></div>
   <button class="tbtn back2" data-go="menu">← 메인 메뉴</button></div>`;
 }
@@ -2372,12 +2388,12 @@ function bookHTML(){
       <h3>${esc(s.n)}</h3>${ORN}
       <p class="hook">${esc(hk[0])}<br>${esc(hk[1])}</p>
       <div class="meta">${s.meta.slice(0,3).map((m,i)=>`<span>${GLYPH[SCICO[i]]}${esc(m.replace('레벨 1→3','레벨 1~3'))}</span>`).join('<i></i>')}</div>
-      <p class="desc">${esc(s.d)}</p>
+      <p class="desc">${esc(SCBLURB[k]||s.d)}</p>
       <div class="engr">${ENGR[k]||''}</div>
     </div>
     <button class="rbtn" data-scen="${k}">${KNOT}<span>이 시나리오로 시작</span>${KNOT}</button>
-    <div class="dark"></div>
-    <div class="cover" style="${bookBg(b)}"></div>
+    <div class="dark"></div><div class="lmask"></div>
+    <div class="cvw"><div class="cover" style="${bookBg(b)}"></div><div class="hand ohand" data-f="5">${HANDI}</div></div>
   </div>
   <button class="tbtn back2" data-go="shelf">← 책을 덮고 서가로</button>
   ${APP.mode==='host'?'<p class="hostnote">방 만들기 · 고른 이야기로 방이 열린다</p>':''}</div>`;
@@ -2396,15 +2412,19 @@ async function pickBook(id){
   cam.style.transformOrigin=`${cx}% ${cy}%`;
   cam.animate([{transform:'scale(1)'},{transform:'scale(1.16)'}],{duration:1500,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'});
   el.classList.add('chosen');
-  hand.animate([{transform:'translate(16%,18%) rotate(6deg) scale(1.06)',opacity:0},{opacity:1,offset:.3},{transform:'translate(0,0) rotate(0deg) scale(1.04)',opacity:1}],{duration:950,delay:200,easing:'cubic-bezier(.2,.75,.25,1)',fill:'forwards'});
+  hand.dataset.f=0;hand.animate([{transform:'translate(14%,16%) rotate(5deg)',opacity:0},{opacity:1,offset:.3},{transform:'translate(0,0) rotate(0deg)',opacity:1}],{duration:950,delay:200,easing:'cubic-bezier(.2,.75,.25,1)',fill:'forwards'});
   sfx(1);
-  await sleep(1150);hand.animate([{transform:'translate(0,0) rotate(0deg) scale(1.04)'},{transform:'translate(-.6%,.4%) rotate(-1.5deg) scale(.985)'}],{duration:260,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});await sleep(320);
+  await sleep(1120);clench(hand);await sleep(330);
   const r=el.getBoundingClientRect(),sc=1.16,dx=(innerWidth/2-(r.left+r.width/2))/sc,dy=(innerHeight/2-(r.top+r.height/2))/sc;
   el.animate([{transform:'translate(0,0) scale(1) rotate(0)'},{transform:`translate(${dx*.25}px,${dy*.25-r.height*.12}px) scale(1.08) rotate(-2deg)`,offset:.35},{transform:`translate(${dx}px,${dy}px) scale(1.65) rotate(-4deg)`}],{duration:900,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
   shade.animate([{opacity:0},{opacity:.92}],{duration:900,fill:'forwards'});
   await sleep(950);
   document.body.classList.remove('picking');go();
 }
+const plqSet=e=>{if(APP.anim||APP.scr!=='scen')return;const b=e.target.closest&&e.target.closest('.bk'),p=$('#plq');if(!p)return;
+  if(!b){if(e.type==='pointerout'||e.type==='focusout')p.textContent='';return}
+  const id=b.dataset.book;p.textContent=SCN[id]?SCN[id].n:'아직 쓰이지 않은 이야기'};
+['pointerover','pointerout','focusin','focusout'].forEach(t=>document.addEventListener(t,plqSet));
 
 const mpState=()=>MP.cap===undefined?'wait':MP.cap?'ok':'no';
 function renderScreen(){

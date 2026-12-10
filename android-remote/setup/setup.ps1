@@ -24,7 +24,18 @@ if (-not $Adb) {
     if (Test-Path $p) { $Adb = $p; break }
   }
 }
-if (-not $Adb) { Die "adb가 없습니다. https://developer.android.com/tools/releases/platform-tools 에서 받아 압축을 풀고,`n       그 안의 platform-tools 폴더를 이 스크립트 옆에 두거나 PATH에 추가한 뒤 다시 실행하세요." }
+# adb가 없으면 구글 공식 platform-tools를 자동으로 내려받아 쓴다 (따로 설치할 필요 없음)
+if (-not $Adb) {
+  Write-Host "adb가 없어 자동으로 내려받습니다..."
+  $zip = "$Dir\platform-tools.zip"
+  try {
+    Invoke-WebRequest -Uri "https://dl.google.com/android/repository/platform-tools-latest-windows.zip" -OutFile $zip
+    Expand-Archive -Path $zip -DestinationPath $Dir -Force
+    Remove-Item $zip -ErrorAction SilentlyContinue
+  } catch { Die "adb 자동 내려받기에 실패했습니다. 인터넷 연결을 확인하거나, https://developer.android.com/tools/releases/platform-tools 에서 받아 platform-tools 폴더를 이 스크립트 옆에 두고 다시 실행하세요." }
+  if (Test-Path "$Dir\platform-tools\adb.exe") { $Adb = "$Dir\platform-tools\adb.exe" }
+  else { Die "adb를 준비하지 못했습니다. 위 주소에서 직접 받아 이 폴더에 두고 다시 실행하세요." }
+}
 Write-Host "adb: $Adb"
 
 # 2) APK 준비

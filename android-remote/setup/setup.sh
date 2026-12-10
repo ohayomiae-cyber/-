@@ -22,8 +22,21 @@ ADB="$(command -v adb || true)"
 [ -z "$ADB" ] && [ -x "$DIR/platform-tools/adb" ] && ADB="$DIR/platform-tools/adb"
 [ -z "$ADB" ] && [ -x "$HOME/Library/Android/sdk/platform-tools/adb" ] && ADB="$HOME/Library/Android/sdk/platform-tools/adb"
 [ -z "$ADB" ] && [ -x "$HOME/Android/Sdk/platform-tools/adb" ] && ADB="$HOME/Android/Sdk/platform-tools/adb"
-[ -z "$ADB" ] && die "adb가 없습니다. https://developer.android.com/tools/releases/platform-tools 에서 받아 압축을 풀고,
-       그 안의 platform-tools 폴더를 이 스크립트 옆에 두거나 PATH에 추가한 뒤 다시 실행하세요."
+# adb가 없으면 구글 공식 platform-tools를 자동으로 내려받아 쓴다 (따로 설치할 필요 없음)
+if [ -z "$ADB" ]; then
+  say "adb가 없어 자동으로 내려받습니다…"
+  case "$(uname -s)" in
+    Darwin) PT="platform-tools-latest-darwin.zip" ;;
+    Linux)  PT="platform-tools-latest-linux.zip" ;;
+    *)      die "이 운영체제에서는 adb 자동 내려받기를 지원하지 않습니다. https://developer.android.com/tools/releases/platform-tools 에서 직접 받아 이 폴더에 두고 다시 실행하세요." ;;
+  esac
+  curl -fL -o "$DIR/platform-tools.zip" "https://dl.google.com/android/repository/$PT" \
+    || die "adb 자동 내려받기 실패. 인터넷 연결을 확인하거나 위 주소에서 직접 받아 이 폴더에 두세요."
+  unzip -oq "$DIR/platform-tools.zip" -d "$DIR" || die "내려받은 adb 압축을 풀지 못했습니다 (unzip 필요)."
+  rm -f "$DIR/platform-tools.zip"
+  [ -x "$DIR/platform-tools/adb" ] && ADB="$DIR/platform-tools/adb"
+  [ -z "$ADB" ] && die "adb를 준비하지 못했습니다. 위 주소에서 직접 받아 이 폴더에 두고 다시 실행하세요."
+fi
 say "adb: $ADB"
 
 # 2) APK 준비 (옆에 없으면 릴리스에서 내려받음)

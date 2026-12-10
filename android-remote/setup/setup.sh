@@ -49,45 +49,56 @@ get() {
 }
 get Link.apk
 
-# 3) 폰 연결 확인
+# 3) 연결된 기기 모두 찾기 (여러 대를 한 번에 설정)
 "$ADB" start-server >/dev/null 2>&1
-DEV="$("$ADB" devices | awk 'NR>1 && $2=="device" {print $1}' | head -1)"
-if [ -z "$DEV" ]; then
+DEVS="$("$ADB" devices | awk 'NR>1 && $2=="device" {print $1}')"
+if [ -z "$DEVS" ]; then
   UNAUTH="$("$ADB" devices | awk 'NR>1 && $2=="unauthorized" {print $1}' | head -1)"
   [ -n "$UNAUTH" ] && die "폰 화면에 뜬 'USB 디버깅을 허용하시겠습니까?' 에서 '허용'을 누른 뒤 다시 실행하세요."
   die "연결된 폰이 없습니다. USB로 연결하고, 개발자 옵션에서 USB 디버깅을 켰는지 확인하세요."
 fi
-say "연결된 폰: $DEV"
+N="$(printf '%s\n' "$DEVS" | wc -l | tr -d ' ')"
+say "연결된 기기 ${N}대를 설정합니다."
 
-# 4) 설치 (-g: 알림 등 권한 자동 허용, -r: 재설치)
-say "Link 설치 중…"
-OUT="$("$ADB" -s "$DEV" install -r -g Link.apk 2>&1)" || { say "$OUT"; die "설치 실패. 기존 Link 앱을 지운 뒤 다시 시도하세요."; }
-say "설치 완료."
+# 한 대를 설정하는 과정 (설치 → 접근성 → 화면공유 허용 → 앱 실행)
+setup_one() {
+  local dev="$1"
+  local model; model="$("$ADB" -s "$dev" shell getprop ro.product.model 2>/dev/null | tr -d '\r')"
+  say ""
+  say "──> [$dev] $model 설정 중…"
 
-# 5) 접근성 권한 켜기 (기존에 켜둔 다른 접근성 앱은 그대로 두고 우리 것만 추가)
-CUR="$("$ADB" -s "$DEV" shell settings get secure enabled_accessibility_services | tr -d '\r')"
-case "$CUR" in
-  ""|null) NEW="$SVC" ;;
-  *"$SVC"*) NEW="$CUR" ;;
-  *) NEW="$CUR:$SVC" ;;
-esac
-"$ADB" -s "$DEV" shell settings put secure enabled_accessibility_services "$NEW" >/dev/null
-"$ADB" -s "$DEV" shell settings put secure accessibility_enabled 1 >/dev/null
-say "접근성 권한을 켰습니다."
+  local out; out="$("$ADB" -s "$dev" install -r -g Link.apk 2>&1)"
+  if [ $? -ne 0 ]; then say "   설치 실패: $out"; say "   (기존 Link를 지운 뒤 다시 시도하세요) — 건너뜀"; return 1; fi
+  say "   설치 완료."
 
-# 6) 화면 공유 확인 창을 가능하면 미리 허용 (안드로이드 버전에 따라 효과가 없을 수 있음)
-"$ADB" -s "$DEV" shell appops set "$PKG" PROJECT_MEDIA allow >/dev/null 2>&1 || true
+  local cur new
+  cur="$("$ADB" -s "$dev" shell settings get secure enabled_accessibility_services | tr -d '\r')"
+  case "$cur" in
+    ""|null) new="$SVC" ;;
+    *"$SVC"*) new="$cur" ;;
+    *) new="$cur:$SVC" ;;
+  esac
+  "$ADB" -s "$dev" shell settings put secure enabled_accessibility_services "$new" >/dev/null
+  "$ADB" -s "$dev" shell settings put secure accessibility_enabled 1 >/dev/null
+  say "   접근성 권한 켬."
 
-# 7) 앱 실행
-"$ADB" -s "$DEV" shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
+  "$ADB" -s "$dev" shell appops set "$PKG" PROJECT_MEDIA allow >/dev/null 2>&1 || true
+  "$ADB" -s "$dev" shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
+  return 0
+}
 
-cat <<'DONE'
+OK=0; FAIL=0
+for d in $DEVS; do
+  if setup_one "$d"; then OK=$((OK+1)); else FAIL=$((FAIL+1)); fi
+done
+
+cat <<DONE
 
 ========================================================
- 설정 완료!
- 조작당할 폰에서 Link 앱이 열렸습니다.
+ 설정 완료! (성공 ${OK}대 / 실패 ${FAIL}대)
+ 각 조작당할 폰에서 Link 앱이 열렸습니다.
    → '원격 제어 시작'을 누르고 '전체 화면'을 고르면 QR이 나옵니다.
  조작할 기기에는 Link2 앱을 설치하고 그 QR을 찍으세요.
-   (이 폴더에서  adb install Link2.apk  로 설치하거나, 그 기기에서 직접 받아도 됩니다.)
+   (이 폴더에서  "$ADB" install Link2.apk  로 설치하거나, 그 기기에서 직접 받아도 됩니다.)
 ========================================================
 DONE

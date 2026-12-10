@@ -10,14 +10,24 @@ android {
         applicationId 'com.remotecontrol.link2'
         minSdk 26
         targetSdk 35
-        versionCode 1
+        versionCode (project.hasProperty('vcode') ? project.vcode.toInteger() : 1)
         versionName '1.0'
+    }
+
+    signingConfigs {
+        release {
+            // 고정 키로 서명 (빌드마다 서명이 같아야 업데이트가 '앱이 설치되지 않음' 없이 된다)
+            storeFile file("${rootDir}/release.keystore")
+            storePassword 'linkremote'
+            keyAlias 'link'
+            keyPassword 'linkremote'
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
         }
     }
 

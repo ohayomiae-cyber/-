@@ -30,7 +30,7 @@ jobs:
           set -o pipefail
           # 저장소 다운로드가 가끔 일시적으로 실패하므로 3번까지 다시 시도
           for i in 1 2 3; do
-            ./gradlew :link:assembleRelease :link2:assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log && exit 0
+            ./gradlew :link:assembleRelease :link2:assembleRelease -Pvcode=${{ github.run_number }} --no-daemon --stacktrace 2>&1 | tee build.log && exit 0
             grep -qE "Could not (resolve|GET|HEAD)|status code (429|5[0-9][0-9])|timed out" build.log || exit 1
             echo "다운로드 실패, $((i * 30))초 뒤 다시 시도"; sleep $((i * 30))
           done

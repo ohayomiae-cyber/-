@@ -62,6 +62,12 @@ esac
 "$ADB" -s "$DEV" shell settings put secure accessibility_enabled 1 >/dev/null
 say "접근성 권한을 켰습니다."
 
+# 5-1) '추가 어둡게(Extra Dim)' 권한 주기 — '어둡게 유지 모드'에서 밝기 하한보다 더 캄캄하게.
+#      이 권한(WRITE_SECURE_SETTINGS)은 adb로만 줄 수 있고, 없으면 밝기 0까지만 적용됩니다.
+"$ADB" -s "$DEV" shell pm grant "$PKG" android.permission.WRITE_SECURE_SETTINGS >/dev/null 2>&1 \
+  && say "'추가 어둡게' 권한을 켰습니다." \
+  || say "'추가 어둡게' 권한은 건너뜀 (이 기기에서 미지원일 수 있음 — 밝기 0까지만 적용됨)."
+
 # 6) 화면 공유 확인 창을 가능하면 미리 허용 (안드로이드 버전에 따라 효과가 없을 수 있음)
 "$ADB" -s "$DEV" shell appops set "$PKG" PROJECT_MEDIA allow >/dev/null 2>&1 || true
 

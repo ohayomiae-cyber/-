@@ -126,6 +126,11 @@ public class RemoteService extends Service implements WebServer.Handler {
     private WifiManager.WifiLock wifiLock;
     private volatile boolean dimMode;
     private int savedBrightness = -1, savedBrightnessMode = -1;
+    // Extra Dim(화면 추가로 어둡게 하기) 이전 상태 저장: -1 = 저장 안 됨
+    private int savedExtraDimOn = -1, savedExtraDimLevel = -1;
+    // Settings.Secure 키 (공개 상수가 없어 문자열로 접근)
+    private static final String EXTRA_DIM_ON = "reduce_bright_colors_activated";
+    private static final String EXTRA_DIM_LEVEL = "reduce_bright_colors_level";
 
     // 조작 중에 화면이 꺼지면(전원 버튼 등) 다시 켠다
     private final BroadcastReceiver screenOffReceiver = new BroadcastReceiver() {
@@ -581,7 +586,7 @@ public class RemoteService extends Service implements WebServer.Handler {
         @Override public void run() {
             if (clientCount() > 0) return;
             if (screenLock != null && screenLock.isHeld()) screenLock.release();
-            if (dimMode) { dimMode = false; restoreBrightness(); }
+            if (dimMode) { dimMode = false; restoreBrightness(); restoreExtraDim(); }
         }
     };
 
@@ -614,7 +619,10 @@ public class RemoteService extends Service implements WebServer.Handler {
             dimMode = true;
             if (canWriteSettings()) {
                 applyBrightnessZero();
-                if (c != null) notice(c, "어둡게 유지 모드 켜짐 (상대 화면 밝기 최소)");
+                boolean extra = applyExtraDim();
+                if (c != null) notice(c, extra
+                        ? "어둡게 유지 모드 켜짐 (밝기 최소 + 추가 어둡게)"
+                        : "어둡게 유지 모드 켜짐 (밝기 최소). 더 캄캄하게 하려면 PC 설정 스크립트로 '추가 어둡게' 권한을 켜세요.");
             } else {
                 if (c != null) notice(c, "화면을 켠 채 유지합니다. 완전히 어둡게 하려면 상대 폰의 '설정 변경' 권한이 필요합니다. 지금 그 설정 화면을 엽니다 — 여기서 바로 허용으로 켜 주세요.");
                 openWriteSettings();
@@ -622,6 +630,7 @@ public class RemoteService extends Service implements WebServer.Handler {
         } else {
             dimMode = false;
             restoreBrightness();   // 화면 켜짐 자체는 연결이 유지하므로 여기서 풀지 않는다
+            restoreExtraDim();
             if (c != null) notice(c, "어둡게 유지 모드 꺼짐 (화면은 계속 켜 둠)");
         }
         broadcastDim();
@@ -664,6 +673,44 @@ public class RemoteService extends Service implements WebServer.Handler {
         }
         savedBrightness = -1;
         savedBrightnessMode = -1;
+    }
+
+    /**
+     * Extra Dim(화면 추가로 어둡게 하기)을 켠다. 디스플레이 색 변환이라 캡처 화면에는 안 잡히고
+     * 이 폰 패널만 더 캄캄해진다. Settings.Secure 쓰기라 WRITE_SECURE_SETTINGS 권한이 필요하고,
+     * 그 권한은 PC의 adb(설정 스크립트)로만 줄 수 있다. 권한이 없으면 조용히 실패한다.
+     * @return 실제로 켜졌으면 true
+     */
+    private boolean applyExtraDim() {
+        try {
+            ContentResolver cr = getContentResolver();
+            if (savedExtraDimOn < 0) {
+                savedExtraDimOn = Settings.Secure.getInt(cr, EXTRA_DIM_ON, 0);
+                savedExtraDimLevel = Settings.Secure.getInt(cr, EXTRA_DIM_LEVEL, 50);
+            }
+            Settings.Secure.putInt(cr, EXTRA_DIM_LEVEL, 80);   // 0~100, 클수록 더 어두움
+            Settings.Secure.putInt(cr, EXTRA_DIM_ON, 1);
+            return Settings.Secure.getInt(cr, EXTRA_DIM_ON, 0) == 1;
+        } catch (Exception e) {
+            // 권한 없음(SecurityException) 또는 미지원 기기 → 밝기 0만 적용된 상태로 둔다
+            Log.i(TAG, "추가 어둡게(Extra Dim) 적용 안 됨: " + e.getMessage());
+            savedExtraDimOn = -1;
+            savedExtraDimLevel = -1;
+            return false;
+        }
+    }
+
+    private void restoreExtraDim() {
+        if (savedExtraDimOn < 0) return;
+        try {
+            ContentResolver cr = getContentResolver();
+            Settings.Secure.putInt(cr, EXTRA_DIM_LEVEL, savedExtraDimLevel);
+            Settings.Secure.putInt(cr, EXTRA_DIM_ON, savedExtraDimOn);
+        } catch (Exception e) {
+            Log.w(TAG, "추가 어둡게 되돌리기 실패", e);
+        }
+        savedExtraDimOn = -1;
+        savedExtraDimLevel = -1;
     }
 
     private void openWriteSettings() {

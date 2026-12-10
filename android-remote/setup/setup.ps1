@@ -61,6 +61,11 @@ else { $new = "$cur`:$Svc" }
 & $Adb -s $dev shell settings put secure accessibility_enabled 1 | Out-Null
 Write-Host "접근성 권한을 켰습니다."
 
+# '추가 어둡게(Extra Dim)' 권한 — '어둡게 유지 모드'에서 밝기 하한보다 더 캄캄하게. adb로만 줄 수 있음.
+& $Adb -s $dev shell pm grant $Pkg android.permission.WRITE_SECURE_SETTINGS 2>$null | Out-Null
+if ($LASTEXITCODE -eq 0) { Write-Host "'추가 어둡게' 권한을 켰습니다." }
+else { Write-Host "'추가 어둡게' 권한은 건너뜀 (미지원일 수 있음 — 밝기 0까지만 적용됨)." }
+
 # 6) 화면 공유 확인 창 미리 허용 (버전에 따라 효과가 없을 수 있음)
 & $Adb -s $dev shell appops set $Pkg PROJECT_MEDIA allow 2>$null | Out-Null
 

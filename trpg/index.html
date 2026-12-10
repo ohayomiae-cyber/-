@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>잿빛 등불의 고분</title>
+<title>밤을 건너는 주사위</title>
 <meta name="claude:search" content="판타지 세계를 배경으로 한 TRPG. 혼자 또는 방 코드로 친구와 함께 플레이한다. 가상 테이블탑(VTT)처럼 장면 보드, 채팅 로그, 캐릭터 시트, 저널 탭으로 구성되고, 3D 물리 주사위가 화면 위로 굴러간다. 종족, 직업, 배경, 이상을 골라 캐릭터를 만들고 기술 판정과 턴제 전투로 고분을 탐험한다. Roll20, Foundry VTT, 코코포리아, D&D Beyond를 닮은 솔로 어드벤처.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -562,21 +562,182 @@ h1,h2,h3,h4{font-family:"Nanum Myeongjo",serif;margin:0;letter-spacing:-.02em;li
 .cc .kitl{display:grid;font-size:22px;color:var(--brass);margin:0;line-height:1}
 .cr .story input[type=text]{width:100%}
 .story label{display:block}
+
+/* ===== v3 theme: ink-wash night, dark walnut, parchment, crimson and old brass ===== */
+:root{--bg:#100c0a;--pan:#211913;--pan2:#2c2119;--pan3:#17110d;--line:#4a3a2b;--ink:#f2e8d5;--dim:#c9b899;--brass:#dcb874;--ivory:#f3e8d2;--crim:#8a2622;--parch:#eadcbf;--inkd:#2b1c12;--navy:#121b27}
+body{background:#100c0a}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* loader */
+.loader{background:radial-gradient(ellipse at 50% 40%,#1b2635,#0a0e14 72%)}
+.lemb{width:170px;height:130px;filter:drop-shadow(0 0 26px #e9b45c66)}
+.lemb img{width:100%;height:100%;object-fit:contain}
+.lttl{font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:clamp(30px,6vw,44px);letter-spacing:.03em;margin:8px 0 0;background:linear-gradient(180deg,#fbf1dc,#dcc391);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lbar i{background:linear-gradient(90deg,#8a6a33,#e3c27d);box-shadow:0 0 12px #e3c27d88}
+/* full-bleed screens */
+.screen.fs{inset:0;overflow:hidden;background:#0b0e14}
+.full{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 40% 50%,#162030,#090c11 75%)}
+.stg{position:absolute;container-type:size;background-size:100% 100%;background-repeat:no-repeat}
+.stg-btn{position:absolute;inset:0;z-index:6;background:none;border:0;cursor:pointer;border-radius:0}
+.stg-btn:focus-visible{outline:2px solid #f2d79a;outline-offset:-6px}
+.tbtn{position:absolute;z-index:8;min-height:44px;padding:8px 18px;border-radius:6px;border:1px solid #d9b46a55;background:#140f0bd9;color:#f1e4c6;font:700 15px "Nanum Myeongjo",serif;letter-spacing:.02em;backdrop-filter:blur(6px);box-shadow:0 6px 18px #0009}
+.tbtn:hover{border-color:#e9c98399;background:#1f1610e6}
+.back2{left:18px;bottom:18px}
+/* title */
+.tstage{width:max(100vw,177.68vh);height:max(100vh,56.28vw);left:50%;top:50%;translate:-50% -50%;background-image:url(assets/title.webp);animation:kb 40s ease-in-out infinite alternate}
+@keyframes kb{from{scale:1}to{scale:1.05}}
+.tglow{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen}
+.tglow.g1{left:34.4%;top:10.5%;width:9cqw;height:9cqw;translate:-50% -50%;background:radial-gradient(circle,#ffd79066,#ffb24a22 45%,transparent 70%);animation:flick 3.2s ease-in-out infinite}
+.tglow.g2{left:88.8%;top:41.5%;width:5cqw;height:5cqw;translate:-50% -50%;background:radial-gradient(circle,#fff3c888,#ffd27a22 50%,transparent 72%);animation:flick 2.1s ease-in-out infinite reverse}
+@keyframes flick{0%,100%{opacity:.75;scale:1}35%{opacity:1;scale:1.08}60%{opacity:.6;scale:.96}}
+.mist{position:absolute;left:-30%;width:160%;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,#c9d4dc22,transparent 60%);filter:blur(10px)}
+.mist.m1{top:62%;height:22%;animation:drift 38s linear infinite}
+.mist.m2{top:74%;height:18%;animation:drift 26s linear infinite reverse;opacity:.7}
+@keyframes drift{from{translate:-12% 0}to{translate:12% 0}}
+.tpress{position:absolute;left:50%;bottom:6.5vh;translate:-50% 0;z-index:5;margin:0;display:flex;align-items:center;gap:16px;white-space:nowrap;pointer-events:none;font:700 clamp(17px,1.8vw,24px) "Nanum Myeongjo",serif;letter-spacing:.18em;color:#f1e4c6;text-shadow:0 2px 10px #000;animation:press 2.6s ease-in-out infinite}
+.tpress i{width:clamp(40px,6vw,90px);height:1px;background:linear-gradient(90deg,transparent,#e5c88a);position:relative}
+.tpress i:last-child{background:linear-gradient(90deg,#e5c88a,transparent)}
+.tpress i::after{content:'';position:absolute;top:-3px;width:6px;height:6px;rotate:45deg;background:#e5c88a}
+.tpress i:first-child::after{right:-2px}.tpress i:last-child::after{left:-2px}
+@keyframes press{0%,100%{opacity:.55}50%{opacity:1}}
+.tver{position:absolute;right:18px;bottom:14px;z-index:5;margin:0;font-size:12px;color:#d9ccb3aa;pointer-events:none}
+/* menu */
+.mstage{width:max(100vw,177.68vh);height:max(100vh,56.28vw);left:0;top:50%;translate:0 -50%;background-image:url(assets/menu.webp)}
+.lampg{position:absolute;left:91.5%;top:34%;width:22cqw;height:22cqw;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#ffcf7a40,#ffb24a12 45%,transparent 70%);mix-blend-mode:screen;animation:flick 3.6s ease-in-out infinite;pointer-events:none}
+.mnav{position:absolute;inset:0;pointer-events:none}
+.mi{position:absolute;left:9.6%;translate:0 -50%;pointer-events:auto;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:none;border:0;padding:.15em .25em;border-radius:6px;color:#efe4cc;font:800 2.95cqw/1.15 "Nanum Myeongjo",serif;letter-spacing:.06em;text-shadow:0 2px 10px #000c;transition:color .2s,text-shadow .2s;min-height:44px;cursor:pointer}
+.mi small{display:block;font:500 1.1cqw/1.45 "Gowun Dodum",sans-serif;letter-spacing:.02em;color:#d6c7a7;margin-top:.55em;max-width:26cqw}
+.mi .arw{position:absolute;right:calc(100% + .6cqw);top:.62em;translate:0 -50%;width:5.6cqw;opacity:0;transition:opacity .2s,translate .25s;translate:-1cqw -50%}
+.mi .arw svg{display:block;width:100%;overflow:visible}
+.mi:hover:not(:disabled),.mi:focus-visible{color:#f6dda2;text-shadow:0 0 1.4cqw #e6b55c66,0 2px 10px #000c;outline:none}
+.mi:hover:not(:disabled) .arw,.mi:focus-visible .arw{opacity:1;translate:0 -50%}
+.mi:disabled{color:#efe4cc66;cursor:not-allowed}
+.mi:disabled small{color:#d6c7a799}
+.mnote2{position:absolute;left:9.6%;bottom:4%;max-width:30cqw;margin:0;font-size:max(12px,.95cqw);color:#cbbd9f}
+/* shelf */
+.swrap{position:absolute;inset:0;overflow:hidden;scrollbar-width:none}
+.swrap::-webkit-scrollbar{display:none}
+.shelf-scr .full,.shelf-scr{background:#0c0806}
+.shelf-scr::before,.book-scr::before{content:'';position:absolute;inset:-40px;background:url(assets/shelf.webp) center/cover;filter:blur(22px) brightness(.38) saturate(.8)}
+.book-scr::before{background-image:url(assets/book.webp)}
+.sstage,.bstage{width:min(100vw,177.68vh);height:min(100vh,56.28vw);left:50%;top:50%;translate:-50% -50%;z-index:2;box-shadow:0 0 80px #000}
+.sstage{background-image:url(assets/shelf.webp)}
+.cam{position:absolute;inset:0;background:inherit;background-size:100% 100%}
+.bk{position:absolute;z-index:2;padding:0;border:0;background:none;cursor:pointer;border-radius:.5cqw;min-width:0}
+.bkimg{position:absolute;inset:0;display:block;border-radius:inherit;transition:transform .3s cubic-bezier(.2,.7,.2,1),filter .3s;background-repeat:no-repeat}
+.bk:not(.lock):hover .bkimg,.bk:not(.lock):focus-visible .bkimg{transform:translateY(-1.6%);filter:brightness(1.14) drop-shadow(0 1.2cqw 1.1cqw #000d)}
+.bk.lock{cursor:help}
+.bk.lock:hover .bkimg{filter:brightness(1.06)}
+.bk:focus-visible{outline:none}
+.bk:focus-visible .bkimg{filter:brightness(1.18) drop-shadow(0 0 .4cqw #f2e2b8)}
+.bk.chosen{z-index:7}
+.bk.chosen .bkimg{transform:none!important}
+.hand{position:absolute;left:12%;top:12%;width:132%;height:auto;opacity:0;pointer-events:none;overflow:visible;filter:drop-shadow(-1.2cqw 1.6cqw 1.2cqw #000b)}
+.hand .fp,.hand .fd{transition:transform .3s cubic-bezier(.5,0,.4,1)}
+.hand.grip .fp{transform:rotate(var(--g))}.hand.grip .fd{transform:rotate(var(--g)) scaleX(.86)}
+.plq{position:absolute;z-index:3;display:grid;place-items:center;text-align:center;font:800 1.5cqw/1.2 "Nanum Myeongjo",serif;color:#3a2510;text-shadow:0 1px 0 #f6dfa5aa;letter-spacing:.04em;pointer-events:none;padding:0 1.6cqw}
+.sh-h{position:absolute;left:8.6%;top:4.2%;margin:0;font:800 2.9cqw/1.2 "Nanum Myeongjo",serif;color:#f1e3c3;letter-spacing:.05em;text-shadow:0 2px 12px #000}
+.sh-h::after{content:'';display:block;width:118%;height:1px;margin-top:.7cqw;background:linear-gradient(90deg,#e4c58466,#e4c584,#e4c58466,transparent)}
+.sh-sub{position:absolute;left:8.8%;top:15.2%;margin:0;font-size:max(12px,1.05cqw);color:#e5d6b6cc;text-shadow:0 1px 6px #000}
+.shade{position:absolute;inset:-10%;z-index:6;background:#000;opacity:0;pointer-events:none}
+body.picking .bk:not(.chosen){pointer-events:none}
+/* open book */
+.bstage{background-image:url(assets/book.webp)}
+.bk-h{position:absolute;left:10.9%;top:2.6%;margin:0;font:800 2.9cqw/1.2 "Nanum Myeongjo",serif;color:#f1e3c3;letter-spacing:.05em;text-shadow:0 2px 12px #000}
+.bk-h::after{content:'';display:block;width:104%;height:1px;margin-top:.6cqw;background:linear-gradient(90deg,#e4c58466,#e4c584,#e4c58466,transparent)}
+.lp{position:absolute;left:5.8%;top:10.2%;width:46.6%;height:87.1%;background:url(assets/pg_blank.webp) center/100% 100%;clip-path:polygon(2.05% 7.2%,97.9% 0%,100% 100%,0% 97.6%);display:grid;place-items:center}
+.lp::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0000 78%,#3a24124d),linear-gradient(270deg,#0000 92%,#3a241233);pointer-events:none}
+.plate{margin:0;width:46%;display:flex;flex-direction:column;align-items:center;gap:1.2cqw;translate:0 -2%}
+.plate i{display:block;width:100%;aspect-ratio:192/344;background:center/cover;border:.35cqw solid #2e1d10;outline:.12cqw solid #2e1d10;outline-offset:.4cqw;box-shadow:0 .6cqw 1.4cqw #3a24124d;filter:sepia(.2) contrast(1.05)}
+.plate figcaption{font:700 1.35cqw/1.4 "Nanum Myeongjo",serif;color:#3a2516;letter-spacing:.04em;text-align:center}
+.rp{position:absolute;left:56.4%;top:17.6%;width:35.8%;height:56%;display:flex;flex-direction:column;align-items:center;text-align:center;color:#2b1a10}
+.rp h3{margin:0;font:800 4.25cqw/1.15 "Nanum Myeongjo",serif;letter-spacing:-.01em;color:#25170e}
+.orn2{width:86%;height:auto;color:#8b2a24;margin:1cqw 0 .9cqw;display:block}
+.hook{margin:0;font:700 1.72cqw/1.6 "Nanum Myeongjo",serif;color:#3a2516}
+.meta{display:flex;align-items:center;justify-content:center;gap:1.2cqw;margin-top:1.7cqw;font:800 1.45cqw/1 "Nanum Myeongjo",serif;color:#3a2516;white-space:nowrap}
+.meta span{display:flex;align-items:center;gap:.6cqw}
+.meta svg{width:1.9cqw;height:1.9cqw;fill:#3a2516;stroke:#3a2516}
+.meta svg[fill=none]{fill:none}
+.meta i{width:1px;height:2.2cqw;background:#3a251666}
+.desc{margin:1.6cqw 0 0;font:1.08cqw/1.65 "Gowun Dodum",sans-serif;color:#4a3221;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
+.engr{width:11cqw;margin-top:auto;color:#3a2516;opacity:.85}
+.engr svg{display:block;width:100%}
+.rbtn{position:absolute;left:58.6%;top:74.4%;width:35%;height:11.4%;display:flex;align-items:center;justify-content:center;gap:2.4cqw;border:0;cursor:pointer;color:#f5e7c8;font:800 2.45cqw/1 "Nanum Myeongjo",serif;letter-spacing:.05em;text-shadow:0 2px 0 #3d0d0b;background:linear-gradient(180deg,#9a302a,#7a221e 55%,#651a17);clip-path:polygon(1.4cqw 0,calc(100% - 1.4cqw) 0,100% 50%,calc(100% - 1.4cqw) 100%,1.4cqw 100%,0 50%);transition:filter .2s}
+.rbtn::before{content:'';position:absolute;inset:.45cqw;clip-path:inherit;border:0;background:none;box-shadow:inset 0 0 0 .14cqw #d6b06a;clip-path:polygon(1.15cqw 0,calc(100% - 1.15cqw) 0,100% 50%,calc(100% - 1.15cqw) 100%,1.15cqw 100%,0 50%);pointer-events:none}
+.rbtn svg{width:1.7cqw;height:1.7cqw;color:#dcb874;flex:none}
+.rbtn span{position:relative}
+.rbtn:hover{filter:brightness(1.12)}
+.rbtn:focus-visible{outline:none;filter:brightness(1.18)}
+.dark{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4}
+.cover{position:absolute;left:52.2%;top:8%;width:43.6%;height:89%;opacity:0;pointer-events:none;z-index:5;transform-origin:0 50%;backface-visibility:hidden;border-radius:.6cqw;box-shadow:0 2cqw 4cqw #000c;background-repeat:no-repeat}
+.opening .dark{animation:dk 1.9s ease-out forwards}
+.opening .cover{animation:cv 1.7s cubic-bezier(.55,0,.3,1) forwards}
+.opening .rp,.opening .rbtn,.opening .lp{animation:fi 1.9s ease-out both}
+@keyframes dk{0%{opacity:.96}40%{opacity:.8}100%{opacity:0}}
+@keyframes cv{0%,22%{opacity:1;transform:perspective(150cqw) rotateY(0)}99%{opacity:1}100%{opacity:0;transform:perspective(150cqw) rotateY(-178deg)}}
+@keyframes fi{0%,55%{opacity:0}100%{opacity:1}}
+.hostnote{position:absolute;right:18px;bottom:18px;z-index:8;margin:0;padding:8px 14px;border-radius:6px;background:#140f0bd9;color:#e9dcbf;font-size:13px}
+/* top bar over full screens */
+body.fullscr .top{position:fixed;left:auto;right:0;top:0;background:none;border:0;pointer-events:none}
+body.fullscr .top>*{pointer-events:auto}
+body.fullscr .brand{display:none}
+body.fullscr #setb{background:#140f0bd9;border-color:#d9b46a55;color:#f1e4c6}
+/* join & lobby backdrop */
+.tbg{background:#0a0d12}
+.tbgimg{position:absolute;inset:-20px;background:url(assets/menu.webp) left center/cover;filter:brightness(.32) blur(3px) saturate(.8)}
+.pnl,.scc{background:linear-gradient(180deg,#1a1712ee,#13100ceb);border-color:#d9b46a33}
+/* in-game: walnut, parchment narration, crimson numerals */
+.top{background:linear-gradient(180deg,#141b26,#0e131b);border-bottom:1px solid #d9b46a33}
+.brand{display:flex;align-items:center;gap:10px}
+.bemb{width:38px;height:30px;flex:none;background:url(assets/emblem.webp) center/contain no-repeat}
+.brand h1{color:#f1e4c6;letter-spacing:.02em}
+.vtt{background:#120d0a}
+.side{background:linear-gradient(180deg,#17110d,#120d0a);border-left-color:#d9b46a26}
+.tabs{background:#0f0b08;border-bottom-color:#d9b46a26}
+.tabs button.on{border-bottom-color:#b8322b;color:#f3e6c9}
+.art{background:#0d0a08}
+.art svg{filter:saturate(.82) sepia(.14) contrast(1.05)}
+.art::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 52%,#0b07049c 100%),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .3 0 0 0 .5 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>");mix-blend-mode:multiply;opacity:.9}
+.art .pimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 58%;display:block}
+.art .pimg.pb{object-position:40% 50%}
+.place{background:#120d0ae0;border-color:#d9b46a44;color:#f2e5c8}
+.msg{--ink:#2b1c12;--dim:#6b5238;--line:#b49a72;background:linear-gradient(180deg,#efe4ca,#e6d6b4);border:1px solid #a88a5c;color:#2b1c12;box-shadow:0 14px 34px #000a,inset 0 0 40px #b8996a55}
+.msg p{color:#2b1c12}
+.msg b{color:#5a1712}
+.opt{background:linear-gradient(180deg,#2a2019,#211912);border-color:#5a46324d;color:#f2e8d5}
+.opt:hover:not(:disabled){background:#33271e;border-color:#d9b46a80}
+.opt .no{background:#7c231f;border-color:#d9b46a55;color:#f6e8ca}
+.card{background:#1c1510;border-color:#4a3a2b}
+.cc{background:#251c15}
+.cc.on{border-color:#d9b46a;box-shadow:inset 0 0 0 1px #d9b46a,0 0 0 3px #d9b46a1f}
+.btn{background:#2a2019;border-color:#5a4632}
+.btn.pri{background:linear-gradient(180deg,#9a302a,#7a221e);border-color:#4a1210;color:#f6e8ca;box-shadow:inset 0 0 0 1px #d6b06a88}
+@media (max-aspect-ratio:1/1){
+  .tstage{width:255vw;height:143.3vw;left:-36vw;top:10vh;translate:none}
+  .full.title-scr{background:linear-gradient(180deg,#0e1520,#090c11 70%)}
+  .mstage{width:261vw;height:146.9vw}
+  .swrap{overflow-x:auto}
+  .mi{font-size:3.3cqw}.mi small{font-size:1.45cqw;max-width:34cqw}
+  .mnote2{font-size:1.4cqw;max-width:27cqw;bottom:1%}
+  .sstage{position:relative;left:0;top:50%;translate:0 -50%;width:max(100vw,118vh);height:max(56.28vw,66.4vh)}
+  .bstage{width:236vw;height:132.8vw;left:-125vw;translate:0 -50%}
+  .back2{bottom:14px;left:14px}
+  .hostnote{display:none}
+}
+@media (prefers-reduced-motion:reduce){.tstage,.tglow,.mist,.lampg,.tpress{animation:none}}
 </style>
 </head>
 <body>
 <div id="loader" class="loader" role="status" aria-live="polite">
   <div class="lcard">
     <div class="lemb" id="lemb"></div>
-    <p class="leye">ASHEN LANTERN</p>
-    <h1>잿빛 등불의 고분</h1>
+    <h1 class="lttl">밤을 건너는 주사위</h1>
     <p class="lsub">판타지 테이블탑 RPG · 혼자 또는 함께</p>
     <div class="lbar"><i></i></div>
     <p id="ltip" class="ltip">주사위를 데우는 중…</p>
   </div>
 </div>
 <header class="top" id="top">
-  <div class="brand"><h1>잿빛 등불의 고분</h1><span id="where"></span></div>
+  <div class="brand"><i class="bemb"></i><h1>밤을 건너는 주사위</h1><span id="where"></span></div>
   <div class="row" style="align-items:center"><span id="mpchip" class="mpchip" hidden></span><button class="btn" id="setb" data-m="set" aria-expanded="false" aria-controls="setp">설정</button></div>
   <div id="setp" class="setp" hidden></div>
 </header>
@@ -1564,6 +1725,8 @@ function art2(k){
 }
 
 function art(k){
+  if(k==="gate")return `<img class="pimg" src="assets/sc_gate.webp" alt="">`;
+  if(k==="bridge")return `<img class="pimg pb" src="assets/sc_bridge.webp" alt="">`;
   if(ART2.includes(k))return art2(k);
   if(!['village','room','temple','edge'].includes(k))return artOld(k);
   let sd=7;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
@@ -2111,12 +2274,12 @@ function render(){
 }
 function renderTop(){
   const sc=SC[S.scene];
-  $('.brand h1').textContent=APP.scr==='game'||APP.scr==='create'?(SCN[S.scen]||SCN.ashlantern).n:'잿빛 등불의 고분';
+  $('.brand h1').textContent=APP.scr==='game'||APP.scr==='create'?(SCN[S.scen]||SCN.ashlantern).n:GAME_N;
   $('#where').textContent=APP.scr==='game'?(S.combat?(S.combat.boss?'결전':'전투')+` · ${S.combat.round} 라운드`:(sc?sc.t:'')):APP.scr==='create'?'캐릭터 만들기':'';
   const chip=$('#mpchip');
   if(MP.role){const n=new Set(MP.peers.map(p=>p.presence&&p.presence.pid).filter(Boolean)).size;chip.hidden=false;chip.textContent=`방 ${MP.code.toUpperCase()} · ${Math.max(1,n)}명${MP.role==='guest'&&MP.hostLost?' · 호스트 연결 끊김':''}`;chip.classList.toggle('warn',MP.role==='guest'&&MP.hostLost)}
   else chip.hidden=true;
-  $('#top').hidden=APP.scr==='load';document.body.classList.toggle('onscreen',!['game','create','load'].includes(APP.scr));
+  $('#top').hidden=APP.scr==='load'||APP.scr==='title';document.body.classList.toggle('fullscr',['menu','scen','book'].includes(APP.scr));document.body.classList.toggle('onscreen',!['game','create','load'].includes(APP.scr));
   const p=$('#setp');p.hidden=!setOpen;$('#setb').setAttribute('aria-expanded',setOpen);
   if(!setOpen)return;
   const o=S.opt,inGame=APP.scr==='game'||APP.scr==='create'||APP.scr==='lobby';
@@ -2140,48 +2303,115 @@ function saveSummary(s){
   if(s.phase==='create'&&s.create)return `캐릭터 만드는 중 · ${s.create.name||'이름 없음'}`;
   return null;
 }
-/* ---------- title key art (layered for parallax) ---------- */
-function titleLayers(){
-  let sd=23;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
-  const W=1600,H=900,svg=(b,cls='')=>`<svg class="${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${b}</svg>`;
-  /* sky */
-  let sky=`<defs><linearGradient id="tsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07060c"/><stop offset=".45" stop-color="#1a1426"/><stop offset=".78" stop-color="#3a2236"/><stop offset="1" stop-color="#5a2e32"/></linearGradient><radialGradient id="tmoon"><stop offset="0" stop-color="#f4efe2" stop-opacity=".55"/><stop offset=".35" stop-color="#cfd6e6" stop-opacity=".16"/><stop offset="1" stop-color="#cfd6e6" stop-opacity="0"/></radialGradient><filter id="tblur" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="14"/></filter></defs><rect width="${W}" height="${H}" fill="url(#tsky)"/>`;
-  for(let i=0;i<170;i++){const x=rn()*W,y=rn()*H*.62,r=rn()<.08?1.8:rn()*1.1+.3;sky+=`<circle class="${rn()<.3?'tw':''}" style="animation-delay:${(rn()*5).toFixed(2)}s" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(2)}" fill="#f4ecdf" opacity="${(.35+rn()*.6).toFixed(2)}"/>`}
-  sky+=`<circle cx="1240" cy="190" r="330" fill="url(#tmoon)"/><circle cx="1240" cy="190" r="74" fill="#ece6d6"/><circle cx="1214" cy="172" r="15" fill="#d8d1c0" opacity=".7"/><circle cx="1262" cy="214" r="10" fill="#d8d1c0" opacity=".6"/><circle cx="1258" cy="160" r="6" fill="#d8d1c0" opacity=".6"/>`;
-  for(let i=0;i<5;i++){const y=230+i*46,x=rn()*W;sky+=`<ellipse cx="${x.toFixed(0)}" cy="${y}" rx="${260+rn()*200}" ry="${10+rn()*8}" fill="#3a2e44" opacity=".35" filter="url(#tblur)"/>`}
-  /* far mountains */
-  let mtn='';const ridge=(base,amp,step,col,op)=>{let d=`M0 ${H}L0 ${base}`;for(let x=0;x<=W;x+=step)d+=`L${x} ${(base-rn()*amp).toFixed(0)}`;return `<path d="${d}L${W} ${H}Z" fill="${col}" opacity="${op}"/>`};
-  mtn+=ridge(560,170,70,'#2a2238',1)+ridge(610,120,50,'#221b2e',1);
-  /* barrow hill with lantern glow */
-  let bar=`<defs><radialGradient id="tglow"><stop offset="0" stop-color="#e9f2f6" stop-opacity=".9"/><stop offset=".25" stop-color="#bfd2dc" stop-opacity=".4"/><stop offset="1" stop-color="#9fb4c0" stop-opacity="0"/></radialGradient><linearGradient id="thill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2636"/><stop offset="1" stop-color="#16121c"/></linearGradient></defs>`;
-  bar+=`<g class="pulse"><ellipse cx="1120" cy="560" rx="420" ry="260" fill="url(#tglow)" opacity=".55"/></g>`;
-  bar+=`<path d="M760 700Q1120 380 1480 700Z" fill="url(#thill)"/><path d="M760 700Q1120 380 1480 700" stroke="#4a4258" stroke-width="3" fill="none"/>`;
-  [[880,610,22,58],[980,560,18,48],[1250,566,20,52],[1350,612,24,60]].forEach(([x,y,w,h])=>bar+=`<path d="M${x} ${y+h}V${y+8}Q${x+w/2} ${y-6} ${x+w} ${y+8}V${y+h}Z" fill="#3e3a4a"/><path d="M${x+w*.6} ${y+h}V${y+6}Q${x+w*.85} ${y+2} ${x+w} ${y+8}V${y+h}Z" fill="#26222e"/>`);
-  bar+=`<path d="M1080 640V570Q1120 530 1160 570V640Z" fill="#0d0b12" stroke="#7d7790" stroke-width="5"/><path d="M1096 640V578Q1120 556 1144 578V640Z" fill="#dfe9ee" opacity=".55" class="pulse"/>`;
-  bar+=`<g class="pulse2"><path d="M1120 478V500" stroke="#555" stroke-width="2"/><path d="M1108 500H1132L1136 508V530L1132 536H1108L1104 530V508Z" fill="#1e1a22" stroke="#9aa0aa" stroke-width="2"/><path d="M1110 508H1130V530H1110Z" fill="#f2f8fb"/><circle cx="1120" cy="518" r="40" fill="url(#tglow)"/></g>`;
-  /* mid forest */
-  let fr='';const tree=(x,y,h,c)=>`<path d="M${x} ${y-h}L${x+h*.3} ${y-h*.5}H${x+h*.13}L${x+h*.4} ${y-h*.12}H${x+h*.17}L${x+h*.46} ${y}H${x-h*.46}L${x-h*.17} ${y-h*.12}H${x-h*.4}L${x-h*.13} ${y-h*.5}H${x-h*.3}Z" fill="${c}"/>`;
-  for(let i=0;i<30;i++){const x=i*58+rn()*30-20;if(x>820&&x<1420&&rn()<.7)continue;fr+=tree(x,730,120+rn()*90,'#151220')}
-  fr+=`<rect y="725" width="${W}" height="${H-725}" fill="#151220"/>`;
-  /* village rooftops (left, warm) */
-  for(let i=0;i<6;i++){const x=40+i*95+rn()*20,w=70+rn()*30,h=60+rn()*40,y=800-h;fr+=`<rect x="${x}" y="${y}" width="${w}" height="${h+100}" fill="#120e18"/><path d="M${x-10} ${y+3}L${x+w/2} ${y-38}L${x+w+10} ${y+3}Z" fill="#1a1420"/><rect x="${x+w*.3}" y="${y+18}" width="11" height="13" fill="#ffb85c" opacity="${(.55+rn()*.45).toFixed(2)}" class="${rn()<.5?'flk':''}"/>`}
-  fr+=`<path d="M560 900Q760 780 1010 760T1120 650" stroke="#2a2232" stroke-width="10" fill="none" opacity=".8"/>`;
-  /* foreground frame */
-  let fg='';for(let i=0;i<4;i++)fg+=tree(-40+i*70,H+40,420+rn()*120,'#07060a');for(let i=0;i<3;i++)fg+=tree(W+20-i*80,H+40,380+rn()*140,'#07060a');
-  fg+=`<path d="M0 ${H}V860Q300 820 600 870T1200 850T${W} 860V${H}Z" fill="#07060a"/>`;
-  return `<div class="tl" data-d="2">${svg(sky)}</div><div class="tl" data-d="6">${svg(mtn)}</div><div class="tl" data-d="10">${svg(bar)}</div><div class="fog f1"></div><div class="tl" data-d="16">${svg(fr)}</div><div class="fog f2"></div><div class="ash">${Array.from({length:26},()=>`<i style="left:${(rn()*100).toFixed(1)}%;animation-delay:${(-rn()*14).toFixed(1)}s;animation-duration:${(9+rn()*9).toFixed(1)}s;--dx:${(rn()*120-60).toFixed(0)}px;width:${(2+rn()*3).toFixed(1)}px;height:${(2+rn()*3).toFixed(1)}px"></i>`).join('')}</div><div class="tl" data-d="26">${svg(fg)}</div><div class="tvig"></div>`;
-}
-const EMBLEM=`<svg viewBox="0 0 64 80" aria-hidden="true"><defs><radialGradient id="emg"><stop offset="0" stop-color="#fff6dc"/><stop offset=".5" stop-color="#e6bf62" stop-opacity=".5"/><stop offset="1" stop-color="#e6bf62" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="46" r="30" fill="url(#emg)" opacity=".55"/><path d="M32 2v10" stroke="#e6bf62" stroke-width="2.5"/><path d="M24 12h16" stroke="#e6bf62" stroke-width="2.5" stroke-linecap="round"/><path d="M20 16H44L50 26V62L44 70H20L14 62V26Z" fill="#1a0f12" stroke="#e6bf62" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 26H44V62H20Z" fill="#f4ecdf" opacity=".9"/><path d="M32 58q-9-12 0-26q9 14 0 26z" fill="#c3c8d0"/><path d="M32 54q-4-6 0-12q4 6 0 12z" fill="#fff"/><path d="M26 16V70M38 16V70" stroke="#e6bf62" stroke-width="1.6" opacity=".7"/></svg>`;
-let tbgOn=false;
+/* ---------- v3 visual theme: night-crossing key art, desk menu, book shelf ---------- */
+const AS=n=>`assets/${n}.webp`;
+const EMBLEM=`<img src="${AS('emblem')}" alt="" draggable="false">`;
+const GAME_N='밤을 건너는 주사위';
+const IW=1672,IH=941,PX=(v,t)=>(v/t*100).toFixed(3)+'%';
+/* books on the shelf (pixel boxes in shelf.webp) */
+const SHELF=[
+  {x:118,y:280,w:282,h:318,k:null,n:'구름 위의 성채'},
+  {x:418,y:280,w:266,h:318,k:null,n:'검이 꽂힌 언덕'},
+  {x:708,y:253,w:274,h:347,k:'ashlantern'},
+  {x:1003,y:278,w:269,h:320,k:'fogbell'},
+  {x:1268,y:278,w:297,h:320,k:null,n:'고목과 선돌'}];
+const SCHOOK={ashlantern:['촌장의 딸이 사라진 밤,','고분에 다시 불이 켜졌다.'],fogbell:['종이 울린 밤마다','어부가 한 명씩 사라졌다.']};
+const SCICO=['users','gem','hour'];
+const GLYPH={
+  users:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M2 19c0-3.6 2.7-6 6-6s6 2.4 6 6Z"/><path d="M13.5 19c.2-2.4-.6-4.2-1.8-5.2 1.3-.8 2.6-1.1 4.8-1 3 .3 5.5 2.4 5.5 6.2Z"/></svg>',
+  gem:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="1.8"><path d="M12 2.5 21.5 12 12 21.5 2.5 12Z"/><path d="M7 11.5l5 5 5-5"/></svg>',
+  hour:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="1.8"><path d="M6 2.5h12M6 21.5h12M7 2.5c0 5 10 5 10 9.5S7 17 7 21.5M17 2.5c0 5-10 5-10 9.5s10 5 10 9.5"/></svg>'};
+const ORN=`<svg class="orn2" viewBox="0 0 400 24" aria-hidden="true"><path d="M8 12H170M230 12H392" stroke="currentColor" stroke-width="1.6"/><g transform="translate(200 12)" fill="currentColor"><circle r="3.2"/><path d="M0-11c3 4 3 7 0 8-3-1-3-4 0-8ZM0 11c3-4 3-7 0-8-3 1-3 4 0 8ZM-11 0c4-3 7-3 8 0-1 3-4 3-8 0ZM11 0c-4-3-7-3-8 0 1 3 4 3 8 0Z"/></g><circle cx="170" cy="12" r="2" fill="currentColor"/><circle cx="230" cy="12" r="2" fill="currentColor"/></svg>`;
+const KNOT=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1 19 10 10 19 1 10Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 6 14 10 10 14 6 10Z" fill="currentColor"/></svg>`;
+const ARROW=`<svg viewBox="0 0 100 24" aria-hidden="true"><defs><linearGradient id="arg" x1="0" x2="1"><stop offset="0" stop-color="#d9b46a" stop-opacity=".1"/><stop offset=".35" stop-color="#e9c983"/><stop offset="1" stop-color="#f6dfa6"/></linearGradient></defs><path d="M2 12H70" stroke="url(#arg)" stroke-width="2.6"/><path d="M60 12 74 3 70 12 74 21Z" fill="#e9c983"/><path d="M78 12 90 5 100 12 90 19Z" fill="#f2d79a"/><circle cx="89" cy="12" r="3" fill="#2a3446"/></svg>`;
+/* engraved line drawings for the right page */
+const ENGR={
+  ashlantern:`<svg viewBox="0 0 200 130" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="1.4" opacity=".7"><path d="M30 120c25-8 50-10 70-10s45 2 70 10"/><path d="M40 122l6-6M52 120l4-6M140 118l6 4M150 120l6 3M60 118l3-5M132 117l4 5"/></g><g stroke-width="1.2" opacity=".75"><path d="M62 42 46 34M60 56H40M64 70 48 78M138 42l16-8M140 56h20M136 70l16 8"/></g><path d="M86 18c0-9 28-9 28 0" stroke-width="2.2"/><path d="M92 18h16l8 10H84Z" stroke-width="2"/><path d="M80 28h40v6H80Z" stroke-width="2"/><path d="M84 34h32l4 64H80Z" stroke-width="2.2"/><path d="M92 34v64M108 34v64" stroke-width="1.4"/><path d="M100 48c8 10 8 22 0 30-8-8-8-20 0-30Z" stroke-width="1.6"/><path d="M100 58c3 5 3 11 0 14-3-3-3-9 0-14Z" stroke-width="1.2"/><path d="M76 98h48v8H76Z" stroke-width="2.2"/></svg>`,
+  fogbell:`<svg viewBox="0 0 200 130" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="1.3" opacity=".7"><path d="M20 112c14-6 26-6 40 0s26 6 40 0 26-6 40 0 26 6 40 0"/><path d="M34 122c14-5 26-5 40 0s26 5 40 0 26-5 40 0"/></g><g stroke-width="1.2" opacity=".7"><path d="M58 40 42 30M56 56H36M140 40l16-10M142 56h20"/></g><path d="M70 14h60M100 14v8" stroke-width="2.2"/><path d="M100 22c-20 2-26 20-26 40 0 14-4 22-10 30h72c-6-8-10-16-10-30 0-20-6-38-26-40Z" stroke-width="2.2"/><path d="M66 84h68" stroke-width="1.6"/><path d="M84 34c-4 8-6 18-6 30M92 28c-3 10-4 22-4 36" stroke-width="1.2" opacity=".8"/><circle cx="100" cy="100" r="6" stroke-width="2"/></svg>`};
+/* the black hand: silhouette made of rounded strokes so the fingers can curl */
+const HAND=(()=>{
+  /* back of a right hand reaching in from the lower right, fingers pointing left onto the cover */
+  const F=[[205,76,196,46,32,19],[197,98,183,52,36,20],[195,121,172,49,33,19],[198,142,160,38,27,16]];
+  const fg=F.map(([x,y,a,l1,l2,w],i)=>`<g transform="translate(${x} ${y}) rotate(${a})"><g class="fp" style="--g:${-12-i*3}deg"><path d="M0 0H${l1}" stroke-width="${w}"/><g transform="translate(${l1} 0)"><g class="fd" style="--g:${-46-i*5}deg"><path d="M0 0H${l2}" stroke-width="${w-2.5}"/><circle cx="${l2}" cy="0" r="${(w-2.5)/2}"/></g></g></g></g>`).join('');
+  return `<svg class="hand" viewBox="0 0 400 300" aria-hidden="true"><defs><filter id="hsm" x="-10%" y="-10%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3"/><feGaussianBlur stdDeviation=".5"/></filter></defs><g filter="url(#hsm)" fill="#060505" stroke="#060505" stroke-linecap="round" stroke-linejoin="round"><path d="M276 98 306 112 640 800 540 820Z" stroke-width="24"/><path d="M206 70 292 84 312 150 236 168 202 150Z" stroke-width="26"/>${fg}<g transform="translate(238 160) rotate(152)"><g class="fp" style="--g:-20deg"><path d="M0 0H40" stroke-width="22"/><g transform="translate(40 0)"><g class="fd" style="--g:-28deg"><path d="M0 0H26" stroke-width="18"/></g></g></g></g></g></svg>`;
+})();
+
 function ensureTitle(){
   const el=$('#tbg');if(!el)return;
-  const show=['menu','scen','join','lobby','load'].includes(APP.scr);
-  el.hidden=!show;el.classList.toggle('dim',APP.scr!=='menu'&&APP.scr!=='load');
-  if(show&&!tbgOn){tbgOn=true;el.innerHTML=titleLayers()}
+  const show=['join','lobby'].includes(APP.scr);el.hidden=!show;
+  if(show&&!el.firstChild)el.innerHTML='<div class="tbgimg"></div>';
 }
-(()=>{let raf=0,mx=0,my=0;
-  addEventListener('pointermove',e=>{if(!tbgOn||matchMedia('(prefers-reduced-motion: reduce)').matches)return;mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;document.querySelectorAll('#tbg .tl').forEach(l=>{const d=+l.dataset.d;l.style.transform=`translate3d(${(-mx*d).toFixed(1)}px,${(-my*d*.5).toFixed(1)}px,0) scale(1.04)`})})},{passive:true});
-})();
+function menuItem(go,label,sub,dis,extra=''){return `<button class="mi" ${go} ${dis?'disabled':''} ${extra}><i class="arw">${ARROW}</i><span>${label}</span>${sub?`<small>${sub}</small>`:''}</button>`}
+function titleHTML(){
+  return `<div class="full title-scr"><button class="stg-btn" data-go="menu" aria-label="화면을 눌러 시작"></button><div class="stg tstage" aria-hidden="true"><i class="tglow g1"></i><i class="tglow g2"></i><div class="rainl"></div><div class="mist m1"></div><div class="mist m2"></div></div>
+  <p class="tpress"><i></i>화면을 눌러 시작<i></i></p><p class="tver">판타지 테이블탑 RPG · 시나리오 ${Object.keys(SCN).length}편 · 1~4인</p></div>`;
+}
+function menuHTML(){
+  const sv=saveSummary(loadSave()),mps=mpState();
+  const mpSub=mps==='wait'?'연결 확인 중…':'claude.ai에서 열면 쓸 수 있다';
+  return `<div class="full menu-scr"><div class="stg mstage"><i class="lampg"></i><h1 class="sr">${GAME_N}</h1>
+    <nav class="mnav" aria-label="메인 메뉴">
+      ${menuItem('data-go="play"','새 모험','',0,'style="top:41.4%"')}
+      ${menuItem('data-go="cont"','이어하기',sv?esc(sv):'저장된 모험이 없다',!sv,'style="top:50%"')}
+      ${menuItem('data-go="host"','방 만들기','',mps!=='ok',`style="top:63.2%" title="${mps==='ok'?'방 코드로 친구를 초대한다':mpSub}"`)}
+      ${menuItem('data-go="join"','방 참여하기','',mps!=='ok',`style="top:72.3%" title="${mps==='ok'?'받은 방 코드로 들어간다':mpSub}"`)}
+      ${menuItem('data-m="set"','설정','',0,'style="top:81.3%"')}
+    </nav>
+    ${mps!=='ok'?`<p class="mnote2">${mps==='wait'?'멀티플레이 연결을 확인하는 중…':'멀티플레이는 이 아티팩트를 claude.ai에서 ‘상호작용 가능’ 이상으로 공유받아 열었을 때 쓸 수 있다.'}</p>`:''}
+  </div></div>`;
+}
+function bookBg(b){return `background-image:url(${AS('shelf')});background-size:${(IW/b.w*100).toFixed(2)}% ${(IH/b.h*100).toFixed(2)}%;background-position:${(b.x/(IW-b.w)*100).toFixed(2)}% ${(b.y/(IH-b.h)*100).toFixed(2)}%`}
+function shelfHTML(){
+  return `<div class="full shelf-scr"><div class="swrap"><div class="stg sstage"><div class="cam">
+    ${SHELF.map((b,i)=>`<button class="bk ${b.k?'':'lock'}" data-book="${b.k||'x'+i}" style="left:${PX(b.x,IW)};top:${PX(b.y,IH)};width:${PX(b.w,IW)};height:${PX(b.h,IH)}" aria-label="${esc(b.k?SCN[b.k].n:b.n+' (아직 쓰이지 않은 이야기)')}"><i class="bkimg" style="${bookBg(b)}"></i>${b.k?HAND:''}</button>`).join('')}
+    <div class="plq" style="left:${PX(700,IW)};top:${PX(655,IH)};width:${PX(295,IW)};height:${PX(52,IH)}"><span id="plq">책을 한 권 골라라</span></div>
+    <h2 class="sh-h">시나리오 선택</h2>
+    <p class="sh-sub">${APP.mode==='host'?'방 만들기 · 함께할 이야기를 고른다':'서가에서 펼칠 이야기를 고른다'}</p>
+  </div><div class="shade"></div></div></div>
+  <button class="tbtn back2" data-go="menu">← 메인 메뉴</button></div>`;
+}
+function bookHTML(){
+  const k=APP.book,s=SCN[k],b=SHELF.find(x=>x.k===k),hk=SCHOOK[k]||[s.tag,''];
+  return `<div class="full book-scr ${APP.opening?'opening':''}"><div class="stg bstage">
+    ${k==='fogbell'?`<div class="lp"><figure class="plate"><i style="background-image:url(${AS('pg_ship')})"></i><figcaption>안개 너머, 종이 우는 바위섬</figcaption></figure></div>`:''}
+    <h2 class="bk-h">시나리오 선택</h2>
+    <div class="rp">
+      <h3>${esc(s.n)}</h3>${ORN}
+      <p class="hook">${esc(hk[0])}<br>${esc(hk[1])}</p>
+      <div class="meta">${s.meta.slice(0,3).map((m,i)=>`<span>${GLYPH[SCICO[i]]}${esc(m.replace('레벨 1→3','레벨 1~3'))}</span>`).join('<i></i>')}</div>
+      <p class="desc">${esc(s.d)}</p>
+      <div class="engr">${ENGR[k]||''}</div>
+    </div>
+    <button class="rbtn" data-scen="${k}">${KNOT}<span>이 시나리오로 시작</span>${KNOT}</button>
+    <div class="dark"></div>
+    <div class="cover" style="${bookBg(b)}"></div>
+  </div>
+  <button class="tbtn back2" data-go="shelf">← 책을 덮고 서가로</button>
+  ${APP.mode==='host'?'<p class="hostnote">방 만들기 · 고른 이야기로 방이 열린다</p>':''}</div>`;
+}
+const RMO=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+async function pickBook(id){
+  const el=$(`[data-book="${id}"]`);if(!el||APP.anim)return;
+  const b=SHELF.find(x=>(x.k||'')===id);
+  if(!b){const i=+id.slice(1),L=SHELF[i];$('#plq').textContent='아직 쓰이지 않은 이야기';el.animate([{transform:'translateX(0)'},{transform:'translateX(-1.2%)'},{transform:'translateX(1.2%)'},{transform:'translateX(0)'}],{duration:320});sfx(1);return}
+  $('#plq').textContent=SCN[id].n;
+  const go=()=>{APP.anim=false;APP.book=id;APP.opening=!FASTQ&&!RMO();APP.scr='book';render();if(APP.opening)setTimeout(()=>{APP.opening=false;const e=$('.book-scr');if(e)e.classList.remove('opening')},1900)};
+  if(FASTQ||RMO()){go();return}
+  APP.anim=true;document.body.classList.add('picking');
+  const cam=$('.sstage .cam'),hand=el.querySelector('.hand'),shade=$('.sstage .shade');
+  const cx=(b.x+b.w/2)/IW*100,cy=(b.y+b.h/2)/IH*100;
+  cam.style.transformOrigin=`${cx}% ${cy}%`;
+  cam.animate([{transform:'scale(1)'},{transform:'scale(1.16)'}],{duration:1500,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'});
+  el.classList.add('chosen');
+  hand.animate([{transform:'translate(70%,95%) rotate(14deg)',opacity:0},{opacity:1,offset:.25},{transform:'translate(0,0) rotate(0deg)',opacity:1}],{duration:900,delay:200,easing:'cubic-bezier(.2,.75,.25,1)',fill:'forwards'});
+  sfx(1);
+  await sleep(1120);hand.classList.add('grip');await sleep(300);
+  const r=el.getBoundingClientRect(),sc=1.16,dx=(innerWidth/2-(r.left+r.width/2))/sc,dy=(innerHeight/2-(r.top+r.height/2))/sc;
+  el.animate([{transform:'translate(0,0) scale(1) rotate(0)'},{transform:`translate(${dx*.25}px,${dy*.25-r.height*.12}px) scale(1.08) rotate(-2deg)`,offset:.35},{transform:`translate(${dx}px,${dy}px) scale(1.65) rotate(-4deg)`}],{duration:900,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
+  shade.animate([{opacity:0},{opacity:.92}],{duration:900,fill:'forwards'});
+  await sleep(950);
+  document.body.classList.remove('picking');go();
+}
 
 const mpState=()=>MP.cap===undefined?'wait':MP.cap?'ok':'no';
 function renderScreen(){
@@ -2190,33 +2420,11 @@ function renderScreen(){
   el.hidden=false;
   const bg='';
   let h='';
-  if(scr==='menu'){
-    const sv=saveSummary(loadSave()),mps=mpState(),lc=lsGet(KEYC),hero=lc?(()=>{try{return cleanBuild(JSON.parse(lc),PID)}catch(e){return null}})():null;
-    const mpNote=mps==='wait'?'연결을 확인하는 중…':mps==='no'?'이 화면에서는 쓸 수 없다: 공유 받은 아티팩트를 claude.ai에서 열어야 한다':'';
-    const mpSub=mps==='wait'?'연결 확인 중…':'claude.ai에서 열면 쓸 수 있다';
-    h=`<div class="menu">
-      <div class="emb">${EMBLEM}</div>
-      <p class="eyebrow">ASHEN LANTERN · 판타지 테이블탑 RPG</p>
-      <h1 class="mtitle"><span>잿빛 등불의</span> <span>고분</span></h1>
-      <div class="orn" aria-hidden="true"><i></i><b></b><i></i></div>
-      <p class="mtag">주사위를 굴리고, 나만의 모험가를 만들어 혼자 또는 친구들과 함께 고분의 비밀을 밝혀라.</p>
-      <nav class="mlist" aria-label="메인 메뉴">
-        <button class="mb pri" data-go="play">${icon('play')}<span><b>게임 플레이</b><small>혼자서 시나리오를 골라 모험한다</small></span><em aria-hidden="true">›</em></button>
-        <button class="mb" data-go="cont" ${sv?'':'disabled'}>${icon('load')}<span><b>이어하기</b><small>${sv?esc(sv):'저장된 모험이 없다'}</small></span><em aria-hidden="true">›</em></button>
-        <button class="mb" data-go="host" ${mps==='ok'?'':'disabled'}>${icon('door')}<span><b>방 만들기</b><small>${mps==='ok'?'방 코드로 친구를 초대한다 · 최대 4명':mpSub}</small></span><em aria-hidden="true">›</em></button>
-        <button class="mb" data-go="join" ${mps==='ok'?'':'disabled'}>${icon('users')}<span><b>참여하기</b><small>${mps==='ok'?'친구에게 받은 방 코드로 들어간다':mpSub}</small></span><em aria-hidden="true">›</em></button>
-        <button class="mb" data-m="set">${icon('gear')}<span><b>설정</b><small>주사위, 소리, DC 표시</small></span><em aria-hidden="true">›</em></button>
-      </nav>
-      ${mps==='no'?'<p class="mnote">멀티플레이는 이 아티팩트를 claude.ai에서 ‘상호작용 가능’ 이상으로 공유받아 열었을 때 쓸 수 있다.</p>':''}
-    </div>
-    <footer class="mfoot"><span>시나리오 1 · 1~4인 · D20 규칙</span><span>${hero?`최근 캐릭터: ${esc(hero.name)}`:''}</span></footer>`;
-  }
-  if(scr==='scen'){
-    h=`<button class="btn back" data-go="menu">← 메인 메뉴</button>
-    <div><p class="eyebrow">${APP.mode==='host'?'방 만들기 · 1단계':'게임 플레이'}</p><h2 class="stitle">시나리오 선택</h2><p class="mtag" style="margin-bottom:0">플레이할 모험을 고른다. ${APP.mode==='host'?'고른 시나리오로 방이 열린다.':''}</p></div>
-    <div class="scgrid">${Object.entries(SCN).map(([k,s])=>`<article class="scc"><div class="th">${art(s.art)}</div><div class="bd"><h3>${esc(s.n)}</h3><p class="sct">${esc(s.tag)}</p><div class="chips">${s.meta.map(m=>`<span>${esc(m)}</span>`).join('')}</div><p class="hint">${esc(s.d)}</p><button class="btn pri" data-scen="${k}" style="margin-top:auto">이 시나리오로 시작</button></div></article>`).join('')}</div>
-    <p class="hint">시나리오는 앞으로 더 추가될 예정이다.</p>`;
-  }
+  if(scr==='title'){el.className='screen fs';el.innerHTML=titleHTML();return}
+  if(scr==='menu'){el.className='screen fs';el.innerHTML=menuHTML();return}
+  if(scr==='scen'){if(APP.anim)return;el.className='screen fs';el.innerHTML=shelfHTML();const w=$('.swrap');if(w&&matchMedia('(max-aspect-ratio:1/1)').matches)w.scrollLeft=(w.scrollWidth-w.clientWidth)/2;return}
+  if(scr==='book'){el.className='screen fs';el.innerHTML=bookHTML();return}
+  el.className='screen';
   if(scr==='join'){
     const last=lsGet(KEYG);
     h=`<button class="btn back" data-go="menu">← 메인 메뉴</button>
@@ -2715,6 +2923,8 @@ document.addEventListener('submit',e=>{
 document.addEventListener('pointerdown',e=>{if(D3.busy&&!e.target.closest('#rollp'))D3.skip()},true);
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&setOpen){setOpen=false;render();return}
+  if(APP.scr==='title'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();APP.scr='menu';render();return}
+  if(e.key==='Escape'&&APP.scr==='book'&&!APP.anim){APP.scr='scen';render();return}
   if(APP.scr!=='game'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')||!$('#rollp').hidden)return;
   if(/^[1-9]$/.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey){const b=$('#acts').querySelectorAll('button:not(:disabled)')[+e.key-1];if(b){e.preventDefault();b.click()}}
 });
@@ -2726,7 +2936,9 @@ document.addEventListener('click',e=>{
   if(actx&&actx.state==='suspended')actx.resume();
   if(d.tools!==undefined){APP.tools=!APP.tools;renderPal();renderDbar();return}
   /* menu & screens */
-  if(d.go==='menu'){leaveToMenu();return}
+  if(d.go==='menu'){if(APP.scr==='title'){APP.scr='menu';render();return}leaveToMenu();return}
+  if(d.go==='shelf'){APP.scr='scen';render();return}
+  if(d.book){pickBook(d.book);return}
   if(d.go==='play'||d.go==='host'){APP.mode=d.go==='host'?'host':'solo';APP.scr='scen';render();return}
   if(d.go==='join'){APP.scr='join';APP.joinMsg='';render();setTimeout(()=>$('#codei')?.focus(),30);return}
   if(d.go==='cont'){const s=loadSave();if(!s)return;S=s;migrate();
@@ -2812,7 +3024,7 @@ function boot(){
   const ld=$('#loader'),tip=$('#ltip');
   if(tip)tip.textContent=pick(TIPS);const le=$('#lemb');if(le)le.innerHTML=EMBLEM;
   const t0=performance.now(),min=FASTQ?0:1500;
-  const fin=()=>{ld.classList.add('done');setTimeout(()=>{ld.classList.add('out');setTimeout(()=>ld.remove(),520);APP.scr='menu';render()},FASTQ?0:280)};
+  const fin=()=>{ld.classList.add('done');setTimeout(()=>{ld.classList.add('out');setTimeout(()=>ld.remove(),520);APP.scr=FASTQ?'menu':'title';render()},FASTQ?0:280)};
   const fonts=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,sleep(2500)]):Promise.resolve();
   fonts.then(()=>{const w=Math.max(0,min-(performance.now()-t0));setTimeout(fin,w)});
   if(MOCK)MP.cap=mockRoom();

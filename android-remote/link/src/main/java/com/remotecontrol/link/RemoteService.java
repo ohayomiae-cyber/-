@@ -146,6 +146,7 @@ public class RemoteService extends Service implements WebServer.Handler {
         }
         if (ACTION_START.equals(intent.getAction()) && projection == null) {
             code = randomCode();
+            ControlService.watcher = this::onGestureCancelled;
             createChannel();
             startForegroundCompat(buildNotification());   // 안드로이드 14부터는 반드시 화면 캡처 전에
 
@@ -231,6 +232,7 @@ public class RemoteService extends Service implements WebServer.Handler {
     @Override
     public void onDestroy() {
         instance = null;
+        ControlService.watcher = null;
         alive = false;
         synchronized (frameLock) { frameLock.notifyAll(); }
         if (server != null) server.stop();
@@ -625,6 +627,21 @@ public class RemoteService extends Service implements WebServer.Handler {
             if (c != null) notice(c, "어둡게 유지 모드 꺼짐 (화면은 계속 켜 둠)");
         }
         broadcastDim();
+    }
+
+    private long lastGestureWarnAt;
+
+    /**
+     * 시스템이 조작 제스처를 취소했을 때 호출됨. 접근성은 켜져 있는데도 탭이 안 먹는 전형적 원인은
+     * 재설치 후 안드로이드가 '제한된 설정'으로 제스처만 막은 경우다. 조작하는 기기에 알려준다.
+     */
+    private void onGestureCancelled() {
+        long now = System.currentTimeMillis();
+        if (now - lastGestureWarnAt < 4000) return;   // 도배 방지
+        lastGestureWarnAt = now;
+        String msg = "조작이 이 폰에서 거부됐습니다. 접근성은 켜져 있어도 재설치 후 제스처가 막힌 상태예요. "
+                + "폰에서 설정 → 접근성 → Link 를 껐다 다시 켜세요 (회색이면 앱 정보 → ⋮ → '제한된 설정 허용').";
+        for (WebServer.Client cl : clients) if (cl.authed) notice(cl, msg);
     }
 
     private void broadcastDim() {

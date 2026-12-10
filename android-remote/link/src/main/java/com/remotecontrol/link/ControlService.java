@@ -25,6 +25,17 @@ public class ControlService extends AccessibilityService {
 
     public static boolean isEnabled() { return instance != null; }
 
+    /** 시스템이 제스처를 취소하면 호출됨 (재설치 후 '제한된 설정'으로 제스처가 막힌 경우 등). */
+    public interface GestureWatcher { void onGestureCancelled(); }
+    public static volatile GestureWatcher watcher;
+
+    private final GestureResultCallback gestureCb = new GestureResultCallback() {
+        @Override public void onCancelled(GestureDescription g) {
+            GestureWatcher w = watcher;
+            if (w != null) w.onGestureCancelled();
+        }
+    };
+
     @Override
     protected void onServiceConnected() {
         instance = this;
@@ -100,7 +111,7 @@ public class ControlService extends AccessibilityService {
             added++;
         }
         if (added == 0) return false;
-        return dispatchGesture(builder.build(), null, null);
+        return dispatchGesture(builder.build(), gestureCb, null);
     }
 
     /** 한 점에서 다른 점으로 손가락을 끈다 (마우스 휠 스크롤용). */
@@ -112,7 +123,7 @@ public class ControlService extends AccessibilityService {
         GestureDescription g = new GestureDescription.Builder()
                 .addStroke(new GestureDescription.StrokeDescription(path, 0, Math.max(1, durationMs)))
                 .build();
-        return dispatchGesture(g, null, null);
+        return dispatchGesture(g, gestureCb, null);
     }
 
     // ------------------------------------------------------------ 버튼

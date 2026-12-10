@@ -17,7 +17,10 @@ import android.media.Image;
 import android.media.ImageReader;
 import android.media.projection.MediaProjection;
 import android.media.projection.MediaProjectionManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.ContentResolver;
+import android.content.IntentFilter;
 import android.net.Uri;
 import android.net.wifi.WifiManager;
 import android.os.Build;
@@ -123,6 +126,13 @@ public class RemoteService extends Service implements WebServer.Handler {
     private WifiManager.WifiLock wifiLock;
     private volatile boolean dimMode;
     private int savedBrightness = -1, savedBrightnessMode = -1;
+
+    // 조작 중에 화면이 꺼지면(전원 버튼 등) 다시 켠다
+    private final BroadcastReceiver screenOffReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context ctx, Intent i) {
+            if (instance != null && clientCount() > 0) rewakeScreen();
+        }
+    };
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     @Override
@@ -197,6 +207,8 @@ public class RemoteService extends Service implements WebServer.Handler {
         };
         dm.registerDisplayListener(displayListener, captureHandler);
 
+        registerReceiver(screenOffReceiver, new IntentFilter(Intent.ACTION_SCREEN_OFF));
+
         server = new WebServer(this, this);
         server.start(PORT);
 
@@ -235,6 +247,8 @@ public class RemoteService extends Service implements WebServer.Handler {
             p.stop();
         }
         if (captureThread != null) captureThread.quitSafely();
+        mainHandler.removeCallbacks(releaseAwake);
+        try { unregisterReceiver(screenOffReceiver); } catch (Exception ignored) { }
         restoreBrightness();   // 어둡게 유지 모드였다면 밝기 원복
         if (screenLock != null && screenLock.isHeld()) screenLock.release();
         if (cpuLock != null && cpuLock.isHeld()) cpuLock.release();
@@ -390,7 +404,7 @@ public class RemoteService extends Service implements WebServer.Handler {
     @Override
     public void onClose(WebServer.Client client) {
         clients.remove(client);
-        if (client.authed) updateNotification();
+        if (client.authed) { updateNotification(); refreshAwake(); }
     }
 
     @Override
@@ -507,6 +521,7 @@ public class RemoteService extends Service implements WebServer.Handler {
         send(c, hello);
         c.authed = true;
         updateNotification();
+        refreshAwake();   // 연결되면 화면이 꺼지지 않게 유지
         wakeSender();
         mainHandler.post(() -> toast(c.ip + " 에서 원격 접속함"));
     }
@@ -544,21 +559,58 @@ public class RemoteService extends Service implements WebServer.Handler {
         synchronized (frameLock) { frameLock.notifyAll(); }
     }
 
-    // ------------------------------------------------------------ 어둡게 유지 모드
-    // 화면을 켠 채 유지(잠기지 않게) + 밝기를 최소로 낮춘다. 옆에서는 꺼진 듯 보이지만
-    // 원격 화면·조작은 그대로 된다. 밝기 조절은 '설정 변경' 권한이 있을 때만 적용된다.
+    // ------------------------------------------------------------ 화면 꺼짐 방지 / 어둡게 유지
+    // 조작 중(연결된 기기가 있는 동안)에는 상대 폰 화면을 켠 채 유지한다. 화면이 꺼지면
+    // 캡처가 검게 되고 터치도 안 들어가므로, 이게 '화면 꺼지면 원격이 끊기는' 문제의 해법이다.
+    // '어둡게 유지'는 여기에 더해 밝기만 최소로 낮춰 옆에서 꺼진 듯 보이게 하는 선택 기능이다.
+
+    /** 연결된 기기 수에 따라 화면 켜짐(wake lock)을 자동으로 잡거나 푼다. */
+    private void refreshAwake() {
+        mainHandler.post(() -> {
+            mainHandler.removeCallbacks(releaseAwake);
+            if (clientCount() > 0) {
+                acquireScreenLock();
+            } else {
+                // 잠깐 끊겼다 바로 재연결되는 경우를 위해 5초 여유를 둔다
+                mainHandler.postDelayed(releaseAwake, 5000);
+            }
+        });
+    }
+
+    private final Runnable releaseAwake = new Runnable() {
+        @Override public void run() {
+            if (clientCount() > 0) return;
+            if (screenLock != null && screenLock.isHeld()) screenLock.release();
+            if (dimMode) { dimMode = false; restoreBrightness(); }
+        }
+    };
 
     @SuppressWarnings("deprecation")
-    private void applyDim(boolean on, WebServer.Client c) {
+    private void acquireScreenLock() {
+        if (screenLock == null) {
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            screenLock = pm.newWakeLock(
+                    PowerManager.SCREEN_DIM_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP,
+                    "PhoneRemote:screen");
+            screenLock.setReferenceCounted(false);
+        }
+        if (!screenLock.isHeld()) screenLock.acquire();
+    }
+
+    /** 화면이 꺼지면(주로 전원 버튼) 조작 중일 때 다시 켠다. */
+    @SuppressWarnings("deprecation")
+    private void rewakeScreen() {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+        PowerManager.WakeLock wl = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK
+                | PowerManager.ACQUIRE_CAUSES_WAKEUP | PowerManager.ON_AFTER_RELEASE, "PhoneRemote:rewake");
+        wl.acquire(3000);
+        acquireScreenLock();
+    }
+
+    /** '어둡게 유지' 토글: 밝기만 담당한다 (화면 켜짐은 연결 상태가 관리). */
+    private void applyDim(boolean on, WebServer.Client c) {
         if (on) {
-            if (screenLock == null) {
-                screenLock = pm.newWakeLock(
-                        PowerManager.SCREEN_DIM_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP,
-                        "PhoneRemote:screen");
-                screenLock.setReferenceCounted(false);
-            }
-            if (!screenLock.isHeld()) screenLock.acquire();
+            acquireScreenLock();
             dimMode = true;
             if (canWriteSettings()) {
                 applyBrightnessZero();
@@ -569,9 +621,8 @@ public class RemoteService extends Service implements WebServer.Handler {
             }
         } else {
             dimMode = false;
-            restoreBrightness();
-            if (screenLock != null && screenLock.isHeld()) screenLock.release();
-            if (c != null) notice(c, "어둡게 유지 모드 꺼짐");
+            restoreBrightness();   // 화면 켜짐 자체는 연결이 유지하므로 여기서 풀지 않는다
+            if (c != null) notice(c, "어둡게 유지 모드 꺼짐 (화면은 계속 켜 둠)");
         }
         broadcastDim();
     }

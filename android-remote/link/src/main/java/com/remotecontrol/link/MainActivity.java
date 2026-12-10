@@ -31,9 +31,9 @@ public class MainActivity extends Activity {
     private static final int REQ_CAPTURE = 1;
 
     // 설정 단계
-    private LinearLayout setupSection, step1Card, step2Card;
-    private TextView step1Title, step1Desc, step2Title, step2Desc, lockHint;
-    private Button step1Btn, step2Btn, startButton;
+    private LinearLayout setupSection, step1Card, step2Card, step3Card;
+    private TextView step1Title, step1Desc, step2Title, step2Desc, step3Title, step3Desc, lockHint;
+    private Button step1Btn, step2Btn, step3Btn, startButton;
     // 실행 중 표시
     private LinearLayout infoBox;
     private ImageView qrView;
@@ -72,6 +72,11 @@ public class MainActivity extends Activity {
         return ControlService.isEnabled();
     }
 
+    /** '시스템 설정 변경' 권한: '어둡게 유지 모드'에서 밝기를 낮출 때만 쓰는 선택 권한. */
+    private boolean writeSettingsOn() {
+        return Settings.System.canWrite(this);
+    }
+
     private boolean ready() {
         return accessOn();
     }
@@ -102,6 +107,15 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "오른쪽 위 ⋮ → '제한된 설정 허용'을 누르세요", Toast.LENGTH_LONG).show();
         } catch (Exception e) {
             Toast.makeText(this, "앱 정보를 열 수 없습니다.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void openWriteSettings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + getPackageName())));
+            Toast.makeText(this, "'권한 허용'을 켜고 돌아오세요", Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "설정을 열 수 없습니다.", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -137,6 +151,10 @@ public class MainActivity extends Activity {
 
         step2Title.setText(access ? "✅ 접근성 권한 (완료)" : "② 2단계 · 접근성 권한");
         step2Btn.setText(access ? "접근성 설정 다시 열기" : "접근성 켜기");
+
+        boolean write = writeSettingsOn();
+        step3Title.setText(write ? "✅ 시스템 설정 변경 (완료)" : "③ 3단계 · 시스템 설정 변경 (선택)");
+        step3Btn.setText(write ? "시스템 설정 변경 다시 열기" : "시스템 설정 변경 허용");
 
         boolean ready = access;
         startButton.setEnabled(ready);
@@ -205,7 +223,19 @@ public class MainActivity extends Activity {
         step2Card.addView(step2Desc, margins(0, dp(4), 0, dp(10)));
         step2Btn = button("접근성 켜기", v -> openAccessibilitySettings(), true);
         step2Card.addView(step2Btn);
-        setupSection.addView(step2Card, margins(0, 0, 0, dp(16)));
+        setupSection.addView(step2Card, margins(0, 0, 0, dp(14)));
+
+        // 3단계(선택): 시스템 설정 변경 — '어둡게 유지 모드'의 밝기 낮추기에 필요
+        step3Card = card();
+        step3Title = text("", 17, true);
+        step3Card.addView(step3Title);
+        step3Desc = text("'어둡게 유지 모드'에서 이 폰의 화면 밝기를 낮추려면 필요합니다. 안 켜도 원격 제어는 됩니다.\n"
+                + "버튼을 누른 뒤 → '권한 허용'을 켜세요.", 13, false);
+        step3Desc.setAlpha(0.7f);
+        step3Card.addView(step3Desc, margins(0, dp(4), 0, dp(10)));
+        step3Btn = button("시스템 설정 변경 허용", v -> openWriteSettings(), true);
+        step3Card.addView(step3Btn);
+        setupSection.addView(step3Card, margins(0, 0, 0, dp(16)));
 
         // 잠금 안내 + 시작 버튼
         lockHint = text("", 13, true);

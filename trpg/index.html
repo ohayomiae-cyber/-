@@ -537,7 +537,7 @@ async function endCheck(){
 }
 async function foeTurn(e){
   const c=S.ch,cb=S.combat;
-  if(e.boss&&cb.foes.some(f=>f.lantern&&f.hp>0)&&e.hp<e.max){const r=await roll({sides:4,label:'잿빛 등불의 기운',who:'foe',fast:1});e.hp=Math.min(e.max,e.hp+r.total);const lt=cb.foes.find(f=>f.lantern&&f.hp>0);lt.hp=Math.max(1,lt.hp-2);log(`잿빛 등불이 일렁이며 ${e.n}의 상처가 <b>${r.total}</b> 아문다. 대신 등불의 불꽃이 조금 사그라든다.`,'bad2');render()}
+  if(e.boss&&cb.foes.some(f=>f.lantern&&f.hp>0)&&e.hp<e.max){const r=await roll({sides:4,label:'잿빛 등불의 기운',who:'foe',fast:1});e.hp=Math.min(e.max,e.hp+r.total);const lt=cb.foes.find(f=>f.lantern&&f.hp>0);lt.hp=Math.max(1,lt.hp-2);log(`잿빛 등불이 일렁이며 ${e.n}의 상처가 <b>${r.total}</b> 아문다. 대신 등불의 불꽃이 조금 사그라든다.`,'bad2');if(!cb.hint){cb.hint=1;log('GM: 등불지기의 힘이 저 등불에서 흘러나오는 것 같다. 등불을 먼저 노려 볼 수도 있겠다. (적 카드를 눌러 목표를 바꾼다)','gm')}render()}
   if(c.hp<=0){log(`${e.n}은(는) 쓰러진 당신을 내려다보며 웃는다.`,'sys');return}
   const adv=cb.dodge?-1:0;
   const ea=e.atk+dif().atk;
@@ -716,7 +716,7 @@ const SC={
       log('등불지기의 텅 빈 눈구멍이 당신을 향한다. 뼛속까지 얼어붙는 공허한 시선이다.');
       if(!await sv('WIS',12,{adv:F().ghost?1:0})){const c=S.ch;c.cond=c.cond||{};c.cond.fear=3;log('다리가 떨린다. <b>공포</b>: 공포가 풀릴 때까지 공격 굴림과 능력 판정에 불리.','bad2')}
       else log(F().ghost?'곁에 선 망령 기사가 어깨를 짚는다. 두려움이 가신다.':'두려움을 떨쳐 냈다.');
-      const fs=[{n:'등불지기',hp:32,ac:13,atk:4,dmg:[1,8,1],dex:1,xp:450,undead:1,boss:1,w:'저주받은 지팡이'},{n:'잿빛 등불',hp:12,ac:15,atk:0,dmg:[0,1,0],dex:-5,xp:0,lantern:1,w:''}];if(F().alert)fs.push({n:'해골 시종',hp:8,ac:12,atk:3,dmg:[1,6,0],dex:1,xp:50,undead:1,vuln:['타격'],w:'뼈 발톱'});await fight(fs,{win:'end',boss:true,sur:F().alert?'foe':null})})
+      const fs=[{n:'등불지기',hp:28,ac:13,atk:4,dmg:[1,8,0],dex:1,xp:450,undead:1,boss:1,w:'저주받은 지팡이'},{n:'잿빛 등불',hp:12,ac:15,atk:0,dmg:[0,1,0],dex:-5,xp:0,lantern:1,w:''}];if(F().alert)fs.push({n:'해골 시종',hp:8,ac:12,atk:3,dmg:[1,6,0],dex:1,xp:50,undead:1,vuln:['타격'],w:'뼈 발톱'});await fight(fs,{win:'end',boss:true,sur:F().alert?'foe':null})})
   ]},
   end:{art:'end',t:'새벽의 귀환',on:()=>{const g=F().late?30:50;S.ch.gold+=g;F().reward=g;S.phase='end'},x:()=>`등불지기가 재가 되어 흩어지자 고분을 덮던 잿빛 빛이 사라진다.${F().freed?'':' 당신은 서둘러 리나의 사슬을 풀었다.'} ${F().late?'리나는 지쳐 있었지만 살아 있다. 늦은 귀환에 촌장은 눈물부터 쏟는다.':'리나의 손을 잡고 고분을 나서자 동쪽 하늘이 밝아 온다.'}${F().ghost?' 망령 기사는 고개 숙여 인사한 뒤 새벽빛 속으로 사라졌다.':''} 촌장은 약속한 보수 ${F().reward}골드를 건넨다. 모험 끝. 레벨 ${S.ch.lvl}, 경험치 ${S.ch.xp}, 소지금 ${S.ch.gold}골드. 굴린 주사위 ${S.stats.rolls}번, 자연 20 ${S.stats.n20}번, 자연 1 ${S.stats.n1}번.`,ch:()=>restartChoices()},
   dead:{art:'dead',t:'모험의 끝',on:()=>{S.phase='end'},x:()=>`어둠이 ${N()}을(를) 삼킨다. 에벤홀의 선술집에서는 오래도록 돌아오지 않은 모험가의 이야기가 전해질 것이다. 굴린 주사위 ${S.stats.rolls}번, 자연 20 ${S.stats.n20}번, 자연 1 ${S.stats.n1}번.`,ch:()=>restartChoices()}

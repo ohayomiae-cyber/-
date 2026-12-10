@@ -31,9 +31,10 @@ public class MainActivity extends Activity {
     private static final int REQ_CAPTURE = 1;
 
     // 설정 단계
-    private LinearLayout setupSection, step1Card, step2Card, step3Card;
-    private TextView step1Title, step1Desc, step2Title, step2Desc, step3Title, step3Desc, lockHint;
-    private Button step1Btn, step2Btn, step3Btn, startButton;
+    private LinearLayout setupSection, step0Card, step1Card, step2Card, step3Card;
+    private TextView step0Title, step0Desc, step1Title, step1Desc, step2Title, step2Desc,
+            step3Title, step3Desc, lockHint, reinstallNote;
+    private Button step0Btn, step1Btn, step2Btn, step3Btn, startButton;
     // 실행 중 표시
     private LinearLayout infoBox;
     private ImageView qrView;
@@ -100,6 +101,26 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean isSamsung() {
+        String m = android.os.Build.MANUFACTURER;
+        return m != null && m.toLowerCase().contains("samsung");
+    }
+
+    /** 삼성 '자동 차단기'는 전용 인텐트가 없어 보안 설정 화면을 열어 안내한다. */
+    private void openSecuritySettings() {
+        for (String action : new String[]{
+                "android.settings.SECURITY_SETTINGS",
+                Settings.ACTION_PRIVACY_SETTINGS,
+                Settings.ACTION_SETTINGS}) {
+            try {
+                startActivity(new Intent(action));
+                Toast.makeText(this, "'자동 차단기'를 찾아 끄세요", Toast.LENGTH_LONG).show();
+                return;
+            } catch (Exception ignored) { }
+        }
+        Toast.makeText(this, "설정을 열 수 없습니다.", Toast.LENGTH_SHORT).show();
+    }
+
     private void openAppInfo() {
         try {
             startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
@@ -149,11 +170,11 @@ public class MainActivity extends Activity {
         // 1단계(제한된 설정 허용)는 접근성이 켜지면 이미 해결된 것이므로 숨긴다
         step1Card.setVisibility(access ? View.GONE : View.VISIBLE);
 
-        step2Title.setText(access ? "✅ 접근성 권한 (완료)" : "② 2단계 · 접근성 권한");
+        step2Title.setText(access ? "✅ 접근성 권한 (완료)" : "👆 접근성 권한 (조작에 필수)");
         step2Btn.setText(access ? "접근성 설정 다시 열기" : "접근성 켜기");
 
         boolean write = writeSettingsOn();
-        step3Title.setText(write ? "✅ 시스템 설정 변경 (완료)" : "③ 3단계 · 시스템 설정 변경 (선택)");
+        step3Title.setText(write ? "✅ 시스템 설정 변경 (완료)" : "🌙 시스템 설정 변경 (선택)");
         step3Btn.setText(write ? "시스템 설정 변경 다시 열기" : "시스템 설정 변경 허용");
 
         boolean ready = access;
@@ -193,7 +214,7 @@ public class MainActivity extends Activity {
         root.setPadding(pad, pad + dp(16), pad, pad);
 
         root.addView(text("Link", 28, true));
-        TextView sub = text("이 폰을 다른 기기에서 조작할 수 있게 합니다. 아래 단계를 차례로 끝낸 뒤 시작하세요.", 14, false);
+        TextView sub = text("이 폰을 다른 기기에서 조작할 수 있게 합니다. 조작이 되려면 아래 설정이 필요해요. 위에서부터 차례로 하세요.", 14, false);
         sub.setAlpha(0.7f);
         root.addView(sub, margins(0, dp(6), 0, dp(18)));
 
@@ -202,11 +223,24 @@ public class MainActivity extends Activity {
         setupSection.setOrientation(LinearLayout.VERTICAL);
         root.addView(setupSection, margins(0, 0, 0, 0));
 
+        // 0단계(삼성 기기): 자동 차단기 끄기 — 켜져 있으면 접근성이 켜져도 조작(터치)이 막힌다
+        step0Card = card();
+        step0Title = text("🔴 자동 차단기 끄기 (삼성 기기)", 17, true);
+        step0Card.addView(step0Title);
+        step0Desc = text("삼성 '자동 차단기'가 켜져 있으면 직접 설치한 앱의 조작 전달을 막습니다. 그러면 화면은 보여도 탭·스와이프가 안 먹어요.\n"
+                + "보안 및 개인정보 보호 → 자동 차단기 → 끈 뒤, 아래 접근성을 켜세요.", 13, false);
+        step0Desc.setAlpha(0.7f);
+        step0Card.addView(step0Desc, margins(0, dp(4), 0, dp(10)));
+        step0Btn = button("보안 설정 열기 (자동 차단기 끄기)", v -> openSecuritySettings(), true);
+        step0Card.addView(step0Btn);
+        step0Card.setVisibility(isSamsung() ? View.VISIBLE : View.GONE);
+        setupSection.addView(step0Card, margins(0, 0, 0, dp(14)));
+
         // 1단계: 제한된 설정 허용
         step1Card = card();
-        step1Title = text("① 1단계 · 제한된 설정 허용", 17, true);
+        step1Title = text("🔒 제한된 설정 허용", 17, true);
         step1Card.addView(step1Title);
-        step1Desc = text("직접 설치한 앱은 접근성이 회색으로 막혀 있습니다. 먼저 이걸 허용해야 2단계를 켤 수 있습니다.\n"
+        step1Desc = text("직접 설치한 앱은 접근성이 회색으로 막혀 있습니다. 먼저 이걸 허용해야 접근성을 켤 수 있습니다.\n"
                 + "버튼을 누른 뒤 → 오른쪽 위 ⋮ → '제한된 설정 허용'.", 13, false);
         step1Desc.setAlpha(0.7f);
         step1Card.addView(step1Desc, margins(0, dp(4), 0, dp(10)));
@@ -235,7 +269,14 @@ public class MainActivity extends Activity {
         step3Card.addView(step3Desc, margins(0, dp(4), 0, dp(10)));
         step3Btn = button("시스템 설정 변경 허용", v -> openWriteSettings(), true);
         step3Card.addView(step3Btn);
-        setupSection.addView(step3Card, margins(0, 0, 0, dp(16)));
+        setupSection.addView(step3Card, margins(0, 0, 0, dp(14)));
+
+        // 재설치 안내 (항상 표시)
+        reinstallNote = text("⚠️ 앱을 새로 설치(업데이트)하면 접근성이 꺼집니다. 그땐 위 '접근성 권한'만 다시 켜면 돼요. "
+                + "그래도 탭이 안 먹으면 삼성은 '자동 차단기'를 끄세요.", 12, false);
+        reinstallNote.setAlpha(0.6f);
+        reinstallNote.setLineSpacing(dp(3), 1f);
+        setupSection.addView(reinstallNote, margins(0, 0, 0, dp(16)));
 
         // 잠금 안내 + 시작 버튼
         lockHint = text("", 13, true);

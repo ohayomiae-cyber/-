@@ -369,7 +369,7 @@ def league(L=None):
         g.F(x, 1, 0, x, 23, 0, 'quartz_pillar', axis='y')
     for z in range(0, 14):
         for x in range(40, 55):
-            for y in range(1, 13):
+            for y in range(1, 12):                     # y12는 2층 바닥이라 남김
                 if ((x - 47) / 5.6) ** 2 + ((y - 0.5) / 11.5) ** 2 <= 1: g.S(x, y, z, 'air')
     for x in range(39, 56):
         for y in range(1, 14):

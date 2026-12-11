@@ -472,8 +472,9 @@ class Gym:
                 else:
                     nm, p = s.pick(surface, x, y, z); s.S(x, y, z, nm, **p)
         if ball:
-            for a in range(-5, 6):
-                for b in range(-5, 6):
+            m = int(ball_r + 2)
+            for a in range(-m, m + 1):
+                for b in range(-m, m + 1):
                     if ball_r + 1 < math.hypot(a, b) <= ball_r + 1.9: s.S(cx + a, y, cz + b, line)
             s.pokeball('xz', cx, y, cz, ball_r, ball_r + 1)
         if boxes:

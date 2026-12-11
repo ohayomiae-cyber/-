@@ -211,7 +211,7 @@ def deco_ground(g, b, T):
         if 40 <= x <= 54 and x % 2 == 0:
             for dz in (-1, 1):
                 for j in range(1, 4):
-                    g.S(x, y + (1 if j < 3 else 0) - (j == 3) * 1, zf + dz * j, 'bone_block', axis='z')
+                    g.S(x, y + (1 if j < 3 else 0), zf + dz * j, 'bone_block', axis='z')   # 갈비뼈가 척추에 붙어 휘어 내려옴
     g.F(58, b + 2, zf - 1, 61, b + 4, zf + 1, 'bone_block', axis='x')
     g.S(61, b + 3, zf, 'coal_block'); g.F(59, b + 2, zf - 1, 61, b + 2, zf - 1, 'air')
     g.sign(47, b + 1, zf - 4, 'north', ['§l고대의 화석', '땅의 힘이', '깃든 뼈', ''], wood=T['wood'], standing=True)
@@ -455,4 +455,7 @@ def league(L=None):
 
     # ── 계단 (바닥을 다 깐 뒤에 뚫는다) ──
     for k, T in enumerate(ELITE): build_stair(g, k, T)
+    # 비행 층 바닥 가장자리 한 칸 구멍 메우기
+    for x, y, z, m in ((16, 34, 78, 'light_blue_concrete'), (34, 32, 89, 'light_blue_stained_glass')):
+        if g.air(x, y, z): g.S(x, y, z, m)
     return g

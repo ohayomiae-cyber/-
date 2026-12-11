@@ -87,7 +87,7 @@ def ryuong(L):
         for z in range(3, Z1): g.S(x, 6, z, 'spruce_slab', type='bottom', waterlogged=False)
     for x in range(20, 27): g.S(x, 1, 3, 'spruce_stairs', facing='south', half='bottom', shape='straight', waterlogged=False)
     g.S(24, 1, 3, 'air'); g.stair(24, 1, 3, 'spruce', 'south')
-    g.info_sign(20, 3, Z1 - 1, 'north', L, wood='spruce')
+    g.info_sign(20, 5, Z1 - 1, 'north', L, wood='spruce')
     g.hsign(23, 5, 5, 'north', ['§l포켓몬 체육관', '관장 류옹', '얼음 타입', '어서 오게'], wood='spruce')
     for x in (19, 27): g.lantern(x, 5, 3, hang=True)
     # 장작더미, 눈사람, 얼어붙은 연못
@@ -125,6 +125,8 @@ def ryuong(L):
     g.bed(X1 + 1, 1, Z1 + 2, 'light_blue', 'east') if False else None
     g.S(X1 + 1, 1, Z1 + 1, 'barrel', facing='up', open=False); g.S(X1 + 2, 1, Z1 + 1, 'smoker', facing='south', lit=False)
     g.S(X1 + 3, 1, Z1 + 1, 'crafting_table')
+    for x in range(X1, X2 + 1):  # 랜턴을 매달 대들보
+        if g.air(x, 10, 15): g.S(x, 10, 15, 'stripped_spruce_log', axis='x')
     for x in range(14, 33, 6): g.chain(x, 8, 15, 9) if g.air(x, 8, 15) else None
     for x in range(14, 33, 6): g.lantern(x, 7, 15, hang=True) if g.air(x, 7, 15) else None
     # 동굴로 가는 뒷문 + 터널
@@ -210,10 +212,10 @@ def guzma(L):
         for x in range(X1 + 2, X2 - 1, 4):
             if 20 <= x <= 26 and fl == 3: continue
             for y in (fl, fl + 1, fl + 2):
-                g.S(x, y, Z1, r.choice(['gray_stained_glass_pane', 'gray_stained_glass_pane', 'air'])); g.S(x + 1, y, Z1, r.choice(['gray_stained_glass_pane', 'air']))
+                g.S(x, y, Z1, r.choice(['gray_stained_glass_pane', 'gray_stained_glass_pane', 'black_stained_glass_pane'])); g.S(x + 1, y, Z1, r.choice(['gray_stained_glass_pane', 'black_stained_glass_pane']))
         for z in range(Z1 + 2, Z2 - 1, 4):
             for y in (fl, fl + 1, fl + 2):
-                g.S(X1, y, z, r.choice(['gray_stained_glass_pane', 'air'])); g.S(X2, y, z, r.choice(['gray_stained_glass_pane', 'air']))
+                g.S(X1, y, z, r.choice(['gray_stained_glass_pane', 'black_stained_glass_pane'])); g.S(X2, y, z, r.choice(['gray_stained_glass_pane', 'black_stained_glass_pane']))
     # 중앙 탑
     for x in range(18, 29):
         for z in range(28, 39):
@@ -232,8 +234,10 @@ def guzma(L):
     for (x, y, z), (n, p) in list(g.g.items()):
         if n == 'bee_nest' and not p: g.g[(x, y, z)] = ('bee_nest', {'facing': 'north', 'honey_level': '5'})
     # 현관
-    g.F(21, 1, Z1, 25, 6, Z1, 'air')
-    g.ddoor(22, 1, Z1, 'dark_oak_door', 'north'); g.S(24, 1, Z1, 'air'); g.S(24, 2, Z1, 'air')
+    g.F(21, 1, Z1, 25, 6, Z1, 'gray_concrete')                  # 문 둘레 벽 (구멍 없이)
+    g.F(21, 1, Z1, 21, 6, Z1, 'black_concrete'); g.F(25, 1, Z1, 25, 6, Z1, 'black_concrete'); g.F(21, 5, Z1, 25, 5, Z1, 'black_concrete')
+    g.F(22, 3, Z1, 24, 4, Z1, 'gray_stained_glass_pane')
+    g.ddoor(22, 1, Z1, 'dark_oak_door', 'north'); g.S(24, 1, Z1, 'dark_oak_door', facing='north', half='lower', hinge='left', open=False, powered=False); g.S(24, 2, Z1, 'dark_oak_door', facing='north', half='upper', hinge='left', open=False, powered=False)
     g.info_sign(20, 3, Z1 - 1, 'north', L, wood='dark_oak', glow=True, color='white')
     for x in (20, 26): g.banner(x, 8, Z1 - 1, 'north', 'black', [('skull', 'white'), ('border', 'white')])
     for z in range(Z1 - 2, Z1):

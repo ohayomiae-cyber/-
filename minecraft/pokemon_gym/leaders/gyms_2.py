@@ -182,6 +182,9 @@ def choryeon(L):
     for t in range(12):
         x, y = 38 - t // 4, 11 + t
         g.S(x, y, 10, 'iron_block')
+    for y in range(10, 0, -1):                                  # 숟가락 손잡이를 지붕까지 내려 붙임
+        if not g.air(38, y, 10): break
+        g.S(38, y, 10, 'iron_block')
     g.ell(35.6, 25.5, 10, 1.7, 2.6, 1.1, 'iron_block')
     g.ell(36.4, 25.5, 9.7, 1.1, 1.9, 0.6, 'air')
     return g

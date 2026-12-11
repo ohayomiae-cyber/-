@@ -92,7 +92,7 @@ def acerola(L):
             if 20 <= x <= 26 and fy == 3: continue
             k = r.random()
             for y in (fy, fy + 1, fy + 2):
-                g.S(x, y, Z1, 'gray_stained_glass_pane' if k < 0.5 else ('air' if k < 0.75 else 'purple_stained_glass_pane'))
+                g.S(x, y, Z1, 'gray_stained_glass_pane' if k < 0.5 else ('black_stained_glass_pane' if k < 0.75 else 'purple_stained_glass_pane'))
             if 0.85 < k: g.S(x, fy + 1, Z1 - 1, 'stripped_spruce_log', axis='x')
             if r.random() < 0.6:
                 g.S(x - 1, fy + 1, Z1 - 1, 'dark_oak_trapdoor', facing='north', half='bottom', open=True, powered=False, waterlogged=False)
@@ -102,7 +102,7 @@ def acerola(L):
             for xx in (X1, X2):
                 k = r.random()
                 for y in (fy, fy + 1, fy + 2):
-                    g.S(xx, y, z, 'gray_stained_glass_pane' if k < 0.6 else ('air' if k < 0.8 else 'purple_stained_glass_pane'))
+                    g.S(xx, y, z, 'gray_stained_glass_pane' if k < 0.6 else ('black_stained_glass_pane' if k < 0.8 else 'purple_stained_glass_pane'))
     # 지붕: 가파른 맞배 + 앞쪽 박공 + 둥근 창
     g.gable_roof(X1 - 1, Z1 - 1, X2 + 1, Z2 + 1, H + 1, 'deepslate_tile', 'deepslate_tiles', axis='x', end='dark_oak_planks')
     for i in range(3):
@@ -120,11 +120,13 @@ def acerola(L):
     for y in range(8, 11):
         for x in range(21, 26): g.S(x, y, Z1 - 2, 'purple_stained_glass_pane' if not (x == 23 and y == 9) else 'purple_stained_glass')
     g.gable_roof(16, Z1 - 3, 30, Z1 + 1, 13, 'deepslate_tile', 'deepslate_tiles', axis='z', end='spruce_planks')
+    for x in range(X1, X2 + 1):                                 # 박공 지붕과 본채 처마 사이 틈 막기
+        for z in (Z1 - 1, Z1):
+            if g.air(x, 13, z): g.S(x, 13, z, 'dark_oak_planks')
     g.S(23, 11, Z1 - 3, 'wither_skeleton_skull' if False else 'skeleton_skull', rotation=8, powered=False) if False else None
     # 현관 (포치) z 10..14
     for x in range(17, 30):
         for z in range(10, Z1 - 1): g.S(x, 1, z, 'dark_oak_slab', type='top', waterlogged=False) if not (x == 23 and z == 12) else None
-    g.S(23, 1, 12, 'air')                       # 빠진 바닥 판자
     for x in range(20, 27): g.stair(x, 1, 9, 'dark_oak', 'south')
     for x in (17, 29):
         g.F(x, 2, 10, x, 6, 10, 'dark_oak_fence'); g.F(x, 2, 11, x, 2, 13, 'dark_oak_fence')
@@ -451,7 +453,7 @@ def seongho(L):
     g.frame(23, 12, Z2 - 2, 'north', 'compass') if False else None
     # 천장 조명
     for x in range(10, 38, 6):
-        for z in range(21, 43, 6): g.chain(x, H - 2, z, H - 1); g.S(x, H - 3, z, 'sea_lantern')
+        for z in range(21, 43, 6): g.chain(x, H - 2, z, H); g.S(x, H - 3, z, 'sea_lantern')
     return g
 
 
@@ -779,8 +781,8 @@ def karne(L):
         g.F(x, F0 + 1, 12, x, 11, 12, 'quartz_pillar', axis='y'); g.S(x, 12, 12, 'chiseled_quartz_block')
     g.F(16, 13, 11, 30, 13, 16, TRIM); g.F(16, 14, 11, 30, 14, 11, GOLD)
     top = g.gable_roof(15, 10, 31, 16, 15, 'prismarine_brick', 'prismarine_bricks', axis='z')
-    for i in range(1, 8):                                      # 박공벽 (흰색)
-        for x in range(16 + i, 31 - i): g.S(x, 14 + i, 11, WALL)
+    for i in range(1, 9):                                      # 박공벽 (흰색) — 지붕 계단 바로 안쪽까지 채움
+        for x in range(15 + i, 32 - i): g.S(x, 14 + i, 11, WALL)
     for x, y in ((23, 17), (22, 16), (24, 16), (23, 15), (23, 18)):
         g.S(x, y, 11, GOLD if (x, y) != (23, 17) else 'pink_concrete')    # 박공 꽃 문장
     for z in range(10, 13): g.S(23, F0 - 1, z, BASE)

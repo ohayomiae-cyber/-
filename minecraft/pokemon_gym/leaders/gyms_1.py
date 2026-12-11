@@ -267,6 +267,11 @@ def woong(L):
     g.S(36, 1, 19, 'anvil', facing='north'); g.S(37, 1, 19, 'grindstone', face='floor', facing='north'); g.S(38, 1, 19, 'smithing_table')
     g.lantern(36, 1, 23)
     g.cut = cut
+    # 산을 깎다 남은 외톨이 블록 정리(주변 26칸이 모두 비어 있으면 제거)
+    for (x, y, z), (n, _) in list(g.g.items()):
+        if y > 0 and n in ('moss_block', 'stone', 'andesite', 'tuff', 'cobblestone', 'granite', 'grass_block', 'dirt') and \
+                all(g.air(x + a, y + b, z + c) for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1) if (a, b, c) != (0, 0, 0)):
+            g.S(x, y, z, 'air')
     return g
 
 
@@ -480,12 +485,16 @@ def korni(L):
         g.chain(cx + dx, 5, cz, 8); g.F(cx + dx, 3, cz, cx + dx, 4, cz, 'red_wool' if dx < 0 else 'blue_wool')
     g.chain(cx, 5, cz + 4, 8); g.F(cx, 3, cz + 4, cx, 4, cz + 4, 'brown_wool')
     g.F(cx - 2, 9, cz - 2, cx + 2, 9, cz + 2, 'spruce_planks')
+    for d in range(-9, 10):                                     # 샌드백을 거는 들보: 탑 벽에서 벽까지
+        if g.air(cx + d, 9, cz): g.S(cx + d, 9, cz, 'stripped_spruce_log', axis='x')
+        if d > 2 and g.air(cx, 9, cz + d): g.S(cx, 9, cz + d, 'stripped_spruce_log', axis='z')
     for x, z in ((cx - 5, cz - 4), (cx + 5, cz - 4)): g.S(x, 1, z, 'anvil', facing='north')
     for x in range(cx - 3, cx + 4):
         for z in range(cz - 2, cz + 3): g.S(x, 1, z, 'red_carpet' if x < cx else 'blue_carpet')
     for a in range(0, 360, 60):
         x, z = round(cx + 7.6 * math.cos(math.radians(a + 30))), round(cz + 7.6 * math.sin(math.radians(a + 30)))
-        g.S(x, 4, z, 'target', power=0) if g.air(x, 4, z) else None
+        if g.air(x, 4, z) and any(g.full(g.G(x + ddx, 4, z + ddz)) for ddx, ddz in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            g.S(x, 4, z, 'target', power=0)
     # 스케이트 파크 (탑 양옆)
     for c in (6.5, 37.5):
         for x in range(int(c - 5.5), int(c + 6.5)):

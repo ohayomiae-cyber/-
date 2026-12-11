@@ -557,8 +557,76 @@ class Gym:
                 if s.inb(*q) and (s.air(*q) or (s.G(*q) in s.PLANTS and s.G(*q) not in ('water', 'lava', 'lily_pad'))):
                     s.S(*q, mat)
 
+    def repair_pass(s):
+        """붙을 곳 없는 장식 보정: 표지판·깃발·걸이 간판·사슬·랜턴·반쪽 식물."""
+        WOODS = ('dark_oak', 'oak', 'spruce', 'birch', 'jungle', 'acacia', 'mangrove', 'cherry', 'bamboo', 'crimson', 'warped', 'pale_oak')
+        def wood_of(n):
+            for w in WOODS:
+                if n.startswith(w + '_'): return w
+            return 'oak'
+        def planks(w):
+            return 'bamboo_planks' if w == 'bamboo' else f'{w}_planks'
+        empty = lambda x, y, z: s.G(x, y, z) in ('air', 'light')
+        ROT = {'south': 0, 'west': 4, 'north': 8, 'east': 12}
+        def ground(x, y, z):
+            # 아래로 6칸 안에 단단한 바닥이 있고 그 사이가 비어 있으면 그 높이
+            for yy in range(y - 1, max(-1, y - 7), -1):
+                if s.full(s.G(x, yy, z)): return yy
+                if not empty(x, yy, z): return None
+            return None
+        def post(x, y, z, n):
+            w = wood_of(n); g0 = ground(x, y, z)
+            for yy in range(g0 + 1, y): s.S(x, yy, z, f'{w}_fence')
+        for (x, y, z), (n, p) in list(s.g.items()):
+            if (x, y, z) not in s.g or s.g[(x, y, z)][0] != n: continue
+            # 벽 표지판 · 벽 깃발: 뒤가 비었으면 아래가 단단할 때 세우는 표지판/깃발로, 아니면 뒤에 판자
+            if (n.endswith('_wall_sign') or n.endswith('_wall_banner')) and 'facing' in p:
+                dx, dz = DIRS[p['facing']]; bx, bz = x - dx, z - dz
+                if not s.full(s.G(bx, y, bz)):
+                    if s.full(s.G(x, y - 1, z)):
+                        nn = n.replace('_wall_sign', '_sign').replace('_wall_banner', '_banner')
+                        q = {'rotation': str(ROT[p['facing']])}
+                        if 'sign' in nn: q['waterlogged'] = 'false'
+                        s.g[(x, y, z)] = (nn, q)
+                    elif 'sign' in n and ground(x, y, z) is not None:
+                        q = {'rotation': str(ROT[p['facing']]), 'waterlogged': 'false'}
+                        s.g[(x, y, z)] = (n.replace('_wall_sign', '_sign'), q); post(x, y, z, n)
+                    elif empty(bx, y, bz) and s.inb(bx, y, bz):
+                        s.S(bx, y, bz, planks(wood_of(n)) if 'sign' in n else 'white_wool'); s.b.pop((bx, y, bz), None)
+            # 걸이 간판: 위가 비었으면 → 바로 아래 땅이 가까우면 기둥 팻말, 아니면 위에 판자
+            elif n.endswith('_hanging_sign') and 'wall' not in n and empty(x, y + 1, z) and s.inb(x, y + 1, z):
+                if ground(x, y, z) is not None:
+                    s.g[(x, y, z)] = (n.replace('_hanging_sign', '_sign'), {'rotation': p.get('rotation', '0'), 'waterlogged': 'false'})
+                    post(x, y, z, n)
+                else:
+                    s.S(x, y + 1, z, planks(wood_of(n)))
+            # 세우는 표지판: 아래가 비었으면 같은 나무 울타리
+            elif n.endswith('_sign') and 'wall' not in n and 'hanging' not in n and empty(x, y - 1, z) and y > 0:
+                s.S(x, y - 1, z, f'{wood_of(n)}_fence' if wood_of(n) not in ('bamboo',) else 'bamboo_fence')
+            # 랜턴: 바닥형인데 아래가 비면 → 위가 막혀 있으면 매단 랜턴으로
+            elif n in ('lantern', 'soul_lantern') and p.get('hanging') == 'false' and empty(x, y - 1, z):
+                if not empty(x, y + 1, z): s.g[(x, y, z)] = (n, dict(p, hanging='true'))
+                else: s.S(x, y - 1, z, 'chain', axis='y', waterlogged=False) if not empty(x, y - 2, z) else None
+            # 매단 랜턴: 위가 비면 사슬을 천장까지(최대 6칸)
+            elif n in ('lantern', 'soul_lantern') and p.get('hanging') == 'true' and empty(x, y + 1, z):
+                top = next((yy for yy in range(y + 1, min(s.H, y + 8)) if not empty(x, yy, z)), None)
+                if top is not None:
+                    for yy in range(y + 1, top): s.S(x, yy, z, 'chain', axis='y', waterlogged=False)
+            # 세로 사슬: 위 끝이 비어 있으면 천장까지 이어 붙임(최대 6칸)
+            elif n == 'chain' and p.get('axis') == 'y' and empty(x, y + 1, z):
+                top = next((yy for yy in range(y + 1, min(s.H, y + 8)) if not empty(x, yy, z)), None)
+                if top is not None:
+                    for yy in range(y + 1, top): s.S(x, yy, z, 'chain', axis='y', waterlogged=False)
+            # 두 칸짜리 식물·문 반쪽
+            elif p.get('half') == 'upper' and s.G(x, y - 1, z) != n and n in ('rose_bush', 'peony', 'lilac', 'sunflower', 'tall_grass', 'large_fern'):
+                s.S(x, y, z, 'air')
+            elif p.get('half') == 'lower' and s.G(x, y + 1, z) != n and n in ('rose_bush', 'peony', 'lilac', 'sunflower', 'tall_grass', 'large_fern'):
+                if empty(x, y + 1, z): s.S(x, y + 1, z, n, half='upper')
+                else: s.S(x, y, z, 'air')
+
     def finish(s):
         s.seal_fluids()
+        s.repair_pass()
         s.connect_pass(); s.light_pass(level=getattr(s, 'light_level', 13))
 
     def nbt(s):

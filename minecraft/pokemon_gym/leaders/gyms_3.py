@@ -74,7 +74,7 @@ def mari(L):
     for z in range(17, 30, 2): g.S(7, 2, z, 'crimson_pressure_plate', powered=False) if g.G(7, 1, z) == 'crimson_fence' else None
     for z in range(17, 30): g.S(3, 3, z, 'bookshelf' if False else ('brewing_stand' if z % 2 else 'barrel'), **({'has_bottle_0': True, 'has_bottle_1': False, 'has_bottle_2': True} if z % 2 else {'facing': 'east', 'open': False}))
     g.F(3, 1, 17, 3, 2, 29, 'dark_oak_planks')
-    g.hsign(5, 6, 23, 'east', ['', 'BAR', '라운지', ''], wood='crimson')
+    g.sign(3, 5, 23, 'east', ['', 'BAR', '라운지', ''], wood='crimson', glow=True, color='pink')
     # 2층 발코니 (y7) 오른쪽 + 뒤
     for x in range(36, X2):
         for z in range(Z1 + 1, Z2):
@@ -182,15 +182,15 @@ def chumyeong(L):
     g.F(tx - 1, 1, tz - 1, tx + 1, 14, tz + 1, 'air')
     for y in range(1, 15):
         for dx, dz in ((-2, -2), (2, -2), (-2, 2), (2, 2)): g.S(tx + dx, y, tz + dz, 'dark_oak_log', axis='y')
-    for y in range(1, 14): g.S(tx, y, tz - 1, 'ladder', facing='south', waterlogged=False) if False else g.S(tx + 1, y, tz, 'ladder', facing='west', waterlogged=False)
-    g.F(tx - 3, 15, tz - 3, tx + 3, 15, tz + 3, 'dark_oak_planks'); g.S(tx + 1, 15, tz, 'air')
+    g.F(tx - 3, 15, tz - 3, tx + 3, 15, tz + 3, 'dark_oak_planks')
+    for y in range(1, 16): g.S(tx + 1, y, tz, 'ladder', facing='west', waterlogged=False)
     for x in range(tx - 3, tx + 4):
         for z in range(tz - 3, tz + 4):
             if x in (tx - 3, tx + 3) or z in (tz - 3, tz + 3): g.S(x, 16, z, 'dark_oak_fence')
     for dx, dz in ((-3, -3), (3, -3), (-3, 3), (3, 3)): g.F(tx + dx, 17, tz + dz, tx + dx, 18, tz + dz, 'dark_oak_fence')
     g.hip_roof(tx - 4, tz - 4, tx + 4, tz + 4, 19, 'purpur', 'purpur_block')
     for y in (5, 10): g.F(tx - 2, y, tz, tx - 2, y + 1, tz, 'purple_stained_glass_pane')
-    g.lantern(tx, 15, tz - 1, soul=True)
+    g.lantern(tx, 16, tz - 1, soul=True)
     # ── 본채 x 13..41, z 16..44 ──
     BX1, BX2, BZ1, BZ2 = 12, 42, 16, 44
     for x in range(BX1, BX2 + 1):

@@ -56,8 +56,117 @@ ROW = 7            # 한꺼번에 설치할 때 한 줄에 7개
 GAP_X, GAP_Z = 55, 60
 
 
+# 되돌리기용 원래 땅 백업 위치: 아주 먼 곳(x=BACKUP_X)에 건물마다 칸을 하나씩 둔다. y는 원래 높이 그대로.
+BACKUP_X = 1_000_000
+BACKUP_GAP_Z = 160
+CLONE_MAX = 32768          # /clone 한 번에 복사할 수 있는 최대 블록 수
+
+
+def _slices(W, H, D):
+    step = max(1, CLONE_MAX // (W * D))
+    return [(y, min(H - 1, y + step - 1)) for y in range(0, H, step)]
+
+
+def _grid(a, n):
+    """길이 n 구간을 16칸 간격으로 훑는 점들 (청크마다 하나 이상)."""
+    pts = list(range(a, a + n, 16))
+    if pts[-1] != a + n - 1: pts.append(a + n - 1)
+    return pts
+
+
+def _placeable_files(J, f, title, size, structs, LX, slot):
+    """설치(땅 백업 → 구조물 놓기)와 되돌리기(땅 복원) 함수들."""
+    W, H, D = size
+    LZ = 2
+    tag = f'gk_{f}'
+    M = f'@e[type=marker,tag={tag},limit=1]'
+    BZ = slot * BACKUP_GAP_Z
+    out = {}
+    load_checks = []
+    for x in _grid(0, W):
+        for z in _grid(0, D):
+            load_checks.append(f'execute at {M} unless loaded ~{x} ~ ~{z} run return run schedule function gym:{{fn}} 1s')
+            load_checks.append(f'execute at {M} unless loaded {BACKUP_X + x} ~ {BZ + z} run return run schedule function gym:{{fn}} 1s')
+    fl_add = [f'execute at {M} run forceload add ~ ~ ~{W - 1} ~{D - 1}',
+              f'execute at {M} run forceload add {BACKUP_X} {BZ} {BACKUP_X + W - 1} {BZ + D - 1}']
+    fl_rem = [l.replace('forceload add', 'forceload remove') for l in fl_add]
+    # 설치 시작: 기준점 표시 + 청크 강제 로드 → 1초 뒤 do_place
+    out[f'place/{f}'] = [
+        f'kill @e[type=marker,tag={tag}]',
+        f'execute align xyz run summon marker ~{LX} ~-1 ~{LZ} {{Tags:["{tag}","gym_mark"]}}',
+        *fl_add,
+        f'data modify storage gym:undo last set value "{f}"',
+        'tellraw @s ' + J({'text': f'[{title}] 원래 땅을 백업하는 중... 잠시 뒤 설치합니다.', 'color': 'gold'}),
+        f'schedule function gym:do_place/{f} 1s']
+    lines = [c.replace('{fn}', f'do_place/{f}') for c in load_checks]
+    for y0, y1 in _slices(W, H, D):
+        lines.append(f'execute at {M} run clone ~ ~{y0} ~ ~{W - 1} ~{y1} ~{D - 1} {BACKUP_X} ~{y0} {BZ}')
+    for path, (x0, y0, z0) in structs:
+        lines.append(f'execute at {M} run place template {path} ~{x0} ~{y0} ~{z0}')
+    lines += fl_rem
+    lines += ['tellraw @a ' + J([{'text': f'[{title}] ', 'color': 'gold'}, {'text': '설치 완료 ', 'color': 'white'},
+                                {'text': '[되돌리기]', 'color': 'red', 'underlined': True,
+                                 'clickEvent': {'action': 'suggest_command', 'value': f'/function gym:undo/{f}'},
+                                 'hoverEvent': {'action': 'show_text', 'contents': '설치 전 땅으로 되돌립니다. 엔터로 실행.'}}]),
+              'playsound minecraft:block.anvil.use master @a ~ ~ ~ 0.6 1.4']
+    out[f'do_place/{f}'] = lines
+    # 되돌리기
+    out[f'undo/{f}'] = [
+        f'execute unless entity {M} run return run tellraw @s ' + J({'text': f'[{title}] 되돌릴 설치 기록이 없습니다. (이미 되돌렸거나, 건물에서 너무 멀리 있음 → 건물 근처에서 다시 실행)', 'color': 'red'}),
+        *fl_add,
+        'tellraw @s ' + J({'text': f'[{title}] 되돌리는 중...', 'color': 'gold'}),
+        f'schedule function gym:do_undo/{f} 1s']
+    lines = [c.replace('{fn}', f'do_undo/{f}') for c in load_checks]
+    lines.append(f'execute at {M} run kill @e[type=!player,type=!marker,dx={W - 1},dy={H - 1},dz={D - 1}]')
+    for y0, y1 in _slices(W, H, D):
+        lines.append(f'execute at {M} run clone {BACKUP_X} ~{y0} {BZ} {BACKUP_X + W - 1} ~{y1} {BZ + D - 1} ~ ~{y0} ~')
+    lines.append(f'execute at {M} run kill @e[type=item,dx={W - 1},dy={H - 1},dz={D - 1}]')
+    lines += fl_rem
+    lines += [f'execute if data storage gym:undo {{last:"{f}"}} run data remove storage gym:undo last',
+              f'kill @e[type=marker,tag={tag}]',
+              'tellraw @a ' + J([{'text': f'[{title}] ', 'color': 'gold'}, {'text': '설치 전으로 되돌렸습니다.', 'color': 'white'}]),
+              'playsound minecraft:entity.enderman.teleport master @a ~ ~ ~ 0.6 1']
+    out[f'do_undo/{f}'] = lines
+    # 삭제: 건물 자리를 비우고 바닥을 잔디로 (원래 땅 복원 없이)
+    rtag = f'gr_{f}'
+    R = f'@e[type=marker,tag={rtag},limit=1]'
+    rfl_add = [f'execute at {R} run forceload add ~ ~ ~{W - 1} ~{D - 1}']
+    rfl_rem = [rfl_add[0].replace('forceload add', 'forceload remove')]
+    out[f'remove/{f}'] = [            # 설치 기록(기준점)으로 찾아서 삭제
+        f'execute unless entity {M} run return run tellraw @s ' + J([{'text': f'[{title}] 설치 기록이 없습니다. 예전에 설치한 건물이면 입구 정면 가운데(설치할 때 서 있던 자리)에서 ', 'color': 'red'},
+                                                                  {'text': f'/function gym:remove_here/{f}', 'color': 'yellow'}, {'text': ' 를 쓰세요.', 'color': 'red'}]),
+        f'kill @e[type=marker,tag={rtag}]',
+        f'tag {M} add {rtag}',
+        *rfl_add,
+        'tellraw @s ' + J({'text': f'[{title}] 삭제하는 중...', 'color': 'gold'}),
+        f'schedule function gym:do_remove/{f} 1s']
+    out[f'remove_here/{f}'] = [       # 지금 서 있는 자리 기준(설치할 때와 같은 자리)으로 삭제
+        f'kill @e[type=marker,tag={rtag}]',
+        f'execute align xyz run summon marker ~{LX} ~-1 ~{LZ} {{Tags:["{rtag}","gym_mark"]}}',
+        *rfl_add,
+        'tellraw @s ' + J({'text': f'[{title}] 내 앞(남쪽) {W}×{D}칸, 높이 {H}칸을 비우는 중...', 'color': 'gold'}),
+        f'schedule function gym:do_remove/{f} 1s']
+    lines = []
+    for x in _grid(0, W):
+        for z in _grid(0, D):
+            lines.append(f'execute at {R} unless loaded ~{x} ~ ~{z} run return run schedule function gym:do_remove/{f} 1s')
+    lines.append(f'execute at {R} run kill @e[type=!player,type=!marker,dx={W - 1},dy={H - 1},dz={D - 1}]')
+    for y0, y1 in _slices(W, H, D):
+        lo = max(y0, 1)
+        if lo <= y1: lines.append(f'execute at {R} run fill ~ ~{lo} ~ ~{W - 1} ~{y1} ~{D - 1} air')
+    lines.append(f'execute at {R} run fill ~ ~ ~ ~{W - 1} ~ ~{D - 1} grass_block')
+    lines.append(f'execute at {R} run kill @e[type=item,dx={W - 1},dy={H - 1},dz={D - 1}]')
+    lines += rfl_rem
+    lines += [f'execute if entity @e[type=marker,tag={rtag},tag={tag}] if data storage gym:undo {{last:"{f}"}} run data remove storage gym:undo last',
+              f'kill @e[type=marker,tag={rtag}]',
+              'tellraw @a ' + J([{'text': f'[{title}] ', 'color': 'gold'}, {'text': '삭제했습니다. (바닥은 잔디로 채움)', 'color': 'white'}]),
+              'playsound minecraft:entity.generic.explode master @a ~ ~ ~ 0.4 1.2']
+    out[f'do_remove/{f}'] = lines
+    return out
+
+
 def write_datapack(built):
-    """체육관 14종 + 클릭 메뉴 함수가 든 데이터팩 zip 하나를 만든다."""
+    """체육관 14종 + 대형 건물 + 클릭 메뉴 + 되돌리기 함수가 든 데이터팩 zip 하나를 만든다."""
     T = (1980, 1, 1, 0, 0, 0)
     files = {}
     J = lambda o: json.dumps(o, ensure_ascii=False)
@@ -71,15 +180,25 @@ def write_datapack(built):
         {'text': '[메뉴 열기]', 'color': 'yellow', 'bold': False, 'underlined': True,
          'clickEvent': {'action': 'run_command', 'value': '/function gym:menu'},
          'hoverEvent': {'action': 'show_text', 'contents': '/function gym:menu'}}]) + '\n'
+    undo_btn = lambda f: [{'text': ' [되돌리기]', 'color': 'red', 'underlined': True,
+                           'clickEvent': {'action': 'suggest_command', 'value': f'/function gym:undo/{f}'},
+                           'hoverEvent': {'action': 'show_text', 'contents': '설치 전 땅으로 되돌립니다. 건물 근처에서 엔터로 실행.'}},
+                          {'text': ' [삭제]', 'color': 'dark_red', 'underlined': True,
+                           'clickEvent': {'action': 'suggest_command', 'value': f'/function gym:remove/{f}'},
+                           'hoverEvent': {'action': 'show_text', 'contents': '건물 자리를 비우고 바닥을 잔디로 채웁니다. 건물 근처에서 엔터로 실행.\n'
+                                          f'설치 기록이 없는 예전 건물은 입구 정면 가운데(설치할 때 서 있던 자리)에서 /function gym:remove_here/{f}'}}]
     menu = ['tellraw @s ' + J({'text': '━━━━━ 포켓몬 관장 체육관 ━━━━━', 'color': 'gold', 'bold': True}),
-            'tellraw @s ' + J({'text': '[설치]를 누르면 지금 서 있는 곳 바로 앞(남쪽)에 지어집니다. 입구가 나를 향합니다.', 'color': 'gray'})]
-    for no, key, name, typ, lv, tm, mod, fn in LEADERS:
+            'tellraw @s ' + J({'text': '[설치]를 누르면 지금 서 있는 곳 바로 앞(남쪽)에 지어집니다. 입구가 나를 향합니다.', 'color': 'gray'}),
+            'tellraw @s ' + J({'text': '[되돌리기]는 설치 전 땅으로 복원, [삭제]는 건물 자리를 비우고 잔디로 채웁니다. 건물 근처에서 누르세요.', 'color': 'gray'})]
+    funcs = {}
+    slot = 0
+    order = []
+    for no, key, data, size in built:
         f = fname(no, key)
-        files[f'data/gym/function/place/{f}.mcfunction'] = '\n'.join([
-            f'place template gym:{f} ~-23 ~-1 ~2',
-            'tellraw @s ' + J([{'text': '[포켓몬 체육관] ', 'color': 'gold'},
-                               {'text': f'{no}번째 체육관 · 관장 {name} ({typ}) 설치 완료', 'color': 'white'}]),
-            'playsound minecraft:block.anvil.use master @s ~ ~ ~ 0.6 1.4']) + '\n'
+        name, typ, lv, tm = next((n, t, l, m) for nn, k, n, t, l, m, *_ in LEADERS if k == key)
+        funcs.update(_placeable_files(J, f, f'{no}번째 체육관 · 관장 {name}', size, [(f'gym:{f}', (0, 0, 0))], -23, slot))   # 예전 데이터팩과 같은 자리(~-23)
+        files[f'data/gym/structure/{f}.nbt'] = data
+        slot += 1; order.append((no, key, f, size))
         menu.append('tellraw @s ' + J([
             {'text': f'{no:>2}. ', 'color': 'gray'},
             {'text': f'{name}', 'color': 'white', 'bold': True},
@@ -87,57 +206,50 @@ def write_datapack(built):
             {'text': f' Lv.{lv} · TM {tm} ', 'color': 'gray'},
             {'text': '[설치]', 'color': 'green', 'underlined': True,
              'clickEvent': {'action': 'run_command', 'value': f'/function gym:place/{f}'},
-             'hoverEvent': {'action': 'show_text', 'contents': CONCEPT[key]}}]))
+             'hoverEvent': {'action': 'show_text', 'contents': CONCEPT[key]}}, *undo_btn(f)]))
     menu.append('tellraw @s ' + J({'text': '━━━━━ 포켓몬 리그 · 배틀 시설 ━━━━━', 'color': 'gold', 'bold': True}))
     for no, key, mod, fn, title, desc, hover, LX in BIG:
         if key not in BIG_TILES: continue
-        (BW, BH, BD), tiles = BIG_TILES[key]
-        lf, tag, LZ = fname(no, key), f'gym_{key}_origin', 2
-        files[f'data/gym/function/place/{lf}.mcfunction'] = '\n'.join([
-            f'kill @e[type=marker,tag={tag}]',
-            f'summon marker ~ ~ ~ {{Tags:["{tag}"]}}',
-            f'forceload add ~{LX} ~{LZ} ~{LX + BW} ~{LZ + BD}',
-            'tellraw @s ' + J({'text': f'[{title}] 주변을 불러오는 중... 2초 뒤 설치합니다.', 'color': 'gold'}),
-            f'schedule function gym:big_place/{key} 2s']) + '\n'
-        lines = []
-        for (x0, y0, z0) in sorted(tiles):
-            lines.append(f'execute at @e[type=marker,tag={tag},limit=1] run place template gym:{lf}/{x0}_{y0}_{z0} '
-                         f'~{LX + x0} ~{y0 - 1} ~{LZ + z0}')
-        lines += [f'execute at @e[type=marker,tag={tag},limit=1] run forceload remove ~{LX} ~{LZ} ~{LX + BW} ~{LZ + BD}',
-                  f'kill @e[type=marker,tag={tag}]',
-                  'tellraw @a ' + J([{'text': f'[{title}] ', 'color': 'gold'}, {'text': f'설치 완료 ({hover})', 'color': 'white'}]),
-                  'playsound minecraft:ui.toast.challenge_complete master @a ~ ~ ~ 0.8 1']
-        files[f'data/gym/function/big_place/{key}.mcfunction'] = '\n'.join(lines) + '\n'
+        size, tiles = BIG_TILES[key]
+        f = fname(no, key)
+        structs = [(f'gym:{f}/{x0}_{y0}_{z0}', (x0, y0, z0)) for (x0, y0, z0) in sorted(tiles)]
+        funcs.update(_placeable_files(J, f, title, size, structs, LX, slot)); slot += 1
         for (x0, y0, z0), data in tiles.items():
-            files[f'data/gym/structure/{lf}/{x0}_{y0}_{z0}.nbt'] = data
+            files[f'data/gym/structure/{f}/{x0}_{y0}_{z0}.nbt'] = data
         menu.append('tellraw @s ' + J([
             {'text': f'{no}. ', 'color': 'gray'}, {'text': title, 'color': 'white', 'bold': True},
             {'text': f' {desc} ', 'color': 'gray'},
             {'text': '[설치]', 'color': 'green', 'underlined': True,
-             'clickEvent': {'action': 'run_command', 'value': f'/function gym:place/{lf}'},
-             'hoverEvent': {'action': 'show_text', 'contents': hover}}]))
+             'clickEvent': {'action': 'run_command', 'value': f'/function gym:place/{f}'},
+             'hoverEvent': {'action': 'show_text', 'contents': hover}}, *undo_btn(f)]))
     menu.append('tellraw @s ' + J([{'text': '체육관 14개를 한꺼번에: ', 'color': 'gray'},
         {'text': '[모두 설치]', 'color': 'aqua', 'underlined': True,
          'clickEvent': {'action': 'suggest_command', 'value': '/function gym:all'},
-         'hoverEvent': {'action': 'show_text', 'contents': '내 위치에서 남동쪽으로 약 390×110칸을 사용합니다. 엔터로 실행.'}}]))
-    files['data/gym/function/menu.mcfunction'] = '\n'.join(menu) + '\n'
-    # 전체 설치: 기준점 표시 → 청크 강제 로드 → 3초 뒤 설치 → 강제 로드 해제
-    files['data/gym/function/all.mcfunction'] = '\n'.join([
-        'kill @e[type=marker,tag=gym_origin]',
-        'summon marker ~ ~ ~ {Tags:["gym_origin"]}',
-        f'forceload add ~ ~ ~{GAP_X * ROW} ~{GAP_Z * 2}',
-        'tellraw @s ' + J({'text': '[포켓몬 체육관] 주변을 불러오는 중... 3초 뒤 14개를 설치합니다.', 'color': 'gold'}),
-        'schedule function gym:all_place 3s']) + '\n'
-    lines = []
-    for i, (no, key, *_rest) in enumerate(LEADERS):
-        dx, dz = (i % ROW) * GAP_X, (i // ROW) * GAP_Z
-        lines.append(f'execute at @e[type=marker,tag=gym_origin,limit=1] run place template gym:{fname(no, key)} ~{dx} ~-1 ~{dz + 2}')
-    lines += [f'execute at @e[type=marker,tag=gym_origin,limit=1] run forceload remove ~ ~ ~{GAP_X * ROW} ~{GAP_Z * 2}',
-              'kill @e[type=marker,tag=gym_origin]',
-              'tellraw @a ' + J({'text': '[포켓몬 체육관] 14개 체육관 설치 완료!', 'color': 'gold'})]
-    files['data/gym/function/all_place.mcfunction'] = '\n'.join(lines) + '\n'
-    for no, key, data in built:
-        files[f'data/gym/structure/{fname(no, key)}.nbt'] = data
+         'hoverEvent': {'action': 'show_text', 'contents': '내 위치에서 남동쪽으로 약 390×110칸을 사용합니다. 엔터로 실행.'}},
+        {'text': ' [모두 되돌리기]', 'color': 'red', 'underlined': True,
+         'clickEvent': {'action': 'suggest_command', 'value': '/function gym:undo_all'},
+         'hoverEvent': {'action': 'show_text', 'contents': '설치했던 체육관 14개를 모두 설치 전 땅으로 되돌립니다. 엔터로 실행.'}}]))
+    menu.append('tellraw @s ' + J([{'text': '방금 설치한 것 되돌리기: ', 'color': 'gray'},
+        {'text': '[마지막 설치 되돌리기]', 'color': 'red', 'underlined': True,
+         'clickEvent': {'action': 'suggest_command', 'value': '/function gym:undo'},
+         'hoverEvent': {'action': 'show_text', 'contents': '/function gym:undo · 엔터로 실행.'}}]))
+    funcs['menu'] = menu
+    # 체육관 14개 한꺼번에: 각 체육관 설치 함수를 자리만 옮겨 실행 (각자 땅 백업 + 되돌리기 가능)
+    allf = []
+    for i, (no, key, f, size) in enumerate(order):
+        dx, dz = (i % ROW) * GAP_X + 23, (i // ROW) * GAP_Z
+        allf.append(f'execute positioned ~{dx} ~ ~{dz} run function gym:place/{f}')
+    allf.append('data remove storage gym:undo last')
+    funcs['all'] = allf
+    funcs['undo_all'] = [f'execute if entity @e[type=marker,tag=gk_{f}] run function gym:undo/{f}' for _, _, f, _ in order] + \
+                        ['tellraw @s ' + J({'text': '[포켓몬 체육관] 설치 기록이 있는 체육관을 모두 되돌리는 중...', 'color': 'gold'})]
+    # 마지막 설치 되돌리기
+    allkeys = [f for _, _, f, _ in order] + [fname(no, key) for no, key, *_ in BIG if key in BIG_TILES]
+    funcs['undo'] = ['execute unless data storage gym:undo last run return run tellraw @s ' +
+                     J({'text': '[포켓몬 체육관] 되돌릴 마지막 설치 기록이 없습니다. 메뉴에서 건물별 [되돌리기]를 쓰세요.', 'color': 'red'})] + \
+                    [f'execute if data storage gym:undo {{last:"{f}"}} run return run function gym:undo/{f}' for f in allkeys]
+    for k, v in funcs.items():
+        files[f'data/gym/function/{k}.mcfunction'] = '\n'.join(v) + '\n'
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
         for path in sorted(files):
@@ -158,7 +270,7 @@ def build(keys=None, grid=None):
         data = g.nbt()
         path = os.path.join(OUT, fname(no, key) + '.nbt')
         open(path, 'wb').write(data)
-        built.append((no, key, data))
+        built.append((no, key, data, (g.W, g.H, g.D)))
         print(f'{fname(no, key)}: {g.W}x{g.H}x{g.D}, blocks={len(g.g)}, ents={len(g.ents)}, {len(data)//1024}KB')
         if grid is not None: dump[fname(no, key)] = dict(size=[g.W, g.H, g.D], cells=g.dump(), cut=getattr(g, 'cut', 12))
     import shutil

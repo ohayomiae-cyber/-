@@ -1,0 +1,22 @@
+스폰 금지 블록 데이터팩 (Minecraft 1.21.1 · NeoForge · Cobblemon 1.8.x)
+
+■ 설치
+  nospawn_datapack.zip 을 압축 풀지 말고 월드의 datapacks 폴더에 넣고 /reload
+  (체육관 데이터팩과 같은 폴더에 함께 넣으면 됩니다)
+
+■ 사용
+  /function nospawn:menu      메뉴 열기
+  /function nospawn:give      스폰 금지 블록(반짝이는 자석석) 받기 → 설치하면 바로 적용
+  /function nospawn:add       이미 설치된 일반 자석석을 바라보고 실행하면 등록
+  /function nospawn:show      반경 20칸 범위를 파티클로 표시
+  /function nospawn:list      등록된 블록 좌표 보기
+  /function nospawn:remove_all  등록 모두 해제
+  블록을 부수면 그 블록의 등록은 자동으로 해제됩니다.
+
+■ 동작 방식 (중요)
+  데이터팩으로는 스폰 자체를 막을 수 없어서, 0.5초마다 반경 20칸(구 모양) 안에
+  나타난 것을 바로 치웁니다. 전리품·경험치는 남지 않습니다.
+  - 치우는 것: 야생 포켓몬, 적대 몹(좀비·스켈레톤·크리퍼·거미·엔더맨·마녀·슬라임·팬텀 등)
+  - 남기는 것: 내가 꺼낸 포켓몬, 배틀 중인 포켓몬(NPC 관장 포켓몬 포함), 목장의 포켓몬,
+              이름표를 붙인 몹, 동물·주민, Cobblemon NPC
+  - 블록 주변 청크가 불러와져 있을 때만 동작합니다(플레이어가 근처에 있을 때).

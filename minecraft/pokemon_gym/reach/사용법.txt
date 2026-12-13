@@ -1,4 +1,4 @@
-사거리 2배 빛블록 데이터팩 (Minecraft 1.21.1 · NeoForge · Cobblemon 1.8.x)
+사거리 2배 빛블록 데이터팩 — 때리기·상호작용 전용 (Minecraft 1.21.1 · NeoForge · Cobblemon 1.8.x)
 
 ■ 설치
   reach_datapack.zip 을 압축 풀지 말고 월드의 datapacks 폴더에 넣고 /reload
@@ -18,8 +18,9 @@
 ■ 효과
   - 범위: 빛블록을 가운데로 가로 20 × 세로 20 × 높이 20칸 (위아래로도 10칸씩)
   - 범위 안 플레이어:
-      블록 사거리(부수기·설치·상자 열기)   4.5칸 → 9칸
       엔티티 사거리(때리기·포켓몬/NPC 클릭) 3칸 → 6칸
+      블록 사거리(부수기·설치·상자 열기)는 그대로 4.5칸
+  - 이전 버전 때문에 블록 사거리가 늘어나 있던 플레이어는 자동으로 원래대로 돌아갑니다.
   - 0.5초마다 검사해서 범위에 들어오면 켜지고, 나가면 꺼집니다.
   - 빛블록 여러 개의 범위가 겹쳐도 2배 그대로입니다. 4배가 되지는 않습니다.
   - 죽거나 다시 접속해도 범위 안이면 0.5초 안에 다시 적용됩니다.
@@ -35,5 +36,4 @@
   먼저 /function reach:clear 를 실행하고 빼세요.
   그냥 빼면 그때 범위 안에 있던 플레이어의 사거리가 2배로 남습니다.
   그런 플레이어는 아래 명령어로 직접 풀 수 있습니다.
-    /attribute <이름> minecraft:player.block_interaction_range modifier remove reach:double
     /attribute <이름> minecraft:player.entity_interaction_range modifier remove reach:double

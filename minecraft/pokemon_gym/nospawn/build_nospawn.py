@@ -91,7 +91,8 @@ def build():
         'tag @s remove ns_user']
     fn['ray'] = [
         f'execute if block ~ ~ ~ minecraft:light[level={LEVEL}] align xyz positioned ~.5 ~.5 ~.5 '
-        f'unless entity @e[type=marker,tag={NS},distance=..0.6] run return run function {NS}:register',
+        f'unless entity @e[type=marker,tag={NS},distance=..0.6] unless entity @e[type=marker,tag=reach,distance=..0.6] '
+        f'run return run function {NS}:register',
         f'execute unless block ~ ~ ~ #{NS}:see_through run return 0',
         'scoreboard players add #steps ns 1',
         f'execute if score #steps ns matches ..60 positioned ^ ^ ^0.1 run function {NS}:ray']

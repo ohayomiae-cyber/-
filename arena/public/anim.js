@@ -241,10 +241,14 @@ export class Animator {
     this.parts = [];
     this.ghosts = [];
     this.exits = [];
+    this.clock = 10;
+    this.stopUntil = 0;
   }
   fresh() { return { x: null, y: null, vx: 0, vy: 0, speed: 0, walk: 0, dustAcc: 0, hitT: -1e9, kx: 0, ky: 0, entryT: -1e9, faintT: -1e9, key: null, species: null, form: null, odT: -1e9, ghostAcc: 0, blinkAt: 2 + Math.random() * 3, roll: 0 } }
 
-  now() { return performance.now() / 1000; }
+  // 애니메이션 시계: 히트스톱 동안 거의 멈춘다
+  now() { return this.clock; }
+  hitstop(ms) { this.stopUntil = Math.max(this.stopUntil, performance.now() + ms); }
 
   spawn(n, x, y, opt) {
     for (let i = 0; i < n; i++) {
@@ -302,7 +306,11 @@ export class Animator {
 
   // 매 프레임: 이동량으로 걷기 위상, 먼지, 잔상, 파티클 갱신
   tick(dt, snap, posOf, T) {
+    const stopped = performance.now() < this.stopUntil;
+    dt *= stopped ? 0.06 : 1;
+    this.clock += dt;
     const n = this.now();
+    this.effectFx(dt, snap, posOf, T);
     for (const p of [0, 1]) {
       const pl = snap.players[p], st = this.st[p];
       if (!pl.actor || !pl.team) continue;
@@ -345,12 +353,48 @@ export class Animator {
     for (const q of this.parts) {
       q.life += dt;
       q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.vz -= q.g * dt;
-      q.vx *= 1 - dt * 2; q.vy *= 1 - dt * 2;
+      if (q.drag !== 0) { q.vx *= 1 - dt * 2; q.vy *= 1 - dt * 2; }
       if (q.z < 0) { q.z = 0; q.vz *= -0.3; }
     }
     this.parts = this.parts.filter(q => q.life < q.max);
     this.ghosts = this.ghosts.filter(g => n - g.t0 < 0.22);
     this.exits = this.exits.filter(g => n - g.t0 < 0.35);
+  }
+
+  // 기술별 파티클: 투사체 꼬리, 화염 분사, 빔 불꽃, 충격파 파편, 포물선 탄 꼬리
+  effectFx(dt, snap, posOf, T) {
+    if (dt <= 0) return;
+    for (const e of snap.effects) {
+      const mv = MOVES[e.moveId];
+      if (!mv) continue;
+      const col = TYPE_COLOR[mv.type], ar = mv.arena;
+      if (e.kind === 'proj') {
+        if (Math.random() < dt * 60) this.parts.push({ x: e.x + (Math.random() - 0.5) * 0.1, y: e.y + (Math.random() - 0.5) * 0.1, z: 0.45, vx: -Math.cos(e.dir) * 0.5, vy: -Math.sin(e.dir) * 0.5, vz: 0, g: 0, life: 0, max: 0.22, size: (e.radius || 0.2) * 0.7, color: mv.cat === 'status' ? '#ffffff' : col, kind: 'dot' });
+      } else if (e.kind === 'cone') {
+        const o = posOf(e.owner), half = (ar.angle / 2) * Math.PI / 180;
+        const n = Math.round(dt * 140);
+        for (let i = 0; i < n; i++) {
+          const a = e.dir + (Math.random() * 2 - 1) * half * 0.9, sp = ar.range / 0.35 * (0.7 + Math.random() * 0.4);
+          this.parts.push({ x: o.x + Math.cos(e.dir) * 0.5, y: o.y + Math.sin(e.dir) * 0.5, z: 0.5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vz: 0.3, g: 0, life: 0, max: 0.33, size: 0.12, color: Math.random() < 0.3 ? '#fff1a8' : col, kind: 'flame', drag: 0 });
+        }
+      } else if (e.kind === 'beam') {
+        const o = posOf(e.owner), len = e.len ?? ar.range;
+        if (Math.random() < dt * 50) {
+          const k = Math.random() * len;
+          this.spawn(1, o.x + Math.cos(e.dir) * k, o.y + Math.sin(e.dir) * k, { color: Math.random() < 0.5 ? '#ffffff' : col, speed: 1.5, vz: 1, g: 0, z: 0.4, life: 0.25, size: 0.06, kind: 'spark' });
+        }
+        if (Math.random() < dt * 30) this.spawn(2, o.x + Math.cos(e.dir) * len, o.y + Math.sin(e.dir) * len, { color: col, speed: 2.5, vz: 1.5, z: 0.4, life: 0.3, size: 0.07, kind: 'spark' });
+      } else if (e.kind === 'ring') {
+        if (Math.random() < dt * 40) {
+          const a = Math.random() * TAU;
+          this.spawn(1, e.x + Math.cos(a) * e.r, e.y + Math.sin(a) * e.r, { color: col, speed: 1, vz: 2, z: 0.05, life: 0.35, size: 0.08, kind: 'spark' });
+        }
+      } else if (e.kind === 'zone' && ar.delivery === 'lob') {
+        const total = ar.active, k = clamp(1 - (e.at - T) / total, 0, 1);
+        const x = e.sx + (e.x - e.sx) * k, y = e.sy + (e.y - e.sy) * k, z = 0.5 + Math.sin(k * Math.PI) * 2.5;
+        if (Math.random() < dt * 40) this.parts.push({ x, y, z, vx: 0, vy: 0, vz: 0, g: 0, life: 0, max: 0.3, size: 0.12, color: col, kind: 'smoke' });
+      }
+    }
   }
 
   // 플레이어 p의 현재 자세 계산
@@ -445,6 +489,10 @@ export class Animator {
     } else if (q.kind === 'spark') {
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - q.vx * S * 0.04, y - q.vy * S * 0.03 + q.vz * S * 0.03);
       ctx.strokeStyle = q.color; ctx.lineWidth = Math.max(1.5, q.size * S * 0.6); ctx.lineCap = 'round'; ctx.stroke();
+    } else if (q.kind === 'flame') {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.beginPath(); ctx.arc(x, y, Math.max(2, q.size * S * (0.6 + k * 1.6)), 0, TAU); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
     } else if (q.kind === 'leaf') {
       ctx.beginPath(); ctx.ellipse(x, y, q.size * S, q.size * S * 0.5, q.life * 6, 0, TAU); ctx.fill();
     } else {

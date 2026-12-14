@@ -869,9 +869,9 @@ export class Game {
     const effects = this.effects.map(e => {
       const o = { id: e.id, kind: e.kind, owner: e.owner, moveId: e.moveId, x: e.x, y: e.y };
       if (e.kind === 'proj') { o.dir = e.dir; o.radius = e.radius; }
-      if (e.kind === 'cone' || e.kind === 'beam' || e.kind === 'swing') { o.dir = e.dir; o.len = e.len; o.until = e.until; }
+      if (e.kind === 'cone' || e.kind === 'beam' || e.kind === 'swing') { o.dir = e.dir; o.len = e.len; o.until = e.until; o.born = e.born; }
       if (e.kind === 'ring') o.r = e.r;
-      if (e.kind === 'zone') { o.r = e.r; o.at = e.at; }
+      if (e.kind === 'zone') { o.r = e.r; o.at = e.at; o.sx = e.sx; o.sy = e.sy; }
       return o;
     });
     return {

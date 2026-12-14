@@ -79,7 +79,7 @@ function angDiff(a, b) {
   return d;
 }
 
-// ---------- 포켓몬(개체) ----------
+// ---------- 몬스터(개체) ----------
 function formOf(mon) { return SPECIES[mon.species].forms[mon.form]; }
 export function moveSpeedOf(stats) {
   const s = CONFIG.moveSpeed;
@@ -175,7 +175,7 @@ export class Game {
       if (this.phase === 'replace' && pl.needsReplace) {
         const m = pl.team[cmd.slot];
         if (m && !m.fainted) pl.replaceChoice = cmd.slot;
-        else this.ev({ type: 'reject', p, msg: '기절한 포켓몬' }, p);
+        else this.ev({ type: 'reject', p, msg: '기절한 몬스터' }, p);
       }
       return true;
     }
@@ -318,7 +318,7 @@ export class Game {
     const pl = this.players[p];
     if (!Number.isInteger(slot) || slot < 0 || slot > 2) return this.reject(p, '잘못된 슬롯');
     if (slot === pl.active) return this.reject(p, '이미 나와 있음');
-    if (pl.team[slot].fainted) return this.reject(p, '기절한 포켓몬');
+    if (pl.team[slot].fainted) return this.reject(p, '기절한 몬스터');
     if (T < pl.switchReadyAt) return this.reject(p, `교체 가능까지 ${((pl.switchReadyAt - T) / 1000).toFixed(1)} s`);
     if (this.busy(pl, T)) return this.reject(p, '행동 중에는 교체할 수 없음');
     const out = pl.team[pl.active];

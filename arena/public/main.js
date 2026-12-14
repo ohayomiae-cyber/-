@@ -1,6 +1,9 @@
 import { Game, moveSpeedOf, rayClip } from './shared/game.js';
 import { Bot } from './shared/bot.js';
 import { CONFIG, ARENA, SPECIES, MOVES, ABILITIES, TYPES, ROSTER, calcStats } from './shared/data.js';
+import { Animator, drawMon, drawPosed, TYPE_COLOR } from './anim.js';
+
+const anim = new Animator();
 
 const $ = id => document.getElementById(id);
 const cv = $('game'), ctx = cv.getContext('2d');
@@ -14,11 +17,6 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 
-const TYPE_COLOR = {
-  Normal: '#c8c3b0', Fire: '#ff7a2f', Water: '#4aa3ff', Electric: '#ffd93b', Grass: '#56c46a', Ice: '#9be6ff',
-  Poison: '#b46ad6', Flying: '#a8b8ff', Psychic: '#ff5fa2', Bug: '#9cc531', Dragon: '#7b6cff', Dark: '#8a7466',
-  Steel: '#b8c2cf', Fairy: '#ffa6d8',
-};
 const CAT = { physical: '물리', special: '특수', status: '변화' };
 const KEYS = ['좌클릭', '우클릭', 'Q', 'E'];
 const STATUS_NAME = { par: '마비', psn: '독' };
@@ -150,7 +148,7 @@ function onSnap(s, now) {
   buffer.push({ at: now, s });
   while (buffer.length > 12) buffer.shift();
   pending = pending.filter(c => c.seq > (s.ack || 0));
-  for (const e of s.events) handleEvent(e);
+  for (const e of s.events) { handleEvent(e); anim.onEvent(e, actorPos, s); }
   updateScreens();
 }
 
@@ -430,77 +428,6 @@ function updatePrediction(dt, input) {
   pred.x += (target.x - pred.x) * k; pred.y += (target.y - pred.y) * k;
 }
 
-// ---------------- 그리기: 몬스터 ----------------
-function drawMon(c, sid, form, sx, sy, facing, R, o) {
-  const sp = SPECIES[sid], f = sp.forms[form] || sp.forms.base;
-  const col = f.color || sp.color, acc = f.accent || sp.accent;
-  const fx = Math.cos(facing), fy = Math.sin(facing);
-  const cy = sy - R * 0.9;
-  c.save();
-  c.globalAlpha = o.alpha ?? 1;
-  const circle = (x, y, r, fill) => { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = fill; c.fill(); };
-  const tri = (pts, fill) => { c.beginPath(); c.moveTo(...pts[0]); for (const p of pts.slice(1)) c.lineTo(...p); c.closePath(); c.fillStyle = fill; c.fill(); };
-  switch (sp.shape) {
-    case 'kit': {
-      // 등의 번개 지느러미 + 둥근 몸
-      tri([[sx - R * 0.5, cy - R * 0.6], [sx - R * 0.1, cy - R * 1.5], [sx + R * 0.05, cy - R * 0.9], [sx + R * 0.35, cy - R * 1.6], [sx + R * 0.5, cy - R * 0.6]], acc);
-      circle(sx, cy, R * 0.85, col);
-      c.strokeStyle = acc; c.lineWidth = R * 0.12; c.beginPath(); c.moveTo(sx - fx * R * 0.8, cy + R * 0.3); c.lineTo(sx - fx * R * 1.3, cy - R * 0.1); c.lineTo(sx - fx * R * 1.1, cy - R * 0.4); c.stroke();
-      break;
-    }
-    case 'wyrm': {
-      tri([[sx - R * 0.3, cy - R * 0.2], [sx - R * 1.5, cy - R * 1.0], [sx - R * 0.9, cy + R * 0.2]], acc);
-      tri([[sx + R * 0.3, cy - R * 0.2], [sx + R * 1.5, cy - R * 1.0], [sx + R * 0.9, cy + R * 0.2]], acc);
-      c.beginPath(); c.ellipse(sx, cy, R * 0.75, R * 0.95, 0, 0, Math.PI * 2); c.fillStyle = col; c.fill();
-      tri([[sx + fx * R * 0.2 - R * 0.15, cy - R * 0.8], [sx + fx * R * 0.3, cy - R * 1.35], [sx + fx * R * 0.2 + R * 0.15, cy - R * 0.8]], acc);
-      break;
-    }
-    case 'shell': {
-      circle(sx, cy, R * 0.95, acc);
-      circle(sx, cy - R * 0.05, R * 0.72, col);
-      const n = form === 'od' ? 2 : 1;
-      for (let i = 0; i < n; i++) {
-        const off = n === 2 ? (i ? 0.35 : -0.35) * R : 0;
-        c.strokeStyle = form === 'od' ? '#d0d6e0' : '#6b5a3c'; c.lineWidth = R * 0.28; c.lineCap = 'round';
-        c.beginPath(); c.moveTo(sx + off, cy - R * 0.5); c.lineTo(sx + off + fx * R * 0.9, cy - R * 0.5 + fy * R * 0.5 - R * 0.35); c.stroke();
-      }
-      break;
-    }
-    case 'bloom': {
-      circle(sx, cy + R * 0.1, R * 0.9, col);
-      for (let i = 0; i < 5; i++) {
-        const a = -Math.PI / 2 + (i - 2) * 0.55;
-        circle(sx + Math.cos(a) * R * 0.75, cy - R * 0.55 + Math.sin(a) * R * 0.35, R * 0.33, acc);
-      }
-      circle(sx, cy - R * 0.75, R * 0.22, '#ffe36e');
-      break;
-    }
-    case 'mantis': {
-      c.beginPath(); c.ellipse(sx, cy, R * 0.6, R * 1.0, 0, 0, Math.PI * 2); c.fillStyle = col; c.fill();
-      for (const sgn of [-1, 1]) {
-        const bx = sx + sgn * R * 0.55, by = cy - R * 0.1;
-        tri([[bx, by - R * 0.25], [bx + fx * R * 1.1 + sgn * R * 0.2, by + fy * R * 0.5 - R * 0.3], [bx, by + R * 0.25]], acc);
-      }
-      break;
-    }
-    case 'seer': {
-      c.beginPath(); c.moveTo(sx, cy - R * 1.2); c.quadraticCurveTo(sx + R * 1.1, cy + R * 0.4, sx, cy + R * 0.95); c.quadraticCurveTo(sx - R * 1.1, cy + R * 0.4, sx, cy - R * 1.2); c.fillStyle = col; c.fill();
-      c.strokeStyle = acc; c.lineWidth = R * 0.18; c.beginPath(); c.arc(sx, cy - R * 0.35, R * 0.55, Math.PI * 1.05, Math.PI * 1.95); c.stroke();
-      circle(sx, cy + R * 0.2, R * 0.16, '#ff7fb0');
-      break;
-    }
-    default: circle(sx, cy, R, col);
-  }
-  // 눈: 바라보는 방향으로 치우침
-  const ex = fx * R * 0.3, ey = cy - R * 0.2 + fy * R * 0.1;
-  for (const sgn of [-1, 1]) {
-    const x = sx + ex + sgn * R * 0.22 * Math.abs(fy * 0.6 + 0.4);
-    circle(x, ey, R * 0.13, '#fff');
-    circle(x + fx * R * 0.04, ey + 1, R * 0.07, '#111');
-  }
-  c.restore();
-}
-
 // ---------------- 그리기: 전장 ----------------
 function drawArena() {
   const [x0, y0] = P(ARENA.minX, ARENA.minY), [x1, y1] = P(ARENA.maxX, ARENA.maxY);
@@ -627,20 +554,30 @@ function hexagon(cx, cy, r) {
 }
 
 function drawActors(T) {
+  const nowS = performance.now() / 1000;
   const list = [0, 1].map(p => ({ p, pos: actorPos(p), pl: snap.players[p] })).filter(o => o.pl.actor && o.pl.team);
   list.sort((a, b) => a.pos.y - b.pos.y);
+  anim.drawGhosts(ctx, P, S);
   for (const { p, pos, pl } of list) {
     const m = pl.team[pl.active];
-    if (!m || m.fainted) continue;
+    if (!m) continue;
+    const fainting = m.fainted && nowS - anim.st[p].faintT < 0.8;
+    if (m.fainted && !fainting) continue;
     const a = pl.actor;
     const [sx, sy] = P(pos.x, pos.y);
     const R = S * 0.62;
-    ctx.beginPath(); ctx.ellipse(sx, sy, R * 0.9, R * 0.9 * K * 0.6, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
-    // 팀 고리
-    ctx.beginPath(); ctx.ellipse(sx, sy, R * 1.05, R * 1.05 * K, 0, 0, Math.PI * 2); ctx.strokeStyle = p === snap.you ? '#5aa9ff' : '#ff6b6b'; ctx.lineWidth = 2; ctx.stroke();
-    const invul = T < a.invulnUntil || a.dodging;
+    const pose = anim.pose(p, snap, T);
+    const lift = pose.tf.lift;
+    const sh = 1 / (1 + lift * 0.8);
+    ctx.beginPath(); ctx.ellipse(sx, sy, R * 0.9 * sh, R * 0.9 * K * 0.6 * sh, 0, 0, Math.PI * 2); ctx.fillStyle = `rgba(0,0,0,${0.35 * sh})`; ctx.fill();
+    if (!m.fainted) { // 팀 고리
+      ctx.beginPath(); ctx.ellipse(sx, sy, R * 1.05, R * 1.05 * K, 0, 0, Math.PI * 2); ctx.strokeStyle = p === snap.you ? '#5aa9ff' : '#ff6b6b'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    anim.drawEntry(ctx, p, P, S, K);
+    anim.drawAura(ctx, p, sx, sy, S, m.form, m.species);
+    drawPosed(ctx, m.species, m.form, sx, sy, a.facing, R, S, pose);
+    if (m.fainted) continue;
     const mega = a.megaUntil > T;
-    drawMon(ctx, m.species, m.form, sx, sy, a.facing, R, { alpha: invul ? 0.5 : 1 });
     if (mega) { ctx.beginPath(); ctx.arc(sx, sy - R, R * (1.4 + 0.3 * Math.sin(performance.now() / 30)), 0, Math.PI * 2); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke(); }
     if (T < a.protectUntil) { // 진입 보호: 흰 육각 보호막
       hexagon(sx, sy - R * 0.9, R * 1.45);
@@ -877,8 +814,11 @@ function frame(now) {
     for (const b of ARENA.obstacles) drawObstacle(b);
     drawEffects(T);
     for (const p of [0, 1]) if (snap.players[p].actor) drawTelegraph(p, actorPos(p));
+    anim.tick(dt, snap, actorPos, T);
+    anim.drawGround(ctx, P, S, K);
     drawActors(T);
     drawProjectiles();
+    anim.drawFront(ctx, P, S);
     drawFlashes();
     drawFloaters();
     drawAim(input);
@@ -891,7 +831,7 @@ requestAnimationFrame(frame);
 // ---------------- 메뉴 ----------------
 try { $('name').value = localStorage.getItem('arenaName') || ''; } catch { /* 저장소 없음 */ }
 $('name').addEventListener('change', () => { try { localStorage.setItem('arenaName', $('name').value); } catch { /* 무시 */ } });
-const resetClient = () => { snap = null; buffer.length = 0; pending = []; seq = 1; pred = null; pickBuiltFor = null; };
+const resetClient = () => { anim.reset(); snap = null; buffer.length = 0; pending = []; seq = 1; pred = null; pickBuiltFor = null; };
 $('btnBot').onclick = () => { transport?.close(); resetClient(); startLocal(); };
 $('btnCreate').onclick = () => { transport?.close(); resetClient(); startNet({ type: 'create', name: myName() }); };
 $('btnJoin').onclick = () => {

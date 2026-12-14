@@ -20,6 +20,25 @@ function shade(hex, f) {
   return `rgb(${ch(n >> 16)},${ch((n >> 8) & 255)},${ch(n & 255)})`;
 }
 
+// 타입별 도트 파티클 스타일: 투사체 꼬리, 적중 파편
+const TYPE_FX = {
+  Fire: { trail: 'flame', hit: 'flame', cols: ['#ffd23a', '#ff7a2f'] },
+  Dragon: { trail: 'flame', hit: 'flame', cols: ['#9b8cff', '#5a46e0'] },
+  Water: { trail: 'bubble', hit: 'drop', cols: ['#bfe6ff', '#4aa3ff'] },
+  Ice: { trail: 'star', hit: 'shard', cols: ['#ffffff', '#9be6ff'] },
+  Electric: { trail: 'zap', hit: 'zap', cols: ['#ffffff', '#ffe25a'] },
+  Grass: { trail: 'leaf', hit: 'leaf', cols: ['#9be38a', '#56c46a'] },
+  Poison: { trail: 'bubble', hit: 'bubble', cols: ['#e0a8ff', '#b46ad6'] },
+  Psychic: { trail: 'star', hit: 'star', cols: ['#ffffff', '#ff5fa2'] },
+  Fairy: { trail: 'star', hit: 'star', cols: ['#ffffff', '#ffa6d8'] },
+  Steel: { trail: 'dot', hit: 'shard', cols: ['#ffffff', '#b8c2cf'] },
+  Bug: { trail: 'dot', hit: 'shard', cols: ['#e8ff9a', '#9cc531'] },
+  Dark: { trail: 'smoke', hit: 'smoke', cols: ['#b9a6ff', '#4a3a5a'] },
+  Flying: { trail: 'dot', hit: 'spark', cols: ['#ffffff', '#a8b8ff'] },
+  Normal: { trail: 'dot', hit: 'spark', cols: ['#ffffff', '#c8c3b0'] },
+};
+export const fxOf = t => TYPE_FX[t] || TYPE_FX.Normal;
+
 // 기본 자세(아이콘·HUD용)
 const REST = { t: 0, walk: 0, moving: 0, wind: 0, release: 0, channel: 0, flash: 0, blink: false, delivery: null, od: 0 };
 
@@ -213,24 +232,62 @@ function drawBody(c, sid, form, facing, R, ps) {
   c.restore();
 }
 
-// 번쩍임은 몸 모양에만 칠하도록 별도 캔버스에서 합성
-let scratch = null;
+// ---------- 도트 스프라이트 ----------
+// 벡터 몸체를 저해상도로 그린 뒤 반투명 가장자리를 잘라 내고, 1px 윤곽선과
+// 위쪽 하이라이트·아래쪽 그림자를 넣어 도트 스프라이트로 만든다.
+let sprC = null, sprX = null, outC = null, outX = null;
+function makeSprite(sid, form, facing, R, ps, rot = 0, sx = 1, sy = 1) {
+  const size = Math.ceil(R * 6) + 4;
+  if (!sprC) {
+    sprC = document.createElement('canvas'); sprX = sprC.getContext('2d', { willReadFrequently: true });
+    outC = document.createElement('canvas'); outX = outC.getContext('2d');
+  }
+  if (sprC.width !== size) { sprC.width = sprC.height = size; outC.width = outC.height = size; }
+  sprX.setTransform(1, 0, 0, 1, 0, 0);
+  sprX.clearRect(0, 0, size, size);
+  const ax = Math.round(size / 2), ay = Math.round(size * 0.75);
+  sprX.translate(ax, ay); sprX.rotate(rot); sprX.scale(sx, sy);
+  drawBody(sprX, sid, form, facing, R, ps);
+  sprX.setTransform(1, 0, 0, 1, 0, 0);
+  const img = sprX.getImageData(0, 0, size, size), d = img.data, n = size * size;
+  const op = new Uint8Array(n);
+  for (let i = 0; i < n; i++) op[i] = d[i * 4 + 3] >= 120 ? 1 : 0;
+  const out = outX.createImageData(size, size), o = out.data;
+  const fl = clamp(ps.flash || 0, 0, 1);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const i = y * size + x, j = i * 4;
+    if (op[i]) {
+      let r = d[j], g = d[j + 1], b = d[j + 2];
+      const up = y > 0 && op[i - size], dn = y < size - 1 && op[i + size];
+      const up2 = y > 1 && op[i - 2 * size];
+      let f = 0;
+      if (!up) f = 0.28; else if (!up2) f = 0.12;
+      if (!dn) f = -0.3;
+      // 안쪽 경계: 아래 픽셀과 색이 크게 다르면 어두운 선
+      if (dn && f === 0) {
+        const k = j + size * 4, diff = Math.abs(d[k] - r) + Math.abs(d[k + 1] - g) + Math.abs(d[k + 2] - b);
+        if (diff > 150 && (d[k] + d[k + 1] + d[k + 2]) < r + g + b) f = -0.18;
+      }
+      if (f > 0) { r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f; }
+      else if (f < 0) { r *= 1 + f; g *= 1 + f; b *= 1 + f; }
+      // 색 단계 줄이기
+      r = Math.round(r / 12) * 12; g = Math.round(g / 12) * 12; b = Math.round(b / 12) * 12;
+      if (fl) { r += (255 - r) * fl; g += (255 - g) * fl; b += (255 - b) * fl; }
+      o[j] = r; o[j + 1] = g; o[j + 2] = b; o[j + 3] = 255;
+    } else if ((x > 0 && op[i - 1]) || (x < size - 1 && op[i + 1]) || (y > 0 && op[i - size]) || (y < size - 1 && op[i + size])) {
+      const w = fl * 255;
+      o[j] = 24 + w * 0.8; o[j + 1] = 18 + w * 0.8; o[j + 2] = 34 + w * 0.8; o[j + 3] = 255;
+    }
+  }
+  outX.putImageData(out, 0, 0);
+  return { c: outC, ax, ay };
+}
+function blit(ctx, spr, x, y) {
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(spr.c, Math.round(x - spr.ax), Math.round(y - spr.ay));
+}
 function drawBodyFx(c, sid, form, facing, R, ps) {
-  if (!(ps.flash > 0)) { drawBody(c, sid, form, facing, R, ps); return; }
-  const size = Math.ceil(R * 6);
-  if (!scratch) scratch = document.createElement('canvas');
-  if (scratch.width < size) { scratch.width = size; scratch.height = size; }
-  const x = scratch.getContext('2d');
-  x.setTransform(1, 0, 0, 1, 0, 0);
-  x.clearRect(0, 0, scratch.width, scratch.height);
-  x.translate(size / 2, size * 0.75);
-  drawBody(x, sid, form, facing, R, ps);
-  x.setTransform(1, 0, 0, 1, 0, 0);
-  x.globalCompositeOperation = 'source-atop';
-  x.fillStyle = `rgba(255,255,255,${clamp(ps.flash, 0, 1)})`;
-  x.fillRect(0, 0, size, size);
-  x.globalCompositeOperation = 'source-over';
-  c.drawImage(scratch, 0, 0, size, size, -size / 2, -size * 0.75, size, size);
+  blit(c, makeSprite(sid, form, facing, R, ps), 0, 0);
 }
 
 // ---------- 애니메이터 ----------
@@ -260,6 +317,25 @@ export class Animator {
     }
   }
 
+  // 타입별 적중 파편
+  typeBurst(type, x, y, amt = 1) {
+    const f = fxOf(type), n = Math.round(10 * amt);
+    const pick = () => f.cols[Math.random() < 0.35 ? 0 : 1];
+    // 공통: 흰 섬광 파편
+    this.spawn(Math.round(5 * amt), x, y, { color: '#ffffff', speed: 5, vz: 2, z: 0.7, life: 0.18, size: 0.06, kind: 'spark' });
+    switch (f.hit) {
+      case 'flame': for (let i = 0; i < n * 1.5; i++) this.spawn(1, x, y, { color: f.cols[1], speed: 2.5, vz: 2.5, g: -1, z: 0.6, life: 0.45, size: 0.15, kind: 'flame' }); break;
+      case 'drop': this.spawn(n, x, y, { color: pick(), speed: 3, vz: 4, g: 12, z: 0.7, life: 0.5, size: 0.07, kind: 'drop' }); this.spawn(4, x, y, { color: '#ffffff', speed: 1, vz: 1, g: -1, z: 0.6, life: 0.5, size: 0.1, kind: 'bubble' }); break;
+      case 'zap': this.spawn(Math.round(n * 0.8), x, y, { color: pick(), speed: 3, vz: 1.5, g: 0, z: 0.4 + Math.random(), life: 0.2, size: 0.06, kind: 'zap' }); this.spawn(n, x, y, { color: f.cols[1], speed: 5, vz: 2, z: 0.7, life: 0.3, size: 0.05, kind: 'spark' }); break;
+      case 'leaf': this.spawn(n, x, y, { color: pick(), speed: 3, vz: 2.5, g: 2, z: 0.7, life: 0.7, size: 0.08, kind: 'leaf' }); break;
+      case 'star': this.spawn(n, x, y, { color: pick(), speed: 2.5, vz: 1.5, g: 0, z: 0.8, life: 0.5, size: 0.08, kind: 'star' }); break;
+      case 'shard': this.spawn(n, x, y, { color: pick(), speed: 4.5, vz: 3, g: 9, z: 0.7, life: 0.45, size: 0.07, kind: 'shard' }); break;
+      case 'bubble': this.spawn(n, x, y, { color: pick(), speed: 1.5, vz: 1.5, g: -1, z: 0.6, life: 0.7, size: 0.1, kind: 'bubble' }); break;
+      case 'smoke': this.spawn(n, x, y, { color: pick(), speed: 1.5, vz: 1, g: -0.5, z: 0.6, life: 0.6, size: 0.15, kind: 'smoke' }); break;
+      default: this.spawn(n, x, y, { color: pick(), speed: 4, vz: 2.5, z: 0.7, life: 0.4, size: 0.08, kind: 'spark' });
+    }
+  }
+
   // 시뮬레이션 이벤트 → 연출
   onEvent(e, posOf, snap) {
     const n = this.now();
@@ -270,8 +346,7 @@ export class Animator {
       const dx = e.x - ap.x, dy = e.y - ap.y, d = Math.hypot(dx, dy) || 1;
       const k = e.eff > 1 ? 0.4 : 0.22;
       st.kx = dx / d * k; st.ky = dy / d * k;
-      const col = TYPE_COLOR[MOVES[e.moveId]?.type] || '#fff';
-      this.spawn(e.eff > 1 ? 16 : 9, e.x, e.y, { color: col, speed: 4, vz: 2.5, life: 0.45, size: 0.09, kind: 'spark' });
+      this.typeBurst(MOVES[e.moveId]?.type, e.x, e.y, e.eff > 1 ? 1.7 : 1);
     } else if (e.type === 'residual') {
       const p = posOf(e.p);
       this.spawn(5, p.x, p.y, { color: e.kind === 'psn' ? '#c77dff' : '#7ddc85', speed: 0.6, vz: 1.5, g: -1, life: 0.7, size: 0.1, kind: 'bubble' });
@@ -298,7 +373,8 @@ export class Animator {
       this.spawn(14, e.fx, e.fy, { color: '#ff9ed2', speed: 2, vz: 1, g: 0, life: 0.4, size: 0.07, kind: 'spark' });
       this.spawn(14, e.x, e.y, { color: '#ffffff', speed: 2, vz: 1, g: 0, life: 0.4, size: 0.07, kind: 'spark' });
     } else if (e.type === 'burst') {
-      this.spawn(22, e.x, e.y, { color: TYPE_COLOR[MOVES[e.moveId].type], speed: e.r * 2.5, vz: 2, life: 0.5, size: 0.1, kind: 'spark' });
+      this.typeBurst(MOVES[e.moveId].type, e.x, e.y, 2.2);
+      this.spawn(16, e.x, e.y, { color: '#8a8070', speed: e.r * 2, vz: 0.6, g: 0, z: 0.1, life: 0.6, size: 0.16, kind: 'smoke' });
     } else if (e.type === 'fizzle') {
       this.spawn(5, e.x, e.y, { color: '#cfd6e6', speed: 1.5, vz: 1, life: 0.25, size: 0.05 });
     }
@@ -369,13 +445,16 @@ export class Animator {
       if (!mv) continue;
       const col = TYPE_COLOR[mv.type], ar = mv.arena;
       if (e.kind === 'proj') {
-        if (Math.random() < dt * 60) this.parts.push({ x: e.x + (Math.random() - 0.5) * 0.1, y: e.y + (Math.random() - 0.5) * 0.1, z: 0.45, vx: -Math.cos(e.dir) * 0.5, vy: -Math.sin(e.dir) * 0.5, vz: 0, g: 0, life: 0, max: 0.22, size: (e.radius || 0.2) * 0.7, color: mv.cat === 'status' ? '#ffffff' : col, kind: 'dot' });
+        const f = fxOf(mv.type), kind = mv.cat === 'status' ? 'star' : f.trail;
+        const rate = kind === 'flame' ? 90 : kind === 'dot' ? 60 : 35;
+        if (Math.random() < dt * rate) this.parts.push({ x: e.x + (Math.random() - 0.5) * 0.15, y: e.y + (Math.random() - 0.5) * 0.15, z: 0.45 + (Math.random() - 0.5) * 0.15, vx: -Math.cos(e.dir) * 0.8 + (Math.random() - 0.5), vy: -Math.sin(e.dir) * 0.8 + (Math.random() - 0.5), vz: kind === 'flame' || kind === 'bubble' ? 0.6 : 0, g: 0, life: 0, max: kind === 'flame' ? 0.28 : 0.35, size: Math.max(0.06, (e.radius || 0.2) * (kind === 'flame' ? 0.9 : 0.6)), color: mv.cat === 'status' ? '#ffffff' : f.cols[Math.random() < 0.4 ? 0 : 1], kind });
       } else if (e.kind === 'cone') {
         const o = posOf(e.owner), half = (ar.angle / 2) * Math.PI / 180;
-        const n = Math.round(dt * 140);
+        const n = Math.floor(dt * 190 + Math.random());
         for (let i = 0; i < n; i++) {
-          const a = e.dir + (Math.random() * 2 - 1) * half * 0.9, sp = ar.range / 0.35 * (0.7 + Math.random() * 0.4);
-          this.parts.push({ x: o.x + Math.cos(e.dir) * 0.5, y: o.y + Math.sin(e.dir) * 0.5, z: 0.5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vz: 0.3, g: 0, life: 0, max: 0.33, size: 0.12, color: Math.random() < 0.3 ? '#fff1a8' : col, kind: 'flame', drag: 0 });
+          const a = e.dir + (Math.random() * 2 - 1) * half * 0.9, sp = ar.range / 0.35 * (0.45 + Math.random() * 0.75);
+          const d0 = 0.4 + Math.random() * ar.range * 0.35;
+          this.parts.push({ x: o.x + Math.cos(a) * d0, y: o.y + Math.sin(a) * d0, z: 0.5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vz: 0.3 + Math.random() * 0.6, g: -0.5, life: 0, max: 0.3 + Math.random() * 0.1, size: Math.random() < 0.3 ? 0.09 : 0.22, color: col, kind: 'flame', drag: 0 });
         }
       } else if (e.kind === 'beam') {
         const o = posOf(e.owner), len = e.len ?? ar.range;
@@ -480,23 +559,64 @@ export class Animator {
   }
   drawPart(ctx, q, P, S) {
     const k = q.life / q.max;
-    const [x, y] = P(q.x, q.y, q.z);
-    ctx.globalAlpha = (1 - k) * (q.kind === 'smoke' ? 0.5 : 1);
-    ctx.fillStyle = q.color;
-    if (q.kind === 'zap') {
-      ctx.strokeStyle = q.color; ctx.lineWidth = 2; ctx.beginPath();
-      ctx.moveTo(x, y); ctx.lineTo(x + S * 0.12, y + S * 0.08); ctx.lineTo(x + S * 0.02, y + S * 0.16); ctx.lineTo(x + S * 0.16, y + S * 0.26); ctx.stroke();
-    } else if (q.kind === 'spark') {
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - q.vx * S * 0.04, y - q.vy * S * 0.03 + q.vz * S * 0.03);
-      ctx.strokeStyle = q.color; ctx.lineWidth = Math.max(1.5, q.size * S * 0.6); ctx.lineCap = 'round'; ctx.stroke();
-    } else if (q.kind === 'flame') {
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.beginPath(); ctx.arc(x, y, Math.max(2, q.size * S * (0.6 + k * 1.6)), 0, TAU); ctx.fill();
-      ctx.globalCompositeOperation = 'source-over';
+    let [x, y] = P(q.x, q.y, q.z);
+    x = Math.round(x); y = Math.round(y);
+    const px = Math.max(1, Math.round(q.size * S));
+    const sq = (xx, yy, w, col) => { ctx.fillStyle = col; ctx.fillRect(xx, yy, w, w); };
+    // 모서리를 깎은 도트 덩어리
+    const blob = (cx, cy, w, col) => {
+      ctx.fillStyle = col;
+      if (w < 3) { ctx.fillRect(cx - (w >> 1), cy - (w >> 1), w, w); return; }
+      const h = w >> 1, c = w >= 5 ? 2 : 1;
+      ctx.fillRect(cx - h + c, cy - h, w - 2 * c, w); ctx.fillRect(cx - h, cy - h + c, w, w - 2 * c);
+      if (c === 2) ctx.fillRect(cx - h + 1, cy - h + 1, w - 2, w - 2);
+    };
+    ctx.globalAlpha = q.kind === 'smoke' ? 0.55 * (1 - k) : (k > 0.7 ? (1 - k) / 0.3 : 1);
+    if (q.kind === 'zap') { // 지그재그 전기
+      ctx.fillStyle = q.color;
+      const pts = [[0, 0], [2, 1], [1, 2], [3, 3], [2, 4], [4, 5]];
+      for (const [a, b] of pts) ctx.fillRect(x + a, y + b, 1, 1);
+    } else if (q.kind === 'spark') { // 머리 + 꼬리 픽셀
+      const l = Math.hypot(q.vx, q.vy * 0.72 - q.vz) || 1;
+      const ux = -q.vx / l, uy = -(q.vy * 0.72 - q.vz) / l;
+      sq(x, y, px, k < 0.3 ? '#ffffff' : q.color);
+      for (let i = 1; i <= 3; i++) {
+        ctx.globalAlpha = Math.max(0, (1 - k) * (1 - i * 0.28));
+        sq(Math.round(x + ux * i * px), Math.round(y + uy * i * px), Math.max(1, px - (i > 1 ? 1 : 0)), q.color);
+      }
+    } else if (q.kind === 'flame') { // 흰 심→노랑→주황→빨강→연기 색 단계
+      const ramp = ['#ffffff', '#fff1a8', '#ffd23a', q.color, '#c2361c', '#5a4a4a'];
+      const col = ramp[Math.min(ramp.length - 1, Math.floor(k * ramp.length))];
+      const w = Math.max(1, Math.round(px * (0.7 + k * 1.3)));
+      blob(x, y, w, col);
+      if (w >= 4 && k < 0.6) blob(x - 1, y - 1, Math.max(1, w >> 1), ramp[Math.max(0, Math.floor(k * ramp.length) - 1)]);
+    } else if (q.kind === 'star') { // 십자 반짝임
+      const tw = Math.sin(q.life * 30) > 0;
+      ctx.fillStyle = q.color; ctx.fillRect(x, y - 1, 1, 3); ctx.fillRect(x - 1, y, 3, 1);
+      if (tw && px > 1) { ctx.fillRect(x, y - 2, 1, 5); ctx.fillRect(x - 2, y, 5, 1); }
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, 1, 1);
+    } else if (q.kind === 'drop') { // 물방울: 세로로 긴 2픽셀 + 하이라이트
+      ctx.fillStyle = q.color; ctx.fillRect(x, y, 1, 2); ctx.fillRect(x + 1, y + 1, 1, 1);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, 1, 1);
+    } else if (q.kind === 'shard') { // 금속 파편: 회전하는 사선 조각
+      const r = Math.floor(q.life * 20) % 3;
+      ctx.fillStyle = q.color;
+      if (r === 0) { ctx.fillRect(x, y, 2, 1); ctx.fillRect(x + 1, y + 1, 1, 1); }
+      else if (r === 1) { ctx.fillRect(x, y, 1, 2); ctx.fillRect(x + 1, y, 1, 1); }
+      else { ctx.fillRect(x, y, 1, 1); ctx.fillRect(x + 1, y + 1, 1, 1); }
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, 1, 1);
     } else if (q.kind === 'leaf') {
-      ctx.beginPath(); ctx.ellipse(x, y, q.size * S, q.size * S * 0.5, q.life * 6, 0, TAU); ctx.fill();
+      ctx.fillStyle = q.color; ctx.fillRect(x, y, 2, 1);
+      ctx.fillStyle = '#2f7a3d'; ctx.fillRect(x + (Math.sin(q.life * 8) > 0 ? 1 : 0), y + 1, 1, 1);
+    } else if (q.kind === 'bubble') { // 속 빈 방울
+      ctx.fillStyle = q.color;
+      ctx.fillRect(x, y - 1, 1, 1); ctx.fillRect(x - 1, y, 1, 1); ctx.fillRect(x + 1, y, 1, 1); ctx.fillRect(x, y + 1, 1, 1);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y - 1, 1, 1);
+    } else if (q.kind === 'smoke') {
+      const w = Math.max(1, Math.round(px * (1 + k)));
+      blob(x, y, w, q.color);
     } else {
-      ctx.beginPath(); ctx.arc(x, y, Math.max(1, q.size * S * (q.kind === 'smoke' ? 1 + k : 1)), 0, TAU); ctx.fill();
+      sq(x - (px >> 1), y - (px >> 1), px, q.color);
     }
     ctx.globalAlpha = 1;
   }
@@ -507,17 +627,15 @@ export class Animator {
     for (const g of this.ghosts) {
       const k = (n - g.t0) / 0.22;
       const [x, y] = P(g.x, g.y);
-      ctx.save(); ctx.globalAlpha = 0.35 * (1 - k);
-      ctx.translate(x, y);
-      drawBodyFx(ctx, g.species, g.form, g.facing, S * 0.62, { ...REST, flash: 0.7 });
+      ctx.save(); ctx.globalAlpha = 0.45 * (1 - k);
+      blit(ctx, makeSprite(g.species, g.form, g.facing, S * 0.62, { ...REST, flash: 0.75 }), x, y);
       ctx.restore();
     }
     for (const g of this.exits) { // 교체로 나가는 몬스터: 빛으로 줄어들며 위로
       const k = (n - g.t0) / 0.35;
       const [x, y] = P(g.x, g.y, k * 0.8);
       ctx.save(); ctx.globalAlpha = 1 - k;
-      ctx.translate(x, y); ctx.scale(1 - k * 0.9, 1 - k * 0.9);
-      drawBodyFx(ctx, g.species, g.form, g.facing, S * 0.62, { ...REST, flash: Math.min(1, k * 2) });
+      blit(ctx, makeSprite(g.species, g.form, g.facing, S * 0.62, { ...REST, flash: Math.min(1, k * 2) }, 0, 1 - k * 0.9, 1 - k * 0.9), x, y);
       ctx.restore();
     }
   }
@@ -533,7 +651,7 @@ export class Animator {
     g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, `rgba(255,255,255,${0.7 * (1 - k)})`);
     ctx.fillStyle = g; ctx.fillRect(x - w / 2, y - S * 4, w, S * 4);
     ctx.beginPath(); ctx.ellipse(x, y, S * (0.6 + k * 1.4), S * (0.6 + k * 1.4) * K, 0, 0, TAU);
-    ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 3; ctx.stroke();
+    ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 1.5; ctx.stroke();
   }
 
   // 오버드라이브 형태의 상시 오라
@@ -543,20 +661,18 @@ export class Animator {
     const col = species === 'pyrowyrm' ? '#3fb6ff' : '#cfe3ff';
     for (let i = 0; i < 3; i++) {
       const a = n * 2 + i * TAU / 3;
-      ctx.beginPath(); ctx.arc(x + Math.cos(a) * S * 0.75, y - S * 0.7 + Math.sin(a * 1.3) * S * 0.4, S * 0.07, 0, TAU);
-      ctx.fillStyle = col; ctx.globalAlpha = 0.7; ctx.fill(); ctx.globalAlpha = 1;
+      const qx = Math.round(x + Math.cos(a) * S * 0.75), qy = Math.round(y - S * 0.7 + Math.sin(a * 1.3) * S * 0.4);
+      ctx.fillStyle = col; ctx.fillRect(qx - 1, qy, 3, 1); ctx.fillRect(qx, qy - 1, 1, 3);
     }
   }
 }
 
-// 자세를 적용해 그리기
+// 자세를 적용해 도트 스프라이트로 그리기(ctx는 저해상도 캔버스)
 export function drawPosed(ctx, sid, form, sx, sy, facing, R, S, pose) {
   const { ps, tf } = pose;
+  const spr = makeSprite(sid, form, facing, R, ps, tf.rot, tf.sx * tf.scale, tf.sy * tf.scale);
   ctx.save();
   ctx.globalAlpha = tf.alpha;
-  ctx.translate(sx + tf.ox * S, sy + tf.oy * S * 0.72 - tf.lift * S);
-  ctx.rotate(tf.rot);
-  ctx.scale(tf.sx * tf.scale, tf.sy * tf.scale);
-  drawBodyFx(ctx, sid, form, facing, R, ps);
+  blit(ctx, spr, sx + tf.ox * S, sy + tf.oy * S * 0.72 - tf.lift * S);
   ctx.restore();
 }

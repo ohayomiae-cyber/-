@@ -1,7 +1,7 @@
 import { Game, moveSpeedOf, rayClip } from './shared/game.js';
 import { Bot } from './shared/bot.js';
-import { CONFIG, ARENA, SPECIES, MOVES, ABILITIES, TYPES, ROSTER, calcStats } from './shared/data.js';
-import { Animator, drawMon, drawPosed, TYPE_COLOR } from './anim.js';
+import { CONFIG, ARENA, SPECIES, MOVES, ABILITIES, TYPES, ROSTER, calcStats, movesOf, cdKey } from './shared/data.js';
+import { Animator, drawMon, drawPosed, TYPE_COLOR, moveColor } from './anim.js';
 import { ditherLayer, pxEllipse, pxRing, hash } from './pixel.js';
 
 const anim = new Animator();
@@ -191,7 +191,7 @@ function handleEvent(e) {
       if (e.p === me) { addShake(big ? 0.55 : 0.32); hurtAt = performance.now(); }
       else { addShake(big ? 0.3 : 0.14); cam.punch = Math.max(cam.punch, big ? 0.035 : 0.015); }
       anim.hitstop(big ? 90 : 45);
-      impacts.push({ x: e.x, y: e.y, born: performance.now(), col: TYPE_COLOR[MOVES[e.moveId]?.type] || '#fff', big });
+      impacts.push({ x: e.x, y: e.y, born: performance.now(), col: MOVES[e.moveId] ? moveColor(MOVES[e.moveId]) : '#fff', big });
       break;
     }
     case 'blocked':
@@ -232,7 +232,7 @@ function handleEvent(e) {
     case 'switch': SFX.switch(); if (e.p === me) pred = null; break;
     case 'overdrive': addShake(0.4); banners.push({ p: e.p, text: '오버드라이브!', born: performance.now(), big: true }); SFX.ability(); break;
     case 'blink': if (e.p === me) pred = null; break;
-    case 'burst': addShake(0.18); impacts.push({ x: e.x, y: e.y, born: performance.now(), col: TYPE_COLOR[MOVES[e.moveId].type], big: true, r: e.r }); break;
+    case 'burst': addShake(0.18); impacts.push({ x: e.x, y: e.y, born: performance.now(), col: moveColor(MOVES[e.moveId]), big: true, r: e.r }); break;
     default: break;
   }
 }
@@ -258,7 +258,7 @@ function buildPick() {
       const mv = MOVES[m];
       return `${KEYS[k]} <b>${mv.name}</b> ${TYPES[mv.type]}·${CAT[mv.cat]}${mv.arena.power ? ` ${mv.arena.power}${mv.arena.hits ? '×' + mv.arena.hits.length : ''}` : ''} · ${mv.arena.cooldown / 1000}s`;
     }).join('<br>');
-    const od = sp.forms.od ? `<br>오버드라이브 → <b>${sp.forms.od.name}</b> ${typeBadges(sp.forms.od.types)} ${ABILITIES[sp.forms.od.ability].name}` : '';
+    const od = sp.forms.od ? `<br>오버드라이브 → <b>${sp.forms.od.name}</b> ${typeBadges(sp.forms.od.types)} ${ABILITIES[sp.forms.od.ability].name}${sp.forms.od.moves ? `<br>강화 기술: ${sp.forms.od.moves.map(m => MOVES[m].name).join(' · ')}` : ''}` : '';
     el.innerHTML = `<div class="row" style="margin:0 0 6px"><canvas width="64" height="64"></canvas><div><h3>${sp.name}</h3>${typeBadges(f.types)}</div></div>
       <div class="t">HP ${st.hp} · 공 ${st.atk} · 방 ${st.def} · 특공 ${st.spa} · 특방 ${st.spd} · 스피드 ${st.spe}<br>
       특성 <b>${ABILITIES[f.ability].name}</b>: ${ABILITIES[f.ability].desc}<br>${moves}${od}</div>`;
@@ -388,13 +388,13 @@ function issue(kind, slot) {
 function tryAction(kind, slot, quiet) {
   if (!inBattle()) return false;
   const m = myMon(), T = estT();
-  const cdLeft = kind === 'move' ? (m.cd[SPECIES[m.species].moves[slot]] || 0) - T : m.dodgeReadyAt - T;
+  const cdLeft = kind === 'move' ? (m.cd[cdKey(movesOf(m.species, m.form)[slot])] || 0) - T : m.dodgeReadyAt - T;
   const busy = kind === 'dodge' ? (snap.players[snap.you].actor.dodging ? 120 : 0) : busyLeft();
   const wait = Math.max(cdLeft, busy);
   if (wait <= 30) return issue(kind, slot);
   if (wait <= BUFFER_MS) { buffered = { kind, slot, until: performance.now() + wait + 120 }; return false; }
   if (!quiet) {
-    if (cdLeft > 30) toast(kind === 'move' ? `${MOVES[SPECIES[m.species].moves[slot]].name} 준비까지 ${(cdLeft / 1000).toFixed(1)} s` : `회피 가능까지 ${(cdLeft / 1000).toFixed(1)} s`);
+    if (cdLeft > 30) toast(kind === 'move' ? `${MOVES[movesOf(m.species, m.form)[slot]].name} 준비까지 ${(cdLeft / 1000).toFixed(1)} s` : `회피 가능까지 ${(cdLeft / 1000).toFixed(1)} s`);
     else if (busyLeft() > 0) { buffered = { kind, slot, until: performance.now() + BUFFER_MS }; }
   }
   return false;
@@ -413,7 +413,7 @@ function pumpInput() {
   if (keys.has('KeyE')) holds.push(3);
   if (!buffered) for (const slot of holds) {
     const m = myMon(), T = estT();
-    if (((m.cd[SPECIES[m.species].moves[slot]] || 0) - T) <= 30 && busyLeft() <= 30) { issue('move', slot); break; }
+    if (((m.cd[cdKey(movesOf(m.species, m.form)[slot])] || 0) - T) <= 30 && busyLeft() <= 30) { issue('move', slot); break; }
   }
 }
 function cmdSlot(slot) {
@@ -617,7 +617,7 @@ function alpha(hex, a) {
 function drawTelegraph(p, pos) {
   const a = snap.players[p].actor, T = estT();
   if (!a?.lock || T >= a.lock.activeAt) return;
-  const mv = MOVES[a.lock.moveId], ar = mv.arena, col = TYPE_COLOR[mv.type];
+  const mv = MOVES[a.lock.moveId], ar = mv.arena, col = moveColor(mv);
   const prog = (T - a.lock.start) / Math.max(1, a.lock.activeAt - a.lock.start);
   const dir = a.facing;
   const st = alpha(col, 0.75 + 0.25 * prog), fi = alpha(col, 0.1 + 0.12 * prog);
@@ -652,7 +652,7 @@ function drawEffects(T, layer) {
     const mv = MOVES[e.moveId];
     if (!mv) continue;
     if ((layer === 'ground') !== GROUND_FX.has(e.kind)) { if (!(layer === 'air' && e.kind === 'zone')) continue; }
-    const col = TYPE_COLOR[mv.type], ar = mv.arena;
+    const col = moveColor(mv), ar = mv.arena;
     const pos = (e.kind === 'cone' || e.kind === 'beam') ? actorPos(e.owner) : e;
     if (e.kind === 'cone') { // 화염 분사: 옅은 범위 + 파티클(anim.js)
       wedge(pos.x, pos.y, e.dir, ar.range, ar.angle, alpha(col, 0.05), alpha(col, 0.4));
@@ -720,7 +720,26 @@ function drawEffects(T, layer) {
 function drawProjectiles() {
   for (const e of snap.effects) {
     if (e.kind !== 'proj') continue;
-    const mv = MOVES[e.moveId], col = TYPE_COLOR[mv.type];
+    const mv = MOVES[e.moveId], col = moveColor(mv);
+    if (mv.anim === 'wave') { // 검기: 진행 방향으로 휜 초승달
+      const crimson = mv.fx === 'Crimson';
+      const r = e.radius * S * 1.7, [cx, cy] = P(e.x - Math.cos(e.dir) * e.radius * 0.9, e.y - Math.sin(e.dir) * e.radius * 0.9, 0.5);
+      const dir = Math.atan2(Math.sin(e.dir) * K, Math.cos(e.dir));
+      ctx.save(); ctx.translate(cx, cy);
+      const crescent = (rad, w, fill) => {
+        ctx.beginPath(); ctx.arc(0, 0, rad, dir - 1.25, dir + 1.25);
+        ctx.arc(rad * 0.28, 0, rad * 0.85, dir + 1.15, dir - 1.15, true);
+        ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+      };
+      ctx.rotate(0);
+      ctx.globalCompositeOperation = 'lighter';
+      crescent(r * 1.25, 0, alpha(col, 0.35));
+      ctx.globalCompositeOperation = 'source-over';
+      crescent(r, 0, crimson ? '#c0102a' : col);
+      crescent(r * 0.92, 0, crimson ? '#1a0a10' : '#ffffff');
+      ctx.restore();
+      continue;
+    }
     const [sx, sy] = P(e.x, e.y);
     ctx.beginPath(); ctx.ellipse(sx, sy, e.radius * S, e.radius * S * K * 0.6, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fill();
     const [x, y] = P(e.x, e.y, 0.45);
@@ -864,7 +883,7 @@ function drawActorInfo(T) {
     if (!a || !m || m.fainted) continue;
     const pos = actorPos(p), [sx0, sy] = P(pos.x, pos.y), R = S * 0.62;
     const sx = Math.round(sx0 / PX) * PX;
-    const top = Math.round((sy - R * 2.4) / PX) * PX;
+    const top = Math.round((sy - R * (SPECIES[m.species].tall ? 2.85 : 2.4)) / PX) * PX;
     const w = Math.round(S * 1.6 / PX) * PX;
     const x0 = sx - Math.round(w / 2 / PX) * PX;
     const ratio = m.hp / m.maxHp;
@@ -932,7 +951,7 @@ function drawAim(input) {
   const pos = actorPos(snap.you);
   const dx = input.ax - pos.x, dy = input.ay - pos.y, d = Math.hypot(dx, dy) || 1;
   const m = myMon();
-  const mv = MOVES[SPECIES[m.species].moves[0]];
+  const mv = MOVES[movesOf(m.species, m.form)[0]];
   const len = Math.min(d, mv.arena.range || 7);
   const ex = pos.x + dx / d * len, ey = pos.y + dy / d * len;
   const clip = rayClip(pos.x, pos.y, ex, ey);
@@ -1008,14 +1027,14 @@ function drawHUD(T) {
 
   // 하단 중앙: 기술 4칸
   const sw = 112, gap = 8, total = sw * 4 + gap * 3, sx0 = W / 2 - total / 2;
-  sp.moves.forEach((id, i) => {
+  movesOf(m.species, m.form).forEach((id, i) => {
     const mv = MOVES[id], x = sx0 + i * (sw + gap), y = by + 6;
-    const rem = Math.max(0, (m.cd[id] || 0) - T);
+    const rem = Math.max(0, (m.cd[cdKey(id)] || 0) - T);
     const key = `${m.species}:${id}`;
     if (lastReady[key] === false && rem === 0) SFX.ready();
     lastReady[key] = rem === 0;
-    roundRect(x, y, sw, 84, 8, 'rgba(20,24,36,0.92)', rem === 0 ? TYPE_COLOR[mv.type] : '#323850');
-    ctx.fillStyle = TYPE_COLOR[mv.type]; ctx.fillRect(x + 8, y + 8, 4, 30);
+    roundRect(x, y, sw, 84, 8, 'rgba(20,24,36,0.92)', rem === 0 ? moveColor(mv) : '#323850');
+    ctx.fillStyle = moveColor(mv); ctx.fillRect(x + 8, y + 8, 4, 30);
     ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = '700 13px system-ui'; ctx.fillText(mv.name, x + 18, y + 22);
     ctx.font = '11px system-ui'; ctx.fillStyle = '#9aa1b8'; ctx.fillText(`${TYPES[mv.type]} · ${CAT[mv.cat]}`, x + 18, y + 38);
     ctx.fillText(KEYS[i], x + 8, y + 76);

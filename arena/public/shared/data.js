@@ -111,9 +111,28 @@ export const SPECIES = {
     },
     moves: ['mind_bolt', 'moon_orb', 'psi_burst', 'blink'],
   },
+  // 오리지널 검사: 은발·남색 코트·양손 장검. 필살기(오버드라이브)로 뿔 달린 철가면을 쓰면
+  // 네 기술이 모두 붉은 강화판으로 바뀐다(재사용 대기는 원래 기술과 공유).
+  kael: {
+    name: '카엘', color: '#27345e', accent: '#e0b54a', shape: 'swordsman', tall: true,
+    forms: {
+      base: { types: ['Steel'], ability: 'swordsmanship', base: { hp: 72, atk: 118, def: 82, spa: 70, spd: 78, spe: 104 } },
+      od: { name: '혈면 카엘', color: '#1b1a24', accent: '#d01e36', types: ['Steel', 'Dark'], ability: 'crimson_mask', base: { hp: 72, atk: 140, def: 92, spa: 70, spd: 88, spe: 118 },
+        moves: ['cleave_r', 'lunge_r', 'rising_slash_r', 'sword_wave_r'] },
+    },
+    moves: ['cleave', 'lunge', 'rising_slash', 'sword_wave'],
+  },
 };
 
-export const ROSTER = ['voltkit', 'pyrowyrm', 'tidalshell', 'thornbloom', 'ironmantis', 'lumiseer'];
+// 현재 형태의 기술 목록(형태별 목록이 있으면 그것을 쓴다)
+export function movesOf(species, form) {
+  const sp = SPECIES[species];
+  return sp.forms[form]?.moves || sp.moves;
+}
+// 재사용 대기 키: 강화판 기술은 원래 기술과 대기를 공유한다
+export function cdKey(id) { return MOVES[id]?.cdKey || id; }
+
+export const ROSTER = ['voltkit', 'pyrowyrm', 'tidalshell', 'thornbloom', 'ironmantis', 'lumiseer', 'kael'];
 
 export function calcStats(base) {
   return {
@@ -130,6 +149,8 @@ export const ABILITIES = {
   resonance_cannon: { name: '공명포', event: 'onOutgoingDamage', desc: '파동 기술 피해 ×1.5.' },
   last_bloom: { name: '최후의 개화', event: 'onOutgoingDamage', desc: 'HP 1/3 이하에서 풀 기술 피해 ×1.5.' },
   finesse: { name: '잔기술', event: 'onOutgoingDamage', desc: '원형 위력 60 이하 기술 피해 ×1.5.' },
+  swordsmanship: { name: '검술', event: 'onOutgoingDamage', desc: '검 기술(베기·찌르기·검기) 피해 ×1.2.' },
+  crimson_mask: { name: '혈면', event: 'onOutgoingDamage', desc: '모든 기술 피해 ×1.25. 가면을 쓰면 기술이 붉게 강화된다.' },
   mirror_bond: { name: '거울 결속', event: 'onStatusReceived', desc: '상대에게 마비·독을 받으면 원인에게 같은 상태를 돌려준다.' },
 };
 
@@ -198,6 +219,26 @@ export const MOVES = {
     arena: { delivery: 'delayed', startup: 250, active: 600, recovery: 250, cooldown: 7000, range: 8, radius: 1.5, power: 38, blocked: false } },
   blink: { name: '순간 도약', type: 'Psychic', cat: 'status', refPower: 0, flags: {},
     arena: { delivery: 'blink', startup: 200, recovery: 150, cooldown: 9000, distance: 4, invuln: 0 } },
+
+  // 카엘(기본): 푸른 강철빛 검
+  cleave: { name: '가로베기', type: 'Steel', cat: 'physical', refPower: 60, flags: { contact: true, blade: true }, anim: 'cleave', fx: 'Blade', color: '#9fd0ff',
+    arena: { delivery: 'melee', startup: 160, active: 80, recovery: 260, cooldown: 1800, range: 2.4, angle: 150, power: 26 } },
+  lunge: { name: '돌진 찌르기', type: 'Normal', cat: 'physical', refPower: 70, flags: { contact: true, blade: true }, anim: 'lunge', fx: 'Blade', color: '#9fd0ff',
+    arena: { delivery: 'dash', startup: 140, active: 180, recovery: 260, cooldown: 5000, distance: 4.2, power: 30, invuln: 0 } },
+  rising_slash: { name: '올려베기', type: 'Steel', cat: 'physical', refPower: 80, flags: { contact: true, blade: true }, anim: 'rising', fx: 'Blade', color: '#9fd0ff',
+    arena: { delivery: 'melee', startup: 220, active: 100, recovery: 340, cooldown: 4500, range: 2.2, angle: 100, power: 38 } },
+  sword_wave: { name: '검기', type: 'Steel', cat: 'physical', refPower: 90, flags: { blade: true }, anim: 'wave', fx: 'Blade', color: '#9fd0ff',
+    arena: { delivery: 'projectile', startup: 300, recovery: 300, cooldown: 7000, speed: 15, range: 9, radius: 0.6, power: 40, blocked: true } },
+
+  // 혈면 카엘(필살기 후): 붉은 강화판
+  cleave_r: { name: '혈·가로베기', type: 'Dark', cat: 'physical', refPower: 75, flags: { contact: true, blade: true }, anim: 'cleave', fx: 'Crimson', color: '#ff2a44', cdKey: 'cleave',
+    arena: { delivery: 'melee', startup: 130, active: 90, recovery: 230, cooldown: 1500, range: 2.8, angle: 180, power: 34 } },
+  lunge_r: { name: '혈·돌진 찌르기', type: 'Dark', cat: 'physical', refPower: 90, flags: { contact: true, blade: true }, anim: 'lunge', fx: 'Crimson', color: '#ff2a44', cdKey: 'lunge',
+    arena: { delivery: 'dash', startup: 110, active: 200, recovery: 240, cooldown: 4000, distance: 5, power: 40, invuln: 0 } },
+  rising_slash_r: { name: '혈·올려베기', type: 'Dark', cat: 'physical', refPower: 100, flags: { contact: true, blade: true }, anim: 'rising', fx: 'Crimson', color: '#ff2a44', cdKey: 'rising_slash',
+    arena: { delivery: 'melee', startup: 190, active: 110, recovery: 320, cooldown: 4000, range: 2.6, angle: 120, power: 50 } },
+  sword_wave_r: { name: '혈·검기', type: 'Dark', cat: 'physical', refPower: 120, flags: { blade: true }, anim: 'wave', fx: 'Crimson', color: '#ff2a44', cdKey: 'sword_wave',
+    arena: { delivery: 'projectile', startup: 280, recovery: 280, cooldown: 6000, speed: 17, range: 10, radius: 0.9, power: 55, blocked: true } },
 };
 
 export const STATUS_INFO = {

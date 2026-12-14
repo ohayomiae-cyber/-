@@ -23,7 +23,7 @@ function shade(hex, f) {
 // 타입별 도트 파티클 스타일: 투사체 꼬리, 적중 파편
 const TYPE_FX = {
   Fire: { trail: 'flame', hit: 'flame', cols: ['#ffd23a', '#ff7a2f'] },
-  Dragon: { trail: 'flame', hit: 'flame', cols: ['#9b8cff', '#5a46e0'] },
+  Dragon: { trail: 'flame', hit: 'flame', cols: ['#9b8cff', '#5a46e0'], ramp: ['#ffffff', '#d8d0ff', '#9b8cff', '#5a46e0', '#2e2470', '#201a3a'] },
   Water: { trail: 'bubble', hit: 'drop', cols: ['#bfe6ff', '#4aa3ff'] },
   Ice: { trail: 'star', hit: 'shard', cols: ['#ffffff', '#9be6ff'] },
   Electric: { trail: 'zap', hit: 'zap', cols: ['#ffffff', '#ffe25a'] },
@@ -36,8 +36,12 @@ const TYPE_FX = {
   Dark: { trail: 'smoke', hit: 'smoke', cols: ['#b9a6ff', '#4a3a5a'] },
   Flying: { trail: 'dot', hit: 'spark', cols: ['#ffffff', '#a8b8ff'] },
   Normal: { trail: 'dot', hit: 'spark', cols: ['#ffffff', '#c8c3b0'] },
+  Blade: { trail: 'star', hit: 'shard', cols: ['#ffffff', '#9fd0ff'] },
+  Crimson: { trail: 'flame', hit: 'flame', cols: ['#ff6070', '#c0102a'], ramp: ['#ffe0e4', '#ff5a6e', '#e0182e', '#8a0a1c', '#3a0812', '#1a0a10'] },
 };
 export const fxOf = t => TYPE_FX[t] || TYPE_FX.Normal;
+export const moveColor = mv => mv.color || TYPE_COLOR[mv.type] || '#ffffff';
+const fxOfMove = mv => fxOf(mv.fx || mv.type);
 
 // 기본 자세(아이콘·HUD용)
 const REST = { t: 0, walk: 0, moving: 0, wind: 0, release: 0, channel: 0, flash: 0, blink: false, delivery: null, od: 0 };
@@ -227,9 +231,106 @@ function drawBody(c, sid, form, facing, R, ps) {
       c.restore();
       break;
     }
+    case 'swordsman': drawSwordsman(c, R, ps, form, col, t, mv, circle, ellipse, poly, look); break;
     default: circle(0, bodyY, R, col);
   }
   c.restore();
+}
+
+// ---------- 검사(카엘) ----------
+// 기술별 검 자세 키프레임(단위 R): 손 위치(hx, hy), 검 각도 a(0 = 앞, 양수 = 아래), 웅크림, 기울기, 앞발 내딛기
+const SWORD_KEYS = {
+  cleave: { wind: { hx: -0.15, hy: -1.45, a: -2.5, crouch: 0.05, lean: -0.2, step: 0 }, hit: { hx: 0.75, hy: -1.15, a: 0.25, crouch: 0.14, lean: 0.3, step: 0.3 } },
+  lunge: { wind: { hx: -0.1, hy: -1.15, a: -0.05, crouch: 0.2, lean: -0.15, step: -0.1 }, hit: { hx: 0.95, hy: -1.2, a: 0, crouch: 0.1, lean: 0.5, step: 0.5 } },
+  rising: { wind: { hx: 0.25, hy: -0.7, a: 2.2, crouch: 0.26, lean: 0.15, step: 0.2 }, hit: { hx: 0.45, hy: -1.95, a: -1.35, crouch: -0.05, lean: -0.1, step: 0 } },
+  wave: { wind: { hx: 0, hy: -2.05, a: -1.9, crouch: 0, lean: -0.15, step: -0.1 }, hit: { hx: 0.8, hy: -1.15, a: 0.35, crouch: 0.22, lean: 0.4, step: 0.4 } },
+};
+const lerpPose = (A, B, k) => { const o = {}; for (const key in A) o[key] = A[key] + (B[key] - A[key]) * k; return o; };
+function swordPose(ps, t, mv) {
+  const idle = { hx: 0.4 - mv * 0.05, hy: -1.08, a: 0.7 + mv * 0.25 + Math.sin(t * 2.4) * 0.04, crouch: 0, lean: 0, step: 0 };
+  const K = ps.moveAnim && SWORD_KEYS[ps.moveAnim];
+  if (!K) return { ...idle, smear: null };
+  if (ps.phase === 'wind') return { ...lerpPose(idle, K.wind, easeOut(clamp(ps.wind * 1.6, 0, 1))), smear: null };
+  if (ps.phase === 'strike') { const k = easeOut(clamp(1 - ps.release, 0, 1)); return { ...lerpPose(K.wind, K.hit, k), smear: { from: K.wind.a, k } }; }
+  return { ...lerpPose(K.hit, idle, easeIn(ps.rec || 0)), smear: null };
+}
+function drawSwordsman(c, R, ps, form, col, t, mv, circle, ellipse, poly, look) {
+  const od = form === 'od';
+  const trim = od ? '#d01e36' : '#e0b54a', coatD = shade(col, -0.3), coatL = shade(col, 0.18);
+  const skin = '#f0cfb4', hair = '#e3e7f0', hairD = '#a9b1c3', boot = '#231c28', pants = '#353148';
+  const SW = swordPose(ps, t, mv);
+  const cr = SW.crouch * R, hipY = -R * 0.95 + cr, shY = -R * 1.68 + cr, lean = SW.lean * R;
+  const line = (pts, w, color) => { c.strokeStyle = color; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (const q of pts.slice(1)) c.lineTo(q[0], q[1]); c.stroke(); };
+  // 다리: 뒤(0)·앞(1)
+  const legPts = i => {
+    const ph = ps.walk + i * Math.PI;
+    const stance = i ? 0.3 + SW.step : -0.25 - SW.step * 0.3;
+    const fx = (stance + Math.cos(ph) * 0.32 * mv) * R, lift = Math.max(0, Math.sin(ph)) * R * 0.28 * mv;
+    const hx = (i ? 0.08 : -0.1) * R + lean * 0.2;
+    return [[hx, hipY], [(hx + fx) / 2 + R * 0.1, (hipY - lift) / 2 - R * 0.05 + cr * 0.3], [fx, -lift - R * 0.08]];
+  };
+  const leg = (i, shadeK) => {
+    const pts = legPts(i);
+    line(pts, R * 0.27, shade(pants, shadeK));
+    const f = pts[2];
+    ellipse(f[0] + R * 0.08, f[1] + R * 0.02, R * 0.2, R * 0.11, 0, shade(boot, shadeK));
+  };
+  leg(0, -0.25);
+  // 코트 자락(뒤로 휘날림)
+  const flare = mv * 0.45 + Math.sin(t * 5) * 0.06 + (od ? 0.18 + Math.sin(t * 11) * 0.06 : 0) + (ps.phase === 'strike' ? 0.3 : 0);
+  poly([[-R * 0.28 + lean * 0.5, shY + R * 0.15], [R * 0.24 + lean * 0.6, shY + R * 0.15], [R * 0.3 + lean * 0.3, hipY + R * 0.55],
+    [-R * (0.45 + flare * 0.7), hipY + R * (0.55 - flare * 0.35)], [-R * (0.62 + flare), hipY + R * (0.3 - flare * 0.4)]], coatD);
+  if (od) { // 혈면: 자락 끝이 찢어진 듯한 붉은 술
+    for (let i = 0; i < 3; i++) poly([[-R * (0.4 + flare * 0.6 + i * 0.08), hipY + R * (0.5 - flare * 0.3 - i * 0.08)], [-R * (0.75 + flare * 1.1 + i * 0.1), hipY + R * (0.45 - flare * 0.5 - i * 0.12) + Math.sin(t * 9 + i) * R * 0.06], [-R * (0.5 + flare * 0.7 + i * 0.08), hipY + R * (0.3 - flare * 0.35 - i * 0.08)]], i === 1 ? '#8a0a1c' : '#d01e36');
+  }
+  // 뒤 팔
+  const hand = [SW.hx * R + lean * 0.3, SW.hy * R + cr];
+  line([[-R * 0.12 + lean * 0.5, shY + R * 0.08], [(hand[0] - R * 0.12) * 0.6, (shY + hand[1]) / 2 + R * 0.12], [hand[0] - R * 0.06, hand[1] + R * 0.03]], R * 0.18, coatD);
+  leg(1, 0);
+  // 몸통
+  poly([[-R * 0.3 + lean * 0.5, shY], [R * 0.28 + lean * 0.6, shY], [R * 0.3 + lean * 0.3, hipY + R * 0.25], [-R * 0.3 + lean * 0.2, hipY + R * 0.25]], col);
+  line([[R * 0.05 + lean * 0.55, shY + R * 0.04], [R * 0.08 + lean * 0.3, hipY + R * 0.22]], R * 0.06, trim); // 앞섶 장식
+  c.fillStyle = coatL; c.fillRect(-R * 0.3 + lean * 0.5, shY, R * 0.58, R * 0.1); // 어깨 망토 깃
+  c.fillStyle = '#4a3828'; c.fillRect(-R * 0.3 + lean * 0.25, hipY - R * 0.02, R * 0.6, R * 0.1); // 허리띠
+  c.fillStyle = trim; c.fillRect(R * 0.02 + lean * 0.25, hipY - R * 0.02, R * 0.1, R * 0.1);
+  // 머리
+  const hx = R * 0.06 + lean * 0.75, hy = -R * 2.0 + cr;
+  const tail = Math.sin(t * 4) * 0.08 + mv * 0.25 + (ps.phase === 'strike' ? 0.25 : 0);
+  line([[hx - R * 0.22, hy - R * 0.08], [hx - R * (0.55 + tail * 0.4), hy + R * 0.05], [hx - R * (0.78 + tail), hy + R * (0.3 - tail * 0.4)]], R * 0.16, hairD); // 묶은 머리
+  ellipse(hx, hy, R * 0.3, R * 0.33, 0, skin);
+  poly([[hx - R * 0.34, hy + R * 0.08], [hx - R * 0.3, hy - R * 0.26], [hx - R * 0.05, hy - R * 0.4], [hx + R * 0.25, hy - R * 0.32], [hx + R * 0.36, hy - R * 0.08],
+    [hx + R * 0.22, hy - R * 0.14], [hx + R * 0.12, hy - R * 0.02], [hx + R * 0.02, hy - R * 0.16], [hx - R * 0.12, hy + R * 0.02]], hair); // 매끈한 앞머리
+  if (od) { // 뿔 달린 철가면(얼굴 앞쪽 절반)
+    poly([[hx - R * 0.02, hy - R * 0.22], [hx + R * 0.33, hy - R * 0.18], [hx + R * 0.36, hy + R * 0.12], [hx + R * 0.18, hy + R * 0.3], [hx, hy + R * 0.2]], '#6a6f80');
+    poly([[hx + R * 0.04, hy - R * 0.2], [hx - R * 0.06, hy - R * 0.55], [hx + R * 0.12, hy - R * 0.24]], '#2a2632');
+    poly([[hx + R * 0.2, hy - R * 0.2], [hx + R * 0.28, hy - R * 0.56], [hx + R * 0.3, hy - R * 0.2]], '#2a2632');
+    c.fillStyle = '#ff2a44'; c.fillRect(hx + R * 0.12, hy - R * 0.04 + look * R * 0.03, R * 0.2, R * 0.07); // 붉은 눈 틈
+    c.fillStyle = '#3e4250'; c.fillRect(hx + R * 0.05, hy + R * 0.14, R * 0.22, R * 0.04);
+  } else if (!ps.blink) {
+    c.fillStyle = '#1d2236'; c.fillRect(hx + R * 0.14, hy - R * 0.02 + look * R * 0.03, R * 0.07, R * 0.12);
+    c.fillStyle = '#5a8ad8'; c.fillRect(hx + R * 0.14, hy + R * 0.05 + look * R * 0.03, R * 0.07, R * 0.04);
+  } else { c.fillStyle = '#1d2236'; c.fillRect(hx + R * 0.12, hy + R * 0.04, R * 0.1, R * 0.03); }
+  // 검
+  const L = R * 1.6, ca = Math.cos(SW.a), sa = Math.sin(SW.a);
+  const blade = od ? '#2a0c14' : '#dfe7f2', edge = od ? '#ff3048' : '#ffffff', spine = od ? '#5a1020' : '#97a3b8';
+  const charge = ps.phase === 'wind' ? ps.wind : 0;
+  if (SW.smear) { // 휘두르는 잔상(반투명 부채꼴)
+    const a0 = SW.smear.from, a1 = SW.a;
+    c.beginPath(); c.moveTo(hand[0], hand[1]);
+    c.arc(hand[0], hand[1], L * 1.05, Math.min(a0, a1), Math.max(a0, a1));
+    c.closePath(); c.fillStyle = od ? 'rgba(255,48,72,0.62)' : 'rgba(200,230,255,0.62)'; c.fill();
+  }
+  line([[hand[0] - ca * R * 0.32, hand[1] - sa * R * 0.32], [hand[0], hand[1]]], R * 0.11, '#2b2230'); // 손잡이
+  c.save(); c.translate(hand[0], hand[1]); c.rotate(SW.a);
+  c.fillStyle = trim; c.fillRect(R * 0.02, -R * 0.17, R * 0.08, R * 0.34); // 코등이
+  c.fillStyle = blade; c.beginPath(); c.moveTo(R * 0.1, -R * 0.08); c.lineTo(L, -R * 0.06); c.lineTo(L + R * 0.18, 0); c.lineTo(L, R * 0.07); c.lineTo(R * 0.1, R * 0.08); c.closePath(); c.fill();
+  c.fillStyle = spine; c.fillRect(R * 0.1, -R * 0.08, L - R * 0.1, R * 0.04);
+  c.fillStyle = edge; c.fillRect(R * 0.1, R * 0.04, L - R * 0.05, R * 0.04);
+  if (charge > 0.2 || od) { c.fillStyle = od ? `rgba(255,42,68,${0.5 + 0.3 * Math.sin(t * 20)})` : `rgba(160,210,255,${charge})`; c.fillRect(R * 0.1, -R * 0.12, L, R * 0.04); }
+  c.restore();
+  // 앞 팔
+  line([[R * 0.18 + lean * 0.6, shY + R * 0.08], [(R * 0.18 + hand[0]) / 2 + R * 0.05, (shY + hand[1]) / 2 + R * 0.12], [hand[0], hand[1]]], R * 0.19, col);
+  circle(hand[0], hand[1], R * 0.1, skin);
 }
 
 // ---------- 도트 스프라이트 ----------
@@ -312,19 +413,19 @@ export class Animator {
       const a = Math.random() * TAU, sp = (opt.speed ?? 2) * (0.4 + Math.random() * 0.8);
       this.parts.push({
         x, y, z: opt.z ?? 0.5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vz: (opt.vz ?? 1.5) * (0.5 + Math.random()),
-        g: opt.g ?? 4, life: 0, max: (opt.life ?? 0.5) * (0.7 + Math.random() * 0.6), size: opt.size ?? 0.08, color: opt.color, kind: opt.kind || 'dot',
+        g: opt.g ?? 4, life: 0, max: (opt.life ?? 0.5) * (0.7 + Math.random() * 0.6), size: opt.size ?? 0.08, color: opt.color, kind: opt.kind || 'dot', ramp: opt.ramp,
       });
     }
   }
 
   // 타입별 적중 파편
   typeBurst(type, x, y, amt = 1) {
-    const f = fxOf(type), n = Math.round(10 * amt);
+    const f = typeof type === 'object' ? fxOfMove(type) : fxOf(type), n = Math.round(10 * amt);
     const pick = () => f.cols[Math.random() < 0.35 ? 0 : 1];
     // 공통: 흰 섬광 파편
     this.spawn(Math.round(5 * amt), x, y, { color: '#ffffff', speed: 5, vz: 2, z: 0.7, life: 0.18, size: 0.06, kind: 'spark' });
     switch (f.hit) {
-      case 'flame': for (let i = 0; i < n * 1.5; i++) this.spawn(1, x, y, { color: f.cols[1], speed: 2.5, vz: 2.5, g: -1, z: 0.6, life: 0.45, size: 0.15, kind: 'flame' }); break;
+      case 'flame': for (let i = 0; i < n * 1.5; i++) this.spawn(1, x, y, { color: f.cols[1], ramp: f.ramp, speed: 2.5, vz: 2.5, g: -1, z: 0.6, life: 0.45, size: 0.15, kind: 'flame' }); break;
       case 'drop': this.spawn(n, x, y, { color: pick(), speed: 3, vz: 4, g: 12, z: 0.7, life: 0.5, size: 0.07, kind: 'drop' }); this.spawn(4, x, y, { color: '#ffffff', speed: 1, vz: 1, g: -1, z: 0.6, life: 0.5, size: 0.1, kind: 'bubble' }); break;
       case 'zap': this.spawn(Math.round(n * 0.8), x, y, { color: pick(), speed: 3, vz: 1.5, g: 0, z: 0.4 + Math.random(), life: 0.2, size: 0.06, kind: 'zap' }); this.spawn(n, x, y, { color: f.cols[1], speed: 5, vz: 2, z: 0.7, life: 0.3, size: 0.05, kind: 'spark' }); break;
       case 'leaf': this.spawn(n, x, y, { color: pick(), speed: 3, vz: 2.5, g: 2, z: 0.7, life: 0.7, size: 0.08, kind: 'leaf' }); break;
@@ -346,7 +447,7 @@ export class Animator {
       const dx = e.x - ap.x, dy = e.y - ap.y, d = Math.hypot(dx, dy) || 1;
       const k = e.eff > 1 ? 0.4 : 0.22;
       st.kx = dx / d * k; st.ky = dy / d * k;
-      this.typeBurst(MOVES[e.moveId]?.type, e.x, e.y, e.eff > 1 ? 1.7 : 1);
+      if (MOVES[e.moveId]) this.typeBurst(MOVES[e.moveId], e.x, e.y, e.eff > 1 ? 1.7 : 1);
     } else if (e.type === 'residual') {
       const p = posOf(e.p);
       this.spawn(5, p.x, p.y, { color: e.kind === 'psn' ? '#c77dff' : '#7ddc85', speed: 0.6, vz: 1.5, g: -1, life: 0.7, size: 0.1, kind: 'bubble' });
@@ -363,6 +464,10 @@ export class Animator {
     } else if (e.type === 'overdrive') {
       this.st[e.p].odT = n;
       const p = posOf(e.p);
+      if (e.species === 'kael') { // 가면 착용: 검붉은 불꽃이 회오리친다
+        const f = TYPE_FX.Crimson;
+        for (let i = 0; i < 60; i++) { const a = Math.random() * TAU, r = 0.3 + Math.random() * 0.8; this.parts.push({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r * 0.6, z: Math.random() * 1.6, vx: -Math.sin(a) * 3, vy: Math.cos(a) * 2, vz: 1.5 + Math.random() * 2, g: 0, life: 0, max: 0.7, size: 0.18, color: f.cols[1], ramp: f.ramp, kind: 'flame', drag: 0 }); }
+      }
       this.spawn(30, p.x, p.y, { color: '#ffffff', speed: 5, vz: 3, life: 0.6, size: 0.08, kind: 'spark' });
       this.spawn(20, p.x, p.y, { color: '#ffd34d', speed: 3, vz: 4, life: 0.8, size: 0.07, kind: 'spark' });
     } else if (e.type === 'cast') {
@@ -373,7 +478,7 @@ export class Animator {
       this.spawn(14, e.fx, e.fy, { color: '#ff9ed2', speed: 2, vz: 1, g: 0, life: 0.4, size: 0.07, kind: 'spark' });
       this.spawn(14, e.x, e.y, { color: '#ffffff', speed: 2, vz: 1, g: 0, life: 0.4, size: 0.07, kind: 'spark' });
     } else if (e.type === 'burst') {
-      this.typeBurst(MOVES[e.moveId].type, e.x, e.y, 2.2);
+      this.typeBurst(MOVES[e.moveId], e.x, e.y, 2.2);
       this.spawn(16, e.x, e.y, { color: '#8a8070', speed: e.r * 2, vz: 0.6, g: 0, z: 0.1, life: 0.6, size: 0.16, kind: 'smoke' });
     } else if (e.type === 'fizzle') {
       this.spawn(5, e.x, e.y, { color: '#cfd6e6', speed: 1.5, vz: 1, life: 0.25, size: 0.05 });
@@ -417,10 +522,15 @@ export class Animator {
       if (!m.fainted && m.status?.kind === 'par' && Math.random() < dt * 6) this.spawn(1, pos.x + (Math.random() - 0.5) * 0.8, pos.y, { color: '#ffe25a', speed: 0.5, vz: 1.5, z: 1 + Math.random(), life: 0.15, size: 0.06, kind: 'zap' });
       if (!m.fainted && m.status?.kind === 'psn' && Math.random() < dt * 4) this.spawn(1, pos.x + (Math.random() - 0.5) * 0.6, pos.y, { color: '#c77dff', speed: 0.2, vz: 0.6, g: -1, z: 1, life: 0.8, size: 0.07, kind: 'bubble' });
       if (!m.fainted && m.seed > 0 && Math.random() < dt * 3) this.spawn(1, pos.x, pos.y, { color: '#7ddc85', speed: 0.3, vz: 0.8, g: -0.5, z: 0.6, life: 0.6, size: 0.06, kind: 'leaf' });
+      // 혈면 카엘: 몸에서 피어오르는 붉은·검은 기운
+      if (!m.fainted && m.species === 'kael' && m.form === 'od' && Math.random() < dt * 28) {
+        const f = TYPE_FX.Crimson;
+        this.parts.push({ x: pos.x + (Math.random() - 0.5) * 0.9, y: pos.y + (Math.random() - 0.5) * 0.4, z: 0.1 + Math.random() * 1.2, vx: 0, vy: 0, vz: 1 + Math.random(), g: 0, life: 0, max: 0.5, size: 0.12, color: f.cols[1], ramp: f.ramp, kind: 'flame', drag: 0 });
+      }
       // 시전 중 기운 모으기
       const lk = pl.actor.lock;
       if (lk && T < lk.activeAt && Math.random() < dt * 30) {
-        const col = TYPE_COLOR[MOVES[lk.moveId].type];
+        const col = moveColor(MOVES[lk.moveId]);
         const a = Math.random() * TAU;
         this.parts.push({ x: pos.x + Math.cos(a) * 1.2, y: pos.y + Math.sin(a) * 1.2, z: 0.4 + Math.random() * 0.8, vx: -Math.cos(a) * 3, vy: -Math.sin(a) * 3, vz: 0, g: 0, life: 0, max: 0.3, size: 0.05, color: col, kind: 'dot' });
       }
@@ -443,11 +553,14 @@ export class Animator {
     for (const e of snap.effects) {
       const mv = MOVES[e.moveId];
       if (!mv) continue;
-      const col = TYPE_COLOR[mv.type], ar = mv.arena;
+      const col = moveColor(mv), ar = mv.arena;
       if (e.kind === 'proj') {
-        const f = fxOf(mv.type), kind = mv.cat === 'status' ? 'star' : f.trail;
+        const f = fxOfMove(mv), kind = mv.cat === 'status' ? 'star' : f.trail;
         const rate = kind === 'flame' ? 90 : kind === 'dot' ? 60 : 35;
-        if (Math.random() < dt * rate) this.parts.push({ x: e.x + (Math.random() - 0.5) * 0.15, y: e.y + (Math.random() - 0.5) * 0.15, z: 0.45 + (Math.random() - 0.5) * 0.15, vx: -Math.cos(e.dir) * 0.8 + (Math.random() - 0.5), vy: -Math.sin(e.dir) * 0.8 + (Math.random() - 0.5), vz: kind === 'flame' || kind === 'bubble' ? 0.6 : 0, g: 0, life: 0, max: kind === 'flame' ? 0.28 : 0.35, size: Math.max(0.06, (e.radius || 0.2) * (kind === 'flame' ? 0.9 : 0.6)), color: mv.cat === 'status' ? '#ffffff' : f.cols[Math.random() < 0.4 ? 0 : 1], kind });
+        if (Math.random() < dt * rate) this.parts.push({ x: e.x + (Math.random() - 0.5) * 0.15, y: e.y + (Math.random() - 0.5) * 0.15, z: 0.45 + (Math.random() - 0.5) * 0.15, vx: -Math.cos(e.dir) * 0.8 + (Math.random() - 0.5), vy: -Math.sin(e.dir) * 0.8 + (Math.random() - 0.5), vz: kind === 'flame' || kind === 'bubble' ? 0.6 : 0, g: 0, life: 0, max: kind === 'flame' ? 0.28 : 0.35, size: Math.max(0.06, Math.min(0.25, (e.radius || 0.2) * (kind === 'flame' ? 0.9 : 0.6))), color: mv.cat === 'status' ? '#ffffff' : f.cols[Math.random() < 0.4 ? 0 : 1], ramp: f.ramp, kind });
+        if (mv.anim === 'wave') { // 검기: 초승달 양 끝에서 흩날리는 조각
+          for (const sgn of [-1, 1]) if (Math.random() < dt * 40) { const a = e.dir + sgn * 1.3; this.parts.push({ x: e.x + Math.cos(a) * e.radius * 1.4, y: e.y + Math.sin(a) * e.radius * 1.4, z: 0.45, vx: -Math.cos(e.dir) * 2, vy: -Math.sin(e.dir) * 2, vz: 0.3, g: 0, life: 0, max: 0.3, size: 0.12, color: f.cols[1], ramp: f.ramp, kind: f.trail === 'flame' ? 'flame' : 'star' }); }
+        }
       } else if (e.kind === 'cone') {
         const o = posOf(e.owner), half = (ar.angle / 2) * Math.PI / 180;
         const n = Math.floor(dt * 190 + Math.random());
@@ -493,6 +606,11 @@ export class Animator {
     if (lk) {
       const mv = MOVES[lk.moveId], ar = mv.arena;
       ps.delivery = ar.delivery;
+      ps.moveAnim = mv.anim || null;
+      if (T < lk.activeAt) ps.phase = 'wind';
+      else if (T - lk.activeAt < 160) ps.phase = 'strike';
+      else { ps.phase = 'rec'; ps.rec = clamp((T - lk.activeAt - 160) / Math.max(1, lk.until - lk.activeAt - 160), 0, 1); }
+      if (ar.delivery === 'dash' && a.dashing) { ps.phase = 'strike'; ps.release = 0.001; }
       if (T < lk.activeAt) {
         const k = easeIn(clamp((T - lk.start) / Math.max(1, lk.activeAt - lk.start), 0, 1));
         ps.wind = k;
@@ -585,7 +703,7 @@ export class Animator {
         sq(Math.round(x + ux * i * px), Math.round(y + uy * i * px), Math.max(1, px - (i > 1 ? 1 : 0)), q.color);
       }
     } else if (q.kind === 'flame') { // 흰 심→노랑→주황→빨강→연기 색 단계
-      const ramp = ['#ffffff', '#fff1a8', '#ffd23a', q.color, '#c2361c', '#5a4a4a'];
+      const ramp = q.ramp || ['#ffffff', '#fff1a8', '#ffd23a', q.color, '#c2361c', '#5a4a4a'];
       const col = ramp[Math.min(ramp.length - 1, Math.floor(k * ramp.length))];
       const w = Math.max(1, Math.round(px * (0.7 + k * 1.3)));
       blob(x, y, w, col);

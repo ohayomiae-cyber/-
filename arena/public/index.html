@@ -10,7 +10,7 @@
   * { box-sizing: border-box; }
   html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; overflow:hidden; user-select:none; }
   #game { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:crosshair; }
-  .screen { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(10,12,18,.88); z-index:5; }
+  .screen { position:fixed; inset:0; display:none; align-items:safe center; justify-content:center; background:rgba(10,12,18,.88); z-index:5; overflow-y:auto; padding:16px 0; }
   .screen.on { display:flex; }
   .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:24px 28px; min-width:360px; max-width:92vw; }
   h1 { margin:0 0 4px; font-size:26px; } h2 { margin:0 0 12px; font-size:20px; }
@@ -21,7 +21,9 @@
   input { background:#0f121a; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:15px; }
   .row { display:flex; gap:10px; align-items:center; margin:10px 0; flex-wrap:wrap; }
   .code { font-size:40px; letter-spacing:8px; font-weight:800; color:var(--acc); }
-  #pick .grid { display:grid; grid-template-columns: repeat(3, 300px); gap:12px; margin:14px 0; }
+  #pick .grid { display:grid; grid-template-columns: repeat(4, 272px); gap:12px; margin:14px 0; }
+  @media (max-width: 1200px) { #pick .grid { grid-template-columns: repeat(3, 272px); } }
+  @media (max-width: 900px) { #pick .grid { grid-template-columns: repeat(2, 272px); } }
   .mon { background:#151925; border:2px solid var(--line); border-radius:10px; padding:12px; cursor:pointer; position:relative; }
   .mon.sel { border-color:var(--acc); }
   .mon .badge { position:absolute; top:8px; right:10px; background:var(--acc); color:#06121f; border-radius:50%; width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-weight:800; }

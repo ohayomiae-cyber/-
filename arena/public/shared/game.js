@@ -1,6 +1,6 @@
 // 서버 권위 시뮬레이션. 서버·로컬(봇) 모드·테스트가 같은 코드를 쓴다.
 // 시간은 정수 ms, 고정 10 ms 틱. 전투 시간(t)은 교대 동결·재접속 대기 중 멈춘다.
-import { CONFIG, ARENA, SPECIES, ROSTER, MOVES, ABILITIES, STATUS_INFO, calcStats, typeMultiplier, TYPES } from './data.js';
+import { CONFIG, ARENA, SPECIES, ROSTER, MOVES, ABILITIES, STATUS_INFO, calcStats, typeMultiplier, TYPES, movesOf, cdKey } from './data.js';
 
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -113,6 +113,8 @@ export function damageFor(atkMon, move, power, defMon, opts = {}) {
   if (ab === 'keen_talons' && move.flags.contact) { m *= 1.3; mods.push(ab); }
   if (ab === 'resonance_cannon' && move.flags.pulse) { m *= 1.5; mods.push(ab); }
   if (ab === 'finesse' && move.refPower > 0 && move.refPower <= 60) { m *= 1.5; mods.push(ab); }
+  if (ab === 'swordsmanship' && move.flags.blade) { m *= 1.2; mods.push(ab); }
+  if (ab === 'crimson_mask') { m *= 1.25; mods.push(ab); }
   return { damage: Math.max(1, Math.floor(base * m)), eff, mods };
 }
 
@@ -374,15 +376,15 @@ export class Game {
 
   tryMove(p, slot, T) {
     const pl = this.players[p], a = pl.actor, m = this.mon(p);
-    const id = SPECIES[m.species].moves[slot];
+    const id = movesOf(m.species, m.form)[slot];
     if (!id) return this.reject(p, '잘못된 기술');
     const mv = MOVES[id];
     if (T < a.protectUntil) return this.reject(p, '진입 보호 중');
     if (this.busy(pl, T)) return this.reject(p, '행동 중');
-    const ready = m.cd[id] ?? 0;
+    const ready = m.cd[cdKey(id)] ?? 0;
     if (T < ready) return this.reject(p, `${mv.name} 준비까지 ${((ready - T) / 1000).toFixed(1)} s`);
     const ar = mv.arena;
-    m.cd[id] = T + ar.cooldown; // 수락 즉시 쿨다운 확정
+    m.cd[cdKey(id)] = T + ar.cooldown; // 수락 즉시 쿨다운 확정(강화판은 원래 기술과 공유)
     const active = ar.channel || ar.delivery === 'dash' ? (ar.active || 0) : 0;
     a.lock = {
       moveId: id, slot, start: T, activeAt: T + ar.startup, until: T + ar.startup + active + ar.recovery, spawned: false,

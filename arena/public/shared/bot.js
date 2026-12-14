@@ -1,5 +1,5 @@
 // 혼자 시험할 때 쓰는 간단한 봇. 자기 스냅샷만 보고 입력·명령을 만든다.
-import { SPECIES, MOVES } from './data.js';
+import { SPECIES, MOVES, movesOf, cdKey } from './data.js';
 
 export class Bot {
   constructor(p, seed = 7) {
@@ -63,8 +63,8 @@ export class Bot {
     if (!busy && T >= a.protectUntil && this.rand() < 0.08) {
       const order = [3, 2, 1, 0].filter(() => true);
       for (const slot of order) {
-        const id = sp.moves[slot], mv = MOVES[id], ar = mv.arena;
-        if ((mon.cd[id] ?? 0) > T) continue;
+        const id = movesOf(mon.species, mon.form)[slot], mv = MOVES[id], ar = mv.arena;
+        if ((mon.cd[cdKey(id)] ?? 0) > T) continue;
         const range = ar.range ?? ar.distance ?? ar.radius ?? 3;
         if (ar.delivery !== 'self' && ar.delivery !== 'blink' && dist > range + 0.5) continue;
         if (ar.delivery === 'blink' && dist > 3) continue;

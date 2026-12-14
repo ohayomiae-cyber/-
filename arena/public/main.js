@@ -122,7 +122,7 @@ function startNet(first) {
     const m = JSON.parse(ev.data);
     if (m.type === 'joined') {
       joined = true;
-      sessionStorage.setItem('arena', JSON.stringify({ code: m.code, token: m.token }));
+      try { sessionStorage.setItem('arena', JSON.stringify({ code: m.code, token: m.token })); } catch { /* 무시 */ }
       if (m.seat === 0 && !snap) { $('roomCode').textContent = m.code; showScreen('lobby'); }
       if (m.reconnected) notice('다시 연결되었습니다.');
     } else if (m.type === 'snap') onSnap(m.s, performance.now());
@@ -889,8 +889,8 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // ---------------- 메뉴 ----------------
-$('name').value = localStorage.getItem('arenaName') || '';
-$('name').addEventListener('change', () => localStorage.setItem('arenaName', $('name').value));
+try { $('name').value = localStorage.getItem('arenaName') || ''; } catch { /* 저장소 없음 */ }
+$('name').addEventListener('change', () => { try { localStorage.setItem('arenaName', $('name').value); } catch { /* 무시 */ } });
 const resetClient = () => { snap = null; buffer.length = 0; pending = []; seq = 1; pred = null; pickBuiltFor = null; };
 $('btnBot').onclick = () => { transport?.close(); resetClient(); startLocal(); };
 $('btnCreate').onclick = () => { transport?.close(); resetClient(); startNet({ type: 'create', name: myName() }); };
@@ -905,7 +905,8 @@ if (location.protocol === 'file:' || !/^https?:/.test(location.protocol)) {
 }
 
 // 새로고침 후 자동 재접속(서버는 플레이어당 1회, 15 s까지 기다림)
-const savedRoom = JSON.parse(sessionStorage.getItem('arena') || 'null');
+let savedRoom = null;
+try { savedRoom = JSON.parse(sessionStorage.getItem('arena') || 'null'); } catch { savedRoom = null; }
 if (savedRoom && /^https?:/.test(location.protocol)) {
   showScreen(null);
   startNet({ type: 'join', code: savedRoom.code, token: savedRoom.token });

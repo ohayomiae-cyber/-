@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>몬스터 아레나</title>
+<style>
+  :root { --bg:#12141c; --panel:#1d2130; --line:#323850; --ink:#eef0f6; --quiet:#9aa1b8; --acc:#5aa9ff; --good:#4cd08a; --bad:#ff6b6b; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; overflow:hidden; user-select:none; }
+  #game { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:crosshair; }
+  .screen { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(10,12,18,.88); z-index:5; }
+  .screen.on { display:flex; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:24px 28px; min-width:360px; max-width:92vw; }
+  h1 { margin:0 0 4px; font-size:26px; } h2 { margin:0 0 12px; font-size:20px; }
+  p.q { color:var(--quiet); margin:0 0 18px; font-size:14px; line-height:1.5; }
+  button { background:var(--acc); color:#06121f; border:0; border-radius:8px; padding:10px 16px; font-weight:700; font-size:15px; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--ink); border:1px solid var(--line); }
+  button:disabled { opacity:.4; cursor:default; }
+  input { background:#0f121a; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:15px; }
+  .row { display:flex; gap:10px; align-items:center; margin:10px 0; flex-wrap:wrap; }
+  .code { font-size:40px; letter-spacing:8px; font-weight:800; color:var(--acc); }
+  #pick .grid { display:grid; grid-template-columns: repeat(3, 300px); gap:12px; margin:14px 0; }
+  .mon { background:#151925; border:2px solid var(--line); border-radius:10px; padding:12px; cursor:pointer; position:relative; }
+  .mon.sel { border-color:var(--acc); }
+  .mon .badge { position:absolute; top:8px; right:10px; background:var(--acc); color:#06121f; border-radius:50%; width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-weight:800; }
+  .mon h3 { margin:0 0 4px; font-size:17px; display:flex; gap:8px; align-items:center; }
+  .mon canvas { background:#0f121a; border-radius:8px; }
+  .mon .t { font-size:12px; color:var(--quiet); line-height:1.55; }
+  .type { display:inline-block; padding:1px 7px; border-radius:6px; font-size:11px; font-weight:700; margin-right:3px; color:#0b0d12; }
+  #toast { position:fixed; left:50%; bottom:150px; transform:translateX(-50%); background:rgba(0,0,0,.75); padding:8px 14px; border-radius:8px; font-size:14px; z-index:6; display:none; }
+  #notice { position:fixed; top:60px; left:50%; transform:translateX(-50%); background:#3a2a10; border:1px solid #a87a2a; padding:8px 14px; border-radius:8px; z-index:6; display:none; }
+  .keys { color:var(--quiet); font-size:13px; line-height:1.7; }
+  kbd { background:#0f121a; border:1px solid var(--line); border-radius:4px; padding:0 5px; font-size:12px; }
+  #replace .opts { display:flex; gap:10px; margin-top:12px; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="menu" class="screen on">
+  <div class="card">
+    <h1>몬스터 아레나</h1>
+    <p class="q">실시간 3대3 몬스터 결투. 직접 움직이고, 조준하고, 피하고, 정확한 순간에 교체하세요.</p>
+    <div class="row"><input id="name" placeholder="이름" maxlength="16" style="width:200px"></div>
+    <div class="row" id="netRow">
+      <button id="btnCreate">방 만들기</button>
+      <input id="joinCode" placeholder="룸 코드" maxlength="6" style="width:120px; text-transform:uppercase">
+      <button class="ghost" id="btnJoin">참가</button>
+    </div>
+    <div class="row"><button class="ghost" id="btnBot">봇과 연습</button></div>
+    <p class="q" id="netHint" style="margin-top:12px"></p>
+    <div class="keys">
+      <kbd>WASD</kbd> 이동 · <kbd>마우스</kbd> 조준 · <kbd>좌클릭</kbd>/<kbd>우클릭</kbd>/<kbd>Q</kbd>/<kbd>E</kbd> 기술 1–4<br>
+      <kbd>Space</kbd> 회피 · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> 교체 · <kbd>R</kbd> 오버드라이브
+    </div>
+  </div>
+</div>
+
+<div id="lobby" class="screen">
+  <div class="card" style="text-align:center">
+    <h2>친구를 기다리는 중</h2>
+    <p class="q">이 코드를 친구에게 알려 주세요.</p>
+    <div class="code" id="roomCode">------</div>
+  </div>
+</div>
+
+<div id="pick" class="screen">
+  <div class="card">
+    <h2>3마리 선출 <span id="pickTimer" style="color:var(--quiet); font-weight:400"></span></h2>
+    <p class="q">순서대로 3마리를 고르세요. 첫 번째가 선봉입니다. 상대는 종만 보고, 선출과 순서는 보지 못합니다. <span id="pickOpp"></span></p>
+    <div class="grid" id="pickGrid"></div>
+    <div class="row"><button id="btnPick" disabled>확정</button><span class="q" id="pickState" style="margin:0"></span></div>
+  </div>
+</div>
+
+<div id="replace" class="screen" style="background:rgba(10,12,18,.55)">
+  <div class="card" style="text-align:center">
+    <h2>기절! 다음 몬스터를 고르세요 <span id="repTimer" style="color:var(--quiet); font-weight:400"></span></h2>
+    <p class="q">전장과 시계가 멈춰 있습니다. 시간이 지나면 첫 번째 생존 몬스터가 나갑니다.</p>
+    <div class="opts" id="repOpts"></div>
+  </div>
+</div>
+
+<div id="result" class="screen">
+  <div class="card" style="text-align:center">
+    <h1 id="resTitle">승리</h1>
+    <p class="q" id="resReason"></p>
+    <div class="row" style="justify-content:center"><button id="btnRematch">재대결</button><button class="ghost" id="btnMenu">메뉴로</button></div>
+    <p class="q" id="resWait"></p>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="notice"></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -45,6 +45,11 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 #msg.err{color:#ff9a8a}
 .help{width:100%;padding:12px 14px;border:1px solid var(--gold2);background:#0a1428;font-size:14px;color:var(--ink)}
 .help code{color:var(--teal)}
+.riotrow{display:flex;flex-wrap:wrap;gap:10px;align-items:end;width:100%;padding-top:12px;border-top:1px solid #1e2328}
+.riotrow input#rkey{width:min(100%,22em)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);min-height:44px;cursor:pointer}
+.chk input{min-height:0;width:20px;height:20px;padding:0;accent-color:var(--teal)}
+.riotrow .note{flex:1 1 220px;margin:0}
 /* 패널 */
 .panel{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--gold2);padding:clamp(16px,2.4vw,28px);box-shadow:inset 0 0 0 1px #010a13,inset 0 0 40px #0006}
 .panel::before{content:"";position:absolute;inset:-1px;border-top:2px solid var(--gold);pointer-events:none;-webkit-mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
@@ -156,6 +161,12 @@ footer{border-top:1px solid var(--gold2);padding:20px 0 30px;color:var(--mute);f
   <button id="demo">예시 경기</button>
   <label class="f" style="flex:1 1 200px">평가할 플레이어<select id="who"></select></label>
   <label class="f">비교 티어<select id="cmptier"></select></label>
+  <div class="riotrow">
+    <label class="f">내 Riot API 키 (상세 분석)<input id="rkey" type="password" placeholder="RGAPI-..." autocomplete="off" spellcheck="false"></label>
+    <label class="chk"><input type="checkbox" id="rkeep"> 이 브라우저에 기억</label>
+    <button class="play" id="goriot">Riot API로 상세 분석</button>
+    <p class="note">시야 점수·와드 제거·15분 맞라인 차이·초반 사망 같은 타임라인까지 분석하고, 내 솔로 랭크 티어 기준으로 비교합니다. 키는 <a href="https://developer.riotgames.com" target="_blank" rel="noopener">developer.riotgames.com</a>에서 로그인하면 바로 받을 수 있고(개발용 키는 24시간마다 새로 받아야 함), Riot 서버로만 보냅니다.</p>
+  </div>
   <p class="note" id="msg" role="status"></p>
   <div id="help" class="help" hidden></div>
 </div></div>
@@ -253,6 +264,7 @@ import { OPGG_GUIDE } from './opgg-guide.js';
 import { METRICS, fmtMetric } from './metrics.js';
 import { profileOf } from './engine.js';
 import { fetchOpgg, REGIONS, OPGG_ENDPOINT } from './opgg.js';
+import { fetchRiot } from './riot-web.js';
 {
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -326,7 +338,7 @@ function render() {
     </div>
     <ol class="ladder">${TIERS.map((t) => `<li class="${t === r.tier ? 'on' : ''}" style="${tc(t)}">${t.name}<small>${t.min}+</small></li>`).join('')}</ol>
     <div class="sim">비슷한 플레이의 예상 승률<strong>${Math.round(r.sim.p * 100)}%</strong>
-      <div class="note">${r.sim.n ? `가장 비슷한 기록 ${r.sim.n}개의 실제 승률 ${Math.round(r.sim.knn * 100)}% (표본 수·유사도 보정 전) · 실제 결과 ${r.win ? '승리' : '패배'}${(r.sim.p >= 0.5) === r.win ? '' : r.win ? ' (경기력보다 좋은 결과)' : ' (경기력에 비해 아쉬운 결과)'}` : '비교할 다른 경기가 없어 요소 점수로 만든 예상 승률을 씁니다.'}${r.ev.modelP != null ? `<br>OP.GG 랭크 게임으로 학습한 플레이 기반 예상 승률 ${Math.round(r.ev.modelP * 100)}%` : ''}</div>
+      <div class="note">${r.sim.n ? `가장 비슷한 기록 ${r.sim.n}개의 실제 승률 ${Math.round(r.sim.knn * 100)}% (표본 수·유사도 보정 전) · 실제 결과 ${r.win ? '승리' : '패배'}${(r.sim.p >= 0.5) === r.win ? '' : r.win ? ' (경기력보다 좋은 결과)' : ' (경기력에 비해 아쉬운 결과)'}` : '비교할 다른 경기가 없어 요소 점수로 만든 예상 승률을 씁니다.'}${r.ev.modelP != null ? `<br>${esc(r.ev.modelSrc || 'OP.GG 랭크')} 게임으로 학습한 플레이 기반 예상 승률 ${Math.round(r.ev.modelP * 100)}%` : ''}</div>
     </div>
     <div class="arch"><b>${ARCH[r.ev.arch].name}</b> <span class="note">· ${ROLE_KO[r.role]}${r.ev.prof.src ? ` · OP.GG 역할 비율 ${esc(r.ev.prof.src)}` : r.ev.prof.c ? ' · 다른 포지션 기록으로 추정' : ' · 포지션 기본값'}</span>
       <div class="aim">주요 목적: ${ARCH[r.ev.arch].aim}</div>
@@ -430,6 +442,45 @@ $('go').addEventListener('click', async () => {
   } finally { $('go').disabled = false; }
 });
 $('rid').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('go').click(); });
+
+// ── Riot API (사용자 본인 키) ──
+// 키는 기본으로 이 탭에서만(sessionStorage) 기억하고, '이 브라우저에 기억'을 켜면 localStorage에 둡니다.
+const KEY_SLOT = 'lolscore-riotkey';
+const keyStore = {
+  get() { try { return localStorage.getItem(KEY_SLOT) || sessionStorage.getItem(KEY_SLOT) || ''; } catch { return ''; } },
+  set(v, keep) { try { sessionStorage.setItem(KEY_SLOT, v); if (keep) localStorage.setItem(KEY_SLOT, v); else localStorage.removeItem(KEY_SLOT); } catch {} },
+};
+{ const k = keyStore.get(); if (k) $('rkey').value = k; try { $('rkeep').checked = !!localStorage.getItem(KEY_SLOT); } catch {} }
+$('rkeep').addEventListener('change', () => { const k = $('rkey').value.trim(); if (k) keyStore.set(k, $('rkeep').checked); else try { localStorage.removeItem(KEY_SLOT); } catch {} });
+$('rkey').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('goriot').click(); });
+const HOSTED = `이 화면(claude.ai 아티팩트)은 보안상 다른 사이트로 요청을 보내지 못하게 막혀 있어 Riot API를 부를 수 없습니다. Riot API 자체는 브라우저 요청을 허용하므로, 이 페이지 파일을 다른 곳에서 열면 키 입력만으로 동작합니다:<br>
+· 내 컴퓨터: 폴더에서 <code>npx serve</code> 또는 <code>python -m http.server</code> 실행 후 브라우저로 <code>http://localhost:...</code> 열기(파일을 더블클릭해 여는 방식은 안 됨)<br>
+· GitHub Pages 같은 정적 호스팅에 올리기<br>
+또는 명령줄에서 <code>node cli.mjs --id "닉네임#태그" --key RGAPI-... --timeline --out ./data</code> 로 받은 JSON을 ‘JSON 올리기’로 올려도 같은 분석이 됩니다.`;
+$('goriot').addEventListener('click', async () => {
+  const rid = $('rid').value.trim(), region = $('region').value, key = $('rkey').value.trim();
+  const [gameName, tagLine] = rid.split('#').map((s) => s?.trim());
+  if (!gameName || !tagLine) { msg('Riot ID를 닉네임#태그 형식으로 입력하세요.', true); return; }
+  if (!key) { msg('Riot API 키를 입력하세요.', true); $('rkey').focus(); return; }
+  keyStore.set(key, $('rkeep').checked);
+  store.set('lolscore-opgg', { rid, region });
+  help('');
+  $('goriot').disabled = true;
+  msg('Riot API 연결 중…');
+  try {
+    const res = await fetchRiot({ key, gameName, tagLine, region, count: 20, timeline: true,
+      onProgress: (i, n) => msg(`Riot API에서 경기·타임라인 받는 중… ${i}/${n}`),
+      onWait: (s) => msg(`Riot 요청 한도에 걸려 ${s}초 기다리는 중…`) });
+    if (!res.entries.length) { msg('최근 경기를 찾지 못했습니다.', true); return; }
+    const me = res.entries.flatMap((e) => e.match.info.participants).find((p) => p.puuid === res.puuid);
+    const tierTxt = res.solo ? ` · 솔로 랭크 ${TIER_KO[res.solo.tier] || res.solo.tier} ${['MASTER', 'GRANDMASTER', 'CHALLENGER'].includes(res.solo.tier) ? '' : res.solo.rank} ${res.solo.lp}LP` : ' · 솔로 랭크 기록 없음(전체 티어 기준)';
+    load(res.entries, `Riot API · ${rid} 최근 ${res.entries.length}판 (타임라인 ${res.entries.filter((x) => x.timeline).length}판)${tierTxt} · ${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })} 기준`, me && keyOf(me));
+  } catch (e) {
+    if (e?.kind === 'blocked') { msg('이 화면에서는 Riot API에 연결할 수 없습니다.', true); help(HOSTED); }
+    else if (e?.kind === 'key') { msg('API 키가 맞지 않거나 만료되었습니다. developer.riotgames.com에서 새 키를 받아 넣어 주세요(개발용 키는 24시간마다 만료).', true); }
+    else msg(String(e?.message || e).slice(0, 200), true);
+  } finally { $('goriot').disabled = false; }
+});
 
 $('file').addEventListener('change', async (e) => {
   const matches = new Map(), timelines = new Map();

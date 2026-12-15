@@ -507,7 +507,9 @@ function evaluate(p, match, tl) {
     if (ds != null) S.goal = S.goal == null ? ds : mix([[S.goal, 0.5], [ds, 0.5]]);
   }
   // 플레이 기반 예상 승률 (포지션별 로지스틱 모델 + 챔피언 승률)
-  const model = (source === 'riot' && tier && RIOT_GUIDE?.tiers?.[tier]?.pos?.[role]?.model) || G.pos?.[role]?.model;
+  const tierModel = source === 'riot' && tier && RIOT_GUIDE?.tiers?.[tier]?.pos?.[role]?.model;
+  const model = tierModel || G.pos?.[role]?.model;
+  const modelSrc = tierModel ? `Riot API ${TIER_KO[tier]} 랭크` : G === RIOT_GUIDE ? 'Riot API 랭크' : 'OP.GG 랭크';
   let modelP = null;
   if (model) {
     let z = model.b, used = 0;
@@ -535,7 +537,7 @@ function evaluate(p, match, tl) {
     if (['TANK', 'ENGAGE', 'FIGHTER'].includes(prof.arch) && S.survival != null && support > S.survival) { offset.survival = (support - S.survival) * 0.6 * strength; S.survival += offset.survival; }
   }
 
-  return { role, min, S, d, kda, kp, dmgShare, prof, arch: prof.arch, goals, offset, dataGoals, modelP, build, pm, tier, source, B };
+  return { role, min, S, d, kda, kp, dmgShare, prof, arch: prof.arch, goals, offset, dataGoals, modelP, modelSrc, build, pm, tier, source, B };
 }
 
 const pct = (x) => `${(num(x) * 100).toFixed(1)}%`;

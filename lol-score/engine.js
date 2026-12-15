@@ -425,8 +425,20 @@ function evaluate(p, match, tl) {
       let b = 0; while (b < 4 && v > st.q[b]) b++;
       const wrAt = st.wr[b];
       const diff = wrAt - grp.g.wr;
-      return { key, name: METRICS[key].name, value: fmtMetric(key, v), wrAt, mw: fmtMetric(key, st.mw), ml: fmtMetric(key, st.ml), up: st.imp >= 0,
-        score: clamp(0.6 + diff * 3, 0.05, 1), label: diff >= 0.03 ? '이기는 수준' : diff <= -0.03 ? '지는 수준' : '평균 수준' };
+      const up = st.imp >= 0;
+      // 같은 결과(이긴 판끼리 / 진 판끼리) 안에서의 위치로 평가: 이겨서 수치가 좋아 보이는 효과를 뺌
+      const qs = p.win === true ? st.qw : p.win === false ? st.ql : null;
+      if (qs) {
+        const pp = [0.1, 0.25, 0.5, 0.75, 0.9];
+        let pct;
+        if (v <= qs[0]) pct = qs[0] > 0 ? 0.1 * clamp(v / qs[0], 0, 1) : 0.05; else if (v >= qs[4]) pct = 0.95;
+        else { let i = 1; while (qs[i] < v) i++; pct = pp[i - 1] + (pp[i] - pp[i - 1]) * (qs[i] === qs[i - 1] ? 1 : (v - qs[i - 1]) / (qs[i] - qs[i - 1])); }
+        const dp = up ? pct : 1 - pct;
+        return { key, name: METRICS[key].name, value: fmtMetric(key, v), wrAt, mw: fmtMetric(key, st.mw), ml: fmtMetric(key, st.ml), up, same: p.win ? '이긴 판' : '진 판', ref: fmtMetric(key, qs[2]), rank: dp,
+          score: clamp(0.6 + (dp - 0.5) * 0.8, 0.05, 1), label: dp >= 0.65 ? '잘함' : dp <= 0.35 ? '부족' : '평균' };
+      }
+      return { key, name: METRICS[key].name, value: fmtMetric(key, v), wrAt, mw: fmtMetric(key, st.mw), ml: fmtMetric(key, st.ml), up,
+        score: clamp(0.6 + diff * 3, 0.05, 1), label: diff >= 0.03 ? '잘함' : diff <= -0.03 ? '부족' : '평균' };
     });
     dataGoals = { src: grp.src, n: grp.g.n, wr: grp.g.wr, items };
     const ds = mix(items.filter((x) => x.score != null).map((x) => [x.score, 1]));
@@ -534,7 +546,7 @@ function visionAdjusted(w, p, role) {
 }
 
 // 원점수(요소 합계+가산점) → 같은 포지션 표본에서의 백분위 → 단계 비율에 맞춘 점수
-// 상위 3% ≥ 90(최고), 다음 10% ≥ 80(높음), 22% ≥ 68(준수), 35% ≥ 52(보통), 22% ≥ 40(경계)
+// 이긴 판·진 판 각각에서 상위 3% ≥ 90(최고), 다음 10% ≥ 80(높음), 22% ≥ 68(준수), 35% ≥ 52(보통), 22% ≥ 40(경계)
 export const CALIB_TARGET = { p: [0, 0.02, 0.08, 0.30, 0.65, 0.87, 0.97, 0.995, 1], s: [10, 28, 40, 52, 68, 80, 90, 96, 100] };
 const lerpTable = (x, xs, ys) => {
   if (x <= xs[0]) return ys[0];
@@ -543,16 +555,18 @@ const lerpTable = (x, xs, ys) => {
   const t = xs[i] === xs[i - 1] ? 1 : (x - xs[i - 1]) / (xs[i] - xs[i - 1]);
   return ys[i - 1] + (ys[i] - ys[i - 1]) * t;
 };
-export function calibrate(raw, role) {
-  const q = SCORE_CALIB?.pos?.[role] || SCORE_CALIB?.all;
-  if (!q) return { score: clamp(raw, 0, 100), pct: null };
-  const ps = q.map((_, i) => i / (q.length - 1));
-  // 표본 범위 밖은 끝부분 기울기로 조금 더 늘림
-  let pct;
-  if (raw < q[0]) pct = 0; else if (raw > q[q.length - 1]) pct = 1; else pct = lerpTable(raw, q, ps);
+const pctIn = (raw, q) => (raw < q[0] ? 0 : raw > q[q.length - 1] ? 1 : lerpTable(raw, q, q.map((_, i) => i / (q.length - 1))));
+// win을 주면 같은 결과(이긴 판끼리 / 진 판끼리) 안의 백분위로 매김 → 이겨서 좋아 보이는 효과 제거
+export function calibrate(raw, role, win) {
+  const C = SCORE_CALIB;
+  const qAll = C?.pos?.[role] || C?.all;
+  if (!qAll) return { score: clamp(raw, 0, 100), pct: null, pctAll: null, same: null };
+  const qSame = win == null ? null : C.pos?.[`${role}|${win ? 'W' : 'L'}`];
+  const q = qSame || qAll;
+  const pct = pctIn(raw, q);
   let score = lerpTable(pct, CALIB_TARGET.p, CALIB_TARGET.s);
   if (raw < q[0]) score = Math.max(0, 10 - (q[0] - raw));
-  return { score, pct };
+  return { score, pct, pctAll: pctIn(raw, qAll), same: qSame ? (win ? '이긴 판' : '진 판') : null };
 }
 
 export function scoreAll(entries) {
@@ -593,8 +607,10 @@ export function scoreAll(entries) {
     r.bonus = r1(best.reduce((s, [, v]) => s + Math.max(0, v - 0.7) * 10, 0));
     r.bonusFrom = best.filter(([, v]) => v > 0.7).map(([c]) => c.name);
     r.raw = base + r.bonus;
-    const cal = calibrate(r.raw, r.role);
-    r.pctile = cal.pct; // 같은 포지션 OP.GG 랭크 표본 중 백분위 (0~1, 높을수록 잘함)
+    const cal = calibrate(r.raw, r.role, r.remake ? null : r.win);
+    r.pctile = cal.pct; // 같은 포지션·같은 결과 OP.GG 랭크 표본 중 백분위 (0~1, 높을수록 잘함)
+    r.pctileAll = cal.pctAll; // 승패 구분 없이
+    r.pctSame = cal.same;
     r.calScore = cal.score;
     r.penalty = penalty;
     r.score = r1(clamp(cal.score - penalty, 0, 100));

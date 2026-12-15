@@ -1,4 +1,5 @@
 // 점수 보정표 만들기: OP.GG 랭크 표본에 점수를 매겨 포지션별 원점수 분포(백분위 0~100)를 저장
+// 이긴 판·진 판을 따로 저장해, 같은 결과끼리 비교합니다 (이겨서 좋아 보이는 효과 제거)
 // 사용: node build-calib.mjs [게임 수=2500]   (먼저 collect-opgg-games.mjs로 .cache/games.jsonl 수집)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { toMatch } from './opgg.js';
@@ -17,7 +18,12 @@ const entries = lines.map((l) => {
 const rows = scoreAll(entries).filter((r) => !r.remake && r.role);
 const qs = (v) => { v = v.slice().sort((a, b) => a - b); return Array.from({ length: 101 }, (_, i) => { const x = (v.length - 1) * i / 100, lo = Math.floor(x); return +(v[lo] + ((v[Math.min(v.length - 1, lo + 1)] - v[lo]) * (x - lo))).toFixed(2); }); };
 const pos = {};
-for (const P of ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY']) pos[P] = qs(rows.filter((r) => r.role === P).map((r) => r.raw));
+for (const P of ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY']) {
+  const L = rows.filter((r) => r.role === P);
+  pos[P] = qs(L.map((r) => r.raw));
+  pos[`${P}|W`] = qs(L.filter((r) => r.win).map((r) => r.raw)); // 이긴 판끼리
+  pos[`${P}|L`] = qs(L.filter((r) => !r.win).map((r) => r.raw)); // 진 판끼리
+}
 const out = { builtAt: new Date().toISOString(), games: lines.length, n: rows.length, pos, all: qs(rows.map((r) => r.raw)) };
 writeFileSync(new URL('./score-calib.js', import.meta.url), `// 자동 생성: node build-calib.mjs (OP.GG 랭크 ${lines.length}판, ${rows.length}명)\nexport const SCORE_CALIB = ${JSON.stringify(out)};\n`);
-console.log(`보정표: ${lines.length}판 ${rows.length}명`, Object.fromEntries(Object.entries(pos).map(([k, v]) => [k, `p50 ${v[50]} p90 ${v[90]} p97 ${v[97]}`])));
+console.log(`보정표: ${lines.length}판 ${rows.length}명`, Object.fromEntries(Object.entries(pos).filter(([k]) => !k.includes('|')).map(([k, v]) => [k, `p50 ${v[50]} p90 ${v[90]} p97 ${v[97]}`])));

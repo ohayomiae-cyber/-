@@ -195,7 +195,7 @@ footer{border-top:1px solid var(--gold2);padding:20px 0 30px;color:var(--mute);f
   <p class="note" id="benchinfo" style="max-width:75ch"></p>
   <h3 style="margin:22px 0 10px">8단계 판정</h3>
   <div class="tiers" id="tiers"></div>
-  <p class="note" style="max-width:75ch">점수는 요소 합계에 ‘활약 가산’(가장 잘한 요소 3개가 70%를 넘은 만큼, 최대 +9)을 더한 원점수를, 같은 포지션 OP.GG 랭크 표본 안의 백분위로 바꿔 매깁니다. 그래서 단계 비율이 대략 최고 상위 3% · 높음 다음 10% · 준수 22% · 보통 35% · 경계 22% · 나머지 8%가 됩니다(표본이 대부분 마스터·다이아라 그 구간 기준). OP.GG 기록엔 시야 점수가 없어 와드 설치 수로 대신하므로, 이때 서포터·정글이 아니면 시야 비중을 줄입니다.</p>
+  <p class="note" style="max-width:75ch">점수는 요소 합계에 ‘활약 가산’(가장 잘한 요소 3개가 70%를 넘은 만큼, 최대 +9)을 더한 원점수를, 같은 포지션·<b>같은 결과</b>(이긴 판은 이긴 판끼리, 진 판은 진 판끼리) OP.GG 랭크 표본 안의 백분위로 바꿔 매깁니다. 이겨서 KDA·골드·딜이 저절로 좋아 보이는 효과를 빼기 위해서이고, 진 판에서 혼자 잘했어도 최고가 나올 수 있습니다. 그래서 단계 비율이 대략 최고 상위 3% · 높음 다음 10% · 준수 22% · 보통 35% · 경계 22% · 나머지 8%가 됩니다(표본이 대부분 마스터·다이아라 그 구간 기준). OP.GG 기록엔 시야 점수가 없어 와드 설치 수로 대신하므로, 이때 서포터·정글이 아니면 시야 비중을 줄입니다.</p>
   <p class="note" style="max-width:75ch">점수가 낮다는 것만으로 트롤로 보지 않습니다. ‘트롤 의심’과 ‘트롤’은 감점 신호가 하나 이상, ‘징계 필요’는 잠수·탈주·아이템 처분·고의 데스 같은 심각 신호가 있어야 붙고, 없으면 ‘경계’까지만 표시합니다.</p>
   <h3 style="margin:24px 0 10px">비슷한 플레이 승률</h3>
   <p class="note" style="max-width:75ch">불러온 모든 경기의 모든 참가자(경기당 10명)를 표본으로, 같은 역할에서 요소 점수가 가장 비슷한 최대 25개 기록이 실제로 이긴 비율을 구합니다. 같은 판 선수는 결과를 공유하므로 빼고, 표본이 적거나 비슷한 기록이 멀면 다른 요소로 만든 예상 승률 쪽으로 당깁니다.</p>
@@ -243,6 +243,7 @@ node cli.mjs --id "닉네임#KR1" --key RGAPI-xxxx --count 20 --timeline --out .
 <footer><div class="wrap">Riot Games 및 OP.GG와 관계없는 비공식 팬 도구입니다. 리그 오브 레전드는 Riot Games의 상표입니다. 전적 데이터 출처: OP.GG 공식 MCP 서버 / Riot Games API.</div></footer>
 
 <script type="module">
+const top = (p) => { const t = Math.max(0.1, (1 - p) * 100); return t < 10 ? t.toFixed(1) : Math.round(t); };
 import { scoreAll, sampleMatches, manualMatch, COMPONENTS, TIERS, ROLE_KO, ARCH, GOAL } from './engine.js';
 import { OPGG_BENCH } from './opgg-bench.js';
 import { OPGG_GUIDE } from './opgg-guide.js';
@@ -315,7 +316,7 @@ function render() {
         <div class="tiername">${r.tier.name}</div>
         <div class="meta">${esc(r.p.championName)} · ${ROLE_KO[r.role]} · <b style="color:${r.win ? 'var(--blue)' : 'var(--red)'}">${r.remake ? '다시하기' : r.win ? '승리' : '패배'}</b></div>
         <div class="meta">${r.p.kills} / ${r.p.deaths} / ${r.p.assists} · ${Math.round(r.ev.min)}분 · ${dateOf(r.match.info.gameCreation)}</div>
-        ${r.pctile != null ? `<div class="meta">같은 포지션 OP.GG 랭크 표본 중 <b style="color:var(--gold1,#f0e6d2)">상위 ${Math.max(0.1, (1 - r.pctile) * 100).toFixed((1 - r.pctile) < 0.1 ? 1 : 0)}%</b></div>` : ''}
+        ${r.pctile != null ? `<div class="meta">같은 포지션 OP.GG 랭크 ${r.pctSame ? `<b>${r.pctSame}</b>` : '표본'} 중 <b style="color:var(--gold1,#f0e6d2)">상위 ${top(r.pctile)}%</b>${r.pctSame && r.pctileAll != null ? ` <span class="note">(승패 섞으면 상위 ${top(r.pctileAll)}%)</span>` : ''}</div>` : ''}
         <div class="meta">요소 합계 ${r.base.toFixed(1)}${r.bonus ? ` · 활약 가산 +${r.bonus.toFixed(1)}${r.bonusFrom?.length ? ` (${esc(r.bonusFrom.join('·'))})` : ''}` : ''}${r.penalty ? ` <span class="pen">감점 −${r.penalty}</span>` : ''}${r.p._opScore != null ? ` · OP.GG 점수 ${r.p._opScore.toFixed(1)}/10` : ''}</div>
         ${r.tierNote ? `<div class="meta">${esc(r.tierNote)}</div>` : ''}
       </div>
@@ -329,8 +330,8 @@ function render() {
       <ul class="goals">${r.ev.goals.map((g) => `<li><span>${g.name}</span><span class="v">${g.score == null ? '' : `${esc(g.value)} / 기준 ${esc(g.bench)}`}</span>${g.score == null ? '<span class="nd">데이터 없음</span>' : `<span class="${g.done === '달성' ? 'ok' : g.done === '미달' ? 'no' : 'half'}">${g.done}</span>`}</li>`).join('')}</ul>
       ${r.ev.offset.combat > 0.005 || r.ev.offset.survival > 0.005 ? `<div class="offset">팀을 위한 플레이·목적 달성 ${Math.round(r.ev.offset.support * 100)}%로 ${r.ev.offset.combat > 0.005 ? `KDA·교전 +${Math.round(r.ev.offset.combat * 100)}%p` : ''}${r.ev.offset.combat > 0.005 && r.ev.offset.survival > 0.005 ? ', ' : ''}${r.ev.offset.survival > 0.005 ? `생존 +${Math.round(r.ev.offset.survival * 100)}%p` : ''} 상쇄</div>` : ''}
     </div>
-    ${r.ev.dataGoals ? `<div class="arch"><b>이기는 플레이</b> <span class="note">· OP.GG 랭크 ${r.ev.dataGoals.n.toLocaleString()}명 기록 (${r.ev.dataGoals.src} 기준, 평균 승률 ${Math.round(r.ev.dataGoals.wr * 100)}%)</span>
-      <ul class="goals" style="margin-top:8px">${r.ev.dataGoals.items.map((g) => `<li><span>${g.name} <span class="note">${g.up ? '높을수록' : '낮을수록'} 유리</span></span><span class="v">${g.score == null ? '' : `${esc(g.value)} → 이 수준 승률 ${Math.round(g.wrAt * 100)}% · 이긴 판 ${esc(g.mw)}`}</span>${g.score == null ? '<span class="nd">데이터 없음</span>' : `<span class="${g.label === '이기는 수준' ? 'ok' : g.label === '지는 수준' ? 'no' : 'half'}">${g.label}</span>`}</li>`).join('')}</ul></div>` : ''}
+    ${r.ev.dataGoals ? `<div class="arch"><b>이기는 플레이</b> <span class="note">· OP.GG 랭크 ${r.ev.dataGoals.n.toLocaleString()}명 기록 (${r.ev.dataGoals.src} 기준, 평균 승률 ${Math.round(r.ev.dataGoals.wr * 100)}%)${r.ev.dataGoals.items.some((g) => g.same) ? ` · 판정은 같은 결과(${r.ev.dataGoals.items.find((g) => g.same).same})끼리 비교` : ''}</span>
+      <ul class="goals" style="margin-top:8px">${r.ev.dataGoals.items.map((g) => `<li><span>${g.name} <span class="note">${g.up ? '높을수록' : '낮을수록'} 유리</span></span><span class="v">${g.score == null ? '' : `${esc(g.value)} → 이 수준 승률 ${Math.round(g.wrAt * 100)}% · ${g.same ? `${g.same} 중간값 ${esc(g.ref)}` : `이긴 판 ${esc(g.mw)}`}`}</span>${g.score == null ? '<span class="nd">데이터 없음</span>' : `<span class="${g.label === '잘함' ? 'ok' : g.label === '부족' ? 'no' : 'half'}">${g.label}</span>`}</li>`).join('')}</ul></div>` : ''}
     ${r.flags.length ? `<ul class="flags">${r.flags.map((f) => `<li class="${f.level === 'severe' ? '' : 'w'}">${f.level === 'severe' ? '심각' : '경고'} · ${esc(f.text)} <span class="pen">−${f.penalty}</span></li>`).join('')}</ul>` : ''}
   </div>
   <div class="rows">${COMPONENTS.map((c) => {

@@ -61,7 +61,10 @@ function groupStats(list, minN, healer = false) {
     const shrink = (b) => (b.reduce((s, w) => s + w, 0) + 10 * wr) / (b.length + 10);
     const wrs = bins.map(shrink);
     const win = v.filter((x) => x[1]).map((x) => x[0]), lose = v.filter((x) => !x[1]).map((x) => x[0]);
-    metrics[k] = { q: cuts.map(r3), wr: wrs.map(r3), mw: r3(q(win, 0.5) ?? 0), ml: r3(q(lose, 0.5) ?? 0), imp: r3(wrs[4] - wrs[0]) };
+    const sw = win.slice().sort((a, b) => a - b), sl = lose.slice().sort((a, b) => a - b);
+    const QP = [0.1, 0.25, 0.5, 0.75, 0.9]; // 같은 결과(승/패)끼리 비교용 분위수 → '이겨서 좋아 보이는' 효과 제거
+    metrics[k] = { q: cuts.map(r3), wr: wrs.map(r3), mw: r3(q(sw, 0.5) ?? 0), ml: r3(q(sl, 0.5) ?? 0), imp: r3(wrs[4] - wrs[0]),
+      qw: sw.length >= 20 ? QP.map((p) => r3(q(sw, p))) : null, ql: sl.length >= 20 ? QP.map((p) => r3(q(sl, p))) : null };
   }
   // 이기는 플레이: 결과가 아니라 플레이에 가까운 지표 중 영향력 큰 순, 같은 계열은 하나만
   const seen = new Set();

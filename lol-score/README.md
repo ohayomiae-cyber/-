@@ -19,15 +19,23 @@
 서포터는 CS 비중을 시야·팀플레이로, 정글은 일부를 오브젝트로 옮깁니다. 감점: 탈주, 잠수, 10분 이후 아이템 반복 판매, 저항 없는 데스, 고의 데스 패턴, 골드 미사용 등 (경고 −6, 심각 −18, 최대 −45).
 
 단계: 최고 90+ · 높음 80+ · 준수 68+ · 보통 52+ · 경계 40+ · 트롤 의심 28+ · 트롤 15+ · 징계 필요 15 미만.
-‘트롤’은 감점 신호가 있어야, ‘징계 필요’는 심각 신호가 있어야 붙습니다.
+‘트롤 의심’·‘트롤’은 감점 신호가 있어야, ‘징계 필요’는 심각 신호가 있어야 붙습니다. 신호가 없으면 점수가 낮아도 ‘경계’까지만 표시합니다.
 
 ## 쓰는 법
 
-- `index.html`: 브라우저에서 열고(정적 서버 필요, 예: `python3 -m http.server`) 경기 JSON을 올리거나 수치를 직접 입력합니다.
-- `cli.mjs`: Riot API로 경기를 받아 점수를 출력하고 JSON을 저장합니다 (Node 18+).
+- `index.html`: 브라우저에서 열고(정적 서버 필요, 예: `python3 -m http.server`) 경기 JSON을 올리거나 수치를 직접 입력합니다. claude.ai 아티팩트로 열면 ‘OP.GG에서 불러오기’가 내 커넥터를 통해 전적을 받아옵니다.
+- `cli.mjs`: OP.GG 또는 Riot API에서 경기를 받아 점수를 출력하고 JSON을 저장합니다 (Node 18+).
+- `opgg.js`: OP.GG 공식 MCP 서버(`https://mcp-api.op.gg/mcp`) 응답 해석과 match-v5 변환.
 
 ```
-node cli.mjs --id "닉네임#KR1" --key RGAPI-xxxx --count 20 --timeline --out ./data
+node cli.mjs --id "닉네임#KR1" --region KR --out ./data                          # OP.GG (키 불필요, 최근 5판)
+node cli.mjs --id "닉네임#KR1" --key RGAPI-xxxx --count 20 --timeline --out ./data # Riot API
 ```
+
+### OP.GG 연동
+
+OP.GG가 공개한 공식 MCP 서버의 `lol_list_summoner_matches`(최근 전적)와 `lol_get_summoner_game_detail`(판마다 10명 기록)을 씁니다. 브라우저에서 직접 부르는 것은 CORS 때문에 막혀 있어서, 페이지는 claude.ai 커넥터(설정 → 커넥터 → 맞춤 커넥터 추가, 이름 `OP.GG`, 주소 `https://mcp-api.op.gg/mcp`)를 거칩니다.
+
+OP.GG 데이터에는 시야 점수, 와드 제거, 오브젝트 관여·피해, 소환사 주문 사용 횟수, 사용 골드, 죽어 있던 시간이 없습니다. 이 항목은 빼고(시야는 와드 설치 수로 추정) 나머지 비중을 100으로 다시 맞춰 계산하며, OP.GG 자체 점수(0~10)는 참고용으로 나란히 보여 줍니다.
 
 기준치는 대략적인 평균값이라 `engine.js`의 `BENCH`에서 조정할 수 있습니다.

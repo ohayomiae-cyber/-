@@ -2,6 +2,8 @@
 // 브라우저(index.html)와 Node(cli.mjs)에서 같이 씁니다.
 
 import { OPGG_BENCH } from './opgg-bench.js';
+import { OPGG_GUIDE } from './opgg-guide.js';
+import { METRICS, metricsFor, fmtMetric } from './metrics.js';
 
 export const ROLE_KO = { TOP: '탑', JUNGLE: '정글', MIDDLE: '미드', BOTTOM: '원딜', UTILITY: '서포터' };
 
@@ -119,7 +121,8 @@ const TAG_ROLE = { Tank: 'TANK', Fighter: 'FIGHTER', Assassin: 'SLAYER', Mage: '
 const CH = OPGG_BENCH.champs;
 const KO2KEY = Object.fromEntries(Object.entries(CH).map(([k, c]) => [c.ko, k]));
 const ID2KEY = Object.fromEntries(Object.entries(CH).map(([k, c]) => [c.id, k]));
-export const champOf = (p) => CH[p.championName] || CH[KO2KEY[p.championName]] || CH[ID2KEY[p.championId]] || null;
+export const champKeyOf = (p) => (CH[p.championName] ? p.championName : KO2KEY[p.championName] || ID2KEY[p.championId] || null);
+export const champOf = (p) => CH[champKeyOf(p)] || null;
 
 export function profileOf(p, role) {
   const c = champOf(p);
@@ -394,6 +397,57 @@ function evaluate(p, match, tl) {
   S.goal = mix(goals.filter((g) => g.score != null).map((g) => [g.score, g.w]));
   d.goal = goals.map((g) => [g.name, g.score == null ? '-' : `${g.value} (${g.done})`, g.bench ?? null]);
 
+  // 12) OP.GG 실제 랭크 게임으로 본 '이기는 플레이' (챔피언·포지션 → 유형 → 포지션 순으로 표본이 있는 기준)
+  const G = OPGG_GUIDE;
+  const ckey = champKeyOf(p);
+  const laneOpp = info.participants.find((q) => q.teamId !== p.teamId && q.teamPosition && q.teamPosition === p.teamPosition);
+  const pm = metricsFor({
+    min, k: num(p.kills), d: num(p.deaths), a: num(p.assists),
+    cs: k('totalMinionsKilled') ? p.totalMinionsKilled + num(p.neutralMinionsKilled) : null, gold: k('goldEarned') ? p.goldEarned : null,
+    dmg: k('totalDamageDealtToChampions') ? p.totalDamageDealtToChampions : null, taken: k('totalDamageTaken') ? p.totalDamageTaken : null,
+    heal: k('totalHeal') ? p.totalHeal : null, cc: k('timeCCingOthers') ? p.timeCCingOthers : null,
+    wards: k('wardsPlaced') ? p.wardsPlaced : null, ctrl: k('visionWardsBoughtInGame') ? p.visionWardsBoughtInGame : null,
+    teamKills, teamDmg: fullTeam ? teamSum('totalDamageDealtToChampions') : p._teamDamage, teamTaken: fullTeam ? teamSum('totalDamageTaken') : p._teamTaken,
+    oppCs: laneOpp && has(laneOpp, 'totalMinionsKilled') ? laneOpp.totalMinionsKilled + num(laneOpp.neutralMinionsKilled) : null,
+    oppDmg: laneOpp && has(laneOpp, 'totalDamageDealtToChampions') ? laneOpp.totalDamageDealtToChampions : null,
+  });
+  const cg = ckey && G.champ?.[`${ckey}|${role}`];
+  const grp = cg?.metrics ? { g: cg, src: '챔피언' } : G.arch?.[`${role}|${prof.arch}`] ? { g: G.arch[`${role}|${prof.arch}`], src: '유형' } : G.pos?.[role] ? { g: G.pos[role], src: '포지션' } : null;
+  let dataGoals = null;
+  if (grp) {
+    const items = grp.g.top.map((key) => {
+      const st = grp.g.metrics[key], v = pm[key];
+      if (v == null || !st) return { key, name: METRICS[key].name, score: null };
+      let b = 0; while (b < 4 && v > st.q[b]) b++;
+      const wrAt = st.wr[b];
+      const diff = wrAt - grp.g.wr;
+      return { key, name: METRICS[key].name, value: fmtMetric(key, v), wrAt, mw: fmtMetric(key, st.mw), ml: fmtMetric(key, st.ml), up: st.imp >= 0,
+        score: clamp(0.6 + diff * 3, 0.05, 1), label: diff >= 0.03 ? '이기는 수준' : diff <= -0.03 ? '지는 수준' : '평균 수준' };
+    });
+    dataGoals = { src: grp.src, n: grp.g.n, wr: grp.g.wr, items };
+    const ds = mix(items.filter((x) => x.score != null).map((x) => [x.score, 1]));
+    if (ds != null) S.goal = S.goal == null ? ds : mix([[S.goal, 0.5], [ds, 0.5]]);
+  }
+  // 플레이 기반 예상 승률 (포지션별 로지스틱 모델 + 챔피언 승률)
+  const model = G.pos?.[role]?.model;
+  let modelP = null;
+  if (model) {
+    let z = model.b, used = 0;
+    model.feats.forEach((f, j) => { const v = pm[f]; if (v != null) { z += model.w[j] * (v - model.mean[f]) / (model.sd[f] || 1); used++; } });
+    const cw = prof.winRate;
+    if (cw) z += Math.log(cw / (1 - cw));
+    if (used >= 4) modelP = sig(z);
+  }
+  // 추천 빌드 일치
+  const build = cg?.build;
+  if (build?.core?.ids?.length && knowsItems) {
+    const mine = new Set([p.item0, p.item1, p.item2, p.item3, p.item4, p.item5].filter(Boolean));
+    const hit = build.core.ids.filter((id) => mine.has(id)).length;
+    const frac = hit / build.core.ids.length;
+    S.item = mix([[S.item, 0.7], [curve(ratio(frac, 0.67)), 0.3]]);
+    d.item.push(['OP.GG 추천 핵심템 일치', `${hit}/${build.core.ids.length}`, (build.core.names || []).join(', ')]);
+  }
+
   // KDA가 낮아도 팀을 위한 플레이·주요 목적이 높으면 상쇄 (탱커·이니시는 데스도 일부 상쇄)
   const support = mix([[S.team, 0.6], [S.goal, 0.4]]);
   const offset = { combat: 0, survival: 0, support };
@@ -403,7 +457,7 @@ function evaluate(p, match, tl) {
     if (['TANK', 'ENGAGE', 'FIGHTER'].includes(prof.arch) && S.survival != null && support > S.survival) { offset.survival = (support - S.survival) * 0.6 * strength; S.survival += offset.survival; }
   }
 
-  return { role, min, S, d, kda, kp, dmgShare, prof, arch: prof.arch, goals, offset };
+  return { role, min, S, d, kda, kp, dmgShare, prof, arch: prof.arch, goals, offset, dataGoals, modelP, build, pm };
 }
 
 const pct = (x) => `${(num(x) * 100).toFixed(1)}%`;
@@ -446,7 +500,7 @@ function similarWinRate(sample, pool, w) {
   let ws = 0, wt = 0;
   for (const k of feats) { ws += sample.S[k] * w[k]; wt += w[k]; }
   const wr = sample.winRate ?? 0.5; // OP.GG 챔피언·포지션 승률로 사전 확률 보정
-  const prior = wt ? sig(9 * (ws / wt - 0.58) + 4 * (wr - 0.5)) : 0.5;
+  const prior = sample.modelP ?? (wt ? sig(9 * (ws / wt - 0.58) + 4 * (wr - 0.5)) : 0.5);
   if (!cand.length || !wt) return { p: prior, n: 0, knn: null, prior };
   const dist = cand.map((s) => {
     let d2 = 0, used = 0;
@@ -485,7 +539,7 @@ export function scoreAll(entries) {
   }
   const pool = rows.filter((r) => !r.remake && !r.p._manual).map((r) => ({ matchId: r.matchId, role: r.role, S: r.S, win: r.win }));
   for (const r of rows) {
-    const sim = similarWinRate({ ...r, winRate: r.ev.prof.winRate }, pool, r.w);
+    const sim = similarWinRate({ ...r, winRate: r.ev.prof.winRate, modelP: r.ev.modelP }, pool, r.w);
     r.S.similar = sim.p;
     r.sim = sim;
     r.flags = detectFlags(r.p, r.match, r.ev, r.tl);

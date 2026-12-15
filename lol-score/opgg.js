@@ -95,7 +95,7 @@ export function toMatch(g, region = 'KR') {
       championName: q.champion_name, teamPosition: POS[q.position] || '', win: s.result === 'WIN',
       kills: n(s.kill) ?? 0, deaths: n(s.death) ?? 0, assists: n(s.assist) ?? 0,
       totalMinionsKilled: n(s.minion_kill), neutralMinionsKilled: n(s.neutral_minion_kill) ?? 0,
-      goldEarned: n(s.gold_earned), totalDamageDealtToChampions: n(s.total_damage_dealt_to_champions), totalDamageTaken: n(s.total_damage_taken),
+      goldEarned: n(s.gold_earned), totalDamageDealtToChampions: n(s.total_damage_dealt_to_champions), totalDamageTaken: n(s.total_damage_taken), totalHeal: n(s.total_heal),
       timeCCingOthers: n(s.time_ccing_others), visionWardsBoughtInGame: n(s.vision_wards_bought_in_game), wardsPlaced: n(s.ward_place),
       summoner1Id: q.spells?.[0], summoner2Id: q.spells?.[1],
       _opScore: n(s.op_score), _teamKills: n(stat(teamId).champion_kill), _source: 'OP.GG', _target: !!q.is_target,

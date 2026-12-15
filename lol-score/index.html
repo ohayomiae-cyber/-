@@ -483,7 +483,9 @@ $('goriot').addEventListener('click', async () => {
     const tierTxt = res.solo ? ` · 솔로 랭크 ${TIER_KO[res.solo.tier] || res.solo.tier} ${['MASTER', 'GRANDMASTER', 'CHALLENGER'].includes(res.solo.tier) ? '' : res.solo.rank} ${res.solo.lp}LP` : ' · 솔로 랭크 기록 없음(전체 티어 기준)';
     load(res.entries, `Riot API · ${rid} 최근 ${res.entries.length}판 (타임라인 ${res.entries.filter((x) => x.timeline).length}판)${tierTxt} · ${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })} 기준`, me && keyOf(me));
   } catch (e) {
-    if (e?.kind === 'blocked' && !IN_CLAUDE) { msg(`Riot 서버에 연결하지 못했습니다. 인터넷 연결·광고 차단 앱을 확인하고 다시 눌러 주세요. (${String(e.message).slice(0, 120)})`, true); }
+    if (e?.kind === 'blocked' && !IN_CLAUDE) { msg(`Riot 서버 응답을 받지 못했습니다. (${String(e.message).slice(0, 120)})`, true); help(`가장 흔한 원인 두 가지입니다.<br>
+① <b>키가 만료됐거나 틀림</b>: 키가 틀리면 Riot의 거절 응답을 브라우저가 막아서 ‘연결 실패’로 보일 수 있습니다. <a href="https://developer.riotgames.com" target="_blank" rel="noopener"><b>새 키 받기</b></a>(로그인 → Regenerate) 후 새 RGAPI-... 값을 붙여넣고 1분 뒤 다시 눌러 주세요.<br>
+② <b>브라우저 차단 기능</b>: Brave의 사자 아이콘(Shields)이나 광고 차단 앱이 Riot 서버 요청을 막을 수 있습니다. 이 사이트에서 Shields를 끄거나 Chrome으로 열어 다시 눌러 주세요.`); }
     else if (e?.kind === 'blocked') { msg('이 화면에서는 Riot API에 연결할 수 없습니다.', true); help(`<a href="${PAGES_URL}" target="_blank" rel="noopener"><b>여기서 페이지를 열면</b></a> 키만 넣고 바로 쓸 수 있습니다.<br><br>${HOSTED_OLD}`); }
     else if (e?.kind === 'key') { msg(e.message, true); help(`새로 받은 키는 Riot 쪽에 반영되기까지 1분쯤 걸릴 수 있으니 잠시 뒤 다시 눌러 보세요. 개발용 키는 24시간마다 만료됩니다. <a href="https://developer.riotgames.com" target="_blank" rel="noopener"><b>새 키 받기</b></a>(로그인 후 Regenerate) → 새 <b>RGAPI-...</b> 값을 키 칸에 붙여넣고 다시 눌러 주세요.`); }
     else msg(String(e?.message || e).slice(0, 200), true);

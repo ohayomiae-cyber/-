@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>롤 경기 평가표</title>
+<meta name="claude:search" content="리그 오브 레전드 경기 기록을 KDA, 스펠 효율, 팀플레이, 비슷한 플레이 승률, 시야, 오브젝트, CS, 골드, 아이템, 생존으로 나눠 100점 만점 하나로 매기는 평가 도구. Riot 매치 JSON을 올리거나 수치를 직접 입력하면 최고부터 징계 필요까지 8단계로 판정한다. 어두운 청록 바탕에 큰 점수와 단계 사다리, 요소별 막대가 보이는 전적 분석기 형태.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;800&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c2426;--bg2:#113235;--line:#24504f;--ink:#eef6f4;--mute:#9dbab6;--acc:#5fe3cf;--red:#ff5d4f;
+--t-top:#5fe3cf;--t-high:#7fd36a;--t-good:#b8d76a;--t-mid:#d9d9c6;--t-warn:#f2b84b;--t-sus:#ff8a4c;--t-troll:#ff5d4f;--t-ban:#e0306a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Gothic A1","Noto Sans KR",sans-serif;font-weight:800;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px)}
+h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:14px}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:#081a1c;border-bottom:1px solid var(--line);padding-bottom:22px}
+header p{color:var(--mute);margin:8px 0 18px;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.btn,select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 14px}
+button,.btn{cursor:pointer;font-weight:600}
+button:hover,.btn:hover{border-color:var(--acc)}
+button.pri,.btn.pri{background:var(--acc);color:#062022;border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn input{display:none}
+label.fld{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+#who{max-width:100%}
+.note{color:var(--mute);font-size:14px}
+/* 첫 화면 */
+#hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,44px)}
+@media(max-width:820px){#hero{grid-template-columns:minmax(0,1fr)}}
+.scorebox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:start}
+.big{font:800 clamp(76px,11vw,128px)/0.95 "Gothic A1",sans-serif;letter-spacing:-0.02em}
+.tiername{font:800 clamp(26px,3vw,34px)/1.1 "Gothic A1",sans-serif;margin-top:6px}
+.meta{color:var(--mute);margin-top:10px}
+.ladder{list-style:none;margin:0;padding:0;display:grid;gap:3px;width:118px}
+.ladder li{display:flex;justify-content:space-between;gap:6px;font-size:13px;padding:5px 8px;border-radius:5px;background:#0a1d1f;color:var(--mute);border-left:5px solid var(--c)}
+.ladder li.on{background:var(--c);color:#081a1c;font-weight:700}
+.rows{display:grid;gap:9px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.4em;gap:10px;align-items:center;font-size:15px}
+.track{height:14px;background:#0a1d1f;border-radius:7px;overflow:hidden}
+.fill{height:100%;border-radius:7px;background:var(--acc)}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.row small{color:var(--mute);font-size:13px;display:block}
+.flags{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.flags li{padding:8px 12px;border-radius:8px;background:#3a1714;border:1px solid #6b2a22;font-size:15px}
+.flags li.w{background:#33290f;border-color:#6a5420}
+.sim{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--bg2);border:1px solid var(--line)}
+.sim strong{font-size:24px;font-family:"Gothic A1",sans-serif}
+.pen{color:var(--red);font-weight:700}
+/* 경기 목록 */
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.card{display:grid;gap:2px;text-align:left;padding:12px 14px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);border-left:6px solid var(--c);font-weight:400}
+.card.sel{outline:2px solid var(--acc)}
+.card .s{font:800 26px/1.1 "Gothic A1",sans-serif}
+.card .t{font-size:14px;color:var(--c);font-weight:700}
+.card .m{font-size:13px;color:var(--mute)}
+.sum{display:flex;flex-wrap:wrap;gap:8px 22px;margin-bottom:16px}
+.sum div{font-size:14px;color:var(--mute)}
+.sum b{display:block;font:800 28px/1.1 "Gothic A1",sans-serif;color:var(--ink)}
+.dist{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:0 0 18px}
+.dist span{background:var(--c)}
+/* 표 */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:14px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.me td{background:#14403f}
+.chip{display:inline-block;padding:1px 8px;border-radius:20px;background:var(--c);color:#081a1c;font-weight:700;font-size:13px;white-space:nowrap}
+.team100{border-left:4px solid #4ea3ff}.team200{border-left:4px solid #ff6b6b}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.box h3{font-size:17px;margin-bottom:8px}
+.box table{font-size:14px}
+.box td,.box th{padding:4px 6px}
+section.alt{background:#081a1c;border-top:1px solid var(--line)}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.tiers div{padding:10px 12px;border-radius:8px;background:var(--c);color:#081a1c}
+.tiers b{display:block;font:800 18px/1.2 "Gothic A1",sans-serif}
+pre{background:#061416;border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px}
+code{overflow-wrap:anywhere}
+details.form{margin-top:14px}
+details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+#mf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+#mf input,#mf select{width:100%}
+.empty{padding:30px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.row{grid-template-columns:6.5em minmax(0,1fr) 3.8em}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .4s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>롤 경기 평가표</h1>
+  <p>한 판의 기록을 KDA, 팀플레이, 비슷한 플레이의 승률, 시야, 오브젝트, CS, 골드, 아이템, 스펠 효율, 생존까지 11개 요소로 쪼개 역할별 기준과 비교하고, 100점 만점 한 숫자와 8단계로 판정합니다.</p>
+  <div class="bar">
+    <label class="btn pri">경기 JSON 올리기<input type="file" id="file" accept=".json,application/json" multiple></label>
+    <button id="demo">예시 경기 보기</button>
+    <label class="fld" style="flex:1 1 220px">평가할 플레이어<select id="who"></select></label>
+  </div>
+  <p class="note" id="src" style="margin:10px 0 0"></p>
+  <details class="form">
+    <summary>수치를 직접 입력해서 한 판 평가하기</summary>
+    <form id="mf">
+      <label class="fld">역할<select id="m_role"><option value="TOP">탑</option><option value="JUNGLE">정글</option><option value="MIDDLE" selected>미드</option><option value="BOTTOM">원딜</option><option value="UTILITY">서포터</option></select></label>
+      <label class="fld">결과<select id="m_win"><option value="1">승리</option><option value="">패배</option></select></label>
+      <label class="fld">게임 시간(분)<input id="m_minutes" type="number" value="30" min="5"></label>
+      <label class="fld">킬<input id="m_kills" type="number" value="6" min="0"></label>
+      <label class="fld">데스<input id="m_deaths" type="number" value="4" min="0"></label>
+      <label class="fld">어시스트<input id="m_assists" type="number" value="8" min="0"></label>
+      <label class="fld">팀 전체 킬<input id="m_teamKills" type="number" value="25" min="1"></label>
+      <label class="fld">CS<input id="m_cs" type="number" value="220" min="0"></label>
+      <label class="fld">획득 골드<input id="m_gold" type="number" value="12500" min="0"></label>
+      <label class="fld">사용 골드<input id="m_goldSpent" type="number" value="11800" min="0"></label>
+      <label class="fld">챔피언 피해량<input id="m_damage" type="number" value="25000" min="0"></label>
+      <label class="fld">팀 전체 피해량<input id="m_teamDamage" type="number" value="95000" min="0"></label>
+      <label class="fld">받은 피해량<input id="m_taken" type="number" value="20000" min="0"></label>
+      <label class="fld">시야 점수<input id="m_vision" type="number" value="22" min="0"></label>
+      <label class="fld">와드 설치<input id="m_wardsPlaced" type="number" value="11" min="0"></label>
+      <label class="fld">와드 제거<input id="m_wardsKilled" type="number" value="3" min="0"></label>
+      <label class="fld">제어 와드<input id="m_controlWards" type="number" value="2" min="0"></label>
+      <label class="fld">오브젝트 피해량<input id="m_objDamage" type="number" value="8000" min="0"></label>
+      <label class="fld">용 관여 / 팀 용<input id="m_dragons" type="number" value="2" min="0"></label>
+      <label class="fld">팀이 잡은 용<input id="m_teamDragons" type="number" value="3" min="0"></label>
+      <label class="fld">포탑 관여<input id="m_turrets" type="number" value="2" min="0"></label>
+      <label class="fld">팀 포탑 파괴<input id="m_teamTowers" type="number" value="7" min="0"></label>
+      <label class="fld">완성 아이템 칸<input id="m_items" type="number" value="5" min="0" max="6"></label>
+      <label class="fld">점멸 사용 횟수<input id="m_flash" type="number" value="4" min="0"></label>
+      <label class="fld">다른 주문 사용 횟수<input id="m_spell2" type="number" value="5" min="0"></label>
+      <label class="fld">아군 회복량<input id="m_heal" type="number" value="0" min="0"></label>
+      <label class="fld">CC 시간(초)<input id="m_cc" type="number" value="25" min="0"></label>
+      <button class="pri" type="submit" style="align-self:end">평가하기</button>
+    </form>
+  </details>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap" id="hero"></div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 id="lh">경기 목록</h2>
+  <div id="sum"></div>
+  <div id="list"></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>이 판 10명 비교</h2>
+  <div class="scroll"><table class="stack" id="board"></table></div>
+  <h2 style="margin-top:30px">세부 지표 (실제 값 / 역할 기준)</h2>
+  <div class="grid2" id="detail"></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>점수는 이렇게 매깁니다</h2>
+  <p class="note" style="max-width:75ch">각 지표를 역할(탑·정글·미드·원딜·서포터) 평균과 비교해 0~1 점수로 바꾼 뒤, 아래 비중으로 합칩니다. 평균과 같으면 그 요소는 약 60%, 평균의 1.5배면 약 88%를 받습니다. 서포터는 CS 비중을 시야·팀플레이로, 정글은 일부를 오브젝트로 옮깁니다. 잠수·탈주·아이템 판매·고의 데스 같은 신호는 마지막에 감점(경고 −6, 심각 −18, 최대 −45)합니다.</p>
+  <div class="rows" id="weights" style="max-width:760px;margin:18px 0 28px"></div>
+  <h3 style="margin-bottom:10px">8단계 판정</h3>
+  <div class="tiers" id="tiers"></div>
+  <p class="note" style="max-width:75ch">점수가 낮다는 것만으로 트롤로 보지 않습니다. ‘트롤’은 감점 신호가 하나 이상, ‘징계 필요’는 잠수·탈주·아이템 처분·고의 데스 같은 심각 신호가 있어야 붙고, 없으면 한 단계 완화해 표시합니다.</p>
+  <h3 style="margin:26px 0 10px">비슷한 플레이 승률</h3>
+  <p class="note" style="max-width:75ch">불러온 모든 경기의 모든 참가자(경기당 10명)를 표본으로 삼아, 같은 역할에서 요소별 점수가 가장 비슷한 최대 25개 기록을 찾고 그 기록들이 실제로 이긴 비율을 구합니다. 같은 판 선수는 결과를 공유하므로 제외하고, 표본이 적을 때는 다른 요소로 만든 예상 승률 쪽으로 당깁니다. 경기를 많이 불러올수록 정확해집니다.</p>
+  <h3 style="margin:26px 0 10px">실제 경기 불러오기</h3>
+  <p class="note" style="max-width:75ch">Riot API는 브라우저에서 바로 부를 수 없어서, 같은 폴더의 명령줄 도구로 경기를 받아 JSON으로 저장한 뒤 위의 ‘경기 JSON 올리기’로 올립니다. 개발용 API 키는 developer.riotgames.com에서 무료로 받을 수 있습니다(24시간 유효). <code>--timeline</code>을 붙이면 잠수·아이템 판매·저항 없는 데스·오브젝트 전 와드·14분 골드 차이까지 분석합니다.</p>
+  <pre><code>node cli.mjs --id "닉네임#KR1" --key RGAPI-xxxx --count 20 --timeline --out ./data</code></pre>
+</div></section>
+</main>
+
+<script type="module">
+import { scoreAll, sampleMatches, manualMatch, COMPONENTS, TIERS, ROLE_KO } from './engine.js';
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tc = (t) => `--c:var(--t-${t.tone})`;
+const keyOf = (p) => p.puuid || `${p.riotIdGameName || p.summonerName}#${p.riotIdTagline || ''}`;
+const nameOf = (p) => (p.riotIdGameName || p.summonerName || '플레이어') + (p.riotIdTagline ? '#' + p.riotIdTagline : '');
+const dateOf = (ms) => { const d = new Date(ms); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
+const st = { entries: [], rows: [], who: '', sel: 0 };
+
+function load(entries, src) {
+  st.entries = entries;
+  st.rows = scoreAll(entries);
+  const cnt = {};
+  for (const r of st.rows) if (!r.remake) cnt[keyOf(r.p)] = (cnt[keyOf(r.p)] || 0) + 1;
+  const keys = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+  $('who').innerHTML = keys.map((k) => {
+    const r = st.rows.find((x) => keyOf(x.p) === k);
+    return `<option value="${esc(k)}">${esc(nameOf(r.p))} · ${cnt[k]}경기</option>`;
+  }).join('');
+  st.who = keys[0] || '';
+  st.sel = 0;
+  $('src').textContent = src;
+  render();
+}
+
+const mine = () => st.rows.filter((r) => keyOf(r.p) === st.who).sort((a, b) => (b.match.info.gameCreation || 0) - (a.match.info.gameCreation || 0));
+
+function render() {
+  const list = mine();
+  const r = list[st.sel] || list[0];
+  if (!r) { $('hero').innerHTML = '<div class="empty">경기를 불러오면 여기에 점수가 나옵니다.</div>'; return; }
+  const comp = COMPONENTS.map((c) => ({ ...c, s: r.S[c.key], w: r.w[c.key] }));
+  $('hero').innerHTML = `
+  <div>
+    <div class="scorebox" style="${tc(r.tier)}">
+      <div>
+        <div class="note">${esc(nameOf(r.p))} · ${esc(r.p.championName)} · ${ROLE_KO[r.role]} · ${r.win ? '승리' : '패배'}</div>
+        <div class="big">${r.score.toFixed(1)}</div>
+        <div class="tiername" style="color:var(--c)">${r.tier.name}</div>
+        <div class="meta">${r.p.kills}/${r.p.deaths}/${r.p.assists} · ${Math.round(r.ev.min)}분 · ${dateOf(r.match.info.gameCreation)}</div>
+        <div class="meta">요소 합계 ${r.base.toFixed(1)}${r.penalty ? ` <span class="pen">감점 −${r.penalty}</span>` : ''}</div>
+        ${r.tierNote ? `<div class="meta">${esc(r.tierNote)}</div>` : ''}
+      </div>
+      <ol class="ladder">${TIERS.map((t) => `<li class="${t === r.tier ? 'on' : ''}" style="${tc(t)}"><span>${t.name}</span><span>${t.min}</span></li>`).join('')}</ol>
+    </div>
+    <div class="sim">비슷한 플레이의 예상 승률 <strong>${Math.round(r.sim.p * 100)}%</strong>
+      <div class="note">${r.sim.n ? `가장 비슷한 기록 ${r.sim.n}개의 실제 승률 ${Math.round(r.sim.knn * 100)}% (표본 수·유사도 보정 전) · 실제 결과 ${r.win ? '승리' : '패배'}${(r.sim.p >= 0.5) === r.win ? '' : r.win ? ' (경기력보다 좋은 결과)' : ' (경기력에 비해 아쉬운 결과)'}` : '비교할 다른 경기가 없어 요소 점수로 만든 예상 승률을 씁니다.'}</div>
+    </div>
+    ${r.flags.length ? `<ul class="flags">${r.flags.map((f) => `<li class="${f.level === 'severe' ? '' : 'w'}">${f.level === 'severe' ? '심각' : '경고'} · ${esc(f.text)} <span class="pen">−${f.penalty}</span></li>`).join('')}</ul>` : ''}
+  </div>
+  <div class="rows">${comp.map((c) => `
+    <div class="row"><span>${c.name}<small>비중 ${c.w.toFixed(1)}</small></span>
+      <div class="track"><div class="fill" style="width:${(c.s * 100).toFixed(1)}%;background:${c.s < 0.35 ? 'var(--red)' : c.s < 0.5 ? 'var(--t-warn)' : 'var(--acc)'}"></div></div>
+      <b>${(c.s * c.w).toFixed(1)}<small>${Math.round(c.s * 100)}%</small></b></div>`).join('')}
+  </div>`;
+
+  // 요약 + 목록
+  const valid = list.filter((x) => !x.remake);
+  const avg = valid.reduce((s, x) => s + x.score, 0) / Math.max(1, valid.length);
+  const wins = valid.filter((x) => x.win).length;
+  const tierCnt = TIERS.map((t) => ({ t, n: valid.filter((x) => x.tier === t).length }));
+  $('lh').textContent = `${nameOf(r.p)}의 경기 ${list.length}개`;
+  $('sum').innerHTML = `<div class="sum">
+    <div><b>${avg.toFixed(1)}</b>평균 점수</div>
+    <div><b style="color:var(--t-${(TIERS.find((t) => avg >= t.min)).tone})">${TIERS.find((t) => avg >= t.min).name}</b>평균 단계</div>
+    <div><b>${valid.length ? Math.round((wins / valid.length) * 100) : 0}%</b>승률 (${wins}승 ${valid.length - wins}패)</div>
+    ${tierCnt.filter((x) => x.n).map((x) => `<div><b style="color:var(--t-${x.t.tone})">${x.n}</b>${x.t.name}</div>`).join('')}
+  </div>
+  <div class="dist">${tierCnt.filter((x) => x.n).map((x) => `<span style="${tc(x.t)};width:${(x.n / Math.max(1, valid.length)) * 100}%" title="${x.t.name} ${x.n}"></span>`).join('')}</div>`;
+  $('list').innerHTML = list.map((x, i) => `<button class="card ${x === r ? 'sel' : ''}" data-i="${i}" style="${tc(x.tier)}">
+    <span class="m">${dateOf(x.match.info.gameCreation)} · ${x.win ? '승' : '패'} · ${ROLE_KO[x.role]}</span>
+    <span class="s">${x.score.toFixed(1)}</span><span class="t">${x.tier.name}</span>
+    <span class="m">${esc(x.p.championName)} ${x.p.kills}/${x.p.deaths}/${x.p.assists}${x.flags.length ? ' · 경고 ' + x.flags.length : ''}</span></button>`).join('');
+
+  // 같은 판 10명
+  const same = st.rows.filter((x) => x.match === r.match).sort((a, b) => a.p.teamId - b.p.teamId || b.score - a.score);
+  $('board').innerHTML = `<thead><tr><th>플레이어</th><th>챔피언</th><th>역할</th><th>K/D/A</th><th>점수</th><th>단계</th><th>비슷한 플레이 승률</th></tr></thead><tbody>${same.map((x) => `
+    <tr class="${x === r ? 'me' : ''}"><td class="team${x.p.teamId}">${esc(nameOf(x.p))}</td><td>${esc(x.p.championName)}</td><td>${ROLE_KO[x.role]}</td>
+    <td>${x.p.kills}/${x.p.deaths}/${x.p.assists}</td><td class="n"><b>${x.score.toFixed(1)}</b></td>
+    <td><span class="chip" style="${tc(x.tier)}">${x.tier.name}</span></td><td class="n">${Math.round(x.sim.p * 100)}%</td></tr>`).join('')}</tbody>`;
+
+  // 세부 지표
+  $('detail').innerHTML = COMPONENTS.filter((c) => r.ev.d[c.key]).map((c) => `<div class="box"><h3>${c.name} · ${Math.round(r.S[c.key] * 100)}%</h3>
+    <table><tbody>${r.ev.d[c.key].map(([k, v, b]) => `<tr><td>${esc(k)}</td><td class="n">${esc(v)}</td><td class="n note">${b == null ? '' : esc(b)}</td></tr>`).join('')}</tbody></table></div>`).join('');
+}
+
+$('list').addEventListener('click', (e) => { const b = e.target.closest('.card'); if (b) { st.sel = +b.dataset.i; render(); $('hero').scrollIntoView({ behavior: 'smooth' }); } });
+$('who').addEventListener('change', (e) => { st.who = e.target.value; st.sel = 0; render(); });
+$('demo').addEventListener('click', () => load(sampleMatches(24), '예시 데이터: 실제 경기가 아닌 가상 경기 24판입니다.'));
+
+$('file').addEventListener('change', async (e) => {
+  const matches = new Map(), timelines = new Map();
+  let bad = 0;
+  const take = (o) => {
+    if (Array.isArray(o)) return o.forEach(take);
+    if (o?.match) { take(o.match); if (o.timeline) take(o.timeline); return; }
+    const id = o?.metadata?.matchId;
+    if (o?.info?.frames) timelines.set(id, o);
+    else if (o?.info?.participants) matches.set(id || 'm' + matches.size, o);
+    else bad++;
+  };
+  for (const f of e.target.files) { try { take(JSON.parse(await f.text())); } catch { bad++; } }
+  if (!matches.size) { $('src').textContent = '경기 기록(match-v5 JSON)을 찾지 못했습니다.'; return; }
+  const entries = [...matches].map(([id, match]) => ({ match, timeline: timelines.get(id) }));
+  load(entries, `불러온 경기 ${entries.length}개 · 타임라인 ${entries.filter((x) => x.timeline).length}개${bad ? ` · 읽지 못한 파일 ${bad}개` : ''}`);
+  e.target.value = '';
+});
+
+const fields = ['role', 'win', 'minutes', 'kills', 'deaths', 'assists', 'teamKills', 'cs', 'gold', 'goldSpent', 'damage', 'teamDamage', 'taken', 'vision', 'wardsPlaced', 'wardsKilled', 'controlWards', 'objDamage', 'dragons', 'teamDragons', 'turrets', 'teamTowers', 'items', 'flash', 'spell2', 'heal', 'cc'];
+try { const saved = JSON.parse(localStorage.getItem('lolscore-manual') || '{}'); for (const k of fields) if (saved[k] != null) $('m_' + k).value = saved[k]; } catch {}
+$('mf').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = {};
+  for (const k of fields) v[k] = k === 'role' || k === 'win' ? $('m_' + k).value : Number($('m_' + k).value);
+  try { localStorage.setItem('lolscore-manual', JSON.stringify(v)); } catch {}
+  const m = manualMatch(v);
+  // 기존에 불러온 경기들을 비교 표본으로 같이 씁니다
+  const base = st.entries.filter((x) => !x.match.info.participants[0]?._manual);
+  load([...base, { match: m }], base.length ? `직접 입력 1판 + 비교 표본 ${base.length}경기` : '직접 입력 1판 (비교 표본 없음: 예시 경기를 먼저 열면 비슷한 플레이 승률도 계산합니다)');
+  st.who = keyOf(m.info.participants[0]);
+  $('who').value = st.who;
+  st.sel = 0;
+  render();
+});
+
+$('weights').innerHTML = COMPONENTS.map((c) => `<div class="row"><span>${c.name}</span><div class="track"><div class="fill" style="width:${c.w * 5}%"></div></div><b>${c.w}</b></div>`).join('');
+$('tiers').innerHTML = TIERS.map((t, i) => `<div style="${tc(t)}"><b>${t.name}</b>${t.min}${i ? `~${TIERS[i - 1].min - 0.1}` : '~100'}점</div>`).join('');
+
+load(sampleMatches(24), '예시 데이터: 실제 경기가 아닌 가상 경기 24판입니다. 내 경기를 보려면 JSON을 올리세요.');
+}
+</script>
+</body>
+</html>

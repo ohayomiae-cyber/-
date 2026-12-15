@@ -9,7 +9,7 @@
 //   (키는 환경변수 RIOT_API_KEY 로도 줄 수 있습니다. https://developer.riotgames.com)
 //
 // --out 폴더에 저장된 JSON은 index.html 에 그대로 올릴 수 있습니다.
-import { scoreAll, ROLE_KO } from './engine.js';
+import { scoreAll, ROLE_KO, setCompareTier } from './engine.js';
 import { fetchOpgg, httpCaller } from './opgg.js';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -22,10 +22,11 @@ const riotId = args.id;
 if (!riotId || !String(riotId).includes('#')) {
   console.error('사용법: node cli.mjs --id "닉네임#태그" [--region KR] [--count 20] [--out ./data]   (OP.GG)');
   console.error('        node cli.mjs --id "닉네임#태그" --key RGAPI-... [--timeline] [--out ./data]   (Riot API)');
+  console.error('        옵션: --riot (키를 프록시가 넣어 주는 환경) · --tier GOLD|ALL (비교 티어, 기본은 경기 평균 티어/내 티어)');
   process.exit(1);
 }
 const [name, tag] = String(riotId).split('#');
-const key = args.key || process.env.RIOT_API_KEY;
+const key = args.key || process.env.RIOT_API_KEY || (args.riot ? 'proxy-injected' : null); // --riot: 프록시가 키를 넣어 주는 환경
 const count = Number(args.count) || 20;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const progress = (i, n) => process.stderr.write(`\r${i}/${n}`);
@@ -33,9 +34,9 @@ const progress = (i, n) => process.stderr.write(`\r${i}/${n}`);
 let entries, focus;
 if (key && args.source !== 'opgg') {
   const region = args.region && args.region.length > 3 ? args.region : 'asia'; // 한국 서버는 asia
-  const api = async (path) => {
+  const api = async (path, host = region) => {
     for (let attempt = 0; attempt < 5; attempt++) {
-      const res = await fetch(`https://${region}.api.riotgames.com${path}`, { headers: { 'X-Riot-Token': key } });
+      const res = await fetch(`https://${host}.api.riotgames.com${path}`, { headers: { 'X-Riot-Token': key } });
       if (res.status === 429) { await sleep((Number(res.headers.get('retry-after')) || 10) * 1000); continue; }
       if (!res.ok) throw new Error(`${res.status} ${res.statusText} — ${path}`);
       await sleep(1250); // 개발용 키 한도(2분에 100회) 안에서 천천히
@@ -54,6 +55,10 @@ if (key && args.source !== 'opgg') {
     progress(i + 1, ids.length);
   }
   focus = (p) => p.puuid === acc.puuid;
+  // 내 솔로 랭크 티어 → 그 티어 기준으로 비교
+  const league = await api(`/lol/league/v4/entries/by-puuid/${acc.puuid}`, args.platform || 'kr').catch(() => null);
+  const solo = (league || []).find((e) => e.queueType === 'RANKED_SOLO_5x5');
+  if (solo) { for (const e of entries) e.match.info._tier = solo.tier; console.error(`\n솔로 랭크: ${solo.tier} ${solo.rank || ''}`); }
 } else {
   const region = String(args.region || 'KR').toUpperCase();
   console.error(`OP.GG · ${name}#${tag} (${region}): 최근 경기를 받는 중…`);
@@ -77,6 +82,7 @@ if (args.out) {
   console.error(`JSON 저장: ${args.out}`);
 }
 
+if (args.tier) setCompareTier(String(args.tier).toUpperCase()); // --tier GOLD / ALL
 const rows = scoreAll(entries).filter((r) => focus(r.p));
 const pad = (s, n) => String(s).padEnd(n);
 console.log(`\n${pad('날짜', 11)}${pad('챔피언', 10)}${pad('역할', 6)}${pad('결과', 5)}${pad('K/D/A', 10)}${pad('점수', 7)}${pad('단계', 8)}${pad('상위', 7)}${pad('비슷한 플레이 승률', 12)}OP.GG`);
@@ -92,4 +98,5 @@ for (const r of rows) {
 }
 const valid = rows.filter((r) => !r.remake);
 if (valid.length) console.log(`\n평균 ${(valid.reduce((s, r) => s + r.score, 0) / valid.length).toFixed(1)}점 (${valid.length}경기)`);
+if (valid[0]) console.log(`비교 기준: ${valid[0].basis} · ${valid[0].ev.source === 'riot' ? 'Riot 상세 기록' : 'OP.GG 요약 기록'}${valid[0].pctSame ? ' · 같은 결과끼리' : ''}`);
 if (rows[0]?.missing?.length) console.log(`OP.GG에 없는 항목(${rows[0].missing.join(', ')})은 빼고 나머지 비중으로 계산했습니다.`);

@@ -65,13 +65,13 @@ const listFields = (n) => {
   const G = 'data.game_history[]', P = G + '.participants[]';
   return [`${G}.{created_at,game_length_second,game_map,game_type,id}`, `${P}.{champion_name,items[],position,spells[],team_key}`,
     `${P}.summoner.{game_name,tagline,puuid}`, `${P}.${STAT}`, `${G}.teams[].key`,
-    `${G}.teams[].game_stat.{baron_kill,champion_kill,dragon_kill,horde_kill,is_win,rift_herald_kill,tower_kill}`];
+    `${G}.teams[].game_stat.{baron_kill,champion_kill,dragon_kill,horde_kill,is_win,rift_herald_kill,tower_kill}`, `${G}.average_tier_info.tier`];
 };
 const detailFields = () => {
   const T = 'data.game_detail.teams[]', P = T + '.participants[]';
   return ['data.game_detail.{created_at,game_length_second,game_map,game_type,id}', `${T}.key`,
     `${T}.game_stat.{baron_kill,champion_kill,dragon_kill,horde_kill,is_win,rift_herald_kill,tower_kill}`,
-    `${P}.{champion_name,items[],position,spells[],team_key,is_target}`, `${P}.summoner.{game_name,tagline,puuid}`, `${P}.${STAT}`];
+    `${P}.{champion_name,items[],position,spells[],team_key,is_target}`, `${P}.summoner.{game_name,tagline,puuid}`, `${P}.${STAT}`, 'data.game_detail.average_tier_info.tier'];
 };
 
 const POS = { TOP: 'TOP', JUNGLE: 'JUNGLE', MID: 'MIDDLE', MIDDLE: 'MIDDLE', ADC: 'BOTTOM', BOTTOM: 'BOTTOM', SUPPORT: 'UTILITY', UTILITY: 'UTILITY' };
@@ -111,7 +111,7 @@ export function toMatch(g, region = 'KR') {
     metadata: { matchId: `OPGG_${region}_${g.id}`, source: 'OP.GG' },
     info: {
       gameCreation: Date.parse(g.created_at) || 0, gameDuration: n(g.game_length_second) ?? 0, mapId: MAP[g.game_map] ?? 30,
-      gameType: g.game_type, participants,
+      gameType: g.game_type, participants, _tier: g.average_tier_info?.tier || g._tier || undefined,
       teams: [100, 200].map((t) => {
         const s = stat(t);
         return { teamId: t, win: !!s.is_win, objectives: { dragon: { kills: n(s.dragon_kill) ?? 0 }, baron: { kills: n(s.baron_kill) ?? 0 }, riftHerald: { kills: n(s.rift_herald_kill) ?? 0 }, horde: { kills: n(s.horde_kill) ?? 0 }, tower: { kills: n(s.tower_kill) ?? 0 }, champion: { kills: n(s.champion_kill) ?? 0 } } };

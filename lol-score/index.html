@@ -155,6 +155,7 @@ footer{border-top:1px solid var(--gold2);padding:20px 0 30px;color:var(--mute);f
   <label class="btn">JSON 올리기<input type="file" id="file" accept=".json,application/json" multiple></label>
   <button id="demo">예시 경기</button>
   <label class="f" style="flex:1 1 200px">평가할 플레이어<select id="who"></select></label>
+  <label class="f">비교 티어<select id="cmptier"></select></label>
   <p class="note" id="msg" role="status"></p>
   <div id="help" class="help" hidden></div>
 </div></div>
@@ -179,6 +180,7 @@ footer{border-top:1px solid var(--gold2);padding:20px 0 30px;color:var(--mute);f
   <h2>챔피언 공략 기준</h2>
   <p class="note" style="max-width:75ch;margin-top:0" id="gsrc"></p>
   <div class="bar" style="display:flex;flex-wrap:wrap;gap:10px">
+    <label class="f">데이터<select id="g_src"></select></label>
     <label class="f">포지션<select id="g_pos"></select></label>
     <label class="f" style="flex:1 1 220px">챔피언<select id="g_champ"></select></label>
   </div>
@@ -244,7 +246,8 @@ node cli.mjs --id "닉네임#KR1" --key RGAPI-xxxx --count 20 --timeline --out .
 
 <script type="module">
 const top = (p) => { const t = Math.max(0.1, (1 - p) * 100); return t < 10 ? t.toFixed(1) : Math.round(t); };
-import { scoreAll, sampleMatches, manualMatch, COMPONENTS, TIERS, ROLE_KO, ARCH, GOAL } from './engine.js';
+import { scoreAll, sampleMatches, manualMatch, COMPONENTS, TIERS, ROLE_KO, ARCH, GOAL, TIER_LIST, TIER_KO, setCompareTier } from './engine.js';
+import { RIOT_GUIDE } from './riot-guide.js';
 import { OPGG_BENCH } from './opgg-bench.js';
 import { OPGG_GUIDE } from './opgg-guide.js';
 import { METRICS, fmtMetric } from './metrics.js';
@@ -316,7 +319,7 @@ function render() {
         <div class="tiername">${r.tier.name}</div>
         <div class="meta">${esc(r.p.championName)} · ${ROLE_KO[r.role]} · <b style="color:${r.win ? 'var(--blue)' : 'var(--red)'}">${r.remake ? '다시하기' : r.win ? '승리' : '패배'}</b></div>
         <div class="meta">${r.p.kills} / ${r.p.deaths} / ${r.p.assists} · ${Math.round(r.ev.min)}분 · ${dateOf(r.match.info.gameCreation)}</div>
-        ${r.pctile != null ? `<div class="meta">같은 포지션 OP.GG 랭크 ${r.pctSame ? `<b>${r.pctSame}</b>` : '표본'} 중 <b style="color:var(--gold1,#f0e6d2)">상위 ${top(r.pctile)}%</b>${r.pctSame && r.pctileAll != null ? ` <span class="note">(승패 섞으면 상위 ${top(r.pctileAll)}%)</span>` : ''}</div>` : ''}
+        ${r.pctile != null ? `<div class="meta">${esc(r.basis || 'OP.GG 랭크')} · 같은 포지션 ${r.pctSame ? `<b>${r.pctSame}</b>` : '표본'} 중 <b style="color:var(--gold1,#f0e6d2)">상위 ${top(r.pctile)}%</b>${r.pctSame && r.pctileAll != null ? ` <span class="note">(승패 섞으면 상위 ${top(r.pctileAll)}%)</span>` : ''}</div>` : ''}
         <div class="meta">요소 합계 ${r.base.toFixed(1)}${r.bonus ? ` · 활약 가산 +${r.bonus.toFixed(1)}${r.bonusFrom?.length ? ` (${esc(r.bonusFrom.join('·'))})` : ''}` : ''}${r.penalty ? ` <span class="pen">감점 −${r.penalty}</span>` : ''}${r.p._opScore != null ? ` · OP.GG 점수 ${r.p._opScore.toFixed(1)}/10` : ''}</div>
         ${r.tierNote ? `<div class="meta">${esc(r.tierNote)}</div>` : ''}
       </div>
@@ -330,7 +333,7 @@ function render() {
       <ul class="goals">${r.ev.goals.map((g) => `<li><span>${g.name}</span><span class="v">${g.score == null ? '' : `${esc(g.value)} / 기준 ${esc(g.bench)}`}</span>${g.score == null ? '<span class="nd">데이터 없음</span>' : `<span class="${g.done === '달성' ? 'ok' : g.done === '미달' ? 'no' : 'half'}">${g.done}</span>`}</li>`).join('')}</ul>
       ${r.ev.offset.combat > 0.005 || r.ev.offset.survival > 0.005 ? `<div class="offset">팀을 위한 플레이·목적 달성 ${Math.round(r.ev.offset.support * 100)}%로 ${r.ev.offset.combat > 0.005 ? `KDA·교전 +${Math.round(r.ev.offset.combat * 100)}%p` : ''}${r.ev.offset.combat > 0.005 && r.ev.offset.survival > 0.005 ? ', ' : ''}${r.ev.offset.survival > 0.005 ? `생존 +${Math.round(r.ev.offset.survival * 100)}%p` : ''} 상쇄</div>` : ''}
     </div>
-    ${r.ev.dataGoals ? `<div class="arch"><b>이기는 플레이</b> <span class="note">· OP.GG 랭크 ${r.ev.dataGoals.n.toLocaleString()}명 기록 (${r.ev.dataGoals.src} 기준, 평균 승률 ${Math.round(r.ev.dataGoals.wr * 100)}%)${r.ev.dataGoals.items.some((g) => g.same) ? ` · 판정은 같은 결과(${r.ev.dataGoals.items.find((g) => g.same).same})끼리 비교` : ''}</span>
+    ${r.ev.dataGoals ? `<div class="arch"><b>이기는 플레이</b> <span class="note">· ${r.ev.source === 'riot' && RIOT_GUIDE ? 'Riot API' : 'OP.GG'} 랭크 ${r.ev.dataGoals.n.toLocaleString()}명 기록 (${r.ev.dataGoals.src} 기준, 평균 승률 ${Math.round(r.ev.dataGoals.wr * 100)}%)${r.ev.dataGoals.items.some((g) => g.same) ? ` · 판정은 같은 결과(${r.ev.dataGoals.items.find((g) => g.same).same})끼리 비교` : ''}</span>
       <ul class="goals" style="margin-top:8px">${r.ev.dataGoals.items.map((g) => `<li><span>${g.name} <span class="note">${g.up ? '높을수록' : '낮을수록'} 유리</span></span><span class="v">${g.score == null ? '' : `${esc(g.value)} → 이 수준 승률 ${Math.round(g.wrAt * 100)}% · ${g.same ? `${g.same} 중간값 ${esc(g.ref)}` : `이긴 판 ${esc(g.mw)}`}`}</span>${g.score == null ? '<span class="nd">데이터 없음</span>' : `<span class="${g.label === '잘함' ? 'ok' : g.label === '부족' ? 'no' : 'half'}">${g.label}</span>`}</li>`).join('')}</ul></div>` : ''}
     ${r.flags.length ? `<ul class="flags">${r.flags.map((f) => `<li class="${f.level === 'severe' ? '' : 'w'}">${f.level === 'severe' ? '심각' : '경고'} · ${esc(f.text)} <span class="pen">−${f.penalty}</span></li>`).join('')}</ul>` : ''}
   </div>
@@ -385,6 +388,8 @@ function render() {
 
 $('list').addEventListener('click', (e) => { const b = e.target.closest('.game'); if (b) { st.sel = +b.dataset.i; render(); $('hero').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } });
 $('who').addEventListener('change', (e) => { st.who = e.target.value; st.sel = 0; render(); });
+$('cmptier').innerHTML = `<option value="AUTO">자동 (경기 평균 티어)</option><option value="ALL">전체 티어</option>${TIER_LIST.map((t) => `<option value="${t}"${RIOT_GUIDE?.tiers?.[t] ? '' : ' disabled'}>${TIER_KO[t]}</option>`).join('')}`;
+$('cmptier').addEventListener('change', (e) => { setCompareTier(e.target.value); if (st.entries) { const keep = st.who, sel = st.sel; st.rows = scoreAll(st.entries); st.who = keep; st.sel = sel; render(); } });
 $('demo').addEventListener('click', () => { help(''); load(sampleMatches(24), '예시 데이터: 실제 경기가 아닌 가상 경기 24판입니다.'); });
 
 // ── OP.GG 불러오기 (claude.ai 커넥터 'OP.GG' 경유) ──
@@ -465,22 +470,34 @@ $('mf').addEventListener('submit', (e) => {
 const SPN = { 1: '정화', 3: '탈진', 4: '점멸', 6: '유체화', 7: '회복', 11: '강타', 12: '순간이동', 13: '총명', 14: '점화', 21: '방어막', 32: '표식' };
 const GPOS = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY'];
 $('g_pos').innerHTML = GPOS.map((P) => `<option value="${P}">${ROLE_KO[P]}</option>`).join('');
-$('gsrc').textContent = OPGG_GUIDE.games ? `OP.GG ${OPGG_GUIDE.region} 랭크 게임 ${OPGG_GUIDE.games.toLocaleString()}판 · 선수 기록 ${OPGG_GUIDE.samples.toLocaleString()}개 (${OPGG_GUIDE.builtAt} 수집, 챔피언별 랭킹 상위 플레이어들이 한 게임이라 높은 티어 위주). 지표마다 하위 20%부터 상위 20%까지 다섯 구간의 실제 승률을 보여 줍니다. 표본이 60명 미만인 챔피언은 같은 유형 기준을 씁니다. 상관관계라서, 이긴 판일수록 자연히 커지는 값(골드 등)은 ‘해야 할 플레이’에서 뺐습니다.` : 'OP.GG 게임 데이터가 아직 없습니다.';
 function fillChamps(P, want) {
   const list = Object.entries(OPGG_BENCH.champs).filter(([, c]) => c.pos?.[P] && (c.pos[P].roleRate >= 0.05 || c.pos[P].play >= 3000)).sort((a, b) => a[1].ko.localeCompare(b[1].ko, 'ko'));
   $('g_champ').innerHTML = list.map(([k, c]) => `<option value="${esc(k)}">${esc(c.ko)}${OPGG_GUIDE.champ?.[`${k}|${P}`]?.metrics ? '' : ' (유형 기준)'}</option>`).join('');
   if (want && list.some(([k]) => k === want)) $('g_champ').value = want;
 }
+$('g_src').innerHTML = `<option value="OPGG">OP.GG 상위권 랭크</option>${RIOT_GUIDE ? `<option value="RIOT">Riot API 전체 티어</option>${TIER_LIST.filter((t) => RIOT_GUIDE.tiers?.[t]).map((t) => `<option value="RIOT:${t}">Riot API ${TIER_KO[t]}</option>`).join('')}` : ''}`;
+const gsrcText = () => {
+  const v = $('g_src').value;
+  if (v === 'OPGG' || !RIOT_GUIDE) return OPGG_GUIDE.games ? `OP.GG ${OPGG_GUIDE.region} 랭크 게임 ${OPGG_GUIDE.games.toLocaleString()}판 · 선수 기록 ${OPGG_GUIDE.samples.toLocaleString()}개 (${OPGG_GUIDE.builtAt} 수집, 챔피언별 랭킹 상위 플레이어들이 한 게임이라 높은 티어 위주). 지표마다 하위 20%부터 상위 20%까지 다섯 구간의 실제 승률을 보여 줍니다. 표본이 60명 미만인 챔피언은 같은 유형 기준을 씁니다. 상관관계라서, 이긴 판일수록 자연히 커지는 값(골드 등)은 ‘해야 할 플레이’에서 뺐습니다.` : 'OP.GG 게임 데이터가 아직 없습니다.';
+  const T = v.startsWith('RIOT:') ? v.slice(5) : null;
+  const g = RIOT_GUIDE, tot = Object.values(g.games).reduce((a, b) => a + b, 0);
+  return `Riot API 한국 솔로 랭크 ${T ? `${TIER_KO[T]} ${g.games[T].toLocaleString()}판` : `아이언~챌린저 티어별로 고르게 ${tot.toLocaleString()}판`} (${g.builtAt} 수집). 시야 점수·와드 제거·오브젝트 관여·건물 피해·15분 맞라인 골드/CS/경험치 차이까지 들어 있습니다. ${T ? '티어별 표는 포지션 단위입니다(챔피언별로 나누기엔 표본이 적음).' : '표본이 60명 미만인 챔피언은 같은 유형 기준을 씁니다.'} 15분 지표는 경기 결과가 정해지기 전 값이라 ‘이겨서 좋아 보이는’ 효과가 적습니다.`;
+};
 function renderGuide() {
   const P = $('g_pos').value, key = $('g_champ').value, c = OPGG_BENCH.champs[key];
+  $('gsrc').textContent = gsrcText();
   if (!c) { $('gview').innerHTML = ''; return; }
   const prof = profileOf({ championName: key }, P);
+  const sv = $('g_src').value, GT = sv.startsWith('RIOT:') ? sv.slice(5) : null;
+  const G = sv === 'OPGG' || !RIOT_GUIDE ? OPGG_GUIDE : RIOT_GUIDE;
   const cg = OPGG_GUIDE.champ?.[`${key}|${P}`];
-  const grp = cg?.metrics ? cg : OPGG_GUIDE.arch?.[`${P}|${prof.arch}`] || OPGG_GUIDE.pos?.[P];
+  const gc = G.champ?.[`${key}|${P}`];
+  const grp = GT ? RIOT_GUIDE.tiers[GT]?.pos?.[P] : gc?.metrics ? gc : G.arch?.[`${P}|${prof.arch}`] || G.pos?.[P];
+  const grpWho = GT ? `${TIER_KO[GT]} · ${ROLE_KO[P]} 전체` : gc?.metrics ? '이 챔피언' : '같은 유형·포지션';
   const meta = c.pos?.[P] || {};
   const head = `<div class="ghead"><b>${esc(c.ko)}</b><span>${ROLE_KO[P]} · ${ARCH[prof.arch].name}${prof.src ? ` (${esc(prof.src)})` : ''}</span>
     <span class="note">전체 티어 승률 ${meta.win ? Math.round(meta.win * 100) + '%' : '-'} · 평균 KDA ${meta.kda ?? '-'} · 픽률 ${meta.pick ? (meta.pick * 100).toFixed(1) + '%' : '-'}</span>
-    <span class="note">${grp ? `기준 표본 ${grp.n.toLocaleString()}명 (${cg?.metrics ? '이 챔피언' : '같은 유형·포지션'}) · 표본 승률 ${Math.round(grp.wr * 100)}%` : ''}</span></div>
+    <span class="note">${grp ? `기준 표본 ${grp.n.toLocaleString()}명 (${grpWho}) · 표본 승률 ${Math.round(grp.wr * 100)}%` : ''}</span></div>
     <p style="margin:0 0 10px">주요 목적: ${ARCH[prof.arch].aim}</p>`;
   let tbl = '';
   if (grp?.metrics) {
@@ -489,7 +506,7 @@ function renderGuide() {
       <td>${grp.top.includes(k) ? '<b style="color:var(--gold)">' + METRICS[k].name + '</b>' : METRICS[k].name}</td><td class="n">${fmtMetric(k, m.mw)}</td><td class="n">${fmtMetric(k, m.ml)}</td>
       <td><span class="q5" title="${m.wr.map((w) => Math.round(w * 100) + '%').join(' / ')}">${m.wr.map((w) => `<i class="${w >= grp.wr + 0.03 ? 'hi' : w <= grp.wr - 0.03 ? 'lo' : ''}" style="height:${Math.max(8, Math.min(100, (w - 0.2) * 160))}%"></i>`).join('')}</span><span class="note">${Math.round(m.wr[0] * 100)}% → ${Math.round(m.wr[4] * 100)}%</span></td>
       <td class="${m.imp >= 0 ? 'up' : 'down'}">${m.imp >= 0 ? '+' : ''}${Math.round(m.imp * 100)}%p ${m.imp >= 0 ? '높을수록' : '낮을수록'}</td></tr>`).join('')}</tbody></table></div>
-      <p class="note">금색 지표가 이 챔피언·포지션에서 승패를 가장 크게 가른 플레이(계열별 1개, 최대 4개)이고, 평가의 ‘이기는 플레이’ 목표로 씁니다.</p>`;
+      <p class="note">금색 지표가 이 기준에서 승패를 가장 크게 가른 플레이(계열별 1개, 최대 4개)이고, 평가의 ‘이기는 플레이’ 목표로 씁니다.</p>`;
   }
   const b = cg?.build;
   const pr = (o) => (o ? ` <span class="note">승률 ${Math.round(o.wr * 100)}% · 픽 ${Math.round((o.pick || 0) * 100)}%</span>` : '');
@@ -507,7 +524,8 @@ function renderGuide() {
 }
 $('g_pos').addEventListener('change', () => { fillChamps($('g_pos').value); renderGuide(); });
 $('g_champ').addEventListener('change', renderGuide);
-function guideFor(r) { if (!r) return; const k = r.ev.prof.c ? Object.keys(OPGG_BENCH.champs).find((x) => OPGG_BENCH.champs[x] === r.ev.prof.c) : null; $('g_pos').value = r.role; fillChamps(r.role, k); renderGuide(); }
+$('g_src').addEventListener('change', renderGuide);
+function guideFor(r) { if (!r) return; if (RIOT_GUIDE && r.ev.source === 'riot') $('g_src').value = r.ev.tier && RIOT_GUIDE.tiers?.[r.ev.tier] ? `RIOT:${r.ev.tier}` : 'RIOT'; const k = r.ev.prof.c ? Object.keys(OPGG_BENCH.champs).find((x) => OPGG_BENCH.champs[x] === r.ev.prof.c) : null; $('g_pos').value = r.role; fillChamps(r.role, k); renderGuide(); }
 window.__guideFor = guideFor;
 const wName = { combat: 'KDA', team: '팀플레이', survival: '생존', cs: 'CS', gold: '골드' };
 $('archtbl').innerHTML = `<thead><tr><th>유형</th><th>주요 목적</th><th>평가 조건 (비중)</th><th>비중 조정</th></tr></thead><tbody>${Object.values(ARCH).map((a) => `<tr><td>${a.name}</td><td>${a.aim}</td><td>${a.goals.map((g) => `${GOAL[g[0]]} ×${g[1]}`).join(', ')}</td><td>${Object.entries(a.w).map(([k, m]) => `${wName[k] || k} ${m > 1 ? '↑' : '↓'}${Math.round(Math.abs(m - 1) * 100)}%`).join(', ') || '-'}</td></tr>`).join('')}</tbody>`;

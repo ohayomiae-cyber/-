@@ -15,6 +15,15 @@ export const METRICS = {
   ccpm:      { name: '분당 CC 시간(초)',      fmt: 'f2',  fam: 'cc',    play: 1, model: 1 },
   healpm:    { name: '분당 회복량(자가 회복 포함)', fmt: 'n', fam: 'heal', play: 0, healer: 1, model: 1 },
   gpm:       { name: '분당 골드',            fmt: 'n',   fam: 'gold',  play: 0, model: 0 },
+  // ↓ Riot API 기록에만 있는 지표 (OP.GG 기록이면 null)
+  vspm:      { name: '분당 시야 점수',        fmt: 'f2',  fam: 'ward',  play: 1, model: 1, riot: 1 },
+  wkpm:      { name: '분당 와드 제거',        fmt: 'f2',  fam: 'wardkill', play: 1, model: 1, riot: 1 },
+  objPart:   { name: '용·전령·바론·유충 관여율', fmt: 'pct', fam: 'obj', play: 1, model: 1, riot: 1 },
+  bldgpm:    { name: '분당 건물 피해',        fmt: 'n',   fam: 'push',  play: 1, model: 1, riot: 1 },
+  utilpm:    { name: '분당 아군 회복·보호막',  fmt: 'n',   fam: 'heal',  play: 0, healer: 1, model: 1, riot: 1 },
+  gd15:      { name: '15분 맞라인 골드 차이',  fmt: 'sn',  fam: 'lane15', play: 1, model: 1, riot: 1, early: 1 },
+  csd15:     { name: '15분 맞라인 CS 차이',    fmt: 'sn',  fam: 'lane15', play: 1, model: 1, riot: 1, early: 1 },
+  xpd15:     { name: '15분 맞라인 경험치 차이', fmt: 'sn', fam: 'lane15', play: 1, model: 1, riot: 1, early: 1 },
 };
 
 const per = (v, d) => (v == null || !d ? null : v / d);
@@ -35,6 +44,14 @@ export function metricsFor(x) {
     ccpm: per(x.cc, min),
     healpm: per(x.heal, min),
     gpm: per(x.gold, min),
+    vspm: per(x.vision, min),
+    wkpm: per(x.wardsKilled, min),
+    objPart: x.objTake != null && x.teamObj ? Math.min(1, x.objTake / x.teamObj) : null,
+    bldgpm: per(x.bldg, min),
+    utilpm: per(x.util, min),
+    gd15: x.gd15 ?? null,
+    csd15: x.csd15 ?? null,
+    xpd15: x.xpd15 ?? null,
   };
 }
 

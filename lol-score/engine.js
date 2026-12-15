@@ -5,8 +5,23 @@ import { OPGG_BENCH } from './opgg-bench.js';
 import { OPGG_GUIDE } from './opgg-guide.js';
 import { METRICS, metricsFor, fmtMetric } from './metrics.js';
 import { SCORE_CALIB } from './score-calib.js';
+import { RIOT_GUIDE } from './riot-guide.js';
+import { RIOT_CALIB } from './riot-calib.js';
 
 export const ROLE_KO = { TOP: '탑', JUNGLE: '정글', MIDDLE: '미드', BOTTOM: '원딜', UTILITY: '서포터' };
+export const TIER_LIST = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'];
+export const TIER_KO = { IRON: '아이언', BRONZE: '브론즈', SILVER: '실버', GOLD: '골드', PLATINUM: '플래티넘', EMERALD: '에메랄드', DIAMOND: '다이아', MASTER: '마스터', GRANDMASTER: '그랜드마스터', CHALLENGER: '챌린저' };
+// 비교 티어: 'AUTO'(경기 평균 티어 → 없으면 전체) · 'ALL'(전체 티어) · 티어 이름
+let TIER_MODE = 'AUTO';
+export const setCompareTier = (t) => { TIER_MODE = t || 'AUTO'; };
+export const tierOfMatch = (match) => {
+  if (TIER_MODE === 'ALL') return null;
+  if (TIER_MODE !== 'AUTO') return TIER_LIST.includes(TIER_MODE) ? TIER_MODE : null;
+  const t = String(match?.info?._tier || '').toUpperCase();
+  return TIER_LIST.includes(t) ? t : null;
+};
+// Riot API 상세 기록(시야 점수 등)이 있으면 'riot', OP.GG 요약·직접 입력이면 'opgg'
+export const sourceOf = (match) => (match?.metadata?.source === 'OP.GG' || match?.info?.participants?.some((q) => q._manual || q._source === 'OP.GG') || !match?.info?.participants?.some((q) => typeof q.visionScore === 'number') ? 'opgg' : 'riot');
 
 // 역할별 평균 기준치 (분당 값 / 비율). 대략 골드~다이아 구간의 평균 수준.
 const BENCH = {
@@ -200,7 +215,12 @@ export function analyzeTimeline(timeline, match) {
   const at = frames[Math.min(14, frames.length - 1)]?.participantFrames || {};
   for (const p of parts) {
     const opp = parts.find((q) => q.teamId !== p.teamId && q.teamPosition && q.teamPosition === p.teamPosition);
-    if (opp && at[p.participantId] && at[opp.participantId]) out[p.participantId].laneGoldDiff = num(at[p.participantId].totalGold) - num(at[opp.participantId].totalGold);
+    const a = at[p.participantId], b = opp && at[opp.participantId];
+    if (a && b && frames.length > 15) {
+      out[p.participantId].laneGoldDiff = num(a.totalGold) - num(b.totalGold);
+      out[p.participantId].laneCsDiff = num(a.minionsKilled) + num(a.jungleMinionsKilled) - num(b.minionsKilled) - num(b.jungleMinionsKilled);
+      out[p.participantId].laneXpDiff = num(a.xp) - num(b.xp);
+    }
   }
   for (const id in out) {
     const t = out[id].deathTimes.sort((a, b) => a - b);
@@ -214,11 +234,57 @@ export function analyzeTimeline(timeline, match) {
 
 // ───────────── 요소별 점수 ─────────────
 // 데이터가 없는 지표는 빼고, 요소 전체에 데이터가 없으면 null(가중치에서 제외)을 돌려줍니다.
+// 플레이 지표 (엔진·build-guide·build-riot 공통)
+export function playerMetrics(p, match, tl) {
+  const info = match.info;
+  const min = Math.max(1, num(p.timePlayed || info.gameDuration) / 60);
+  const k = (key) => has(p, key);
+  const mates = info.participants.filter((q) => q.teamId === p.teamId);
+  const fullTeam = mates.length >= 5 && !p._partial;
+  const teamSum = (key) => mates.reduce((s, q) => s + num(q[key]), 0);
+  const team = (info.teams || []).find((t) => t.teamId === p.teamId);
+  const teamKills = p._teamKills ?? (fullTeam ? teamSum('kills') : team?.objectives?.champion?.kills);
+  const laneOpp = info.participants.find((q) => q.teamId !== p.teamId && q.teamPosition && q.teamPosition === p.teamPosition);
+  return metricsFor({
+    min, k: num(p.kills), d: num(p.deaths), a: num(p.assists),
+    cs: k('totalMinionsKilled') ? p.totalMinionsKilled + num(p.neutralMinionsKilled) : null, gold: k('goldEarned') ? p.goldEarned : null,
+    dmg: k('totalDamageDealtToChampions') ? p.totalDamageDealtToChampions : null, taken: k('totalDamageTaken') ? p.totalDamageTaken : null,
+    heal: k('totalHeal') ? p.totalHeal : null, cc: k('timeCCingOthers') ? p.timeCCingOthers : null,
+    wards: k('wardsPlaced') ? p.wardsPlaced : null, ctrl: k('visionWardsBoughtInGame') ? p.visionWardsBoughtInGame : null,
+    teamKills, teamDmg: fullTeam ? teamSum('totalDamageDealtToChampions') : p._teamDamage, teamTaken: fullTeam ? teamSum('totalDamageTaken') : p._teamTaken,
+    oppCs: laneOpp && has(laneOpp, 'totalMinionsKilled') ? laneOpp.totalMinionsKilled + num(laneOpp.neutralMinionsKilled) : null,
+    oppDmg: laneOpp && has(laneOpp, 'totalDamageDealtToChampions') ? laneOpp.totalDamageDealtToChampions : null,
+    ...riotInputs(p, info),
+    gd15: tl?.laneGoldDiff ?? null, csd15: tl?.laneCsDiff ?? null, xpd15: tl?.laneXpDiff ?? null,
+  });
+}
+
+// Riot API 기록에만 있는 값 (build-riot.mjs 와 같은 방식)
+export function riotInputs(p, info) {
+  const ch = p.challenges || {};
+  const team = (info.teams || []).find((t) => t.teamId === p.teamId)?.objectives || {};
+  const teamObj = ['dragon', 'baron', 'riftHerald', 'horde'].reduce((s, k) => s + num(team[k]?.kills), 0);
+  const objTake = has(ch, 'dragonTakedowns') ? num(ch.dragonTakedowns) + num(ch.baronTakedowns) + num(ch.riftHeraldTakedowns) + num(ch.voidMonsterKill) : null;
+  return {
+    vision: has(p, 'visionScore') ? p.visionScore : null,
+    wardsKilled: has(p, 'wardsKilled') ? p.wardsKilled : null,
+    objTake, teamObj: objTake == null ? null : teamObj,
+    bldg: has(p, 'damageDealtToBuildings') ? p.damageDealtToBuildings : null,
+    util: has(p, 'totalHealsOnTeammates') ? num(p.totalHealsOnTeammates) + num(p.totalDamageShieldedOnTeammates) : null,
+  };
+}
+
 function evaluate(p, match, tl) {
   const info = match.info;
   const role = roleOf(p);
   const prof = profileOf(p, role);
-  const B = prof.B;
+  const tier = tierOfMatch(match);
+  const B = { ...prof.B };
+  // 티어별 기준 보정: Riot API로 모은 티어별 중앙값 ÷ 전체 티어 중앙값만큼 기준치를 움직임
+  const tb = tier && RIOT_GUIDE?.tiers?.[tier]?.bench?.[role], ab = RIOT_GUIDE?.bench?.[role];
+  if (tb && ab) for (const [bk, mk] of Object.entries({ vspm: 'vspm', wardKill: 'wkpm', ctrl: 'cwpm', cs: 'cspm', gpm: 'gpm', dpm: 'dpm', kp: 'kp', util: 'utilpm', cc: 'ccpm' })) {
+    if (B[bk] != null && tb[mk] > 0 && ab[mk] > 0) B[bk] = B[bk] * clamp(tb[mk] / ab[mk], 0.5, 1.7);
+  }
   const min = Math.max(1, num(p.timePlayed || info.gameDuration) / 60);
   const ch = p.challenges || {};
   const k = (key) => has(p, key);
@@ -402,21 +468,17 @@ function evaluate(p, match, tl) {
   d.goal = goals.map((g) => [g.name, g.score == null ? '-' : `${g.value} (${g.done})`, g.bench ?? null]);
 
   // 12) OP.GG 실제 랭크 게임으로 본 '이기는 플레이' (챔피언·포지션 → 유형 → 포지션 순으로 표본이 있는 기준)
-  const G = OPGG_GUIDE;
+  // Riot 상세 기록이면 Riot API 티어별 표본, 아니면 OP.GG 표본. 티어를 알면 그 티어·포지션 기준을 먼저 씀
+  const source = sourceOf(match);
+  const G = source === 'riot' && RIOT_GUIDE ? RIOT_GUIDE : OPGG_GUIDE;
   const ckey = champKeyOf(p);
-  const laneOpp = info.participants.find((q) => q.teamId !== p.teamId && q.teamPosition && q.teamPosition === p.teamPosition);
-  const pm = metricsFor({
-    min, k: num(p.kills), d: num(p.deaths), a: num(p.assists),
-    cs: k('totalMinionsKilled') ? p.totalMinionsKilled + num(p.neutralMinionsKilled) : null, gold: k('goldEarned') ? p.goldEarned : null,
-    dmg: k('totalDamageDealtToChampions') ? p.totalDamageDealtToChampions : null, taken: k('totalDamageTaken') ? p.totalDamageTaken : null,
-    heal: k('totalHeal') ? p.totalHeal : null, cc: k('timeCCingOthers') ? p.timeCCingOthers : null,
-    wards: k('wardsPlaced') ? p.wardsPlaced : null, ctrl: k('visionWardsBoughtInGame') ? p.visionWardsBoughtInGame : null,
-    teamKills, teamDmg: fullTeam ? teamSum('totalDamageDealtToChampions') : p._teamDamage, teamTaken: fullTeam ? teamSum('totalDamageTaken') : p._teamTaken,
-    oppCs: laneOpp && has(laneOpp, 'totalMinionsKilled') ? laneOpp.totalMinionsKilled + num(laneOpp.neutralMinionsKilled) : null,
-    oppDmg: laneOpp && has(laneOpp, 'totalDamageDealtToChampions') ? laneOpp.totalDamageDealtToChampions : null,
-  });
+  const pm = playerMetrics(p, match, tl);
   const cg = ckey && G.champ?.[`${ckey}|${role}`];
-  const grp = cg?.metrics ? { g: cg, src: '챔피언' } : G.arch?.[`${role}|${prof.arch}`] ? { g: G.arch[`${role}|${prof.arch}`], src: '유형' } : G.pos?.[role] ? { g: G.pos[role], src: '포지션' } : null;
+  const tg = tier && RIOT_GUIDE?.tiers?.[tier]?.pos?.[role];
+  const usable = (g) => g?.top?.some((k2) => pm[k2] != null);
+  const tgv = tg && (source === 'riot' ? tg : { ...tg, top: tg.topBasic || [] }); // OP.GG 기록이면 Riot 전용 지표는 빼고
+  const grp = usable(tgv) ? { g: tgv, src: `${TIER_KO[tier]} · 포지션` }
+    : cg?.metrics ? { g: cg, src: '챔피언' } : G.arch?.[`${role}|${prof.arch}`] ? { g: G.arch[`${role}|${prof.arch}`], src: '유형' } : G.pos?.[role] ? { g: G.pos[role], src: '포지션' } : null;
   let dataGoals = null;
   if (grp) {
     const items = grp.g.top.map((key) => {
@@ -445,7 +507,7 @@ function evaluate(p, match, tl) {
     if (ds != null) S.goal = S.goal == null ? ds : mix([[S.goal, 0.5], [ds, 0.5]]);
   }
   // 플레이 기반 예상 승률 (포지션별 로지스틱 모델 + 챔피언 승률)
-  const model = G.pos?.[role]?.model;
+  const model = (source === 'riot' && tier && RIOT_GUIDE?.tiers?.[tier]?.pos?.[role]?.model) || G.pos?.[role]?.model;
   let modelP = null;
   if (model) {
     let z = model.b, used = 0;
@@ -455,7 +517,7 @@ function evaluate(p, match, tl) {
     if (used >= 4) modelP = sig(z);
   }
   // 추천 빌드 일치
-  const build = cg?.build;
+  const build = ckey && OPGG_GUIDE.champ?.[`${ckey}|${role}`]?.build;
   if (build?.core?.ids?.length && knowsItems) {
     const mine = new Set([p.item0, p.item1, p.item2, p.item3, p.item4, p.item5].filter(Boolean));
     const hit = build.core.ids.filter((id) => mine.has(id)).length;
@@ -473,7 +535,7 @@ function evaluate(p, match, tl) {
     if (['TANK', 'ENGAGE', 'FIGHTER'].includes(prof.arch) && S.survival != null && support > S.survival) { offset.survival = (support - S.survival) * 0.6 * strength; S.survival += offset.survival; }
   }
 
-  return { role, min, S, d, kda, kp, dmgShare, prof, arch: prof.arch, goals, offset, dataGoals, modelP, build, pm };
+  return { role, min, S, d, kda, kp, dmgShare, prof, arch: prof.arch, goals, offset, dataGoals, modelP, build, pm, tier, source, B };
 }
 
 const pct = (x) => `${(num(x) * 100).toFixed(1)}%`;
@@ -557,8 +619,11 @@ const lerpTable = (x, xs, ys) => {
 };
 const pctIn = (raw, q) => (raw < q[0] ? 0 : raw > q[q.length - 1] ? 1 : lerpTable(raw, q, q.map((_, i) => i / (q.length - 1))));
 // win을 주면 같은 결과(이긴 판끼리 / 진 판끼리) 안의 백분위로 매김 → 이겨서 좋아 보이는 효과 제거
-export function calibrate(raw, role, win) {
-  const C = SCORE_CALIB;
+export function calibrate(raw, role, win, source = 'opgg', tier = null) {
+  // Riot API로 모은 티어별 보정표(출처별) → 없으면 OP.GG 보정표
+  const R = RIOT_CALIB?.[source];
+  const ok = (t) => t && (t.pos?.[role] || t.all?.[0] != null);
+  const C = [tier && R?.[tier], R?.ALL].find(ok) || SCORE_CALIB;
   const qAll = C?.pos?.[role] || C?.all;
   if (!qAll) return { score: clamp(raw, 0, 100), pct: null, pctAll: null, same: null };
   const qSame = win == null ? null : C.pos?.[`${role}|${win ? 'W' : 'L'}`];
@@ -566,7 +631,8 @@ export function calibrate(raw, role, win) {
   const pct = pctIn(raw, q);
   let score = lerpTable(pct, CALIB_TARGET.p, CALIB_TARGET.s);
   if (raw < q[0]) score = Math.max(0, 10 - (q[0] - raw));
-  return { score, pct, pctAll: pctIn(raw, qAll), same: qSame ? (win ? '이긴 판' : '진 판') : null };
+  const basis = C === SCORE_CALIB ? 'OP.GG 상위권 랭크' : `${tier && C === R?.[tier] ? TIER_KO[tier] : '전체 티어'} 랭크`;
+  return { score, pct, pctAll: pctIn(raw, qAll), same: qSame ? (win ? '이긴 판' : '진 판') : null, basis };
 }
 
 export function scoreAll(entries) {
@@ -607,7 +673,8 @@ export function scoreAll(entries) {
     r.bonus = r1(best.reduce((s, [, v]) => s + Math.max(0, v - 0.7) * 10, 0));
     r.bonusFrom = best.filter(([, v]) => v > 0.7).map(([c]) => c.name);
     r.raw = base + r.bonus;
-    const cal = calibrate(r.raw, r.role, r.remake ? null : r.win);
+    const cal = calibrate(r.raw, r.role, r.remake ? null : r.win, r.ev.source, r.ev.tier);
+    r.basis = cal.basis;
     r.pctile = cal.pct; // 같은 포지션·같은 결과 OP.GG 랭크 표본 중 백분위 (0~1, 높을수록 잘함)
     r.pctileAll = cal.pctAll; // 승패 구분 없이
     r.pctSame = cal.same;

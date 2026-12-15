@@ -79,13 +79,13 @@ if (args.out) {
 
 const rows = scoreAll(entries).filter((r) => focus(r.p));
 const pad = (s, n) => String(s).padEnd(n);
-console.log(`\n${pad('날짜', 11)}${pad('챔피언', 10)}${pad('역할', 6)}${pad('결과', 5)}${pad('K/D/A', 10)}${pad('점수', 7)}${pad('단계', 8)}${pad('비슷한 플레이 승률', 12)}OP.GG`);
+console.log(`\n${pad('날짜', 11)}${pad('챔피언', 10)}${pad('역할', 6)}${pad('결과', 5)}${pad('K/D/A', 10)}${pad('점수', 7)}${pad('단계', 8)}${pad('상위', 7)}${pad('비슷한 플레이 승률', 12)}OP.GG`);
 for (const r of rows) {
   const d = new Date(r.match.info.gameCreation);
   console.log(
     pad(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, 11) +
     pad(r.p.championName, 10) + pad(ROLE_KO[r.role], 6) + pad(r.remake ? '-' : r.win ? '승' : '패', 5) +
-    pad(`${r.p.kills}/${r.p.deaths}/${r.p.assists}`, 10) + pad(r.score.toFixed(1), 7) + pad(r.tier.name, 8) +
+    pad(`${r.p.kills}/${r.p.deaths}/${r.p.assists}`, 10) + pad(r.score.toFixed(1), 7) + pad(r.tier.name, 8) + pad(r.pctile != null ? `${Math.max(0.1, (1 - r.pctile) * 100).toFixed(1)}%` : '-', 7) +
     pad(`${Math.round(r.sim.p * 100)}%`, 12) + (r.p._opScore != null ? r.p._opScore.toFixed(1) : '') +
     (r.flags.length ? `  ⚠ ${r.flags.map((f) => f.text).join(', ')}` : ''),
   );

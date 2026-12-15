@@ -4,6 +4,7 @@
 import { OPGG_BENCH } from './opgg-bench.js';
 import { OPGG_GUIDE } from './opgg-guide.js';
 import { METRICS, metricsFor, fmtMetric } from './metrics.js';
+import { SCORE_CALIB } from './score-calib.js';
 
 export const ROLE_KO = { TOP: '탑', JUNGLE: '정글', MIDDLE: '미드', BOTTOM: '원딜', UTILITY: '서포터' };
 
@@ -523,6 +524,37 @@ function similarWinRate(sample, pool, w) {
 
 // ───────────── 전체 실행 ─────────────
 // entries: [{ match, timeline? }] → 모든 참가자 평가 결과
+// OP.GG 데이터엔 시야 점수가 없어 와드 설치 수로 대신함 → 캐리 포지션에 불리하므로 비중을 줄임
+function visionAdjusted(w, p, role) {
+  if (has(p, 'visionScore') || role === 'UTILITY' || role === 'JUNGLE') return w;
+  const o = { ...w, vision: w.vision * 0.35, useful: w.useful * 0.6 };
+  const sum = Object.values(o).reduce((a, b) => a + b, 0);
+  for (const k in o) o[k] = (o[k] * 100) / sum;
+  return o;
+}
+
+// 원점수(요소 합계+가산점) → 같은 포지션 표본에서의 백분위 → 단계 비율에 맞춘 점수
+// 상위 3% ≥ 90(최고), 다음 10% ≥ 80(높음), 22% ≥ 68(준수), 35% ≥ 52(보통), 22% ≥ 40(경계)
+export const CALIB_TARGET = { p: [0, 0.02, 0.08, 0.30, 0.65, 0.87, 0.97, 0.995, 1], s: [10, 28, 40, 52, 68, 80, 90, 96, 100] };
+const lerpTable = (x, xs, ys) => {
+  if (x <= xs[0]) return ys[0];
+  if (x >= xs[xs.length - 1]) return ys[ys.length - 1];
+  let i = 1; while (xs[i] < x) i++;
+  const t = xs[i] === xs[i - 1] ? 1 : (x - xs[i - 1]) / (xs[i] - xs[i - 1]);
+  return ys[i - 1] + (ys[i] - ys[i - 1]) * t;
+};
+export function calibrate(raw, role) {
+  const q = SCORE_CALIB?.pos?.[role] || SCORE_CALIB?.all;
+  if (!q) return { score: clamp(raw, 0, 100), pct: null };
+  const ps = q.map((_, i) => i / (q.length - 1));
+  // 표본 범위 밖은 끝부분 기울기로 조금 더 늘림
+  let pct;
+  if (raw < q[0]) pct = 0; else if (raw > q[q.length - 1]) pct = 1; else pct = lerpTable(raw, q, ps);
+  let score = lerpTable(pct, CALIB_TARGET.p, CALIB_TARGET.s);
+  if (raw < q[0]) score = Math.max(0, 10 - (q[0] - raw));
+  return { score, pct };
+}
+
 export function scoreAll(entries) {
   const rows = [];
   for (const { match, timeline } of entries) {
@@ -536,7 +568,7 @@ export function scoreAll(entries) {
         matchId: match.metadata?.matchId || String(info.gameId || Math.random()),
         match, p, ev, remake, tl: tla?.[p.participantId] || null,
         role: ev.role, S: ev.S, win: !!p.win,
-        w: weightsFor(ev.role, info, ev.arch),
+        w: visionAdjusted(weightsFor(ev.role, info, ev.arch), p, ev.role),
       });
     }
   }
@@ -556,8 +588,16 @@ export function scoreAll(entries) {
     for (const c of present) base += r.S[c.key] * r.wEff[c.key];
     const penalty = Math.min(45, r.flags.reduce((s, x) => s + x.penalty, 0));
     r.base = base;
+    // 가장 잘한 요소 3개가 0.70을 넘은 만큼 가산점 (최대 9점): 평균에 묻히는 '튀는 활약'을 살림
+    const best = present.map((c) => [c, r.S[c.key]]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    r.bonus = r1(best.reduce((s, [, v]) => s + Math.max(0, v - 0.7) * 10, 0));
+    r.bonusFrom = best.filter(([, v]) => v > 0.7).map(([c]) => c.name);
+    r.raw = base + r.bonus;
+    const cal = calibrate(r.raw, r.role);
+    r.pctile = cal.pct; // 같은 포지션 OP.GG 랭크 표본 중 백분위 (0~1, 높을수록 잘함)
+    r.calScore = cal.score;
     r.penalty = penalty;
-    r.score = r1(clamp(base - penalty, 0, 100));
+    r.score = r1(clamp(cal.score - penalty, 0, 100));
     let tier = tierOf(r.score);
     r.tierNote = '';
     const severe = r.flags.some((x) => x.level === 'severe');

@@ -50,6 +50,7 @@ node cli.mjs --id "닉네임#KR1" --riot --timeline --tier GOLD                 
 화면의 ‘내 Riot API 키’ 칸에 본인 키(`RGAPI-...`, [developer.riotgames.com](https://developer.riotgames.com)에서 로그인하면 바로 발급)를 넣고 ‘Riot API로 상세 분석’을 누르면, 브라우저가 Riot API에서 최근 20판의 경기 기록·타임라인과 솔로 랭크 티어를 직접 받아 상세 분석합니다(`riot-web.js`). 약 43번 요청하며 개발용 키 한도(1초 20회·2분 100회)를 지킵니다.
 
 - 키는 Riot 서버(`*.api.riotgames.com`)로만 보냅니다. 기본은 이 탭에서만 기억하고, ‘이 브라우저에 기억’을 켜면 localStorage에 둡니다. 개발용 키는 24시간마다 만료됩니다.
+- 공개 주소: https://ohayomiae-cyber.github.io/-/lol-score/ (GitHub Pages, 이 브랜치)
 - Riot API는 브라우저 요청(CORS)을 허용하므로 정적 서버(`npx serve`, `python3 -m http.server`)나 GitHub Pages에 올린 페이지에서 동작합니다.
 - claude.ai 아티팩트 화면은 외부 사이트로의 요청을 막기 때문에 이 버튼이 동작하지 않습니다. 그때는 안내 문구가 뜨고, `cli.mjs`로 받은 JSON을 ‘JSON 올리기’로 올리면 같은 분석이 됩니다.
 

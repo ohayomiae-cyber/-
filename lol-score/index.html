@@ -266,8 +266,8 @@ import { RIOT_GUIDE } from './riot-guide.js';
 import { OPGG_BENCH } from './opgg-bench.js';
 import { OPGG_GUIDE } from './opgg-guide.js';
 import { METRICS, fmtMetric } from './metrics.js';
-import { profileOf } from './engine.js';
-import { fetchOpgg, REGIONS, OPGG_ENDPOINT } from './opgg.js';
+import { profileOf, champKeyOf } from './engine.js';
+import { fetchOpgg, REGIONS, OPGG_ENDPOINT, httpCaller } from './opgg.js';
 import { fetchRiot } from './riot-web.js';
 {
 const $ = (id) => document.getElementById(id);
@@ -286,6 +286,19 @@ if (last) { $('rid').value = last.rid; $('region').value = last.region; }
 
 function msg(text, err) { $('msg').textContent = text; $('msg').className = err ? 'note err' : 'note'; }
 function help(html) { $('help').hidden = !html; $('help').innerHTML = html || ''; }
+
+// 챔피언 승리 요건 표
+function reqBox(r) {
+  const g = r.ev.dataGoals, items = g.items;
+  const row = (it) => `<li><span>${esc(it.name)} <span class="note">${it.up ? '높을수록' : '낮을수록'} 유리 · 비중 ${Math.round(it.share * 100)}%</span></span><span class="v">${esc(it.value)} · ${it.same ? `${it.same}` : '같은 챔피언'} 중간값 ${esc(it.ref)} · 상위 ${Math.max(1, Math.round((1 - it.rank) * 100))}%${it.champ ? '' : ' <span class="note">(유형 기준)</span>'}</span><span class="${it.label === '잘함' ? 'ok' : it.label === '부족' ? 'no' : 'half'}">${it.label}</span></li>`;
+  const champName = OPGG_BENCH.champs[champKeyOf(r.p)]?.ko || r.p.championName;
+  const good = items.filter((x) => x.label === '잘함').slice(0, 3).map((x) => x.name), bad = items.filter((x) => x.label === '부족').slice(0, 3).map((x) => x.name);
+  return `<div class="arch"><b>${esc(champName)} ${esc(ROLE_KO[r.ev.role] || '')} 승리 요건</b> <span class="note">· ${esc(g.src)} 표본 ${g.n.toLocaleString()}명 (승률 ${Math.round(g.wr * 100)}%)${g.tier ? ` · ${esc(TIER_KO[g.tier])} 기준으로 보정` : ''}${items[0]?.same ? ` · ${items[0].same}끼리 비교` : ''} · 요건 ${items.length}개 종합 <b>상위 ${Math.max(1, Math.round((1 - g.avg) * 100))}%</b></span>
+    <p class="note" style="margin:6px 0 0">${good.length ? `잘한 점: ${good.map(esc).join(', ')}` : ''}${good.length && bad.length ? ' · ' : ''}${bad.length ? `아쉬운 점: ${bad.map(esc).join(', ')}` : ''}</p>
+    <ul class="goals" style="margin-top:8px">${items.slice(0, 6).map(row).join('')}</ul>
+    ${items.length > 6 ? `<details><summary class="note" style="cursor:pointer;padding:8px 0">나머지 요건 ${items.length - 6}개</summary><ul class="goals">${items.slice(6).map(row).join('')}</ul></details>` : ''}
+    <p class="note" style="margin:6px 0 0">비중은 이 챔피언에서 그 지표 상위 20%와 하위 20%의 승률 차이로 정했고(표본이 적으면 같은 유형 쪽으로 당김), 같은 계열 지표는 비중을 나눠 가집니다.</p></div>`;
+}
 
 function load(entries, src, focusKey) {
   st.entries = entries;
@@ -349,8 +362,7 @@ function render() {
       <ul class="goals">${r.ev.goals.map((g) => `<li><span>${g.name}</span><span class="v">${g.score == null ? '' : `${esc(g.value)} / 기준 ${esc(g.bench)}`}</span>${g.score == null ? '<span class="nd">데이터 없음</span>' : `<span class="${g.done === '달성' ? 'ok' : g.done === '미달' ? 'no' : 'half'}">${g.done}</span>`}</li>`).join('')}</ul>
       ${r.ev.offset.combat > 0.005 || r.ev.offset.survival > 0.005 ? `<div class="offset">팀을 위한 플레이·목적 달성 ${Math.round(r.ev.offset.support * 100)}%로 ${r.ev.offset.combat > 0.005 ? `KDA·교전 +${Math.round(r.ev.offset.combat * 100)}%p` : ''}${r.ev.offset.combat > 0.005 && r.ev.offset.survival > 0.005 ? ', ' : ''}${r.ev.offset.survival > 0.005 ? `생존 +${Math.round(r.ev.offset.survival * 100)}%p` : ''} 상쇄</div>` : ''}
     </div>
-    ${r.ev.dataGoals ? `<div class="arch"><b>이기는 플레이</b> <span class="note">· ${r.ev.source === 'riot' && RIOT_GUIDE ? 'Riot API' : 'OP.GG'} 랭크 ${r.ev.dataGoals.n.toLocaleString()}명 기록 (${r.ev.dataGoals.src} 기준, 평균 승률 ${Math.round(r.ev.dataGoals.wr * 100)}%)${r.ev.dataGoals.items.some((g) => g.same) ? ` · 판정은 같은 결과(${r.ev.dataGoals.items.find((g) => g.same).same})끼리 비교` : ''}</span>
-      <ul class="goals" style="margin-top:8px">${r.ev.dataGoals.items.map((g) => `<li><span>${g.name} <span class="note">${g.up ? '높을수록' : '낮을수록'} 유리</span></span><span class="v">${g.score == null ? '' : `${esc(g.value)} → 이 수준 승률 ${Math.round(g.wrAt * 100)}% · ${g.same ? `${g.same} 중간값 ${esc(g.ref)}` : `이긴 판 ${esc(g.mw)}`}`}</span>${g.score == null ? '<span class="nd">데이터 없음</span>' : `<span class="${g.label === '잘함' ? 'ok' : g.label === '부족' ? 'no' : 'half'}">${g.label}</span>`}</li>`).join('')}</ul></div>` : ''}
+    ${r.ev.dataGoals ? reqBox(r) : ''}
     ${r.flags.length ? `<ul class="flags">${r.flags.map((f) => `<li class="${f.level === 'severe' ? '' : 'w'}">${f.level === 'severe' ? '심각' : '경고'} · ${esc(f.text)} <span class="pen">−${f.penalty}</span></li>`).join('')}</ul>` : ''}
   </div>
   <div class="rows">${COMPONENTS.map((c) => {
@@ -408,7 +420,9 @@ $('cmptier').innerHTML = `<option value="AUTO">자동 (경기 평균 티어)</op
 $('cmptier').addEventListener('change', (e) => { setCompareTier(e.target.value); if (st.entries) { const keep = st.who, sel = st.sel; st.rows = scoreAll(st.entries); st.who = keep; st.sel = sel; render(); } });
 $('demo').addEventListener('click', () => { help(''); load(sampleMatches(24), '예시 데이터: 실제 경기가 아닌 가상 경기 24판입니다.'); });
 
-// ── OP.GG 불러오기 (claude.ai 커넥터 'OP.GG' 경유) ──
+// ── OP.GG 불러오기 (claude.ai 커넥터 'OP.GG' 경유, 그 밖에서는 중계 서버 경유) ──
+// opgg-relay/worker.js 를 Cloudflare Workers에 올린 주소. 비어 있으면 GitHub Pages에서는 OP.GG를 못 부름
+const OPGG_RELAY = '';
 const SETUP = `claude.ai <b>설정 → 커넥터 → 맞춤 커넥터 추가</b>에서 이름을 <code>OP.GG</code>, 주소를 <code>${OPGG_ENDPOINT}</code>로 추가한 뒤 다시 눌러 주세요.`;
 $('go').addEventListener('click', async () => {
   const rid = $('rid').value.trim(), region = $('region').value;
@@ -420,6 +434,15 @@ $('go').addEventListener('click', async () => {
   msg('OP.GG 연결 중…');
   try {
     const mcp = window.claude?.use ? await window.claude.use('mcp') : null;
+    if (!mcp && OPGG_RELAY) {
+      // claude.ai 밖(GitHub Pages 등): CORS 중계 서버를 거쳐 OP.GG 공식 MCP를 직접 부름
+      const res = await fetchOpgg(httpCaller(OPGG_RELAY), { gameName, tagLine, region, limit: 20, onProgress: (i, n) => msg(`OP.GG에서 경기 받는 중… ${i}/${n}`) });
+      if (!res.entries.length) { msg('경기를 찾지 못했습니다. 닉네임·태그·서버를 확인하세요.', true); return; }
+      const all = res.entries.flatMap((e) => e.match.info.participants);
+      const focusP = all.find((p) => p._target) || all.find((p) => `${p.riotIdGameName}#${p.riotIdTagline}`.toLowerCase() === rid.replace(/＃/g, '#').toLowerCase());
+      load(res.entries, `OP.GG · ${rid} 최근 ${res.entries.length}판${res.partial ? ` (${res.partial}판은 본인 기록만)` : ''} · ${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })} 기준`, focusP && keyOf(focusP));
+      return;
+    }
     if (!mcp) {
       msg('이 화면에서는 OP.GG를 부를 수 없습니다.', true);
       help(`OP.GG는 브라우저에서 직접 부를 수 없어서, 이 페이지를 claude.ai에서 열었을 때 내 커넥터를 통해 불러옵니다. ${SETUP}<br>또는 명령줄에서 <code>node cli.mjs --id "${esc(rid)}" --region ${esc(region)} --out ./data</code> 로 받은 JSON을 ‘JSON 올리기’로 올리세요.`);

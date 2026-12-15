@@ -41,7 +41,8 @@ const SPELL = {
 export const COMPONENTS = [
   { key: 'combat',   name: 'KDA·교전',        w: 16 },
   { key: 'team',     name: '팀을 위한 플레이', w: 14 },
-  { key: 'goal',     name: '주요 목적 달성',   w: 14 },
+  { key: 'champ',    name: '챔피언 승리 요건', w: 18 },
+  { key: 'goal',     name: '주요 목적 달성',   w: 10 },
   { key: 'similar',  name: '비슷한 플레이 승률', w: 10 },
   { key: 'vision',   name: '시야 점수',        w: 9 },
   { key: 'useful',   name: '유용한 시야',      w: 6 },
@@ -99,7 +100,7 @@ function weightsFor(role, info, arch) {
   Object.assign(w, ROLE_W[role] || {});
   for (const [k, m] of Object.entries(ARCH[arch]?.w || {})) w[k] *= m;
   if (info && info.mapId && info.mapId !== 11) { // 협곡이 아닌 맵: 시야·오브젝트 비중 축소
-    w.vision *= 0.2; w.useful *= 0.2; w.obj *= 0.4; w.cs *= 0.5;
+    w.vision *= 0.2; w.useful *= 0.2; w.obj *= 0.4; w.cs *= 0.5; w.champ *= 0.3; // 챔피언 표본은 솔로 랭크(협곡)
   }
   const sum = Object.values(w).reduce((a, b) => a + b, 0);
   for (const k in w) w[k] = (w[k] * 100) / sum;
@@ -271,6 +272,101 @@ export function riotInputs(p, info) {
     objTake, teamObj: objTake == null ? null : teamObj,
     bldg: has(p, 'damageDealtToBuildings') ? p.damageDealtToBuildings : null,
     util: has(p, 'totalHealsOnTeammates') ? num(p.totalHealsOnTeammates) + num(p.totalDamageShieldedOnTeammates) : null,
+  };
+}
+
+// ───────────── 챔피언 승리 요건 (OP.GG 24,000판 + Riot API 티어별 8,000판에서 학습) ─────────────
+// 1) 지표마다 '그 챔피언·포지션에서 상위 20%와 하위 20%의 승률 차이'(imp)를 중요도로 씀
+//    표본이 적으면 같은 유형(→ 포지션) 값 쪽으로 당겨 씀: (n·챔피언 + K·유형) / (n + K)
+// 2) 플레이어 값을 같은 챔피언·같은 결과(이긴 판끼리/진 판끼리) 분포에서의 백분위로 바꿈
+//    비교 티어를 알면 Riot 티어별 포지션 중앙값 차이만큼 분포를 옮김
+// 3) 같은 계열 지표(피해 비중·분당 피해 등)는 계열 중요도를 나눠 가져 두 번 세지 않음
+const REQ_K = 400, REQ_MIN_IMP = 0.04, QP5 = [0.1, 0.25, 0.5, 0.75, 0.9];
+const signedFmt = (k) => /^s/.test(METRICS[k]?.fmt || '');
+function pctFromQ(v, qs, pp) {
+  if (v <= qs[0]) return pp[0] * (qs[0] > 0 && v > 0 ? clamp(v / qs[0], 0, 1) : 0.5);
+  if (v >= qs[qs.length - 1]) return 1 - (1 - pp[pp.length - 1]) * 0.5;
+  let i = 1; while (qs[i] < v) i++;
+  return pp[i - 1] + (pp[i] - pp[i - 1]) * (qs[i] === qs[i - 1] ? 1 : (v - qs[i - 1]) / (qs[i] - qs[i - 1]));
+}
+// 티어 보정: 기준 분포(ref)의 중앙값 → 비교 티어(tgt)의 중앙값으로 옮김
+function tierShift(qs, k, refM, tgtM) {
+  if (!qs || refM == null || tgtM == null) return qs;
+  if (signedFmt(k)) return qs.map((x) => x + (tgtM - refM));
+  if (refM <= 0) return qs;
+  const r = clamp(tgtM / refM, 0.6, 1.6);
+  return qs.map((x) => x * r);
+}
+export function champRequirements({ p, pm, role, arch, ckey, source, tier }) {
+  const RG = RIOT_GUIDE;
+  const riot = source === 'riot' && RG;
+  const healer = arch === 'ENCHANTER';
+  // 챔피언 표본 후보: 이 기록 출처의 표본 + (Riot 기록이면) OP.GG 표본도
+  const champs = [];
+  if (ckey) {
+    if (riot && RG.champ?.[`${ckey}|${role}`]) champs.push({ g: RG.champ[`${ckey}|${role}`], src: 'Riot API', pop: 'riot' });
+    if (OPGG_GUIDE.champ?.[`${ckey}|${role}`]) champs.push({ g: OPGG_GUIDE.champ[`${ckey}|${role}`], src: 'OP.GG', pop: 'opgg' });
+  }
+  const archG = (riot && RG.arch?.[`${role}|${arch}`]) || OPGG_GUIDE.arch?.[`${role}|${arch}`];
+  const archR = riot ? RG.arch?.[`${role}|${arch}`] : null;
+  const posG = (riot ? RG.pos?.[role] : null) || OPGG_GUIDE.pos?.[role];
+  const tierPos = tier && RG?.tiers?.[tier]?.pos?.[role];
+  // 기준 분포가 어느 티어대 표본인지: Riot 표본은 전체 티어, OP.GG 표본은 대부분 마스터·다이아
+  const refPos = (pop) => (pop === 'riot' ? RG?.pos?.[role] : RG?.tiers?.MASTER?.pos?.[role]);
+  const items = [];
+  for (const [k, M] of Object.entries(METRICS)) {
+    if (!(M.play || (healer && M.healer))) continue;
+    const v = pm[k];
+    if (v == null) continue;
+    // 챔피언 통계: 이 지표가 있는 표본 중 가장 큰 것
+    const c = champs.filter((x) => x.g.metrics?.[k]).sort((a, b) => b.g.n - a.g.n)[0];
+    const a = archR?.metrics?.[k] ? { st: archR.metrics[k], n: archR.n, pop: 'riot' } : archG?.metrics?.[k] ? { st: archG.metrics[k], n: archG.n, pop: riot && archG === RG.arch?.[`${role}|${arch}`] ? 'riot' : 'opgg' } : null;
+    const base = c ? { st: c.g.metrics[k], n: c.g.n, pop: c.pop, src: c.src } : a ? { ...a, src: riot && a.pop === 'riot' ? 'Riot API' : 'OP.GG' } : posG?.metrics?.[k] ? { st: posG.metrics[k], n: posG.n, pop: riot ? 'riot' : 'opgg', src: riot ? 'Riot API' : 'OP.GG' } : null;
+    if (!base) continue;
+    const prior = a?.st?.imp ?? posG?.metrics?.[k]?.imp ?? 0;
+    const imp = c ? (c.g.n * base.st.imp + REQ_K * prior) / (c.g.n + REQ_K) : prior;
+    if (Math.abs(imp) < REQ_MIN_IMP) continue;
+    // 챔피언과 유형의 방향이 엇갈리는데 영향도 약하면 잡음으로 보고 뺌
+    if (c && Math.sign(base.st.imp) !== Math.sign(prior) && Math.abs(imp) < 0.08) continue;
+    // 같은 결과끼리의 분포 (없으면 전체 5분위)
+    let qs = p.win === true ? base.st.qw : p.win === false ? base.st.ql : null;
+    let pp = QP5;
+    if (!qs) { qs = base.st.q; pp = [0.2, 0.4, 0.6, 0.8]; }
+    if (!qs) continue;
+    // 티어 보정
+    let tierNote = null;
+    if (tierPos?.metrics?.[k]) {
+      const key2 = p.win === true ? 'mw' : p.win === false ? 'ml' : null;
+      const ref = refPos(base.pop)?.metrics?.[k];
+      if (key2 && ref) { const shifted = tierShift(qs, k, ref[key2], tierPos.metrics[k][key2]); if (shifted !== qs) { qs = shifted; tierNote = tier; } }
+    }
+    const pct = pctFromQ(v, qs, pp);
+    const up = imp >= 0;
+    const dp = up ? pct : 1 - pct;
+    const mid = pp.length === 5 ? qs[2] : (qs[1] + qs[2]) / 2;
+    items.push({ key: k, name: M.name, fam: M.fam, imp, up, value: fmtMetric(k, v), ref: fmtMetric(k, mid), rank: dp, src: base.src, champ: !!c, n: c ? c.g.n : base.n,
+      same: p.win === true ? '이긴 판' : p.win === false ? '진 판' : null, tierNote,
+      score: clamp(0.6 + (dp - 0.5) * 0.8, 0.05, 1), label: dp >= 0.65 ? '잘함' : dp <= 0.35 ? '부족' : '평균' });
+  }
+  if (!items.length) return null;
+  // 계열별로 중요도를 나눠 가짐 (계열 중요도 = 계열 안 최댓값)
+  const fams = {};
+  for (const it of items) (fams[it.fam] ??= []).push(it);
+  for (const list of Object.values(fams)) {
+    // 중요도^0.7: 데스처럼 원래 강한 지표 하나가 요건 전체를 좌우하지 않게 완만하게
+    const tot = list.reduce((s, x) => s + Math.abs(x.imp), 0), top = Math.max(...list.map((x) => Math.abs(x.imp))) ** 0.7;
+    for (const it of list) it.w = top * Math.abs(it.imp) / tot;
+  }
+  const W = items.reduce((s, x) => s + x.w, 0);
+  for (const it of items) it.share = it.w / W;
+  items.sort((x, y) => y.w - x.w);
+  const avg = items.reduce((s, x) => s + x.rank * x.w, 0) / W;
+  // 가중 평균은 개별 백분위보다 퍼짐이 작아서 다시 펴 줌
+  const score = clamp(0.6 + (avg - 0.5) * 1.3, 0.03, 1);
+  const main = champs.find((x) => items.some((it) => it.champ && it.src === x.src)) || null;
+  return {
+    score, avg, items, champ: !!main, n: main ? main.g.n : archG?.n ?? posG?.n ?? 0, wr: main ? main.g.wr : archG?.wr ?? posG?.wr ?? 0.5,
+    src: main ? `${main.src} 챔피언` : '유형', tier: items.some((x) => x.tierNote) ? tier : null,
   };
 }
 
@@ -477,34 +573,16 @@ function evaluate(p, match, tl) {
   const tg = tier && RIOT_GUIDE?.tiers?.[tier]?.pos?.[role];
   const usable = (g) => g?.top?.some((k2) => pm[k2] != null);
   const tgv = tg && (source === 'riot' ? tg : { ...tg, top: tg.topBasic || [] }); // OP.GG 기록이면 Riot 전용 지표는 빼고
-  const grp = usable(tgv) ? { g: tgv, src: `${TIER_KO[tier]} · 포지션` }
-    : cg?.metrics ? { g: cg, src: '챔피언' } : G.arch?.[`${role}|${prof.arch}`] ? { g: G.arch[`${role}|${prof.arch}`], src: '유형' } : G.pos?.[role] ? { g: G.pos[role], src: '포지션' } : null;
+  // 챔피언 승리 요건: 그 챔피언·포지션 표본에서 승패를 가른 모든 플레이 지표로 세세하게 평가
+  const req = champRequirements({ p, pm, role, arch: prof.arch, ckey, source, tier });
   let dataGoals = null;
-  if (grp) {
-    const items = grp.g.top.map((key) => {
-      const st = grp.g.metrics[key], v = pm[key];
-      if (v == null || !st) return { key, name: METRICS[key].name, score: null };
-      let b = 0; while (b < 4 && v > st.q[b]) b++;
-      const wrAt = st.wr[b];
-      const diff = wrAt - grp.g.wr;
-      const up = st.imp >= 0;
-      // 같은 결과(이긴 판끼리 / 진 판끼리) 안에서의 위치로 평가: 이겨서 수치가 좋아 보이는 효과를 뺌
-      const qs = p.win === true ? st.qw : p.win === false ? st.ql : null;
-      if (qs) {
-        const pp = [0.1, 0.25, 0.5, 0.75, 0.9];
-        let pct;
-        if (v <= qs[0]) pct = qs[0] > 0 ? 0.1 * clamp(v / qs[0], 0, 1) : 0.05; else if (v >= qs[4]) pct = 0.95;
-        else { let i = 1; while (qs[i] < v) i++; pct = pp[i - 1] + (pp[i] - pp[i - 1]) * (qs[i] === qs[i - 1] ? 1 : (v - qs[i - 1]) / (qs[i] - qs[i - 1])); }
-        const dp = up ? pct : 1 - pct;
-        return { key, name: METRICS[key].name, value: fmtMetric(key, v), wrAt, mw: fmtMetric(key, st.mw), ml: fmtMetric(key, st.ml), up, same: p.win ? '이긴 판' : '진 판', ref: fmtMetric(key, qs[2]), rank: dp,
-          score: clamp(0.6 + (dp - 0.5) * 0.8, 0.05, 1), label: dp >= 0.65 ? '잘함' : dp <= 0.35 ? '부족' : '평균' };
-      }
-      return { key, name: METRICS[key].name, value: fmtMetric(key, v), wrAt, mw: fmtMetric(key, st.mw), ml: fmtMetric(key, st.ml), up,
-        score: clamp(0.6 + diff * 3, 0.05, 1), label: diff >= 0.03 ? '잘함' : diff <= -0.03 ? '부족' : '평균' };
-    });
-    dataGoals = { src: grp.src, n: grp.g.n, wr: grp.g.wr, items };
-    const ds = mix(items.filter((x) => x.score != null).map((x) => [x.score, 1]));
-    if (ds != null) S.goal = S.goal == null ? ds : mix([[S.goal, 0.5], [ds, 0.5]]);
+  if (req) {
+    S.champ = req.score;
+    dataGoals = req;
+  } else if (usable(tgv)) {
+    // 챔피언 표본이 전혀 없으면 티어·포지션 기준의 핵심 지표만
+    const r2 = champRequirements({ p, pm, role, arch: prof.arch, ckey: null, source, tier });
+    if (r2) { S.champ = r2.score; dataGoals = r2; }
   }
   // 플레이 기반 예상 승률 (포지션별 로지스틱 모델 + 챔피언 승률)
   const tierModel = source === 'riot' && tier && RIOT_GUIDE?.tiers?.[tier]?.pos?.[role]?.model;

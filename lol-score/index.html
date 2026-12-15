@@ -412,7 +412,7 @@ $('demo').addEventListener('click', () => { help(''); load(sampleMatches(24), '�
 const SETUP = `claude.ai <b>설정 → 커넥터 → 맞춤 커넥터 추가</b>에서 이름을 <code>OP.GG</code>, 주소를 <code>${OPGG_ENDPOINT}</code>로 추가한 뒤 다시 눌러 주세요.`;
 $('go').addEventListener('click', async () => {
   const rid = $('rid').value.trim(), region = $('region').value;
-  const [gameName, tagLine] = rid.split('#').map((s) => s?.trim());
+  const [gameName, tagLine] = rid.replace(/＃/g, '#').split('#').map((s) => s?.trim());
   if (!gameName || !tagLine) { msg('Riot ID를 닉네임#태그 형식으로 입력하세요.', true); return; }
   store.set('lolscore-opgg', { rid, region });
   help('');
@@ -458,7 +458,7 @@ const keyStore = {
 $('rkeep').addEventListener('change', () => { const k = $('rkey').value.trim(); if (k) keyStore.set(k, $('rkeep').checked); else try { localStorage.removeItem(KEY_SLOT); } catch {} });
 $('rkey').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('goriot').click(); });
 const PAGES_URL = 'https://ohayomiae-cyber.github.io/-/lol-score/';
-const IN_CLAUDE = !!window.claude?.use || /claude\.ai|claudeusercontent/.test(location.hostname);
+const IN_CLAUDE = !location.hostname.endsWith('github.io') && (!!window.claude?.use || /claude|anthropic/.test(location.hostname));
 if (IN_CLAUDE) $('pageslink').hidden = false;
 const HOSTED_OLD = `이 화면(claude.ai 아티팩트)은 보안상 다른 사이트로 요청을 보내지 못하게 막혀 있어 Riot API를 부를 수 없습니다. Riot API 자체는 브라우저 요청을 허용하므로, 이 페이지 파일을 다른 곳에서 열면 키 입력만으로 동작합니다:<br>
 · 내 컴퓨터: 폴더에서 <code>npx serve</code> 또는 <code>python -m http.server</code> 실행 후 브라우저로 <code>http://localhost:...</code> 열기(파일을 더블클릭해 여는 방식은 안 됨)<br>
@@ -466,7 +466,7 @@ const HOSTED_OLD = `이 화면(claude.ai 아티팩트)은 보안상 다른 사�
 또는 명령줄에서 <code>node cli.mjs --id "닉네임#태그" --key RGAPI-... --timeline --out ./data</code> 로 받은 JSON을 ‘JSON 올리기’로 올려도 같은 분석이 됩니다.`;
 $('goriot').addEventListener('click', async () => {
   const rid = $('rid').value.trim(), region = $('region').value, key = $('rkey').value.trim();
-  const [gameName, tagLine] = rid.split('#').map((s) => s?.trim());
+  const [gameName, tagLine] = rid.replace(/＃/g, '#').split('#').map((s) => s?.trim());
   if (!gameName || !tagLine) { msg('Riot ID를 닉네임#태그 형식으로 입력하세요.', true); return; }
   if (!key) { msg('Riot API 키를 입력하세요.', true); $('rkey').focus(); return; }
   keyStore.set(key, $('rkeep').checked);
@@ -483,8 +483,9 @@ $('goriot').addEventListener('click', async () => {
     const tierTxt = res.solo ? ` · 솔로 랭크 ${TIER_KO[res.solo.tier] || res.solo.tier} ${['MASTER', 'GRANDMASTER', 'CHALLENGER'].includes(res.solo.tier) ? '' : res.solo.rank} ${res.solo.lp}LP` : ' · 솔로 랭크 기록 없음(전체 티어 기준)';
     load(res.entries, `Riot API · ${rid} 최근 ${res.entries.length}판 (타임라인 ${res.entries.filter((x) => x.timeline).length}판)${tierTxt} · ${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })} 기준`, me && keyOf(me));
   } catch (e) {
-    if (e?.kind === 'blocked') { msg('이 화면에서는 Riot API에 연결할 수 없습니다.', true); help(`<a href="${PAGES_URL}" target="_blank" rel="noopener"><b>여기서 페이지를 열면</b></a> 키만 넣고 바로 쓸 수 있습니다.<br><br>${HOSTED_OLD}`); }
-    else if (e?.kind === 'key') { msg('API 키가 맞지 않거나 만료되었습니다.', true); help(`개발용 키는 24시간마다 만료됩니다. <a href="https://developer.riotgames.com" target="_blank" rel="noopener"><b>새 키 받기</b></a>(로그인 후 Regenerate) → 새 <b>RGAPI-...</b> 값을 키 칸에 붙여넣고 다시 눌러 주세요.`); }
+    if (e?.kind === 'blocked' && !IN_CLAUDE) { msg(`Riot 서버에 연결하지 못했습니다. 인터넷 연결·광고 차단 앱을 확인하고 다시 눌러 주세요. (${String(e.message).slice(0, 120)})`, true); }
+    else if (e?.kind === 'blocked') { msg('이 화면에서는 Riot API에 연결할 수 없습니다.', true); help(`<a href="${PAGES_URL}" target="_blank" rel="noopener"><b>여기서 페이지를 열면</b></a> 키만 넣고 바로 쓸 수 있습니다.<br><br>${HOSTED_OLD}`); }
+    else if (e?.kind === 'key') { msg(e.message, true); help(`새로 받은 키는 Riot 쪽에 반영되기까지 1분쯤 걸릴 수 있으니 잠시 뒤 다시 눌러 보세요. 개발용 키는 24시간마다 만료됩니다. <a href="https://developer.riotgames.com" target="_blank" rel="noopener"><b>새 키 받기</b></a>(로그인 후 Regenerate) → 새 <b>RGAPI-...</b> 값을 키 칸에 붙여넣고 다시 눌러 주세요.`); }
     else msg(String(e?.message || e).slice(0, 200), true);
   } finally { $('goriot').disabled = false; }
 });

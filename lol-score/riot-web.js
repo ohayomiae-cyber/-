@@ -41,7 +41,7 @@ function caller(key, onWait) {
       try {
         res = await fetch(`https://${host}.api.riotgames.com${path}`, { headers: { 'X-Riot-Token': key } });
       } catch (e) {
-        throw new RiotError('blocked', 'Riot 서버에 연결하지 못했습니다', 0);
+        throw new RiotError('blocked', `Riot 서버에 연결하지 못했습니다 (${e?.message || e})`, 0);
       }
       if (res.status === 429) {
         const s = Number(res.headers.get('retry-after')) || 10;
@@ -49,7 +49,11 @@ function caller(key, onWait) {
         await sleep(s * 1000);
         continue;
       }
-      if (res.status === 401 || res.status === 403) throw new RiotError('key', 'API 키가 맞지 않거나 만료되었습니다', res.status);
+      if (res.status === 401 || res.status === 403) {
+        let detail = '';
+        try { detail = (await res.json())?.status?.message || ''; } catch {}
+        throw new RiotError('key', `API 키가 맞지 않거나 만료되었습니다 (${res.status}${detail ? ' ' + detail : ''})`, res.status);
+      }
       if (res.status === 404) { if (optional) return null; throw new RiotError('notfound', '찾지 못했습니다', 404); }
       if (res.status >= 500) { await sleep(1500 * (attempt + 1)); continue; }
       if (!res.ok) throw new RiotError('http', `Riot API 오류 ${res.status}`, res.status);
@@ -61,7 +65,7 @@ function caller(key, onWait) {
 
 // 반환: { entries:[{match, timeline}], puuid, solo:{tier, rank, lp} | null }
 export async function fetchRiot({ key, gameName, tagLine, region = 'KR', count = 20, timeline = true, queue = null, onProgress, onWait }) {
-  key = String(key || '').trim();
+  key = String(key || '').replace(/[^A-Za-z0-9-]/g, ''); // 붙여넣을 때 섞인 공백·보이지 않는 문자 제거
   if (!/^RGAPI-[0-9a-f-]{30,}$/i.test(key)) throw new RiotError('format', 'API 키는 RGAPI-로 시작하는 전체 값을 넣어 주세요', 0);
   const [platform, route, accRoute] = RIOT_HOSTS[region] || RIOT_HOSTS.KR;
   const api = caller(key, onWait);

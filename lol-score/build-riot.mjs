@@ -4,7 +4,7 @@
 //                                 → riot-calib.js (티어별·출처별·승패별 점수 보정표)
 // 시야 점수·와드 제거·오브젝트 관여·건물 피해·아군 회복/보호막·15분 맞라인 골드/CS/경험치 차이가 추가로 들어갑니다.
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, constants as Z } from 'node:zlib';
 import { spawnSync } from 'node:child_process';
 import { METRICS } from './metrics.js';
 import { groupStats, fit, r3, q } from './guide-lib.mjs';
@@ -12,7 +12,14 @@ import { groupStats, fit, r3, q } from './guide-lib.mjs';
 const TIERS = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'];
 const POSS = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY'];
 const dir = new URL('./.cache/riot/', import.meta.url);
-const load = (T) => (existsSync(new URL(`${T}.jsonl.gz`, dir)) ? gunzipSync(readFileSync(new URL(`${T}.jsonl.gz`, dir))).toString().split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
+// 수집 중에도 읽을 수 있게: 끝부분이 덜 써졌으면 마지막 줄을 버림
+export const load = (T) => {
+  if (!existsSync(new URL(`${T}.jsonl.gz`, dir))) return [];
+  const txt = gunzipSync(readFileSync(new URL(`${T}.jsonl.gz`, dir)), { finishFlush: Z.Z_SYNC_FLUSH }).toString();
+  const out = [];
+  for (const l of txt.split('\n')) { if (!l) continue; try { out.push(JSON.parse(l)); } catch { /* 덜 써진 줄 */ } }
+  return out;
+};
 const PHASE = process.argv[2] || 'guide';
 const perTierMax = Number(process.argv[3] || 1e9);
 

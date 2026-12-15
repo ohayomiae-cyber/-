@@ -6,7 +6,7 @@
 // - 포지션별 로지스틱 회귀: 플레이 지표 → 예상 승률
 // - 챔피언·포지션별 추천 빌드·룬·주문·스킬·상대 챔피언
 import { readFile, writeFile } from 'node:fs/promises';
-import { profileOf } from './engine.js';
+import { profileOf, champKeyOf } from './engine.js';
 import { OPGG_BENCH } from './opgg-bench.js';
 import { metricsFor, METRICS } from './metrics.js';
 
@@ -28,7 +28,7 @@ for (const l of lines) {
   if (all.length !== 10) continue;
   for (const q of all) {
     const P = POS[q.pos];
-    const key = KO2KEY[q.c];
+    const key = champKeyOf({ championName: q.c });
     if (!P || !key || !q.s) continue;
     const mates = all.filter((x) => x.team === q.team);
     const opp = all.find((x) => x.team !== q.team && x.pos === q.pos);
@@ -47,7 +47,7 @@ console.error(`게임 ${lines.length}판 · 표본 ${samples.length}명 · 티�
 
 // ── 그룹 통계 ──
 const q = (arr, p) => { if (!arr.length) return null; const i = (arr.length - 1) * p, lo = Math.floor(i); return arr[lo] + (arr[Math.min(arr.length - 1, lo + 1)] - arr[lo]) * (i - lo); };
-function groupStats(list, minN) {
+function groupStats(list, minN, healer = false) {
   if (list.length < minN) return null;
   const wr = list.reduce((s, x) => s + x.win, 0) / list.length;
   const metrics = {};
@@ -65,15 +65,15 @@ function groupStats(list, minN) {
   }
   // 이기는 플레이: 결과가 아니라 플레이에 가까운 지표 중 영향력 큰 순, 같은 계열은 하나만
   const seen = new Set();
-  const top = Object.entries(metrics).filter(([k]) => METRICS[k].play).sort((a, b) => Math.abs(b[1].imp) - Math.abs(a[1].imp))
+  const top = Object.entries(metrics).filter(([k]) => METRICS[k].play || (healer && METRICS[k].healer)).sort((a, b) => Math.abs(b[1].imp) - Math.abs(a[1].imp))
     .filter(([k]) => { const fam = METRICS[k].fam; if (seen.has(fam)) return false; seen.add(fam); return true; }).slice(0, 4).map(([k]) => k);
   return { n: list.length, wr: r3(wr), metrics, top };
 }
 const by = (fn) => { const m = {}; for (const s of samples) (m[fn(s)] ??= []).push(s); return m; };
 const pos = {}, arch = {}, champ = {};
 for (const [k, l] of Object.entries(by((s) => s.P))) pos[k] = groupStats(l, 50);
-for (const [k, l] of Object.entries(by((s) => `${s.P}|${s.arch}`))) { const g = groupStats(l, 120); if (g) arch[k] = g; }
-for (const [k, l] of Object.entries(by((s) => `${s.key}|${s.P}`))) { const g = groupStats(l, 60); if (g) champ[k] = g; }
+for (const [k, l] of Object.entries(by((s) => `${s.P}|${s.arch}`))) { const g = groupStats(l, 120, k.endsWith('|ENCHANTER')); if (g) arch[k] = g; }
+for (const [k, l] of Object.entries(by((s) => `${s.key}|${s.P}`))) { const g = groupStats(l, 60, l[0].arch === 'ENCHANTER'); if (g) champ[k] = g; }
 
 // ── 포지션별 로지스틱 회귀 (플레이 지표 → 승률) ──
 const FEATS = Object.keys(METRICS).filter((k) => METRICS[k].model);

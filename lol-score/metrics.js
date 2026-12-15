@@ -8,12 +8,12 @@ export const METRICS = {
   takenShare:{ name: '팀 내 받은 피해 비중',  fmt: 'pct', fam: 'taken', play: 1, model: 1 },
   deathsPm:  { name: '분당 데스',            fmt: 'f2',  fam: 'death', play: 1, model: 1 },
   cspm:      { name: '분당 CS',              fmt: 'f1',  fam: 'cs',    play: 1, model: 1 },
-  csDiff:    { name: '맞라인 대비 분당 CS 차이', fmt: 'sf1', fam: 'lane', play: 1, model: 1 },
-  dmgDiff:   { name: '맞라인 대비 분당 피해 차이', fmt: 'sn', fam: 'lane2', play: 1, model: 1 },
+  csDiff:    { name: '맞라인 대비 분당 CS 차이', fmt: 'sf1', fam: 'cs', play: 1, model: 1 },
+  dmgDiff:   { name: '맞라인 대비 분당 피해 차이', fmt: 'sn', fam: 'dmg', play: 1, model: 1 },
   wpm:       { name: '분당 와드 설치',        fmt: 'f2',  fam: 'ward',  play: 1, model: 1 },
   cwpm:      { name: '분당 제어 와드 구매',   fmt: 'f2',  fam: 'ctrl',  play: 1, model: 1 },
   ccpm:      { name: '분당 CC 시간(초)',      fmt: 'f2',  fam: 'cc',    play: 1, model: 1 },
-  healpm:    { name: '분당 회복량',          fmt: 'n',   fam: 'heal',  play: 1, model: 1 },
+  healpm:    { name: '분당 회복량(자가 회복 포함)', fmt: 'n', fam: 'heal', play: 0, healer: 1, model: 1 },
   gpm:       { name: '분당 골드',            fmt: 'n',   fam: 'gold',  play: 0, model: 0 },
 };
 

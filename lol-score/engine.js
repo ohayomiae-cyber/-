@@ -121,7 +121,10 @@ const TAG_ROLE = { Tank: 'TANK', Fighter: 'FIGHTER', Assassin: 'SLAYER', Mage: '
 const CH = OPGG_BENCH.champs;
 const KO2KEY = Object.fromEntries(Object.entries(CH).map(([k, c]) => [c.ko, k]));
 const ID2KEY = Object.fromEntries(Object.entries(CH).map(([k, c]) => [c.id, k]));
-export const champKeyOf = (p) => (CH[p.championName] ? p.championName : KO2KEY[p.championName] || ID2KEY[p.championId] || null);
+const normName = (x) => String(x || '').normalize('NFKD').replace(/[^A-Za-z0-9가-힣]/g, '').toLowerCase();
+const NORM2KEY = Object.fromEntries(Object.keys(CH).map((k) => [normName(k), k]));
+Object.assign(NORM2KEY, { wukong: 'MonkeyKing', nunuwillump: 'Nunu', renataglasc: 'Renata' });
+export const champKeyOf = (p) => (CH[p.championName] ? p.championName : KO2KEY[p.championName] || NORM2KEY[normName(p.championName)] || ID2KEY[p.championId] || null);
 export const champOf = (p) => CH[champKeyOf(p)] || null;
 
 export function profileOf(p, role) {

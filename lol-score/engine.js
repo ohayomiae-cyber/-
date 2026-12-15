@@ -1,6 +1,8 @@
 // 리그 오브 레전드 경기 기록 종합 평가 엔진 (Riot match-v5 / timeline-v5 형식)
 // 브라우저(index.html)와 Node(cli.mjs)에서 같이 씁니다.
 
+import { OPGG_BENCH } from './opgg-bench.js';
+
 export const ROLE_KO = { TOP: '탑', JUNGLE: '정글', MIDDLE: '미드', BOTTOM: '원딜', UTILITY: '서포터' };
 
 // 역할별 평균 기준치 (분당 값 / 비율). 대략 골드~다이아 구간의 평균 수준.
@@ -21,6 +23,7 @@ const SPELL = {
 export const COMPONENTS = [
   { key: 'combat',   name: 'KDA·교전',        w: 16 },
   { key: 'team',     name: '팀을 위한 플레이', w: 14 },
+  { key: 'goal',     name: '주요 목적 달성',   w: 14 },
   { key: 'similar',  name: '비슷한 플레이 승률', w: 10 },
   { key: 'vision',   name: '시야 점수',        w: 9 },
   { key: 'useful',   name: '유용한 시야',      w: 6 },
@@ -72,16 +75,83 @@ export function tierOf(score) {
   return TIERS.find((t) => score >= t.min);
 }
 
-function weightsFor(role, info) {
+function weightsFor(role, info, arch) {
   const w = {};
   for (const c of COMPONENTS) w[c.key] = c.w;
   Object.assign(w, ROLE_W[role] || {});
+  for (const [k, m] of Object.entries(ARCH[arch]?.w || {})) w[k] *= m;
   if (info && info.mapId && info.mapId !== 11) { // 협곡이 아닌 맵: 시야·오브젝트 비중 축소
     w.vision *= 0.2; w.useful *= 0.2; w.obj *= 0.4; w.cs *= 0.5;
   }
   const sum = Object.values(w).reduce((a, b) => a + b, 0);
   for (const k in w) w[k] = (w[k] * 100) / sum;
   return w;
+}
+
+// ───────────── 챔피언·유형별 주요 목적 (OP.GG 수집 데이터 기반) ─────────────
+// 유형은 OP.GG가 매긴 '그 포지션에서의 역할 비율'(TANK/FIGHTER/SLAYER/MAGE/MARKSMAN/CONTROLLER)로 정합니다.
+// 서포터는 탱·이니시 / 힐·보호 / 딜러형으로 한 번 더 나눕니다.
+export const ARCH = {
+  TANK: { name: '탱커', aim: '앞에서 피해를 받아내고 적을 묶어 한타를 연다', w: { combat: 0.55, team: 1.4, survival: 0.5, cs: 0.9 },
+    goals: [['takenShare', 3, 1.15], ['cc', 3, 1.3], ['kp', 2, 1]] },
+  FIGHTER: { name: '전사', aim: '버티면서 피해를 넣고 라인·포탑을 압박한다', w: { survival: 0.8 },
+    goals: [['dmgShare', 2, 1], ['takenShare', 2, 1], ['objDpm', 2, 1], ['kp', 1, 1]] },
+  SLAYER: { name: '암살자', aim: '핵심 딜러를 끊어 킬을 만든다', w: { combat: 1.25, team: 0.85 },
+    goals: [['killShare', 3, 1], ['dpm', 2, 1], ['kp', 2, 1], ['solo', 1, 1]] },
+  MAGE: { name: '마법사', aim: '광역 피해와 CC로 한타를 이긴다', w: {},
+    goals: [['dmgShare', 3, 1], ['kp', 2, 1], ['cc', 1, 1], ['cs', 1, 1]] },
+  MARKSMAN: { name: '원거리 딜러', aim: '성장해서 죽지 않고 꾸준히 피해를 넣는다', w: { cs: 1.2, gold: 1.15, survival: 1.3 },
+    goals: [['dmgShare', 3, 1], ['cs', 2, 1], ['fewDeaths', 2, 1], ['gpm', 1, 1]] },
+  ENGAGE: { name: '탱·이니시 서포터', aim: '먼저 걸고 앞에서 맞아 주며 시야를 잡는다', w: { combat: 0.6, team: 1.25, survival: 0.6 },
+    goals: [['cc', 3, 1.2], ['kp', 3, 1], ['takenShare', 2, 1.4], ['vision', 2, 1]] },
+  ENCHANTER: { name: '힐·보호 서포터', aim: '아군을 살리고 강화하며 시야를 잡는다', w: { combat: 0.7, team: 1.2, survival: 1.15 },
+    goals: [['util', 3, 1], ['kp', 3, 1], ['vision', 2, 1], ['fewDeaths', 1, 1]] },
+  POKE: { name: '딜러형 서포터', aim: '견제와 피해로 라인과 한타를 이끈다', w: {},
+    goals: [['dmgShare', 3, 1.5], ['kp', 2, 1], ['vision', 2, 1], ['cc', 1, 1]] },
+};
+export const GOAL = { // 목적 이름
+  takenShare: '팀 피해 받아내기', cc: '적 묶기(CC 시간)', kp: '한타·교전 참여(킬 관여)', dmgShare: '팀 내 피해 비중', objDpm: '포탑·오브젝트 압박',
+  killShare: '팀 킬 중 내 킬', dpm: '분당 챔피언 피해', solo: '솔로킬', cs: '성장(분당 CS)', fewDeaths: '적게 죽기', gpm: '분당 골드',
+  util: '아군 회복·보호막', vision: '시야 장악', obj: '정글 오브젝트 장악',
+};
+const ROLE_DEFAULT_ARCH = { TOP: 'FIGHTER', JUNGLE: 'FIGHTER', MIDDLE: 'MAGE', BOTTOM: 'MARKSMAN', UTILITY: 'ENCHANTER' };
+const TAG_ROLE = { Tank: 'TANK', Fighter: 'FIGHTER', Assassin: 'SLAYER', Mage: 'MAGE', Marksman: 'MARKSMAN', Support: 'CONTROLLER' };
+const CH = OPGG_BENCH.champs;
+const KO2KEY = Object.fromEntries(Object.entries(CH).map(([k, c]) => [c.ko, k]));
+const ID2KEY = Object.fromEntries(Object.entries(CH).map(([k, c]) => [c.id, k]));
+export const champOf = (p) => CH[p.championName] || CH[KO2KEY[p.championName]] || CH[ID2KEY[p.championId]] || null;
+
+export function profileOf(p, role) {
+  const c = champOf(p);
+  const pos = c?.pos?.[role];
+  let roles = pos?.roles;
+  if (!roles && c?.pos) { // 그 포지션 기록이 없으면 다른 포지션 역할을 합침
+    roles = {};
+    for (const q of Object.values(c.pos)) for (const [r, v] of Object.entries(q.roles || {})) roles[r] = (roles[r] || 0) + v;
+  }
+  const norm = {};
+  for (const [r, v] of Object.entries(roles || {})) { const k = r.split('|')[0]; norm[k] = (norm[k] || 0) + v; }
+  let dom = Object.entries(norm).sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (!dom && c?.tags?.length) dom = TAG_ROLE[c.tags[0]];
+  const tags = c?.tags || [];
+  let arch = p._arch && ARCH[p._arch] ? p._arch : null;
+  if (!arch && dom) {
+    if (role === 'UTILITY') {
+      if (dom === 'CONTROLLER' || dom === 'TANK' || dom === 'FIGHTER') arch = dom === 'TANK' || dom === 'FIGHTER' || (norm.TANK || 0) >= 0.15 || tags.includes('Tank') ? 'ENGAGE' : 'ENCHANTER';
+      else arch = 'POKE';
+    } else arch = dom === 'CONTROLLER' ? 'MAGE' : ARCH[dom] ? dom : null;
+  }
+  arch ||= ROLE_DEFAULT_ARCH[role];
+  // 챔피언 프로필 보정: 상위 장인 기록의 분당 값 ÷ 같은 포지션 평균 (주 포지션이 아니면 절반만 반영)
+  const B0 = BENCH[role], pa = OPGG_BENCH.posAvg[role], lb = c?.lb;
+  const mainPos = c?.pos && Object.entries(c.pos).sort((a, b) => (b[1].play || 0) - (a[1].play || 0))[0]?.[0];
+  const damp = mainPos === role ? 1 : 0.5;
+  const mult = (k) => (lb && pa?.[k] ? clamp(1 + (lb[k] / pa[k] - 1) * damp, 0.6, 1.6) : 1);
+  const B = { ...B0, dpm: B0.dpm * mult('dpm'), dmgShare: B0.dmgShare * mult('dpm'), takenShare: B0.takenShare * mult('tpm'),
+    cs: B0.cs * mult('cspm'), gpm: B0.gpm * mult('gpm'), ctrl: B0.ctrl * mult('cwpm'),
+    kda: pos?.kda || pa?.metaKda || B0.kda };
+  const src = pos?.roles ? Object.entries(pos.roles).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([r, v]) => `${r.split('|')[0]} ${Math.round(v * 100)}%`).join(' · ') : '';
+  return { c, arch, B, winRate: pos?.win, src, mult: { dpm: mult('dpm'), tpm: mult('tpm'), cs: mult('cspm') } };
 }
 
 // ───────────── 타임라인 분석 (선택) ─────────────
@@ -140,7 +210,8 @@ export function analyzeTimeline(timeline, match) {
 function evaluate(p, match, tl) {
   const info = match.info;
   const role = roleOf(p);
-  const B = BENCH[role];
+  const prof = profileOf(p, role);
+  const B = prof.B;
   const min = Math.max(1, num(p.timePlayed || info.gameDuration) / 60);
   const ch = p.challenges || {};
   const k = (key) => has(p, key);
@@ -296,7 +367,43 @@ function evaluate(p, match, tl) {
   S.survival = mix([[deadShare == null ? null : curve(ratio(0.085, Math.max(0.01, deadShare))), 0.5], [curve(ratio(0.18, Math.max(0.03, dpmDeaths))), 0.5]]);
   d.survival = [['데스', num(p.deaths), null], ['죽어 있던 시간 비율', deadShare == null ? '-' : pct(deadShare), '8.5%'], ['분당 데스', r1(dpmDeaths, 2), 0.18]];
 
-  return { role, min, S, d, kda, kp, dmgShare };
+  // 11) 주요 목적 달성 (챔피언·유형별)
+  const A = ARCH[prof.arch];
+  const cspm2 = k('totalMinionsKilled') ? (p.totalMinionsKilled + num(p.neutralMinionsKilled)) / min : null;
+  const visR = k('visionScore') ? [p.visionScore / min, B.vspm, '분당 시야 점수'] : k('wardsPlaced') ? [p.wardsPlaced / min, B.wpm, '분당 와드 설치'] : null;
+  const val = {
+    takenShare: takenShare == null ? null : [takenShare, B.takenShare, 'pct'], cc: cc == null ? null : [cc, B.cc, 's'], kp: kp == null ? null : [kp, B.kp, 'pct'],
+    dmgShare: dmgShare == null ? null : [dmgShare, B.dmgShare, 'pct'], objDpm: objDpm == null ? null : [objDpm, B.objDpm, 'n'],
+    killShare: teamKills ? [num(p.kills) / Math.max(1, teamKills), role === 'JUNGLE' ? 0.2 : 0.24, 'pct'] : null, dpm: dpm == null ? null : [dpm, B.dpm, 'n'],
+    solo: c('soloKills') ? [ch.soloKills, 1.2, 'n'] : null, cs: cspm2 == null || role === 'UTILITY' ? null : [cspm2, B.cs, 'f'],
+    fewDeaths: [num(p.deaths) / min, role === 'UTILITY' ? 0.17 : 0.19, 'inv'], gpm: gpm == null ? null : [gpm, B.gpm, 'n'],
+    util: util == null ? null : [util, B.util, 'n'], vision: visR ? [visR[0], visR[1], 'f'] : null,
+    obj: knowsTake && teamObj > 0 ? [take / teamObj, B.objPart, 'pct'] : objDpm == null ? null : [objDpm, B.objDpm, 'n'],
+  };
+  const goalList = [...A.goals];
+  if (role === 'JUNGLE' && !goalList.some((g) => g[0] === 'objDpm')) goalList.push(['obj', 2, 1]);
+  if (role === 'UTILITY' && !goalList.some((g) => g[0] === 'vision')) goalList.push(['vision', 2, 1]);
+  const fmt = (v, t) => (t === 'pct' ? pct(v) : t === 's' ? `${r1(v, 2)}초/분` : t === 'f' || t === 'inv' ? r1(v, 2) : Math.round(v));
+  const goals = goalList.map(([key, w, scale]) => {
+    const g = val[key];
+    if (!g) return { key, name: GOAL[key], w, score: null };
+    const bench = g[1] * scale;
+    const r = g[2] === 'inv' ? bench / Math.max(0.03, g[0]) : ratio(g[0], bench);
+    return { key, name: GOAL[key], w, value: fmt(g[0], g[2]), bench: fmt(bench, g[2] === 'inv' ? 'f' : g[2]), ratio: r, score: curve(r), done: r >= 0.9 ? '달성' : r >= 0.7 ? '부분 달성' : '미달' };
+  });
+  S.goal = mix(goals.filter((g) => g.score != null).map((g) => [g.score, g.w]));
+  d.goal = goals.map((g) => [g.name, g.score == null ? '-' : `${g.value} (${g.done})`, g.bench ?? null]);
+
+  // KDA가 낮아도 팀을 위한 플레이·주요 목적이 높으면 상쇄 (탱커·이니시는 데스도 일부 상쇄)
+  const support = mix([[S.team, 0.6], [S.goal, 0.4]]);
+  const offset = { combat: 0, survival: 0, support };
+  if (support != null && support >= 0.62) {
+    const strength = clamp((support - 0.55) / 0.25, 0, 1);
+    if (S.combat != null && support > S.combat) { offset.combat = (support - S.combat) * 0.85 * strength; S.combat += offset.combat; }
+    if (['TANK', 'ENGAGE', 'FIGHTER'].includes(prof.arch) && S.survival != null && support > S.survival) { offset.survival = (support - S.survival) * 0.6 * strength; S.survival += offset.survival; }
+  }
+
+  return { role, min, S, d, kda, kp, dmgShare, prof, arch: prof.arch, goals, offset };
 }
 
 const pct = (x) => `${(num(x) * 100).toFixed(1)}%`;
@@ -319,7 +426,7 @@ function detectFlags(p, match, ev, tl) {
   }
   const d = num(p.deaths), ka = num(p.kills) + num(p.assists);
   const lowShare = ev.dmgShare != null ? ev.dmgShare < 0.12 : has(p, 'totalDamageDealtToChampions') && p.totalDamageDealtToChampions / min < 250;
-  if (d >= 10 && d / (ka + 1) >= 2.5 && lowShare) add('severe', `${d}데스에 비해 기여가 거의 없음 (고의 트롤 의심)`);
+  if (d >= 10 && d / (ka + 1) >= 2.5 && lowShare && !((ev.S.team ?? 0) >= 0.6)) add('severe', `${d}데스에 비해 기여가 거의 없음 (고의 트롤 의심)`);
   else if (d / min > 0.45 && d >= 8) add('warn', `분당 ${(d / min).toFixed(2)}회 사망 (과도한 데스)`);
   if (min > 15 && ev.role !== 'UTILITY' && has(p, 'totalDamageDealtToChampions') && p.totalDamageDealtToChampions / min < 120) add('warn', '챔피언에게 준 피해가 극히 적음');
   if (min > 15 && has(p, 'goldSpent') && p.goldSpent / Math.max(1, num(p.goldEarned)) < 0.5) add('severe', '번 골드의 절반 이상을 쓰지 않음');
@@ -329,7 +436,7 @@ function detectFlags(p, match, ev, tl) {
 }
 
 // ───────────── 비슷한 플레이 승률 대조 (kNN) ─────────────
-const FEAT = ['combat', 'team', 'vision', 'useful', 'obj', 'cs', 'gold', 'item', 'spell', 'survival'];
+const FEAT = ['combat', 'team', 'goal', 'vision', 'useful', 'obj', 'cs', 'gold', 'item', 'spell', 'survival'];
 function similarWinRate(sample, pool, w) {
   const others = pool.filter((s) => s.matchId !== sample.matchId); // 같은 판 선수는 결과를 공유하므로 제외
   const sameRole = others.filter((s) => s.role === sample.role);
@@ -338,7 +445,8 @@ function similarWinRate(sample, pool, w) {
   // 사전 확률: 다른 요소들의 가중 평균으로 만든 로지스틱 모델
   let ws = 0, wt = 0;
   for (const k of feats) { ws += sample.S[k] * w[k]; wt += w[k]; }
-  const prior = wt ? sig(9 * (ws / wt - 0.58)) : 0.5;
+  const wr = sample.winRate ?? 0.5; // OP.GG 챔피언·포지션 승률로 사전 확률 보정
+  const prior = wt ? sig(9 * (ws / wt - 0.58) + 4 * (wr - 0.5)) : 0.5;
   if (!cand.length || !wt) return { p: prior, n: 0, knn: null, prior };
   const dist = cand.map((s) => {
     let d2 = 0, used = 0;
@@ -371,13 +479,13 @@ export function scoreAll(entries) {
         matchId: match.metadata?.matchId || String(info.gameId || Math.random()),
         match, p, ev, remake, tl: tla?.[p.participantId] || null,
         role: ev.role, S: ev.S, win: !!p.win,
-        w: weightsFor(ev.role, info),
+        w: weightsFor(ev.role, info, ev.arch),
       });
     }
   }
   const pool = rows.filter((r) => !r.remake && !r.p._manual).map((r) => ({ matchId: r.matchId, role: r.role, S: r.S, win: r.win }));
   for (const r of rows) {
-    const sim = similarWinRate(r, pool, r.w);
+    const sim = similarWinRate({ ...r, winRate: r.ev.prof.winRate }, pool, r.w);
     r.S.similar = sim.p;
     r.sim = sim;
     r.flags = detectFlags(r.p, r.match, r.ev, r.tl);
@@ -409,7 +517,7 @@ export function manualMatch(v) {
   const min = Math.max(5, num(v.minutes));
   const p = {
     participantId: 1, teamId: 100, _manual: true,
-    riotIdGameName: v.name || '직접 입력', riotIdTagline: '', championName: v.champion || '챔피언',
+    riotIdGameName: v.name || '직접 입력', riotIdTagline: '', championName: v.champion || '챔피언', _arch: v.arch || undefined,
     teamPosition: v.role, win: !!v.win, timePlayed: min * 60,
     kills: num(v.kills), deaths: num(v.deaths), assists: num(v.assists),
     totalMinionsKilled: num(v.cs), neutralMinionsKilled: 0, goldEarned: num(v.gold), goldSpent: num(v.goldSpent ?? v.gold),

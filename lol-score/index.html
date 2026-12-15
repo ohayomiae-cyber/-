@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>롤 경기 평가표</title>
-<meta name="claude:search" content="리그 오브 레전드 경기 기록을 KDA, 스펠 효율, 팀플레이, 비슷한 플레이 승률, 시야, 오브젝트, CS, 골드, 아이템, 생존으로 나눠 100점 만점 하나로 매기는 평가 도구. Riot ID로 OP.GG 전적을 불러오거나 매치 JSON을 올리거나 직접 입력하면 최고부터 징계 필요까지 8단계로 판정한다. 게임 클라이언트의 경기 후 화면처럼 짙은 청색 바탕에 금색 테두리, 육각 문장 안의 점수, 블루·레드 팀 점수판이 보이는 전적 분석기.">
+<meta name="claude:search" content="리그 오브 레전드 경기 기록을 KDA, 스펠 효율, 팀플레이, 비슷한 플레이 승률, 시야, 오브젝트, CS, 골드, 아이템, 생존으로 나눠 100점 만점 하나로 매기는 평가 도구. Riot ID로 OP.GG 전적을 불러오거나 매치 JSON을 올리거나 직접 입력하면 챔피언·포지션별 유형(탱커, 암살자, 힐·보호 서포터 등)의 주요 목적 달성도까지 반영해 최고부터 징계 필요까지 8단계로 판정한다. 게임 클라이언트의 경기 후 화면처럼 짙은 청색 바탕에 금색 테두리, 육각 문장 안의 점수, 블루·레드 팀 점수판이 보이는 전적 분석기.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -63,6 +63,15 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .ladder small{display:block;font-size:13px;opacity:.8}
 .sim{margin-top:16px;padding:12px 14px;border:1px solid #1e2328;border-left:3px solid var(--teal);background:#010a1380}
 .sim strong{font:900 26px/1 "Noto Serif KR",serif;color:var(--teal);margin-left:6px}
+.arch{margin-top:16px;padding:12px 14px;border:1px solid var(--gold2);background:linear-gradient(90deg,#1e2328,#091428)}
+.arch b{font:900 19px/1.2 "Noto Serif KR",serif;color:var(--gold)}
+.arch .aim{color:var(--ink);margin:2px 0 8px}
+.goals{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.goals li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;font-size:14px}
+.goals .v{color:var(--mute);font-variant-numeric:tabular-nums}
+.ok{color:#010a13;background:var(--teal);padding:1px 7px;font-weight:700;font-size:13px}.half{color:#010a13;background:var(--t-warn);padding:1px 7px;font-weight:700;font-size:13px}.no{color:#fff;background:#6b1f24;padding:1px 7px;font-weight:700;font-size:13px}.nd{color:var(--mute);font-size:13px}
+.offset{margin-top:8px;color:var(--teal);font-size:14px}
+.archtbl td:first-child{white-space:nowrap;color:var(--gold);font-weight:700}
 .flags{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
 .flags li{padding:8px 12px;background:#2a0d10;border:1px solid #6b1f24;font-size:15px}
 .flags li.w{background:#2a1f0a;border-color:#6a4d1a}
@@ -158,9 +167,13 @@ footer{border-top:1px solid var(--gold2);padding:20px 0 30px;color:var(--mute);f
 
 <section id="rules"><div class="wrap"><div class="panel">
   <h2>점수 기준</h2>
-  <p class="note" style="max-width:75ch;margin-top:0">각 지표를 역할(탑·정글·미드·원딜·서포터) 평균과 비교해 0~1 점수로 바꾼 뒤 아래 비중으로 합칩니다. 평균과 같으면 약 60%, 평균의 1.5배면 약 88%입니다. 서포터는 CS 비중을 시야·팀플레이로, 정글은 일부를 오브젝트로 옮깁니다. 데이터에 없는 요소(OP.GG에는 오브젝트 관여·주문 사용 횟수·시야 점수가 없음)는 빼고 나머지 비중을 100으로 다시 맞춥니다. 잠수·탈주·아이템 판매·고의 데스 신호는 마지막에 감점(경고 −6, 심각 −18, 최대 −45)합니다.</p>
+  <p class="note" style="max-width:75ch;margin-top:0">각 지표를 역할(탑·정글·미드·원딜·서포터)과 챔피언별 OP.GG 평균으로 보정한 기준과 비교해 0~1 점수로 바꾼 뒤 아래 비중으로 합칩니다. 평균과 같으면 약 60%, 평균의 1.5배면 약 88%입니다. 서포터는 CS 비중을 시야·팀플레이로, 정글은 일부를 오브젝트로 옮깁니다. 데이터에 없는 요소(OP.GG에는 오브젝트 관여·주문 사용 횟수·시야 점수가 없음)는 빼고 나머지 비중을 100으로 다시 맞춥니다. 잠수·탈주·아이템 판매·고의 데스 신호는 마지막에 감점(경고 −6, 심각 −18, 최대 −45)합니다.</p>
   <div class="rows" id="weights" style="max-width:720px;margin:16px 0 26px"></div>
-  <h3 style="margin-bottom:10px">8단계 판정</h3>
+  <h3 style="margin-bottom:6px">유형별 주요 조건</h3>
+  <p class="note" style="max-width:75ch;margin-top:0">챔피언마다 OP.GG가 매긴 ‘그 포지션에서의 역할 비율’로 유형을 정하고(예: 쓰레쉬 서포터 CONTROLLER 80% · TANK 20% → 탱·이니시 서포터), 유형별 주요 목적을 얼마나 해냈는지를 ‘주요 목적 달성’ 요소로 따로 점수 매깁니다. 기준치도 챔피언마다 OP.GG 평균 KDA와 상위 장인들의 분당 피해·받은 피해·CS·골드로 보정합니다. 팀을 위한 플레이와 목적 달성이 높으면(62% 이상, 80%부터 최대) KDA 부족분을 최대 85%까지, 탱커·이니시·전사는 데스로 깎인 생존 점수도 최대 60%까지 상쇄합니다.</p>
+  <div class="scroll"><table class="archtbl stack" id="archtbl"></table></div>
+  <p class="note" id="benchinfo" style="max-width:75ch"></p>
+  <h3 style="margin:22px 0 10px">8단계 판정</h3>
   <div class="tiers" id="tiers"></div>
   <p class="note" style="max-width:75ch">점수가 낮다는 것만으로 트롤로 보지 않습니다. ‘트롤 의심’과 ‘트롤’은 감점 신호가 하나 이상, ‘징계 필요’는 잠수·탈주·아이템 처분·고의 데스 같은 심각 신호가 있어야 붙고, 없으면 ‘경계’까지만 표시합니다.</p>
   <h3 style="margin:24px 0 10px">비슷한 플레이 승률</h3>
@@ -173,6 +186,8 @@ node cli.mjs --id "닉네임#KR1" --key RGAPI-xxxx --count 20 --timeline --out .
     <summary>수치를 직접 입력해서 한 판 평가하기</summary>
     <form id="mf">
       <label class="f">역할<select id="m_role"><option value="TOP">탑</option><option value="JUNGLE">정글</option><option value="MIDDLE" selected>미드</option><option value="BOTTOM">원딜</option><option value="UTILITY">서포터</option></select></label>
+      <label class="f">챔피언<input id="m_champion" placeholder="예: 쓰레쉬" list="champlist"></label>
+      <label class="f">유형<select id="m_arch"><option value="">챔피언으로 자동</option></select></label>
       <label class="f">결과<select id="m_win"><option value="1">승리</option><option value="">패배</option></select></label>
       <label class="f">게임 시간(분)<input id="m_minutes" type="number" value="30" min="5"></label>
       <label class="f">킬<input id="m_kills" type="number" value="6" min="0"></label>
@@ -207,7 +222,8 @@ node cli.mjs --id "닉네임#KR1" --key RGAPI-xxxx --count 20 --timeline --out .
 <footer><div class="wrap">Riot Games 및 OP.GG와 관계없는 비공식 팬 도구입니다. 리그 오브 레전드는 Riot Games의 상표입니다. 전적 데이터 출처: OP.GG 공식 MCP 서버 / Riot Games API.</div></footer>
 
 <script type="module">
-import { scoreAll, sampleMatches, manualMatch, COMPONENTS, TIERS, ROLE_KO } from './engine.js';
+import { scoreAll, sampleMatches, manualMatch, COMPONENTS, TIERS, ROLE_KO, ARCH, GOAL } from './engine.js';
+import { OPGG_BENCH } from './opgg-bench.js';
 import { fetchOpgg, REGIONS, OPGG_ENDPOINT } from './opgg.js';
 {
 const $ = (id) => document.getElementById(id);
@@ -283,6 +299,11 @@ function render() {
     <div class="sim">비슷한 플레이의 예상 승률<strong>${Math.round(r.sim.p * 100)}%</strong>
       <div class="note">${r.sim.n ? `가장 비슷한 기록 ${r.sim.n}개의 실제 승률 ${Math.round(r.sim.knn * 100)}% (표본 수·유사도 보정 전) · 실제 결과 ${r.win ? '승리' : '패배'}${(r.sim.p >= 0.5) === r.win ? '' : r.win ? ' (경기력보다 좋은 결과)' : ' (경기력에 비해 아쉬운 결과)'}` : '비교할 다른 경기가 없어 요소 점수로 만든 예상 승률을 씁니다.'}</div>
     </div>
+    <div class="arch"><b>${ARCH[r.ev.arch].name}</b> <span class="note">· ${ROLE_KO[r.role]}${r.ev.prof.src ? ` · OP.GG 역할 비율 ${esc(r.ev.prof.src)}` : r.ev.prof.c ? ' · 다른 포지션 기록으로 추정' : ' · 포지션 기본값'}</span>
+      <div class="aim">주요 목적: ${ARCH[r.ev.arch].aim}</div>
+      <ul class="goals">${r.ev.goals.map((g) => `<li><span>${g.name}</span><span class="v">${g.score == null ? '' : `${esc(g.value)} / 기준 ${esc(g.bench)}`}</span>${g.score == null ? '<span class="nd">데이터 없음</span>' : `<span class="${g.done === '달성' ? 'ok' : g.done === '미달' ? 'no' : 'half'}">${g.done}</span>`}</li>`).join('')}</ul>
+      ${r.ev.offset.combat > 0.005 || r.ev.offset.survival > 0.005 ? `<div class="offset">팀을 위한 플레이·목적 달성 ${Math.round(r.ev.offset.support * 100)}%로 ${r.ev.offset.combat > 0.005 ? `KDA·교전 +${Math.round(r.ev.offset.combat * 100)}%p` : ''}${r.ev.offset.combat > 0.005 && r.ev.offset.survival > 0.005 ? ', ' : ''}${r.ev.offset.survival > 0.005 ? `생존 +${Math.round(r.ev.offset.survival * 100)}%p` : ''} 상쇄</div>` : ''}
+    </div>
     ${r.flags.length ? `<ul class="flags">${r.flags.map((f) => `<li class="${f.level === 'severe' ? '' : 'w'}">${f.level === 'severe' ? '심각' : '경고'} · ${esc(f.text)} <span class="pen">−${f.penalty}</span></li>`).join('')}</ul>` : ''}
   </div>
   <div class="rows">${COMPONENTS.map((c) => {
@@ -308,7 +329,7 @@ function render() {
   <div class="dist">${tierCnt.map((x) => `<span style="${tc(x.t)};width:${(x.n / Math.max(1, valid.length)) * 100}%"></span>`).join('')}</div>`;
   $('list').innerHTML = list.map((x, i) => `<button class="game ${x.remake ? 'rm' : x.win ? 'win' : 'loss'} ${x === r ? 'sel' : ''}" data-i="${i}" style="${tc(x.tier)}">
     ${mono(x.p)}
-    <span class="gl"><span class="m"><span class="r">${x.remake ? '다시하기' : x.win ? '승리' : '패배'}</span> · ${ROLE_KO[x.role]} · ${dateOf(x.match.info.gameCreation)} · ${Math.round(x.ev.min)}분</span>
+    <span class="gl"><span class="m"><span class="r">${x.remake ? '다시하기' : x.win ? '승리' : '패배'}</span> · ${ROLE_KO[x.role]} · ${ARCH[x.ev.arch].name} · ${dateOf(x.match.info.gameCreation)} · ${Math.round(x.ev.min)}분</span>
       <span class="k">${esc(x.p.championName)} · ${x.p.kills} / ${x.p.deaths} / ${x.p.assists}</span>
       ${x.flags.length ? `<span class="m" style="color:var(--t-warn)">${esc(x.flags[0].text)}${x.flags.length > 1 ? ` 외 ${x.flags.length - 1}건` : ''}</span>` : ''}</span>
     <span><span class="s" style="display:block">${x.score.toFixed(1)}</span><span class="t" style="display:block">${x.tier.name}</span></span></button>`).join('');
@@ -322,7 +343,7 @@ function render() {
     if (!ps.length) return '';
     const won = ps[0].win;
     return `<tr class="teamhead" style="--tc:${tid === 200 ? '#5a1a20' : '#123a66'}"><td colspan="${span}">${tid === 200 ? '레드 팀' : '블루 팀'} · ${won ? '승리' : '패배'}</td></tr>` +
-      ps.map((x) => `<tr class="${x === r ? 'me' : ''}"><td><span class="pl">${mono(x.p, 1)}<span>${esc(nameOf(x.p))}<small>${esc(x.p.championName)} · ${ROLE_KO[x.role]}</small></span></span></td>
+      ps.map((x) => `<tr class="${x === r ? 'me' : ''}"><td><span class="pl">${mono(x.p, 1)}<span>${esc(nameOf(x.p))}<small>${esc(x.p.championName)} · ${ROLE_KO[x.role]} · ${ARCH[x.ev.arch].name}</small></span></span></td>
       <td>${x.p.kills}/${x.p.deaths}/${x.p.assists}</td><td class="n">${x.p.totalMinionsKilled != null ? x.p.totalMinionsKilled + (x.p.neutralMinionsKilled || 0) : '-'}</td>
       <td class="n">${x.p.totalDamageDealtToChampions != null ? x.p.totalDamageDealtToChampions.toLocaleString() : '-'}</td>
       <td class="n"><b>${x.score.toFixed(1)}</b></td><td><span class="chip" style="${tc(x.tier)}">${x.tier.name}</span></td>
@@ -396,13 +417,15 @@ $('file').addEventListener('change', async (e) => {
   load(entries, `불러온 경기 ${entries.length}개 · 타임라인 ${entries.filter((x) => x.timeline).length}개${bad ? ` · 읽지 못한 파일 ${bad}개` : ''}`, tgt && keyOf(tgt));
 });
 
-const fields = ['role', 'win', 'minutes', 'kills', 'deaths', 'assists', 'teamKills', 'cs', 'gold', 'goldSpent', 'damage', 'teamDamage', 'taken', 'vision', 'wardsPlaced', 'wardsKilled', 'controlWards', 'objDamage', 'dragons', 'teamDragons', 'turrets', 'teamTowers', 'items', 'flash', 'spell2', 'heal', 'cc'];
+$('m_arch').innerHTML += Object.entries(ARCH).map(([k, a]) => `<option value="${k}">${a.name}</option>`).join('');
+document.body.insertAdjacentHTML('beforeend', `<datalist id="champlist">${Object.values(OPGG_BENCH.champs).map((c) => `<option value="${esc(c.ko)}">`).join('')}</datalist>`);
+const fields = ['champion', 'arch', 'role', 'win', 'minutes', 'kills', 'deaths', 'assists', 'teamKills', 'cs', 'gold', 'goldSpent', 'damage', 'teamDamage', 'taken', 'vision', 'wardsPlaced', 'wardsKilled', 'controlWards', 'objDamage', 'dragons', 'teamDragons', 'turrets', 'teamTowers', 'items', 'flash', 'spell2', 'heal', 'cc'];
 const saved = store.get('lolscore-manual') || {};
 for (const k of fields) if (saved[k] != null) $('m_' + k).value = saved[k];
 $('mf').addEventListener('submit', (e) => {
   e.preventDefault();
   const v = {};
-  for (const k of fields) v[k] = k === 'role' || k === 'win' ? $('m_' + k).value : Number($('m_' + k).value);
+  for (const k of fields) v[k] = ['role', 'win', 'champion', 'arch'].includes(k) ? $('m_' + k).value : Number($('m_' + k).value);
   store.set('lolscore-manual', v);
   const m = manualMatch(v);
   const base = st.entries.filter((x) => !x.match.info.participants[0]?._manual);
@@ -410,6 +433,10 @@ $('mf').addEventListener('submit', (e) => {
   $('hero').scrollIntoView();
 });
 
+const wName = { combat: 'KDA', team: '팀플레이', survival: '생존', cs: 'CS', gold: '골드' };
+$('archtbl').innerHTML = `<thead><tr><th>유형</th><th>주요 목적</th><th>평가 조건 (비중)</th><th>비중 조정</th></tr></thead><tbody>${Object.values(ARCH).map((a) => `<tr><td>${a.name}</td><td>${a.aim}</td><td>${a.goals.map((g) => `${GOAL[g[0]]} ×${g[1]}`).join(', ')}</td><td>${Object.entries(a.w).map(([k, m]) => `${wName[k] || k} ${m > 1 ? '↑' : '↓'}${Math.round(Math.abs(m - 1) * 100)}%`).join(', ') || '-'}</td></tr>`).join('')}</tbody>`;
+{ const ch = Object.values(OPGG_BENCH.champs), pa = OPGG_BENCH.posAvg;
+  $('benchinfo').textContent = `기준 데이터: OP.GG ${OPGG_BENCH.collectedAt} 수집 · 챔피언 ${ch.length}명 · 상위 장인 기록 ${ch.reduce((s, c) => s + (c.lb?.games || 0), 0).toLocaleString()}판 · 전체 티어 평균 KDA ${Object.entries(pa).map(([p, v]) => `${ROLE_KO[p]} ${v.metaKda.toFixed(2)}`).join(', ')}. 정글은 ‘정글 오브젝트 장악’, 서포터는 ‘시야 장악’이 유형과 관계없이 목적에 더해집니다.`; }
 $('weights').innerHTML = COMPONENTS.map((c) => `<div class="row"><span>${c.name}</span><div class="track"><div class="fill" style="width:${c.w * 5}%"></div></div><b>${c.w}</b></div>`).join('');
 $('tiers').innerHTML = TIERS.map((t, i) => `<div style="${tc(t)}"><b>${t.name}</b>${t.min}${i ? `~${(TIERS[i - 1].min - 0.1).toFixed(1)}` : '~100'}점</div>`).join('');
 

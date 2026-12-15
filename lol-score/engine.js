@@ -618,7 +618,9 @@ const lerpTable = (x, xs, ys) => {
   return ys[i - 1] + (ys[i] - ys[i - 1]) * t;
 };
 const pctIn = (raw, q) => (raw < q[0] ? 0 : raw > q[q.length - 1] ? 1 : lerpTable(raw, q, q.map((_, i) => i / (q.length - 1))));
-// win을 주면 같은 결과(이긴 판끼리 / 진 판끼리) 안의 백분위로 매김 → 이겨서 좋아 보이는 효과 제거
+// win을 주면 같은 결과(이긴 판끼리 / 진 판끼리) 안의 백분위 70% + 승패 섞은 백분위 30%
+// → 이겨서 좋아 보이는 효과는 대부분 빼되, 이긴 판이 조금은 유리하게 남김
+export const SAME_RESULT_WEIGHT = 0.7;
 export function calibrate(raw, role, win, source = 'opgg', tier = null) {
   // Riot API로 모은 티어별 보정표(출처별) → 없으면 OP.GG 보정표
   const R = RIOT_CALIB?.[source];
@@ -627,12 +629,15 @@ export function calibrate(raw, role, win, source = 'opgg', tier = null) {
   const qAll = C?.pos?.[role] || C?.all;
   if (!qAll) return { score: clamp(raw, 0, 100), pct: null, pctAll: null, same: null };
   const qSame = win == null ? null : C.pos?.[`${role}|${win ? 'W' : 'L'}`];
-  const q = qSame || qAll;
-  const pct = pctIn(raw, q);
+  const pctAll = pctIn(raw, qAll);
+  const pctSame = qSame ? pctIn(raw, qSame) : null;
+  const w = qSame ? SAME_RESULT_WEIGHT : 0;
+  const pct = w * (pctSame ?? 0) + (1 - w) * pctAll;
   let score = lerpTable(pct, CALIB_TARGET.p, CALIB_TARGET.s);
-  if (raw < q[0]) score = Math.max(0, 10 - (q[0] - raw));
+  const floor = qSame ? Math.max(qSame[0], qAll[0]) : qAll[0];
+  if (raw < floor) score = Math.min(score, Math.max(0, 10 - (floor - raw)));
   const basis = C === SCORE_CALIB ? 'OP.GG 상위권 랭크' : `${tier && C === R?.[tier] ? TIER_KO[tier] : '전체 티어'} 랭크`;
-  return { score, pct, pctAll: pctIn(raw, qAll), same: qSame ? (win ? '이긴 판' : '진 판') : null, basis };
+  return { score, pct, pctAll, pctSame, same: qSame ? (win ? '이긴 판' : '진 판') : null, basis };
 }
 
 export function scoreAll(entries) {
@@ -677,6 +682,7 @@ export function scoreAll(entries) {
     r.basis = cal.basis;
     r.pctile = cal.pct; // 같은 포지션·같은 결과 OP.GG 랭크 표본 중 백분위 (0~1, 높을수록 잘함)
     r.pctileAll = cal.pctAll; // 승패 구분 없이
+    r.pctileSame = cal.pctSame; // 같은 결과끼리
     r.pctSame = cal.same;
     r.calScore = cal.score;
     r.penalty = penalty;

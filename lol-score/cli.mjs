@@ -98,5 +98,5 @@ for (const r of rows) {
 }
 const valid = rows.filter((r) => !r.remake);
 if (valid.length) console.log(`\n평균 ${(valid.reduce((s, r) => s + r.score, 0) / valid.length).toFixed(1)}점 (${valid.length}경기)`);
-if (valid[0]) console.log(`비교 기준: ${valid[0].basis} · ${valid[0].ev.source === 'riot' ? 'Riot 상세 기록' : 'OP.GG 요약 기록'}${valid[0].pctSame ? ' · 같은 결과끼리' : ''}`);
+if (valid[0]) console.log(`비교 기준: ${valid[0].basis} · ${valid[0].ev.source === 'riot' ? 'Riot 상세 기록' : 'OP.GG 요약 기록'}${valid[0].pctSame ? ' · 같은 결과 70% + 승패 섞어 30%' : ''}`);
 if (rows[0]?.missing?.length) console.log(`OP.GG에 없는 항목(${rows[0].missing.join(', ')})은 빼고 나머지 비중으로 계산했습니다.`);

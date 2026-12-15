@@ -31,9 +31,9 @@ export const METRICS = {
   fightPart: { name: '한타 참여율',            fmt: 'pct', fam: 'fight', play: 1, model: 0, riot: 1, replay: 1 },
   objPresence:{ name: '오브젝트 싸움 때 근처에 있던 비율', fmt: 'pct', fam: 'obj', play: 1, model: 0, riot: 1, replay: 1 },
   roam:      { name: '14분 전 다른 라인 킬 관여(로밍·갱킹)', fmt: 'n', fam: 'roam', play: 1, model: 0, riot: 1, replay: 1 },
-  enemyHalf: { name: '상대 진영에 있던 시간 비율', fmt: 'pct', fam: 'press', play: 1, model: 0, riot: 1, replay: 1 },
+  enemyHalf: { name: '3~14분 상대 진영에 있던 비율', fmt: 'pct', fam: 'press', play: 1, model: 0, riot: 1, replay: 1 },
   soloKills: { name: '솔로 킬',               fmt: 'n',   fam: 'solo',  play: 1, model: 0, riot: 1, replay: 1 },
-  deathGold: { name: '죽을 때 들고 있던 골드(평균)', fmt: 'n', fam: 'back', play: 1, model: 0, riot: 1, replay: 1 },
+  deathGold: { name: '죽을 때 들고 있던 골드(평균)', fmt: 'n', fam: 'back', play: 0, model: 0, riot: 1, replay: 1 },
   firstCore: { name: '첫 핵심 아이템 완성(분)', fmt: 'f1', fam: 'item', play: 1, model: 0, riot: 1, replay: 1 },
   jg5:       { name: '5분까지 정글 몹 처치',   fmt: 'n',   fam: 'jgclear', play: 1, model: 0, riot: 1, replay: 1 },
 };

@@ -127,8 +127,8 @@ export function analyzeReplay(match, timeline, { nameOf = (p) => p.championName 
       if (!near && m.monsterType !== 'HORDE' && (!ours || m.monsterType === 'BARON_NASHOR')) find(id, m.timestamp, ours ? 'info' : 'bad', `${ours ? '우리' : '상대'} 팀이 ${what} 획득 — 그때 ${areaOf(posAt(id, m.timestamp), p.teamId)}에 있었음`);
     }
   }
-  // ── 위치: 적 진영에 있던 비율 (3분부터) ──
-  for (let i = 3; i < frames.length; i++) for (const p of parts) {
+  // ── 위치: 라인전 시기(3~14분) 상대 진영에 있던 비율 — 그 뒤는 이기는 팀이 자연히 밀고 들어가 결과 효과가 큼 ──
+  for (let i = 3; i < Math.min(frames.length, 15); i++) for (const p of parts) {
     const pt = frames[i].participantFrames?.[p.participantId]?.position;
     if (!pt) continue;
     P[p.participantId].halfN++;
@@ -175,7 +175,7 @@ export function analyzeReplay(match, timeline, { nameOf = (p) => p.championName 
       fightPart: x.fights >= 2 ? x.fightsIn / x.fights : null,
       objPresence: x.obj >= 2 ? x.objIn / x.obj : null,
       roam: ['TOP', 'MIDDLE', 'JUNGLE'].includes(p.teamPosition) ? x.roam : null,
-      enemyHalf: x.halfN >= 8 ? x.half / x.halfN : null,
+      enemyHalf: x.halfN >= 8 ? x.half / x.halfN : null, // 3~14분
       soloKills: x.solo,
       deathGold: rich && x.deathGold.length ? x.deathGold.reduce((a, b) => a + b, 0) / x.deathGold.length : null,
       firstCore: rich && x.firstCore != null ? x.firstCore / 60000 : null,

@@ -7,6 +7,7 @@ import { METRICS, metricsFor, fmtMetric } from './metrics.js';
 import { SCORE_CALIB } from './score-calib.js';
 import { RIOT_GUIDE } from './riot-guide.js';
 import { RIOT_CALIB } from './riot-calib.js';
+import { analyzeReplay } from './replay.js';
 
 export const ROLE_KO = { TOP: '탑', JUNGLE: '정글', MIDDLE: '미드', BOTTOM: '원딜', UTILITY: '서포터' };
 export const TIER_LIST = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'];
@@ -94,11 +95,13 @@ export function tierOf(score) {
   return TIERS.find((t) => score >= t.min);
 }
 
-function weightsFor(role, info, arch) {
+function weightsFor(role, info, arch, ckey) {
   const w = {};
   for (const c of COMPONENTS) w[c.key] = c.w;
   Object.assign(w, ROLE_W[role] || {});
   for (const [k, m] of Object.entries(ARCH[arch]?.w || {})) w[k] *= m;
+  // 챔피언별 요소 비중: Riot 표본에서 그 요소가 이 챔피언의 승패를 평균 챔피언보다 얼마나 더(덜) 갈랐는지
+  for (const [k, m] of Object.entries((ckey && RIOT_GUIDE?.champW?.[ckey]) || {})) if (w[k] != null) w[k] *= m;
   if (info && info.mapId && info.mapId !== 11) { // 협곡이 아닌 맵: 시야·오브젝트 비중 축소
     w.vision *= 0.2; w.useful *= 0.2; w.obj *= 0.4; w.cs *= 0.5; w.champ *= 0.3; // 챔피언 표본은 솔로 랭크(협곡)
   }
@@ -230,6 +233,10 @@ export function analyzeTimeline(timeline, match) {
     out[id].deathBurst = burst;
     out[id].objCount = elite.length;
   }
+  // 다시보기 분석 (데스 상황·한타·오브젝트·로밍·아이템 타이밍 등)
+  const R = analyzeReplay(match, timeline, { nameOf: (q) => CH[champKeyOf(q)]?.ko || q.championName });
+  if (R) for (const p of parts) out[p.participantId].rp = R.metrics[p.participantId];
+  Object.defineProperty(out, 'replay', { value: R, enumerable: false });
   return out;
 }
 
@@ -256,7 +263,7 @@ export function playerMetrics(p, match, tl) {
     oppCs: laneOpp && has(laneOpp, 'totalMinionsKilled') ? laneOpp.totalMinionsKilled + num(laneOpp.neutralMinionsKilled) : null,
     oppDmg: laneOpp && has(laneOpp, 'totalDamageDealtToChampions') ? laneOpp.totalDamageDealtToChampions : null,
     ...riotInputs(p, info),
-    gd15: tl?.laneGoldDiff ?? null, csd15: tl?.laneCsDiff ?? null, xpd15: tl?.laneXpDiff ?? null,
+    gd15: tl?.laneGoldDiff ?? null, csd15: tl?.laneCsDiff ?? null, xpd15: tl?.laneXpDiff ?? null, rp: tl?.rp,
   });
 }
 
@@ -297,15 +304,17 @@ function tierShift(qs, k, refM, tgtM) {
   const r = clamp(tgtM / refM, 0.6, 1.6);
   return qs.map((x) => x * r);
 }
-export function champRequirements({ p, pm, role, arch, ckey, source, tier }) {
+export function champRequirements({ p, pm, role, arch, ckey, source, tier, mf = null }) {
   const RG = RIOT_GUIDE;
   const riot = source === 'riot' && RG;
   const healer = arch === 'ENCHANTER';
   // 챔피언 표본 후보: 이 기록 출처의 표본 + (Riot 기록이면) OP.GG 표본도
   const champs = [];
   if (ckey) {
-    if (riot && RG.champ?.[`${ckey}|${role}`]) champs.push({ g: RG.champ[`${ckey}|${role}`], src: 'Riot API', pop: 'riot' });
-    if (OPGG_GUIDE.champ?.[`${ckey}|${role}`]) champs.push({ g: OPGG_GUIDE.champ[`${ckey}|${role}`], src: 'OP.GG', pop: 'opgg' });
+    // 챔피언 기준: 이 포지션 표본이 충분하면 그걸, 아니면 챔피언 전체(포지션 합산) 표본
+    if (riot && RG.champ?.[`${ckey}|${role}`]) champs.push({ g: RG.champ[`${ckey}|${role}`], src: 'Riot API', pop: 'riot', pref: 1.5 });
+    if (RG?.champAll?.[ckey] && (riot || true)) champs.push({ g: RG.champAll[ckey], src: 'Riot API 전 포지션', pop: 'riot', pref: RG.champAll[ckey].main === role ? 1.2 : 0.6 });
+    if (OPGG_GUIDE.champ?.[`${ckey}|${role}`]) champs.push({ g: OPGG_GUIDE.champ[`${ckey}|${role}`], src: 'OP.GG', pop: 'opgg', pref: 1.5 });
   }
   const archG = (riot && RG.arch?.[`${role}|${arch}`]) || OPGG_GUIDE.arch?.[`${role}|${arch}`];
   const archR = riot ? RG.arch?.[`${role}|${arch}`] : null;
@@ -319,7 +328,7 @@ export function champRequirements({ p, pm, role, arch, ckey, source, tier }) {
     const v = pm[k];
     if (v == null) continue;
     // 챔피언 통계: 이 지표가 있는 표본 중 가장 큰 것
-    const c = champs.filter((x) => x.g.metrics?.[k]).sort((a, b) => b.g.n - a.g.n)[0];
+    const c = champs.filter((x) => x.g.metrics?.[k] && (x.pop === 'opgg' || riot || !M.riot)).sort((a, b) => b.g.n * b.pref - a.g.n * a.pref)[0];
     const a = archR?.metrics?.[k] ? { st: archR.metrics[k], n: archR.n, pop: 'riot' } : archG?.metrics?.[k] ? { st: archG.metrics[k], n: archG.n, pop: riot && archG === RG.arch?.[`${role}|${arch}`] ? 'riot' : 'opgg' } : null;
     const base = c ? { st: c.g.metrics[k], n: c.g.n, pop: c.pop, src: c.src } : a ? { ...a, src: riot && a.pop === 'riot' ? 'Riot API' : 'OP.GG' } : posG?.metrics?.[k] ? { st: posG.metrics[k], n: posG.n, pop: riot ? 'riot' : 'opgg', src: riot ? 'Riot API' : 'OP.GG' } : null;
     if (!base) continue;
@@ -347,6 +356,23 @@ export function champRequirements({ p, pm, role, arch, ckey, source, tier }) {
     items.push({ key: k, name: M.name, fam: M.fam, imp, up, value: fmtMetric(k, v), ref: fmtMetric(k, mid), rank: dp, src: base.src, champ: !!c, n: c ? c.g.n : base.n,
       same: p.win === true ? '이긴 판' : p.win === false ? '진 판' : null, tierNote,
       score: clamp(0.6 + (dp - 0.5) * 0.8, 0.05, 1), label: dp >= 0.65 ? '잘함' : dp <= 0.35 ? '부족' : '평균' });
+  }
+  // 스킬 선마: 이 챔피언에서 어떤 스킬을 먼저 5레벨 찍었을 때 승률이 가장 높았는지
+  const sk = ckey && RG?.skill?.[ckey];
+  if (sk && mf) {
+    const ok = Object.entries(sk).filter(([, [n]]) => n >= 30);
+    if (ok.length >= 2) {
+      const best = ok.sort((a, b) => b[1][1] - a[1][1])[0], mine = sk[mf];
+      const spread = best[1][1] - Math.min(...ok.map(([, v]) => v[1]));
+      const KEYS = { 1: 'Q', 2: 'W', 3: 'E' };
+      if (spread >= 0.03) {
+        const diff = mine ? best[1][1] - mine[1] : spread;
+        const dp = clamp(1 - diff / spread, 0, 1);
+        items.push({ key: 'skill', name: '스킬 선마(먼저 올린 스킬)', fam: 'skill', imp: spread, up: true, value: `${KEYS[mf]} 먼저`, ref: `${KEYS[best[0]]} 먼저 (승률 ${Math.round(best[1][1] * 100)}%)`,
+          rank: dp, src: 'Riot API', champ: true, n: ok.reduce((a, [, v]) => a + v[0], 0), same: null, tierNote: null,
+          score: clamp(0.6 + (dp - 0.5) * 0.8, 0.05, 1), label: diff <= 0.01 ? '잘함' : diff >= 0.03 ? '부족' : '평균' });
+      }
+    }
   }
   if (!items.length) return null;
   // 계열별로 중요도를 나눠 가짐 (계열 중요도 = 계열 안 최댓값)
@@ -574,7 +600,7 @@ function evaluate(p, match, tl) {
   const usable = (g) => g?.top?.some((k2) => pm[k2] != null);
   const tgv = tg && (source === 'riot' ? tg : { ...tg, top: tg.topBasic || [] }); // OP.GG 기록이면 Riot 전용 지표는 빼고
   // 챔피언 승리 요건: 그 챔피언·포지션 표본에서 승패를 가른 모든 플레이 지표로 세세하게 평가
-  const req = champRequirements({ p, pm, role, arch: prof.arch, ckey, source, tier });
+  const req = champRequirements({ p, pm, role, arch: prof.arch, ckey, source, tier, mf: tl?.rp?.maxFirst ?? null });
   let dataGoals = null;
   if (req) {
     S.champ = req.score;
@@ -651,8 +677,10 @@ function detectFlags(p, match, ev, tl) {
 const FEAT = ['combat', 'team', 'goal', 'vision', 'useful', 'obj', 'cs', 'gold', 'item', 'spell', 'survival'];
 function similarWinRate(sample, pool, w) {
   const others = pool.filter((s) => s.matchId !== sample.matchId); // 같은 판 선수는 결과를 공유하므로 제외
+  // 같은 챔피언 기록이 충분하면 그것끼리, 아니면 같은 포지션끼리 비교
+  const sameChamp = sample.ckey ? others.filter((s) => s.ckey === sample.ckey) : [];
   const sameRole = others.filter((s) => s.role === sample.role);
-  const cand = sameRole.length >= 15 ? sameRole : others;
+  const cand = sameChamp.length >= 15 ? sameChamp : sameRole.length >= 15 ? sameRole : others;
   const feats = FEAT.filter((k) => sample.S[k] != null);
   // 사전 확률: 다른 요소들의 가중 평균으로 만든 로지스틱 모델
   let ws = 0, wt = 0;
@@ -731,15 +759,15 @@ export function scoreAll(entries) {
       const ev = evaluate(p, match, tla?.[p.participantId]);
       rows.push({
         matchId: match.metadata?.matchId || String(info.gameId || Math.random()),
-        match, p, ev, remake, tl: tla?.[p.participantId] || null,
+        match, p, ev, remake, tl: tla?.[p.participantId] || null, replay: tla?.replay || null,
         role: ev.role, S: ev.S, win: !!p.win,
-        w: visionAdjusted(weightsFor(ev.role, info, ev.arch), p, ev.role),
+        w: visionAdjusted(weightsFor(ev.role, info, ev.arch, champKeyOf(p)), p, ev.role),
       });
     }
   }
-  const pool = rows.filter((r) => !r.remake && !r.p._manual).map((r) => ({ matchId: r.matchId, role: r.role, S: r.S, win: r.win }));
+  const pool = rows.filter((r) => !r.remake && !r.p._manual).map((r) => ({ matchId: r.matchId, role: r.role, ckey: champKeyOf(r.p), S: r.S, win: r.win }));
   for (const r of rows) {
-    const sim = similarWinRate({ ...r, winRate: r.ev.prof.winRate, modelP: r.ev.modelP }, pool, r.w);
+    const sim = similarWinRate({ ...r, ckey: champKeyOf(r.p), winRate: r.ev.prof.winRate, modelP: r.ev.modelP }, pool, r.w);
     r.S.similar = sim.p;
     r.sim = sim;
     r.flags = detectFlags(r.p, r.match, r.ev, r.tl);

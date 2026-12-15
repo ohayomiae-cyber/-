@@ -18,6 +18,13 @@ export const load = (T) => {
   const txt = gunzipSync(readFileSync(new URL(`${T}.jsonl.gz`, dir)), { finishFlush: Z.Z_SYNC_FLUSH }).toString();
   const out = [];
   for (const l of txt.split('\n')) { if (!l) continue; try { out.push(JSON.parse(l)); } catch { /* 덜 써진 줄 */ } }
+  // 다시보기용 자세한 타임라인(collect-riot-tl.mjs)이 있으면 그걸로 바꿔 씀
+  const f2 = new URL(`${T}.tl2.jsonl.gz`, dir);
+  if (existsSync(f2)) {
+    const rich = new Map();
+    for (const l of gunzipSync(readFileSync(f2), { finishFlush: Z.Z_SYNC_FLUSH }).toString().split('\n')) { if (!l) continue; try { const x = JSON.parse(l); rich.set(x.id, x.tl); } catch {} }
+    for (const x of out) { const t = rich.get(x.match.metadata.matchId); if (t) { x.tl = t; x.rich = true; } }
+  }
   return out;
 };
 const PHASE = process.argv[2] || 'guide';
@@ -25,24 +32,29 @@ const perTierMax = Number(process.argv[3] || 1e9);
 
 if (PHASE === 'guide') {
   writeFileSync(new URL('./riot-guide.js', import.meta.url), 'export const RIOT_GUIDE = null;\n');
-  const { playerMetrics, analyzeTimeline, profileOf, champKeyOf, roleOf } = await import('./engine.js');
+  const { playerMetrics, analyzeTimeline, profileOf, champKeyOf, roleOf, scoreAll, COMPONENTS } = await import('./engine.js');
   const samples = [];
   const games = {};
+  let richN = 0;
   for (const T of TIERS) {
     const rows = load(T).slice(0, perTierMax);
     games[T] = rows.length;
-    for (const { match, tl } of rows) {
+    for (const { match, tl, rich } of rows) {
       if (match.info.gameDuration < 900) continue;
+      if (rich) richN++;
       const tla = tl ? analyzeTimeline(tl, match) : null;
+      // 요소 점수(S): 챔피언별 요소 비중을 데이터로 정하기 위해
+      const scored = new Map(scoreAll([{ match: { ...match, info: { ...match.info, _tier: T } }, timeline: tl }]).map((r) => [r.p.participantId, r.S]));
       for (const p of match.info.participants) {
         const P = roleOf(p);
         if (!POSS.includes(P) || p.gameEndedInEarlySurrender) continue;
         const key = champKeyOf(p);
-        samples.push({ T, P, key, arch: key ? profileOf(p, P).arch : null, win: p.win ? 1 : 0, m: playerMetrics(p, match, tla?.[p.participantId]) });
+        const rp = tla?.[p.participantId]?.rp;
+        samples.push({ T, P, key, arch: key ? profileOf(p, P).arch : null, win: p.win ? 1 : 0, m: playerMetrics(p, match, tla?.[p.participantId]), S: scored.get(p.participantId), mf: rp?.maxFirst ?? null });
       }
     }
   }
-  console.error(`표본 ${samples.length}명 · 티어별 경기 ${JSON.stringify(games)}`);
+  console.error(`표본 ${samples.length}명 · 티어별 경기 ${JSON.stringify(games)} · 자세한 타임라인 ${richN}판`);
   const by = (list, fn) => { const m = {}; for (const s of list) { const k = fn(s); if (k != null) (m[k] ??= []).push(s); } return m; };
   const FEATS = Object.keys(METRICS).filter((k) => METRICS[k].model);
   const BENCH_KEYS = ['vspm', 'wkpm', 'cwpm', 'cspm', 'gpm', 'dpm', 'kp', 'utilpm', 'ccpm'];
@@ -63,6 +75,52 @@ if (PHASE === 'guide') {
   }
   for (const [k, l] of Object.entries(by(samples, (s) => (s.arch ? `${s.P}|${s.arch}` : null)))) { const g = groupStats(l, 120, k.endsWith('|ENCHANTER')); if (g) out.arch[k] = g; }
   for (const [k, l] of Object.entries(by(samples, (s) => (s.key ? `${s.key}|${s.P}` : null)))) { const g = groupStats(l, 60, l[0].arch === 'ENCHANTER'); if (g) out.champ[k] = g; }
+  // ── 챔피언별(포지션 합산) 승리 요건 ──
+  out.champAll = {};
+  for (const [k, l] of Object.entries(by(samples, (s) => s.key))) {
+    const main = Object.entries(by(l, (s) => s.P)).sort((a, b) => b[1].length - a[1].length)[0][0];
+    const g = groupStats(l, 60, l[0].arch === 'ENCHANTER');
+    if (g) { g.main = main; g.posShare = Object.fromEntries(Object.entries(by(l, (s) => s.P)).map(([P, x]) => [P, r3(x.length / l.length)])); out.champAll[k] = g; }
+  }
+  // ── 스킬 선마(처음 5레벨 찍은 스킬)별 승률 ──
+  out.skill = {};
+  for (const [k, l] of Object.entries(by(samples.filter((s) => s.mf), (s) => s.key))) {
+    if (l.length < 60) continue;
+    const wr = l.reduce((a, s) => a + s.win, 0) / l.length;
+    const o = {};
+    for (const [slot, x] of Object.entries(by(l, (s) => s.mf))) o[slot] = [x.length, r3((x.reduce((a, s) => a + s.win, 0) + 10 * wr) / (x.length + 10))];
+    out.skill[k] = o;
+  }
+  // ── 챔피언별 요소 비중: 그 요소가 잘 나온 판과 못 나온 판의 승률 차이를, 같은 포지션 평균 챔피언과 비교 ──
+  const CK = COMPONENTS.map((c) => c.key).filter((k) => !['champ', 'similar'].includes(k));
+  const impOf = (l, k) => {
+    const v = l.filter((s) => s.S?.[k] != null).map((s) => [s.S[k], s.win]).sort((a, b) => a[0] - b[0]);
+    if (v.length < 40) return null;
+    const n5 = Math.floor(v.length / 5), lo = v.slice(0, n5), hi = v.slice(-n5);
+    const wr = (x) => x.reduce((a, b) => a + b[1], 0) / x.length;
+    return { imp: wr(hi) - wr(lo), n: v.length };
+  };
+  const posImp = {};
+  for (const [P, l] of Object.entries(by(samples, (s) => s.P))) posImp[P] = Object.fromEntries(CK.map((k) => [k, impOf(l, k)?.imp ?? null]));
+  const archImp = {};
+  for (const [a, l] of Object.entries(by(samples, (s) => (s.arch ? `${s.P}|${s.arch}` : null)))) archImp[a] = Object.fromEntries(CK.map((k) => [k, impOf(l, k)]));
+  out.champW = {};
+  const KW = 300;
+  for (const [key, l] of Object.entries(by(samples, (s) => s.key))) {
+    if (l.length < 60) continue;
+    const mix = Object.entries(by(l, (s) => s.P)).map(([P, x]) => [P, x.length / l.length]);
+    const w = {};
+    for (const k of CK) {
+      const c = impOf(l, k); if (!c) continue;
+      const expect = mix.reduce((a, [P, sh]) => a + sh * (posImp[P]?.[k] ?? 0), 0);
+      const main = mix.sort((a, b) => b[1] - a[1])[0][0];
+      const prior = archImp[`${main}|${l[0].arch}`]?.[k]?.imp ?? expect;
+      const shr = (c.n * c.imp + KW * prior) / (c.n + KW);
+      if (expect > 0.02) w[k] = r3(Math.min(1.8, Math.max(0.5, shr / expect)));
+    }
+    out.champW[key] = w;
+  }
+  console.error(`챔피언(포지션 합산) ${Object.keys(out.champAll).length}명 · 스킬 선마 ${Object.keys(out.skill).length}명 · 요소 비중 ${Object.keys(out.champW).length}명`);
   for (const T of TIERS) {
     const lt = samples.filter((s) => s.T === T);
     if (!lt.length) continue;

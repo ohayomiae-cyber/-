@@ -24,7 +24,20 @@ export const METRICS = {
   gd15:      { name: '15분 맞라인 골드 차이',  fmt: 'sn',  fam: 'lane15', play: 1, model: 1, riot: 1, early: 1 },
   csd15:     { name: '15분 맞라인 CS 차이',    fmt: 'sn',  fam: 'lane15', play: 1, model: 1, riot: 1, early: 1 },
   xpd15:     { name: '15분 맞라인 경험치 차이', fmt: 'sn', fam: 'lane15', play: 1, model: 1, riot: 1, early: 1 },
+  // ↓ 다시보기 분석(replay.js) 지표: 타임라인의 위치·이벤트로 계산
+  gd10:      { name: '10분 맞라인 골드 차이',  fmt: 'sn',  fam: 'lane15', play: 1, model: 0, riot: 1, replay: 1, early: 1 },
+  isoD10:    { name: '10분당 혼자 잡힌 데스',  fmt: 'f2',  fam: 'iso',   play: 1, model: 0, riot: 1, replay: 1 },
+  lateIsoD:  { name: '20분 이후 혼자 잡힌 데스', fmt: 'n', fam: 'iso',   play: 1, model: 0, riot: 1, replay: 1 },
+  fightPart: { name: '한타 참여율',            fmt: 'pct', fam: 'fight', play: 1, model: 0, riot: 1, replay: 1 },
+  objPresence:{ name: '오브젝트 싸움 때 근처에 있던 비율', fmt: 'pct', fam: 'obj', play: 1, model: 0, riot: 1, replay: 1 },
+  roam:      { name: '14분 전 다른 라인 킬 관여(로밍·갱킹)', fmt: 'n', fam: 'roam', play: 1, model: 0, riot: 1, replay: 1 },
+  enemyHalf: { name: '상대 진영에 있던 시간 비율', fmt: 'pct', fam: 'press', play: 1, model: 0, riot: 1, replay: 1 },
+  soloKills: { name: '솔로 킬',               fmt: 'n',   fam: 'solo',  play: 1, model: 0, riot: 1, replay: 1 },
+  deathGold: { name: '죽을 때 들고 있던 골드(평균)', fmt: 'n', fam: 'back', play: 1, model: 0, riot: 1, replay: 1 },
+  firstCore: { name: '첫 핵심 아이템 완성(분)', fmt: 'f1', fam: 'item', play: 1, model: 0, riot: 1, replay: 1 },
+  jg5:       { name: '5분까지 정글 몹 처치',   fmt: 'n',   fam: 'jgclear', play: 1, model: 0, riot: 1, replay: 1 },
 };
+export const REPLAY_KEYS = Object.keys(METRICS).filter((k) => METRICS[k].replay);
 
 const per = (v, d) => (v == null || !d ? null : v / d);
 export function metricsFor(x) {
@@ -52,6 +65,7 @@ export function metricsFor(x) {
     gd15: x.gd15 ?? null,
     csd15: x.csd15 ?? null,
     xpd15: x.xpd15 ?? null,
+    ...Object.fromEntries(REPLAY_KEYS.map((k) => [k, x.rp?.[k] ?? null])),
   };
 }
 

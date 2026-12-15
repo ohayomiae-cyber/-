@@ -134,6 +134,18 @@ tr.me td{background:#13304f}
 .box{background:#091428;border:1px solid #1e2328;border-top:2px solid var(--gold2);padding:12px 14px}
 .box h3{font-size:16px;margin-bottom:6px;color:var(--gold)}
 .box table{font-size:14px}.box td{padding:4px 6px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:14px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-top:1px solid #1e232880;font-size:14px}
+.mrow .nm{grid-column:1/-1;color:var(--ink)}.mrow .nm small{color:var(--mute);font-size:12px;margin-inline-start:6px}
+.mrow .vals{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mrow .vals b{font-size:15px}.mrow .vals .ref{color:var(--mute);font-size:13px}
+.mrow .rb{width:90px;height:6px;background:#1e2328;display:inline-block;position:relative}.mrow .rb i{position:absolute;inset:0 auto 0 0}.mrow .rb b{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mute)}
+.dbox h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.dbox h3 small{font-size:13px;color:var(--mute);font-weight:400}
+.dbar{height:6px;background:#1e2328;margin:2px 0 10px}.dbar i{display:block;height:100%}
+.dt{width:100%;border-collapse:collapse}.dt th{font-size:12px;color:var(--mute);font-weight:400;text-align:end;padding:2px 6px}.dt th:first-child{text-align:start}
+.dt td{border-top:1px solid #1e232880;vertical-align:middle}.dt td.n{text-align:end;white-space:nowrap}
+.dt .rb{width:64px;height:5px;background:#1e2328;display:inline-block;vertical-align:middle;position:relative}.dt .rb i{position:absolute;inset:0 auto 0 0}.dt .rb b{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--mute)}
+.chip{font-size:12px;padding:1px 6px;border:1px solid;white-space:nowrap}.chip.ok{color:var(--teal);border-color:var(--teal2)}.chip.no{color:var(--red);border-color:#5a1e20}.chip.half{color:var(--mute);border-color:#3c3c41}
 .tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-bottom:14px}
 .tiers div{padding:10px 12px;background:#010a13;border:1px solid #1e2328;border-left:4px solid var(--c);font-size:14px;color:var(--mute)}
 .tiers b{display:block;font:900 18px/1.2 "Noto Serif KR",serif;color:var(--c)}
@@ -145,6 +157,22 @@ details.form summary{cursor:pointer;font-weight:700;color:var(--gold);min-height
 footer{border-top:1px solid var(--gold2);padding:20px 0 30px;color:var(--mute);font-size:13px}
 .empty{padding:30px;border:1px dashed var(--gold2);color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack .teamhead td{padding-inline-start:10px}.stack .teamhead td::before{display:none}.row{grid-template-columns:6.5em minmax(0,1fr) 3.6em}.game{grid-template-columns:5px auto minmax(0,1fr) auto;gap:8px}.mono{width:40px;height:40px}}
+
+/* 다시보기 */
+.rp{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(14px,2.5vw,28px)}
+@media(max-width:860px){.rp{grid-template-columns:minmax(0,1fr)}}
+.rpmap{width:100%;aspect-ratio:1;display:block;background:#0b1a14;border:1px solid var(--gold2)}
+.rpctl{display:flex;gap:10px;align-items:center;margin-top:10px}.rpctl input[type=range]{flex:1;accent-color:var(--gold);min-height:44px;padding:0;border:0;background:none}
+.rpctl .t{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:end;color:var(--gold3)}
+.rpstat{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 12px}
+.rpstat div{background:#0a1428;border:1px solid #1e2328;padding:8px 10px;font-size:13px;color:var(--mute)}.rpstat b{display:block;font-size:18px;color:var(--ink)}
+.rpf{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto;border-top:1px solid #1e2328}
+.rpf li{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:10px;padding:8px 4px;border-bottom:1px solid #1e232880;font-size:14px;cursor:pointer;border-inline-start:3px solid transparent}
+.rpf li:hover,.rpf li:focus-visible{background:#0a1e35;outline:none}.rpf li.on{background:#0a1e35}
+.rpf li.bad{border-inline-start-color:var(--red)}.rpf li.good{border-inline-start-color:var(--teal)}
+.rpf time{color:var(--gold);font-variant-numeric:tabular-nums}
+.rpnow{font-size:13px;color:var(--mute);margin-top:8px;min-height:2.6em}
+.rpfilter{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.rpfilter button{min-height:36px;padding:4px 12px;font-size:14px}.rpfilter button[aria-pressed=true]{border-color:var(--gold);color:#fff}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -152,7 +180,7 @@ footer{border-top:1px solid var(--gold2);padding:20px 0 30px;color:var(--mute);f
 <body>
 <nav><div class="wrap">
   <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="#091428" stroke="#c8aa6e" stroke-width="2.5"/><polygon points="20,10 28,20 20,30 12,20" fill="#0ac8b9"/></svg>경기 평가표</div>
-  <div class="links"><a href="#hero">평가</a><a href="#history">전적</a><a href="#board-sec">점수판</a><a href="#guide">공략 기준</a><a href="#rules">점수 기준</a></div>
+  <div class="links"><a href="#hero">평가</a><a href="#replay-sec">다시보기</a><a href="#history">전적</a><a href="#board-sec">점수판</a><a href="#guide">공략 기준</a><a href="#rules">점수 기준</a></div>
 </div></nav>
 
 <div class="search"><div class="wrap">
@@ -178,6 +206,8 @@ footer{border-top:1px solid var(--gold2);padding:20px 0 30px;color:var(--mute);f
 <main>
 <section><div class="wrap"><div class="panel" id="hero"></div></div></section>
 
+<section id="replay-sec" style="padding-top:0"><div class="wrap"><div class="panel" id="replay"></div></div></section>
+
 <section id="history" style="padding-top:0"><div class="wrap">
   <h2 id="lh">전적</h2>
   <div id="sum"></div>
@@ -187,8 +217,9 @@ footer{border-top:1px solid var(--gold2);padding:20px 0 30px;color:var(--mute);f
 <section id="board-sec" style="padding-top:0"><div class="wrap">
   <h2>경기 후 점수판</h2>
   <div class="scroll"><table class="stack" id="board"></table></div>
-  <h2 style="margin-top:30px">세부 지표 · 실제 값 / 역할 기준</h2>
-  <div class="grid2" id="detail"></div>
+  <h2 style="margin-top:30px">세부 지표</h2>
+  <p class="note" style="margin-top:0">요소마다 점수와 이 판에서의 비중(챔피언·역할별로 다름)이 위에, 아래엔 내 기록과 기준(같은 역할·챔피언 평균)이 있습니다. 막대는 기준 대비 수준이고, 비중이 큰 요소부터 보여 줍니다.</p>
+  <div class="dgrid" id="detail"></div>
 </div></section>
 
 <section id="guide" style="padding-top:0"><div class="wrap"><div class="panel">
@@ -196,8 +227,8 @@ footer{border-top:1px solid var(--gold2);padding:20px 0 30px;color:var(--mute);f
   <p class="note" style="max-width:75ch;margin-top:0" id="gsrc"></p>
   <div class="bar" style="display:flex;flex-wrap:wrap;gap:10px">
     <label class="f">데이터<select id="g_src"></select></label>
-    <label class="f">포지션<select id="g_pos"></select></label>
     <label class="f" style="flex:1 1 220px">챔피언<select id="g_champ"></select></label>
+    <label class="f">포지션<select id="g_pos"></select></label>
   </div>
   <div id="gview"></div>
 </div></div></section>
@@ -269,6 +300,8 @@ import { METRICS, fmtMetric } from './metrics.js';
 import { profileOf, champKeyOf } from './engine.js';
 import { fetchOpgg, REGIONS, OPGG_ENDPOINT, httpCaller } from './opgg.js';
 import { fetchRiot } from './riot-web.js';
+import { MAP, mmss, areaOf } from './replay.js';
+import { ITEMS } from './items.js';
 {
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -298,6 +331,135 @@ function reqBox(r) {
     <ul class="goals" style="margin-top:8px">${items.slice(0, 6).map(row).join('')}</ul>
     ${items.length > 6 ? `<details><summary class="note" style="cursor:pointer;padding:8px 0">나머지 요건 ${items.length - 6}개</summary><ul class="goals">${items.slice(6).map(row).join('')}</ul></details>` : ''}
     <p class="note" style="margin:6px 0 0">비중은 이 챔피언에서 그 지표 상위 20%와 하위 20%의 승률 차이로 정했고(표본이 적으면 같은 유형 쪽으로 당김), 같은 계열 지표는 비중을 나눠 가집니다.</p></div>`;
+}
+
+// 세부 지표: 요소별 점수·비중 + 지표별 내 값 / 기준 / 수준 막대 / 판정
+const LOWER_BETTER = /데스|죽어|사망/;
+const numIn = (v) => { const m = String(v ?? '').replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; };
+const decOf = (v) => { const m = String(v ?? '').match(/\d+\.(\d+)/); return m ? m[1].length : 0; };
+function fmtBench(v, b) {
+  if (b == null || b === '') return '';
+  if (typeof b === 'number' || /^-?\d+(\.\d+)?$/.test(String(b))) {
+    const x = Number(b), pct = /%$/.test(String(v));
+    return pct ? `${(x * (x <= 1.5 ? 100 : 1)).toFixed(1)}%` : x.toLocaleString('ko-KR', { maximumFractionDigits: decOf(v) || (Math.abs(x) < 10 ? 2 : 0) });
+  }
+  return String(b);
+}
+// 한 지표 줄: 이름(+설명) / 내 값 · 기준 · 수준 막대 · 판정
+function mrow(name, sub, val, ref, lvl, cls, lab, tip) {
+  const col = cls === 'ok' ? 'var(--teal)' : cls === 'no' ? 'var(--red)' : 'var(--gold)';
+  return `<div class="mrow"><div class="nm">${esc(name)}${sub ? `<small>${esc(sub)}</small>` : ''}</div>
+    <div class="vals"><b>${esc(val)}</b>${ref ? `<span class="ref">${esc(ref)}</span>` : ''}${lvl != null ? `<span class="rb" title="${esc(tip)}"><i style="width:${Math.max(3, Math.round(lvl * 100))}%;background:${col}"></i><b></b></span>` : ''}</div>
+    ${cls ? `<span class="chip ${cls}" title="${esc(tip)}">${esc(lab)}</span>` : '<span></span>'}</div>`;
+}
+function detailHtml(r) {
+  const tot = Object.values(r.w || {}).reduce((a, b) => a + b, 0) || 100;
+  const comps = COMPONENTS.filter((c) => r.ev.d[c.key] || r.S[c.key] != null).sort((a, b) => (r.w?.[b.key] || 0) - (r.w?.[a.key] || 0));
+  return comps.map((c) => {
+    const sc = r.S[c.key], share = ((r.w?.[c.key] || 0) / tot) * 100;
+    const col = sc == null ? '#3c3c41' : sc >= 0.75 ? 'var(--teal)' : sc >= 0.55 ? 'var(--gold)' : 'var(--red)';
+    if (c.key === 'champ' && r.ev.dataGoals) {
+      const it = r.ev.dataGoals.items;
+      const rr = it.slice(0, 8).map((g) => mrow(`${g.name}`, `비중 ${Math.round(g.share * 100)}% · ${g.up ? '높을수록' : '낮을수록'} 유리`, g.value, `같은 챔피언${g.same ? `·${g.same}` : ''} 중간값 ${g.ref}`, g.rank, g.label === '잘함' ? 'ok' : g.label === '부족' ? 'no' : 'half', g.label, `상위 ${Math.max(1, Math.round((1 - g.rank) * 100))}%`)).join('');
+      return `<div class="box dbox"><h3><span>${esc(c.name)}</span><small>${sc == null ? '데이터 없음' : `<b style="color:${col}">${Math.round(sc * 100)}점</b>`} · 비중 ${share.toFixed(1)}%</small></h3>
+        <div class="dbar"><i style="width:${sc == null ? 0 : Math.round(sc * 100)}%;background:${col}"></i></div>
+        ${rr}
+        ${it.length > 8 ? `<p class="note" style="margin:6px 0 0">나머지 ${it.length - 8}개는 위 ‘승리 요건’에서 볼 수 있습니다.</p>` : ''}</div>`;
+    }
+    const rows = (r.ev.d[c.key] || []).map(([k, v, b]) => {
+      const bt = fmtBench(v, b), x = numIn(v), y = numIn(bt);
+      if (x != null && y != null && y !== 0 && !/\//.test(String(v)) && !/·/.test(String(v)) && !/최대/.test(bt)) {
+        const low = LOWER_BETTER.test(k);
+        const ratio = low ? (x === 0 ? 2 : y / x) : x / y;
+        const cls = ratio >= 1.1 ? 'ok' : ratio <= 0.85 ? 'no' : 'half';
+        return mrow(k, low ? '낮을수록 좋음' : '', v, `기준 ${bt}`, Math.min(1, ratio / 2), cls, cls === 'ok' ? '좋음' : cls === 'no' ? '낮음' : '비슷', `기준의 ${Math.round(ratio * 100)}%`);
+      }
+      return mrow(k, '', v, bt ? `기준 ${bt}` : '', null, null, '', '');
+    }).join('');
+    return `<div class="box dbox"><h3><span>${esc(c.name)}</span><small>${sc == null ? '데이터 없음' : `<b style="color:${col}">${Math.round(sc * 100)}점</b>`} · 비중 ${share.toFixed(1)}%</small></h3>
+      <div class="dbar"><i style="width:${sc == null ? 0 : Math.round(sc * 100)}%;background:${col}"></i></div>
+      ${rows || `<p class="note">${c.key === 'similar' ? '이 판의 요소 점수와 가장 비슷한 기록들의 실제 승률로 계산합니다(위 ‘비슷한 플레이의 예상 승률’ 참고).' : '이 요소는 세부 값 없이 계산됩니다.'}</p>`}</div>`;
+  }).join('');
+}
+
+// ── 경기 다시보기: 1분마다 위치 + 이벤트로 미니맵을 다시 그리고, 시각이 붙은 짚을 점을 보여 줌 ──
+const rpState = { t: 0, key: null, filter: 'all', timer: null };
+const koOf = (p) => OPGG_BENCH.champs[champKeyOf(p)]?.ko || p.championName;
+function mapBase() {
+  // 소환사의 협곡 간단 지도: 강(대각선), 3개 라인, 양 기지 (y축은 위가 북쪽)
+  const L = (pts, w, c) => `<polyline points="${pts.map(([x, y]) => `${x},${MAP - y}`).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<rect width="${MAP}" height="${MAP}" fill="#0f2419"/>
+    ${L([[0, MAP], [MAP, 0]], 1400, '#123a4a')}
+    ${L([[1200, 1200], [1200, 13600], [13600, 13600]], 900, '#2a3328')}${L([[1200, 1200], [13600, 1200], [13600, 13600]], 900, '#2a3328')}${L([[1200, 1200], [13600, 13600]], 900, '#2a3328')}
+    <circle cx="700" cy="${MAP - 700}" r="2600" fill="#13284a"/><circle cx="${MAP - 700}" cy="700" r="2600" fill="#3a1418"/>
+    <circle cx="9866" cy="${MAP - 4414}" r="650" fill="none" stroke="#5a4a2a" stroke-width="120"/><circle cx="5007" cy="${MAP - 10471}" r="650" fill="none" stroke="#5a2a5a" stroke-width="120"/>`;
+}
+function renderReplay(r) {
+  const R = r.replay, box = $('replay');
+  if (!R) { box.innerHTML = `<h2>경기 다시보기</h2><p class="note">Riot API로 불러온 경기(타임라인 포함)에서만 볼 수 있습니다. 위 ‘Riot API로 상세 분석’으로 불러오면 1분 단위 위치와 킬·오브젝트·와드·아이템 기록으로 경기를 다시 보고, 데스 상황·한타 참여·오브젝트 자리·로밍을 시각별로 짚어 줍니다.</p>`; return; }
+  const key = `${r.matchId}|${r.p.participantId}`;
+  if (rpState.key !== key) { rpState.key = key; rpState.t = 0; rpState.filter = 'all'; stopPlay(); }
+  const id = r.p.participantId, X = R.P[id], m = R.metrics[id];
+  const pct = (v) => (v == null ? '-' : `${Math.round(v * 100)}%`);
+  const KEYS = { 1: 'Q', 2: 'W', 3: 'E' };
+  const stats = [
+    ['한타 참여', pct(m.fightPart), `${X.fightsIn}/${X.fights}번`],
+    ['오브젝트 때 근처', pct(m.objPresence), `${X.objIn}/${X.obj}번`],
+    ['혼자 잡힌 데스', `${X.isoD}번`, `20분 이후 ${X.lateIsoD}번`],
+    ['로밍·갱킹(14분 전)', m.roam == null ? '-' : `${m.roam}번`, '다른 라인 킬 관여'],
+    ['10분 맞라인 골드', m.gd10 == null ? '-' : `${m.gd10 > 0 ? '+' : ''}${m.gd10.toLocaleString()}`, '같은 포지션 상대 대비'],
+    ['첫 핵심 아이템', m.firstCore == null ? '-' : mmss(m.firstCore * 60000), X.cores[0] ? ITEMS[X.cores[0].item]?.[0] || '' : ''],
+    ['죽을 때 골드(평균)', m.deathGold == null ? '-' : Math.round(m.deathGold).toLocaleString(), '귀환 타이밍'],
+    ['스킬 선마', m.maxFirst ? `${KEYS[m.maxFirst]} 먼저` : '-', X.skills.slice(0, 6).map((s2) => KEYS[s2] || 'R').join('→')],
+  ];
+  box.innerHTML = `<h2>경기 다시보기 · ${esc(koOf(r.p))}</h2>
+    <p class="note" style="margin-top:0">Riot 타임라인의 1분 단위 위치(사이는 보간)와 킬·오브젝트·아이템 기록으로 다시 그린 경기입니다. 실제 영상 리플레이가 아니라 위치는 대략적입니다. 오른쪽 항목을 누르면 그 시각으로 갑니다.${R.rich ? '' : ' 이 경기는 아이템·골드 정보가 없는 간단 타임라인입니다.'}</p>
+    <div class="rp">
+      <div>
+        <svg class="rpmap" id="rpmap" viewBox="0 0 ${MAP} ${MAP}" role="img" aria-label="미니맵"></svg>
+        <div class="rpctl"><button id="rpplay" aria-label="재생">▶</button><input type="range" id="rpt" min="0" max="${R.end}" step="5000" value="${rpState.t}" aria-label="경기 시각"><span class="t" id="rptt"></span></div>
+        <div class="rpnow" id="rpnow"></div>
+      </div>
+      <div>
+        <div class="rpstat">${stats.map(([a, b, c]) => `<div>${esc(a)}<b>${esc(b)}</b>${esc(c)}</div>`).join('')}</div>
+        <div class="rpfilter">${[['all', '전체'], ['bad', '아쉬운 장면'], ['good', '잘한 장면']].map(([k, l]) => `<button data-f="${k}" aria-pressed="${rpState.filter === k}">${l} ${k === 'all' ? X.findings.length : X.findings.filter((f) => f.tone === k).length}</button>`).join('')}</div>
+        <ol class="rpf" id="rpf"></ol>
+      </div>
+    </div>`;
+  const list = () => X.findings.filter((f) => rpState.filter === 'all' || f.tone === rpState.filter);
+  const drawList = () => { $('rpf').innerHTML = list().map((f, i) => `<li tabindex="0" data-t="${f.t}" class="${f.tone}"><time>${mmss(f.t)}</time><span>${esc(f.text)}</span></li>`).join('') || '<li><span></span><span class="note">해당 장면이 없습니다.</span></li>'; };
+  drawList();
+  box.querySelectorAll('.rpfilter button').forEach((b) => b.addEventListener('click', () => { rpState.filter = b.dataset.f; box.querySelectorAll('.rpfilter button').forEach((x) => x.setAttribute('aria-pressed', x === b)); drawList(); }));
+  const go = (t) => { rpState.t = Math.max(0, Math.min(R.end, t)); $('rpt').value = rpState.t; drawMap(r); };
+  $('rpf').addEventListener('click', (e) => { const li = e.target.closest('li[data-t]'); if (li) go(+li.dataset.t - 5000); });
+  $('rpf').addEventListener('keydown', (e) => { if (e.key === 'Enter') { const li = e.target.closest('li[data-t]'); if (li) go(+li.dataset.t - 5000); } });
+  $('rpt').addEventListener('input', (e) => { stopPlay(); go(+e.target.value); });
+  $('rpplay').addEventListener('click', () => { if (rpState.timer) return stopPlay(); $('rpplay').textContent = '❚❚'; rpState.timer = setInterval(() => { if (rpState.t >= R.end) return stopPlay(); go(rpState.t + 10000); }, 250); });
+  drawMap(r);
+}
+function stopPlay() { clearInterval(rpState.timer); rpState.timer = null; const b = document.getElementById('rpplay'); if (b) b.textContent = '▶'; }
+function drawMap(r) {
+  const R = r.replay, t = rpState.t, fr = R.frames;
+  const pos = (id) => { const i = Math.floor(t / 60000), a = fr[i]?.participantFrames?.[id]?.position, b = fr[i + 1]?.participantFrames?.[id]?.position; if (!a) return b; if (!b) return a; const k = (t - i * 60000) / 60000; return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }; };
+  const me = r.p.participantId;
+  // 최근 20초 안의 킬·오브젝트
+  const recent = R.kills.filter((e) => e.timestamp <= t && t - e.timestamp <= 20000);
+  const mons = R.monsters.filter((e) => e.timestamp <= t && t - e.timestamp <= 30000);
+  const dots = R.parts.map((p) => {
+    const q = pos(p.participantId); if (!q) return '';
+    const dead = R.kills.some((e) => e.victimId === p.participantId && e.timestamp <= t && t - e.timestamp < 6000 + (fr[Math.floor(t / 60000)]?.participantFrames?.[p.participantId]?.level || 1) * 2200);
+    const col = p.teamId === 100 ? '#4b8bd8' : '#e0464b', mine = p.participantId === me;
+    return `<g opacity="${dead ? 0.35 : 1}"><circle cx="${q.x}" cy="${MAP - q.y}" r="${mine ? 430 : 330}" fill="${col}" stroke="${mine ? '#f0e6d2' : '#010a13'}" stroke-width="${mine ? 140 : 70}"/>
+      <text x="${q.x}" y="${MAP - q.y + 150}" font-size="${mine ? 400 : 330}" text-anchor="middle" fill="#fff" font-weight="700">${esc(koOf(p).slice(0, 1))}</text></g>`;
+  }).join('');
+  const xs = recent.map((e) => `<g stroke="#f0e6d2" stroke-width="110"><line x1="${e.position.x - 300}" y1="${MAP - e.position.y - 300}" x2="${e.position.x + 300}" y2="${MAP - e.position.y + 300}"/><line x1="${e.position.x + 300}" y1="${MAP - e.position.y - 300}" x2="${e.position.x - 300}" y2="${MAP - e.position.y + 300}"/></g>`).join('');
+  const ms = mons.map((e) => `<circle cx="${e.position.x}" cy="${MAP - e.position.y}" r="800" fill="none" stroke="${e.killerTeamId === 100 ? '#4b8bd8' : '#e0464b'}" stroke-width="160"/>`).join('');
+  $('rpmap').innerHTML = mapBase() + ms + xs + dots;
+  $('rptt').textContent = mmss(t);
+  const f = fr[Math.min(fr.length - 1, Math.floor(t / 60000))]?.participantFrames?.[me];
+  const name = (id) => koOf(R.parts.find((p) => p.participantId === id) || {});
+  const ev = [...recent.map((e) => `${mmss(e.timestamp)} ${name(e.killerId) || '포탑·미니언'} → ${name(e.victimId)}`), ...mons.map((e) => `${mmss(e.timestamp)} ${e.killerTeamId === r.p.teamId ? '우리' : '상대'} 팀 ${({ DRAGON: '용', BARON_NASHOR: '바론', RIFTHERALD: '전령', HORDE: '공허 유충', ATAKHAN: '아타칸' })[e.monsterType] || e.monsterType}`)];
+  $('rpnow').textContent = `${f ? `나: 레벨 ${f.level} · CS ${(f.minionsKilled || 0) + (f.jungleMinionsKilled || 0)} · 누적 골드 ${(f.totalGold || 0).toLocaleString()}${f.currentGold != null ? ` (보유 ${f.currentGold.toLocaleString()})` : ''} · ${areaOf(pos(me), r.p.teamId)}` : ''}${ev.length ? ' — ' + ev.join(' · ') : ''}`;
 }
 
 function load(entries, src, focusKey) {
@@ -338,7 +500,7 @@ function crest(r) {
 function render() {
   const list = mine();
   const r = list[st.sel] || list[0];
-  if (!r) { $('hero').innerHTML = '<div class="empty">경기를 불러오면 여기에 점수가 나옵니다.</div>'; $('list').innerHTML = ''; $('board').innerHTML = ''; $('detail').innerHTML = ''; $('sum').innerHTML = ''; return; }
+  if (!r) { $('hero').innerHTML = '<div class="empty">경기를 불러오면 여기에 점수가 나옵니다.</div>'; $('list').innerHTML = ''; $('board').innerHTML = ''; $('detail').innerHTML = ''; $('sum').innerHTML = ''; $('replay').innerHTML = ''; return; }
   $('hero').innerHTML = `
   <div>
     <div class="crestbox" style="${tc(r.tier)}">
@@ -410,8 +572,8 @@ function render() {
   };
   $('board').innerHTML = head + `<tbody>${teamRows(100)}${teamRows(200)}</tbody>`;
   window.__guideFor?.(r);
-  $('detail').innerHTML = COMPONENTS.filter((c) => r.ev.d[c.key]).map((c) => `<div class="box"><h3>${c.name} · ${r.S[c.key] == null ? '데이터 없음' : Math.round(r.S[c.key] * 100) + '%'}</h3>
-    <table><tbody>${r.ev.d[c.key].map(([k, v, b]) => `<tr><td>${esc(k)}</td><td class="n">${esc(v)}</td><td class="n note">${b == null ? '' : esc(b)}</td></tr>`).join('')}</tbody></table></div>`).join('');
+  $('detail').innerHTML = detailHtml(r);
+  renderReplay(r);
 }
 
 $('list').addEventListener('click', (e) => { const b = e.target.closest('.game'); if (b) { st.sel = +b.dataset.i; render(); $('hero').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } });
@@ -554,11 +716,17 @@ $('mf').addEventListener('submit', (e) => {
 const SPN = { 1: '정화', 3: '탈진', 4: '점멸', 6: '유체화', 7: '회복', 11: '강타', 12: '순간이동', 13: '총명', 14: '점화', 21: '방어막', 32: '표식' };
 const GPOS = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY'];
 $('g_pos').innerHTML = GPOS.map((P) => `<option value="${P}">${ROLE_KO[P]}</option>`).join('');
-function fillChamps(P, want) {
-  const list = Object.entries(OPGG_BENCH.champs).filter(([, c]) => c.pos?.[P] && (c.pos[P].roleRate >= 0.05 || c.pos[P].play >= 3000)).sort((a, b) => a[1].ko.localeCompare(b[1].ko, 'ko'));
-  $('g_champ').innerHTML = list.map(([k, c]) => `<option value="${esc(k)}">${esc(c.ko)}${OPGG_GUIDE.champ?.[`${k}|${P}`]?.metrics ? '' : ' (유형 기준)'}</option>`).join('');
-  if (want && list.some(([k]) => k === want)) $('g_champ').value = want;
+// 챔피언 먼저 고르고, 포지션은 '전 포지션(챔피언 기준)' 또는 그 챔피언이 가는 포지션
+const ALLCH = Object.entries(OPGG_BENCH.champs).sort((a, b) => a[1].ko.localeCompare(b[1].ko, 'ko'));
+$('g_champ').innerHTML = ALLCH.map(([k, c]) => `<option value="${esc(k)}">${esc(c.ko)}</option>`).join('');
+const posesOf = (key) => { const c = OPGG_BENCH.champs[key]; return ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY'].filter((P) => c?.pos?.[P] && (c.pos[P].roleRate >= 0.05 || c.pos[P].play >= 3000)); };
+const mainPos = (key) => RIOT_GUIDE?.champAll?.[key]?.main || posesOf(key).sort((a, b) => (OPGG_BENCH.champs[key].pos[b].roleRate || 0) - (OPGG_BENCH.champs[key].pos[a].roleRate || 0))[0] || 'MIDDLE';
+function fillPos(key, want) {
+  const ps = posesOf(key);
+  $('g_pos').innerHTML = `<option value="ALL">전 포지션 (챔피언 기준)</option>${ps.map((P) => `<option value="${P}">${ROLE_KO[P]}</option>`).join('')}`;
+  $('g_pos').value = want && (want === 'ALL' || ps.includes(want)) ? want : 'ALL';
 }
+function fillChamps(P, want) { if (want) $('g_champ').value = want; fillPos($('g_champ').value, P); }
 $('g_src').innerHTML = `<option value="OPGG">OP.GG 상위권 랭크</option>${RIOT_GUIDE ? `<option value="RIOT">Riot API 전체 티어</option>${TIER_LIST.filter((t) => RIOT_GUIDE.tiers?.[t]).map((t) => `<option value="RIOT:${t}">Riot API ${TIER_KO[t]}</option>`).join('')}` : ''}`;
 const gsrcText = () => {
   const v = $('g_src').value;
@@ -568,16 +736,18 @@ const gsrcText = () => {
   return `Riot API 한국 솔로 랭크 ${T ? `${TIER_KO[T]} ${g.games[T].toLocaleString()}판` : `아이언~챌린저 티어별로 고르게 ${tot.toLocaleString()}판`} (${g.builtAt} 수집). 시야 점수·와드 제거·오브젝트 관여·건물 피해·15분 맞라인 골드/CS/경험치 차이까지 들어 있습니다. ${T ? '티어별 표는 포지션 단위입니다(챔피언별로 나누기엔 표본이 적음).' : '표본이 60명 미만인 챔피언은 같은 유형 기준을 씁니다.'} 15분 지표는 경기 결과가 정해지기 전 값이라 ‘이겨서 좋아 보이는’ 효과가 적습니다.`;
 };
 function renderGuide() {
-  const P = $('g_pos').value, key = $('g_champ').value, c = OPGG_BENCH.champs[key];
+  const PV = $('g_pos').value, key = $('g_champ').value, c = OPGG_BENCH.champs[key];
+  const ALL = PV === 'ALL', P = ALL ? mainPos(key) : PV;
   $('gsrc').textContent = gsrcText();
   if (!c) { $('gview').innerHTML = ''; return; }
   const prof = profileOf({ championName: key }, P);
   const sv = $('g_src').value, GT = sv.startsWith('RIOT:') ? sv.slice(5) : null;
   const G = sv === 'OPGG' || !RIOT_GUIDE ? OPGG_GUIDE : RIOT_GUIDE;
   const cg = OPGG_GUIDE.champ?.[`${key}|${P}`];
-  const gc = G.champ?.[`${key}|${P}`];
+  const ca = G === RIOT_GUIDE && ALL ? RIOT_GUIDE.champAll?.[key] : null;
+  const gc = ca?.metrics ? ca : G.champ?.[`${key}|${P}`];
   const grp = GT ? RIOT_GUIDE.tiers[GT]?.pos?.[P] : gc?.metrics ? gc : G.arch?.[`${P}|${prof.arch}`] || G.pos?.[P];
-  const grpWho = GT ? `${TIER_KO[GT]} · ${ROLE_KO[P]} 전체` : gc?.metrics ? '이 챔피언' : '같은 유형·포지션';
+  const grpWho = GT ? `${TIER_KO[GT]} · ${ROLE_KO[P]} 전체` : ca?.metrics ? `이 챔피언 전 포지션 (${Object.entries(ca.posShare || {}).sort((a, b) => b[1] - a[1]).map(([x, v]) => `${ROLE_KO[x]} ${Math.round(v * 100)}%`).join(' · ')})` : gc?.metrics ? `이 챔피언 · ${ROLE_KO[P]}` : '같은 유형·포지션 (챔피언 표본 부족)';
   const meta = c.pos?.[P] || {};
   const head = `<div class="ghead"><b>${esc(c.ko)}</b><span>${ROLE_KO[P]} · ${ARCH[prof.arch].name}${prof.src ? ` (${esc(prof.src)})` : ''}</span>
     <span class="note">전체 티어 승률 ${meta.win ? Math.round(meta.win * 100) + '%' : '-'} · 평균 KDA ${meta.kda ?? '-'} · 픽률 ${meta.pick ? (meta.pick * 100).toFixed(1) + '%' : '-'}</span>
@@ -592,6 +762,13 @@ function renderGuide() {
       <td class="${m.imp >= 0 ? 'up' : 'down'}">${m.imp >= 0 ? '+' : ''}${Math.round(m.imp * 100)}%p ${m.imp >= 0 ? '높을수록' : '낮을수록'}</td></tr>`).join('')}</tbody></table></div>
       <p class="note">금색 지표가 이 기준에서 승패를 가장 크게 가른 플레이(계열별 1개, 최대 4개)이고, 평가의 ‘이기는 플레이’ 목표로 씁니다.</p>`;
   }
+  // 이 챔피언에서 데이터로 정한 요소 비중 + 스킬 선마별 승률
+  const cw = RIOT_GUIDE?.champW?.[key];
+  const CWN = Object.fromEntries(COMPONENTS.map((x) => [x.key, x.name]));
+  const wbox = cw && Object.keys(cw).length ? `<div class="box" style="margin:14px 0"><h3>이 챔피언의 점수 요소 비중 조정</h3><p class="note" style="margin-top:0">Riot 표본에서 그 요소가 잘 나온 판과 못 나온 판의 승률 차이를, 같은 포지션 평균 챔피언과 비교해 정했습니다. 1.0보다 크면 이 챔피언에서 더 중요합니다.</p>
+    ${Object.entries(cw).sort((a, b) => b[1] - a[1]).map(([k, m]) => `<div class="row"><span>${esc(CWN[k] || k)}</span><div class="track"><div class="fill" style="width:${Math.min(100, m * 50)}%;background:${m >= 1.15 ? 'var(--teal)' : m <= 0.85 ? 'var(--red)' : 'var(--gold)'}"></div></div><b>×${m.toFixed(2)}</b></div>`).join('')}</div>` : '';
+  const sk = RIOT_GUIDE?.skill?.[key];
+  const skbox = sk ? `<p class="note">스킬 선마별 승률 (Riot 표본): ${Object.entries(sk).sort((a, b) => b[1][1] - a[1][1]).map(([slot, [n, wr]]) => `${({ 1: 'Q', 2: 'W', 3: 'E' })[slot]} 먼저 ${Math.round(wr * 100)}% (${n.toLocaleString()}판)`).join(' · ')}</p>` : '';
   const b = cg?.build;
   const pr = (o) => (o ? ` <span class="note">승률 ${Math.round(o.wr * 100)}% · 픽 ${Math.round((o.pick || 0) * 100)}%</span>` : '');
   const bl = b ? `<div class="gbuild">
@@ -604,12 +781,12 @@ function renderGuide() {
     ${b.mastery || b.skills ? `<div><b>스킬</b>${b.mastery ? `선마 ${esc(b.mastery.join(' > '))}` : ''}${b.skills ? `<br><span class="note">${esc(b.skills.order.join(' '))} · 승률 ${Math.round(b.skills.wr * 100)}%</span>` : ''}</div>` : ''}
     ${b.strong?.length || b.weak?.length ? `<div><b>상대 챔피언</b>${b.strong?.length ? `상대하기 좋음: ${b.strong.map((x) => `${esc(x.c)} ${Math.round((x.wr || 0) * 100)}%`).join(', ')}` : ''}${b.weak?.length ? `<br>상대하기 어려움: ${b.weak.map((x) => `${esc(x.c)} ${Math.round((x.wr || 0) * 100)}%`).join(', ')}` : ''}</div>` : ''}
   </div>` : '<p class="note">이 챔피언·포지션의 빌드 데이터가 없습니다.</p>';
-  $('gview').innerHTML = head + tbl + bl;
+  $('gview').innerHTML = head + tbl + wbox + skbox + bl;
 }
-$('g_pos').addEventListener('change', () => { fillChamps($('g_pos').value); renderGuide(); });
-$('g_champ').addEventListener('change', renderGuide);
+$('g_pos').addEventListener('change', renderGuide);
+$('g_champ').addEventListener('change', () => { fillPos($('g_champ').value, $('g_pos').value); renderGuide(); });
 $('g_src').addEventListener('change', renderGuide);
-function guideFor(r) { if (!r) return; if (RIOT_GUIDE && r.ev.source === 'riot') $('g_src').value = r.ev.tier && RIOT_GUIDE.tiers?.[r.ev.tier] ? `RIOT:${r.ev.tier}` : 'RIOT'; const k = r.ev.prof.c ? Object.keys(OPGG_BENCH.champs).find((x) => OPGG_BENCH.champs[x] === r.ev.prof.c) : null; $('g_pos').value = r.role; fillChamps(r.role, k); renderGuide(); }
+function guideFor(r) { if (!r) return; if (RIOT_GUIDE && r.ev.source === 'riot') $('g_src').value = r.ev.tier && RIOT_GUIDE.tiers?.[r.ev.tier] ? `RIOT:${r.ev.tier}` : 'RIOT'; const k = champKeyOf(r.p) || (r.ev.prof.c ? Object.keys(OPGG_BENCH.champs).find((x) => OPGG_BENCH.champs[x] === r.ev.prof.c) : null); fillChamps(RIOT_GUIDE?.champAll?.[k] ? 'ALL' : r.role, k); renderGuide(); }
 window.__guideFor = guideFor;
 const wName = { combat: 'KDA', team: '팀플레이', survival: '생존', cs: 'CS', gold: '골드' };
 $('archtbl').innerHTML = `<thead><tr><th>유형</th><th>주요 목적</th><th>평가 조건 (비중)</th><th>비중 조정</th></tr></thead><tbody>${Object.values(ARCH).map((a) => `<tr><td>${a.name}</td><td>${a.aim}</td><td>${a.goals.map((g) => `${GOAL[g[0]]} ×${g[1]}`).join(', ')}</td><td>${Object.entries(a.w).map(([k, m]) => `${wName[k] || k} ${m > 1 ? '↑' : '↓'}${Math.round(Math.abs(m - 1) * 100)}%`).join(', ') || '-'}</td></tr>`).join('')}</tbody>`;

@@ -53,7 +53,8 @@ async function api(host, path) {
     if (res.status >= 500) { await sleep(3000 * (t + 1)); continue; }
     if (!res.ok) throw new Error(`${res.status} ${path}`);
     fails401 = 0;
-    return res.json();
+    try { return await res.json(); } // 응답 도중 연결이 끊기면 다시 시도
+    catch (e) { log('응답 읽기 실패', e.message); await sleep(5000 * (t + 1)); continue; }
   }
   return null;
 }
@@ -136,6 +137,7 @@ for (;;) {
     const id = st.queue.shift();
     if (!id || haveIds.has(id)) continue;
     haveIds.add(id);
+    try {
     const m = await api('asia', `/lol/match/v5/matches/${id}`);
     if (!m?.info?.participants || m.info.participants.length !== 10 || m.info.gameDuration < 600) continue;
     const tl = await api('asia', `/lol/match/v5/matches/${id}/timeline`);
@@ -148,6 +150,7 @@ for (;;) {
       const left = TIERS.reduce((s, x) => s + Math.max(0, PER_TIER - count[x]), 0);
       log(`진행 ${TIERS.map((x) => `${x[0]}${x.slice(1, 3).toLowerCase()} ${count[x]}`).join(' ')} · 시간당 ${Math.round(rate)}판 · 남은 예상 ${(left / rate).toFixed(1)}시간`);
     }
+    } catch (e) { log('경기 건너뜀', id, e.message); }
   }
 }
 await save();

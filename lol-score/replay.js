@@ -532,6 +532,41 @@ function analyzeSituations({ frames, parts, kills, monsters, evs, posAt, teamOf,
     const lost = kills.filter((x) => teamOf(x.victimId) === us && Math.abs(x.timestamp - e.timestamp) < 10000 && dist(x.position, e.position) < 2500).length;
     out.push({ sit: 'TOWERDIVE', id: e.victimId, t: e.timestamp, early: e.timestamp < 14 * 60000, sh, got, lost, choice: got > lost ? 'won' : got === lost ? 'trade' : got ? 'lost' : 'nothing', swing: swing(e.timestamp, us) });
   }
+  // ── 세부 행동 3차 ──
+  const lvAt = (id, t) => { let l = 1; for (const e of evs) { if (e.timestamp > t) break; if (e.type === 'LEVEL_UP' && e.participantId === id) l = e.level || l + 1; } return l; };
+  const aloneAt = (id, t, r = 2500) => !parts.some((q) => q.teamId === teamOf(id) && q.participantId !== id && !isDead(q.participantId, t) && dist(posAt(q.participantId, t), posAt(id, t)) < r);
+  const sideLane = (pt) => ['탑 라인', '바텀 라인'].includes(areaOf(pt, 100));
+  // 16) 큰 현상금(셧다운) 데스: 셧다운 500골드 이상을 내준 데스 vs 같은 시간대 다른 데스
+  for (const e of kills) {
+    if (e.timestamp < 8 * 60000) continue;
+    const us = teamOf(e.victimId), sb = e.shutdownBounty || 0;
+    out.push({ sit: 'SHUTDOWN', id: e.victimId, t: e.timestamp, sb, choice: sb >= 500 ? 'big' : 'normal', alone: aloneAt(e.victimId, e.timestamp - 3000) ? 1 : 0, side: sideLane(e.position) ? 1 : 0, swing: swing(e.timestamp, us) });
+  }
+  // 17-2) 바론 버프 활용: 우리 팀이 바론을 잡은 뒤 버프 3분 동안 부순 상대 건물 수(팀 단위)
+  for (const m of monsters.filter((x) => x.monsterType === 'BARON_NASHOR' && x.killerTeamId)) {
+    const us = m.killerTeamId;
+    const bld = evs.filter((x) => x.type === 'BUILDING_KILL' && x.teamId === other(us) && x.timestamp > m.timestamp && x.timestamp < m.timestamp + 180000).length;
+    const died = kills.filter((x) => teamOf(x.victimId) === us && x.timestamp > m.timestamp + 3000 && x.timestamp < m.timestamp + 180000).length;
+    out.push({ sit: 'BARONUSE', id: null, team: us, t: m.timestamp, bld, died, swing: swing(m.timestamp + 5000, us, 3) });
+  }
+  // 18) 오브젝트 직전 데스: 용·바론·전령·아타칸이 잡히기 90~15초 전에 오브젝트와 먼 곳에서 죽음 → 그 오브젝트를 누가 가져갔나
+  for (const m of monsters) {
+    if (m.monsterType === 'HORDE' || m.timestamp < 5 * 60000) continue;
+    for (const us of [100, 200]) {
+      const ds = kills.filter((x) => teamOf(x.victimId) === us && x.timestamp > m.timestamp - 90000 && x.timestamp < m.timestamp - 15000 && dist(x.position, m.position) > 4000);
+      const obj = m.monsterSubType === 'ELDER_DRAGON' ? 'ELDER_DRAGON' : m.monsterType;
+      if (!ds.length) { out.push({ sit: 'PREOBJ', id: null, team: us, t: m.timestamp, obj, choice: 'none', took: m.killerTeamId === us ? 1 : 0, swing: swing(m.timestamp - 90000, us) }); continue; }
+      for (const x of ds) out.push({ sit: 'PREOBJ', id: x.victimId, team: us, t: x.timestamp, objT: m.timestamp, obj, choice: 'died', n: ds.length, alone: aloneAt(x.victimId, x.timestamp - 3000) ? 1 : 0, took: m.killerTeamId === us ? 1 : 0, swing: swing(m.timestamp - 90000, us) });
+    }
+  }
+  // 19) 라인전 레벨 차이: 맞라인끼리의 킬(14분 전)에서 레벨 차이와 6레벨(궁극기) 유무
+  for (const e of kills) {
+    if (e.timestamp >= 14 * 60000) continue;
+    const k = byId[e.killerId], v = byId[e.victimId];
+    if (!k || !v || opp(v)?.participantId !== k.participantId) continue;
+    const lk = lvAt(k.participantId, e.timestamp), lv = lvAt(v.participantId, e.timestamp);
+    out.push({ sit: 'LVLGAP', id: v.participantId, killer: k.participantId, t: e.timestamp, d: lk - lv, ult: (lk >= 6 ? 1 : 0) - (lv >= 6 ? 1 : 0), role: v.teamPosition, choice: lk - lv >= 2 ? 'down2' : lk - lv === 1 ? 'down1' : lk === lv ? 'even' : 'up' });
+  }
   // 6) 수적 열세(먼저 아군이 죽어 있는 상태)에서 열린 한타
   for (const f of bigFights) {
     if (f.start < 10 * 60000) continue;

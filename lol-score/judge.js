@@ -64,6 +64,7 @@ const OBJ_KO = { DRAGON: '용', ELDER_DRAGON: '장로 용', BARON_NASHOR: '바�
 const GS_KO = { behind: '우리 팀 골드 열세', even: '골드 비슷', ahead: '우리 팀 골드 우세' };
 const ALTS = { present: ['side', 'other'], side: ['present', 'other'], side2: ['present', 'other'], other: ['present', 'side'] };
 const iga = (w) => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? '이' : '가'); };
+const gwa = (w) => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? '과' : '와'); };
 const eul = (w) => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? '을' : '를'); };
 const LK_KO = { plate: '방패·포탑 챙김', recall: '바로 귀환', stay: '라인에 남음', roam: '다른 라인으로 이동' };
 const CC_KO = { trade: '반대편 포탑·방패 교환', contest: '혼자·둘이 막으러 감', other: '정글·다른 곳', base: '기지' };
@@ -105,7 +106,7 @@ function sitFor(tier) {
   const g = tierGroup(tier), base = DECISIONS?.sit;
   if (!g || !base || !DECISIONS.sitTier?.[g]) return base;
   if (sitCache[g]) return sitCache[g];
-  const T = DECISIONS.sitTier[g], pick = (a, b) => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, Array.isArray(v) ? (b?.[k]?.[0] >= 300 ? b[k] : v) : pick(v, b?.[k])]));
+  const T = DECISIONS.sitTier[g], pick = (a, b) => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, Array.isArray(v) ? (b?.[k]?.[0] >= 300 ? b[k] : v) : v && typeof v === 'object' ? pick(v, b?.[k]) : v]));
   return (sitCache[g] = pick(base, T));
 }
 export function judgeDecisions(R, ev, p) {
@@ -238,12 +239,42 @@ export function judgeDecisions(R, ev, p) {
     const a = ST.outnum[`${Math.max(-2, st.n)}|died`], b = ST.outnum['0|died'], c = ST.outnum[`${Math.max(-2, st.n)}|killed`];
     if (a && b && c) X.findings.push({ t: st.t, tone: 'info', kind: 'sit', text: `[상황] 아군이 ${-st.n}명 적은 상태에서 열린 한타에서 먼저 사망 — 이런 한타 승률 ${pct(a[1])} (같은 수에서 먼저 죽으면 ${pct(b[1])}, 수가 적어도 먼저 잡으면 ${pct(c[1])}) · 수적 열세일 땐 먼저 잡히지 않게 물러나 아군 부활을 기다리는 게 원칙` });
   }
+  // 세부 행동 3차: 셧다운 데스 · 오브젝트 직전 데스 · 라인전 레벨 열세 싸움 · 바론 버프 활용
+  for (const st of (ST && R.situations) || []) {
+    if (st.judged4 === p.participantId) continue;
+    if (st.sit === 'BARONUSE') {
+      if (st.team !== p.teamId || !ST.baronuse?.all) continue;
+      st.judged4 = p.participantId;
+      const B2 = ST.baronuse, d2 = B2.died2;
+      X.findings.push({ t: st.t, tone: st.bld >= 3 ? 'good' : st.bld === 0 && st.died >= 2 ? 'bad' : 'info', kind: 'sit', text: `[상황] 우리 팀 바론 — 버프 3분 동안 상대 건물 ${st.bld}개 파괴${st.died ? `, 그 사이 아군 ${st.died}명 사망` : ''}. 데이터: 바론 뒤 평균 ${B2.all[1].toFixed(1)}개${d2 ? ` (버프 중 2명 이상 죽으면 ${d2[1].toFixed(1)}개)` : ''} · 버프는 웨이브를 모아 억제기까지 밀 때 가장 값어치가 큼` });
+      continue;
+    }
+    if (st.id !== p.participantId) continue;
+    st.judged4 = p.participantId;
+    if (st.sit === 'SHUTDOWN' && st.choice === 'big' && ST.shutdown) {
+      const ph = st.t < 20 * 60000 ? 'mid' : st.t < 30 * 60000 ? 'late' : 'end', a = ST.shutdown[`${ph}|${st.sb >= 700 ? '700' : '500'}`], b = ST.shutdown[`${ph}|n`];
+      if (!a || !b || a[0] < 100) continue;
+      const diff = a[1] - b[1];
+      list.push({ kind: 'SHUTDOWN', t: st.t, diff, tone: diff <= -0.8 ? 'bad' : 'info', lab: '큰 현상금 데스', cl: `셧다운 ${st.sb}골드`,
+        text: `[상황] 셧다운 ${st.sb.toLocaleString()}골드를 내주고 사망${st.alone ? '(주변에 아군 없음)' : ''} — 같은 시간대 데이터(2분 뒤 승리 확률 변화): 이런 데스 ${pp(a[1])} / 보통 데스 ${pp(b[1])} → ${pp(diff)} 더 손해 · 현상금이 클 때는 시야 없는 곳·혼자 사이드에서 무리하지 않기` });
+    } else if (st.sit === 'PREOBJ' && st.choice === 'died' && ST.preobj) {
+      const a = ST.preobj[`${st.obj}|n${Math.min(2, st.n)}`], b = ST.preobj[`${st.obj}|none`];
+      if (!a || !b || a[0] < 50) continue;
+      const ob = OBJ_KO[st.obj] || '오브젝트', gap = b[1] - a[1];
+      list.push({ kind: 'PREOBJ', t: st.t, diff: -gap * 10, tone: gap >= 0.08 ? 'bad' : 'info', lab: `${ob} 직전 데스`, cl: `${Math.round((st.objT - st.t) / 1000)}초 전 사망`,
+        text: `[상황] ${iga(ob)} 잡히기 ${Math.round((st.objT - st.t) / 1000)}초 전, ${gwa(ob)} 먼 곳에서 사망${st.n >= 2 ? `(그 사이 아군 ${st.n}명 사망)` : ''} — 이렇게 오브젝트 직전에 아군이 ${st.n >= 2 ? '2명 이상 ' : ''}죽은 경우 우리 팀이 ${eul(ob)} 가져간 비율 ${pct(a[1])} (아무도 안 죽었을 때 ${pct(b[1])}) · 오브젝트 1분 30초 전부터는 사이드·정글에서 무리하지 말고 미리 모이기` });
+    } else if (st.sit === 'LVLGAP' && st.d >= 1 && ST.lvlgap?.upWin) {
+      const L = ST.lvlgap, bad = st.d >= 2 || st.ult > 0;
+      list.push({ kind: 'LVLGAP', t: st.t, diff: -(st.d + (st.ult > 0 ? 1 : 0)), tone: bad ? 'bad' : 'info', lab: '레벨 열세 교전', cl: `상대가 ${st.d}레벨 높음`,
+        text: `[상황] 맞라인 상대보다 ${st.d}레벨 낮은 상태에서 싸우다 사망${st.ult > 0 ? '(상대만 6레벨 궁극기 있음)' : ''} — 데이터: 레벨이 다른 맞라인끼리의 킬은 ${pct(L.upWin)}를 레벨 높은 쪽이 가져감${L.ultWin ? `, 한쪽만 궁극기가 있으면 ${pct(L.ultWin)}가 궁극기 있는 쪽` : ''} · 레벨이 밀리면 교전을 피하고 경험치를 먼저 맞추기(2·6레벨을 먼저 찍은 쪽이 싸움을 걸 차례)` });
+    }
+  }
   if (!list.length) { X.findings.sort((a, b) => a.t - b.t); return null; }
   // 같은 순간의 단순 '불참/오브젝트 놓침' 기록은 선택 판정으로 바꿈
   X.findings = X.findings.filter((f) => !((f.kind === 'skipFight' || f.kind === 'objMiss' || f.kind === 'sideTrade') && list.some((d) => !d.noFinding && ['BIG', 'DRAG', 'FIGHT', 'WIPE', 'WIPEOBJ', 'CONCEDE'].includes(d.kind) && Math.abs(d.t - f.t) < 75000)));
   for (const d of list) if (!d.noFinding) X.findings.push({ t: d.t, tone: d.tone, kind: 'decision', text: d.text, imp: Math.abs(d.diff) });
   X.findings.sort((a, b) => a.t - b.t);
-  const W = { BIG: 2, DRAG: 1.3, FIGHT: 1, WIPE: 1.3, WIPEOBJ: 1.5, FIRST: 1.2, LANEKILL: 0.6, CONCEDE: 1, LOWHP: 0.8, OPPGONE: 0.5, SOUL: 1.3, OBJWARD: 0.6, DIVE: 0.8, TOWERDIVE: 0.8 };
+  const W = { BIG: 2, DRAG: 1.3, FIGHT: 1, WIPE: 1.3, WIPEOBJ: 1.5, FIRST: 1.2, LANEKILL: 0.6, CONCEDE: 1, LOWHP: 0.8, OPPGONE: 0.5, SOUL: 1.3, OBJWARD: 0.6, DIVE: 0.8, TOWERDIVE: 0.8, SHUTDOWN: 0.6, PREOBJ: 1, LVLGAP: 0.5 };
   let s = 0, w = 0;
   for (const d of list) { s += clamp(0.5 + d.diff / 8, 0, 1) * W[d.kind]; w += W[d.kind]; }
   const q = s / w;

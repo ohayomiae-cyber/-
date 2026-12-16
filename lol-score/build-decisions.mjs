@@ -103,6 +103,11 @@ const mkSit = () => ({
   towerdive: agg(sitOf('TOWERDIVE'), (r) => `${r.early ? 'early' : 'late'}|${r.choice}`, (r) => r.swing),
   towerdiveN: agg(sitOf('TOWERDIVE'), (r) => `${r.early ? 'early' : 'late'}`, (r) => +(r.choice === 'nothing')),
   jgpath: agg(sitOf('JGPATH'), (r) => r.choice, (r) => r.win),
+  // 세부 행동 3차
+  shutdown: agg(sitOf('SHUTDOWN'), (r) => `${r.t < 20 * 60000 ? 'mid' : r.t < 30 * 60000 ? 'late' : 'end'}|${r.sb >= 700 ? '700' : r.sb >= 500 ? '500' : 'n'}`, (r) => r.swing),
+  preobj: { ...agg(sitOf('PREOBJ'), (r) => `${r.obj}|${r.choice}`, (r) => r.took), ...agg(sitOf('PREOBJ').filter((r) => r.choice === 'died'), (r) => `${r.obj}|n${Math.min(2, r.n)}`, (r) => r.took) },
+  lvlgap: (() => { const L = sitOf('LVLGAP'), lv = L.filter((r) => r.d), ul = L.filter((r) => r.ult); return { n: L.length, upWin: lv.length ? +(lv.filter((r) => r.d > 0).length / lv.length).toFixed(3) : null, ultWin: ul.length ? +(ul.filter((r) => r.ult > 0).length / ul.length).toFixed(3) : null, down2: L.length ? +(L.filter((r) => r.d >= 2).length / L.length).toFixed(3) : null }; })(),
+  baronuse: { ...agg(sitOf('BARONUSE'), () => 'all', (r) => r.bld), ...agg(sitOf('BARONUSE'), (r) => `died${Math.min(2, r.died)}`, (r) => r.bld) },
   jgspot: { took: agg(sitOf('JGSPOT'), (r) => `${r.enemyJg}|${r.choice}`, (r) => r.took), lost: agg(sitOf('JGSPOT'), (r) => `${r.enemyJg}|${r.choice}`, (r) => r.lost) },
 });
 out.sit = mkSit();

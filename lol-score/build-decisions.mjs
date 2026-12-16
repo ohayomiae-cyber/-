@@ -6,13 +6,13 @@
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { gunzipSync, constants as Z } from 'node:zlib';
 writeFileSync(new URL('./decisions.js', import.meta.url), 'export const DECISIONS = null;\n');
-const { analyzeTimeline, champKeyOf } = await import('./engine.js');
+const { analyzeTimeline, champKeyOf, profileOf, roleOf, fdClass } = await import('./engine.js');
 const { decisionKey } = await import('./replay.js');
 const TIERS = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'];
 const dir = new URL('./.cache/riot/', import.meta.url);
 const rd = (f) => gunzipSync(readFileSync(f), { finishFlush: Z.Z_SYNC_FLUSH }).toString().split('\n').filter(Boolean).flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } });
 const perTier = Number(process.argv[2] || 800);
-const D = [];
+const D = [], FD = [];
 let games = 0;
 for (const T of TIERS) {
   const f2 = new URL(`${T}.tl2.jsonl.gz`, dir);
@@ -25,6 +25,7 @@ for (const T of TIERS) {
     games++;
     const byId = Object.fromEntries(x.match.info.participants.map((p) => [p.participantId, p]));
     for (const d of R.decisions) D.push({ ...d, ck: champKeyOf(byId[d.id]), T });
+    for (const f of R.fights) if (f.first) { const p = byId[f.first.v]; FD.push({ ...f.first, arch: profileOf(p, roleOf(p) || 'MIDDLE').arch }); }
   }
   console.error(`${T} 누적 ${games}판 · 선택 순간 ${D.length}`);
 }
@@ -49,6 +50,13 @@ const champ = {};
 for (const d of D) { if (!d.ck) continue; const o = (champ[d.ck] ??= {}); const a = (o[d.choice] ??= [0, 0]); a[0]++; a[1] += d.swing - est(d, d.choice); }
 const out = { builtAt: new Date().toISOString().slice(0, 10), games, n: D.length, K, levels: tables.map((t) => Object.fromEntries(Object.entries(t).map(([k, o]) => [k, Object.fromEntries(Object.entries(o).map(([c, [n, s]]) => [c, [n, Math.round(s / n)]]))]))),
   champ: Object.fromEntries(Object.entries(champ).map(([k, o]) => [k, Object.fromEntries(Object.entries(o).map(([c, [n, s]]) => [c, [n, Math.round(s / n)]]))])) };
+// 한타 첫 데스: (유형 묶음 | 넣은 피해 | 12초 안 합류한 아군) → [표본, 한타 승률, 팀 2분 이득은 생략]
+const grpOf = (a) => (['TANK', 'ENGAGE'].includes(a) ? 'TANK' : ['FIGHTER', 'SLAYER'].includes(a) ? 'BRUISER' : 'CARRY');
+const fdT = {};
+for (const f of FD) { const c = fdClass(f); for (const g of [grpOf(f.arch), 'ALL']) { const a = (fdT[`${g}|${c.dmg}|${c.fol}`] ??= [0, 0]); a[0]++; a[1] += f.won; } }
+out.firstDeath = Object.fromEntries(Object.entries(fdT).map(([k, [n, w]]) => [k, [n, +(w / n).toFixed(3)]]));
+out.firstDeath.base = +(FD.reduce((a, f) => a + f.won, 0) / FD.length).toFixed(3);
+console.error(`한타 첫 데스 ${FD.length}건 · 먼저 죽은 팀 한타 승률 ${out.firstDeath.base}`);
 writeFileSync(new URL('./decisions.js', import.meta.url), `// 자동 생성: node build-decisions.mjs (Riot API ${games}판, 선택 순간 ${D.length}개)\nexport const DECISIONS = ${JSON.stringify(out)};\n`);
 writeFileSync('/tmp/claude-0/s/276995936556/scratchpad/decisions-raw.json', JSON.stringify(D.map((d) => ({ ...d, c: undefined }))));
 console.error(`decisions.js: 상황 ${Object.keys(out.levels[0]).length}개 · 챔피언 ${Object.keys(out.champ).length}명`);

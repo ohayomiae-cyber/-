@@ -831,7 +831,7 @@ export function decisionEst(d, choice, ckey) {
   const se = SWING_SD[d.kind] / Math.sqrt(n + X.K);
   return { e: e + adj, n, adj, se };
 }
-const SWING_SD = { BIG: 3800, DRAG: 2200, FIGHT: 2500 };
+const SWING_SD = { BIG: 3800, DRAG: 2200, FIGHT: 2500, WIPE: 3200, WIPEOBJ: 4000 };
 // 두 선택의 차이가 표본 오차보다 확실히 큰가 (1.5 표준오차 이상, 최소 150골드)
 const clearDiff = (a, b) => Math.abs(a.e - b.e) >= Math.max(150, 1.5 * Math.hypot(a.se, b.se));
 // 공략 화면용: 이 챔피언의 대표 상황별 선택 결과
@@ -853,23 +853,51 @@ export function champDecisionTable(ckey, arch, styleOverride = null) {
 const OBJ_KO = { DRAGON: '용', ELDER_DRAGON: '장로 용', BARON_NASHOR: '바론', RIFTHERALD: '전령', ATAKHAN: '아타칸' };
 const GS_KO = { behind: '우리 팀 골드 열세', even: '골드 비슷', ahead: '우리 팀 골드 우세' };
 const ALTS = { present: ['side', 'other'], side: ['present', 'other'], side2: ['present', 'other'], other: ['present', 'side'] };
+const iga = (w) => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? '이' : '가'); };
+const WIPE_CH = ['push', 'obj', 'enemyside', 'other', 'base'];
+const altsOf = (d) => (d.kind.startsWith('WIPE') ? WIPE_CH.filter((c) => c !== d.choice && (d.kind === 'WIPEOBJ' || c !== 'obj')) : ALTS[d.choice]);
+// 한타 첫 데스 분류
+const archGroup = (a) => (['TANK', 'ENGAGE'].includes(a) ? 'TANK' : ['FIGHTER', 'SLAYER'].includes(a) ? 'BRUISER' : 'CARRY');
+export const fdClass = (f) => ({ dmg: f.dpl < 60 ? 'none' : f.dpl < 180 ? 'some' : 'lots', fol: f.follow >= 3 ? 'f3' : f.follow >= 1 ? 'f1' : 'f0' });
+function firstDeathJudge(f, arch) {
+  const T = DECISIONS?.firstDeath;
+  if (!T) return null;
+  const g = archGroup(arch), c = fdClass(f);
+  const get = (dmg, fol) => T[`${g}|${dmg}|${fol}`] || T[`ALL|${dmg}|${fol}`];
+  const me = get(c.dmg, c.fol), base = T.base;
+  if (!me || me[0] < 40) return null;
+  const withTeam = get(c.dmg, 'f3');
+  const engaged = c.fol === 'f3' && (g === 'TANK' || c.dmg !== 'none');
+  const tone = engaged ? 'good' : c.fol !== 'f3' ? 'bad' : 'info';
+  const pct = (x) => `${Math.round(x * 100)}%`;
+  const text = engaged
+    ? `진입 후 아군 ${f.follow}명이 12초 안에 따라와 싸움이 됨 — 이렇게 먼저 죽어도 아군이 따라온 한타는 승률 ${pct(me[1])} (먼저 죽은 한타 평균 ${pct(base)})`
+    : c.fol !== 'f3'
+      ? `${c.dmg === 'none' ? '피해를 거의 못 넣고 ' : ''}아군이 합류하기 전에 먼저 죽음(12초 안 합류 ${f.follow}명) — 이런 한타 승률 ${pct(me[1])}, 아군 3명 이상이 따라왔다면 ${withTeam ? pct(withTeam[1]) : '-'} · 이니시는 아군이 따라올 거리에서 거는 게 원칙`
+      : `먼저 죽었지만 피해를 거의 못 넣음 — 아군은 따라옴, 이런 한타 승률 ${pct(me[1])}`;
+  return { tone, text, wr: me[1], base };
+}
 const sgn = (v) => `${v >= 0 ? '+' : ''}${Math.round(v).toLocaleString()}`;
 function judgeDecisions(R, ev, p) {
   const X = R?.P?.[p.participantId];
-  if (!X?.decisions?.length || !DECISIONS) return null;
+  if (!X || !DECISIONS) return null;
   const ck = champKeyOf(p), ko = CH[ck]?.ko || p.championName;
   const list = [];
-  for (const d of X.decisions) {
+  for (const d of X.decisions || []) {
     const mine = decisionEst(d, d.choice, ck);
     if (!mine) continue;
-    const alts = ALTS[d.choice].map((c) => ({ c, ...decisionEst(d, c, ck) })).filter((a) => a.e != null);
+    const alts = altsOf(d).map((c) => ({ c, ...decisionEst(d, c, ck) })).filter((a) => a.e != null);
     if (!alts.length) continue;
     const best = alts.sort((a, b) => b.e - a.e)[0];
     const diff = mine.e - best.e;
     const sure = clearDiff(mine, best);
-    const tone = sure && diff > 0 ? 'good' : sure && diff < 0 ? 'bad' : 'info';
-    const what = d.kind === 'FIGHT' ? `한타(${d.fight ? `우리 ${d.fight.us}킬 · 상대 ${d.fight.them}킬` : ''})` : `${OBJ_KO[d.obj] || '오브젝트'} 싸움`;
-    const where = d.choice === 'present' ? '합류함' : `${d.area}에 있었음(${d.dist.toLocaleString()} 떨어짐)${d.choice === 'side2' ? ` · 상대 ${d.enemiesOnMe}명을 사이드에 묶음` : d.enemiesOnMe ? ` · 상대 ${d.enemiesOnMe}명과 대치` : ''}`;
+    let tone = sure && diff > 0 ? 'good' : sure && diff < 0 ? 'bad' : 'info';
+    const wipe = d.kind.startsWith('WIPE');
+    // 오브젝트는 누군가 쳐야 함 — 오브젝트를 챙긴 사람은 감점하지 않음(처치에 필요 없는 인원이 라인을 미는 것이 데이터상 이득)
+    const objTaker = d.kind === 'WIPEOBJ' && d.choice === 'obj';
+    if (objTaker && tone === 'bad') tone = 'info';
+    const what = wipe ? `상대 ${d.deadN}명 사망(부활까지 약 ${d.respawnIn}초)${d.obj ? ` · 그 사이 우리 팀 ${OBJ_KO[d.obj] || '오브젝트'} 획득` : ''}` : d.kind === 'FIGHT' ? `한타(${d.fight ? `우리 ${d.fight.us}킬 · 상대 ${d.fight.them}킬` : ''})` : `${OBJ_KO[d.obj] || '오브젝트'} 싸움`;
+    const where = wipe ? `${CHOICE_KO[d.choice]}${d.choice === 'push' ? '' : ` (${d.area})`}` : d.choice === 'present' ? '합류함' : `${d.area}에 있었음(${d.dist.toLocaleString()} 떨어짐)${d.choice === 'side2' ? ` · 상대 ${d.enemiesOnMe}명을 사이드에 묶음` : d.enemiesOnMe ? ` · 상대 ${d.enemiesOnMe}명과 대치` : ''}`;
     // 전문가 원칙: 데이터가 같은 방향일 때만 붙임
     const tip = [];
     const est = (c) => decisionEst(d, c, ck)?.e;
@@ -877,16 +905,29 @@ function judgeDecisions(R, ev, p) {
     if (d.choice === 'side2' && diff > 0) tip.push('사이드에서 둘 이상을 끌면 나머지 4명이 수적 우위를 가짐');
     if (d.adv <= -2 && d.choice === 'present' && diff < 0) tip.push('나 없이 2명 이상 열세인 싸움은 합류해도 뒤집기 어려움 — 반대편 포탑·오브젝트로 교환');
     if (d.gs === 'ahead' && d.choice === 'side' && diff > -100) tip.push('앞설 때 사이드 압박은 합류만큼 가치 있음');
-    if (d.choice === 'other' && diff < 0) tip.push('한타·오브젝트 순간의 정글 파밍은 대체로 손해');
-    const text = `[선택] ${what} · ${GS_KO[d.gs]} · 나 빼고 ${d.alliesNear}대${d.enemiesNear} — ${where}. 같은 상황 데이터(팀이 2분간 얻은 골드): ${CHOICE_KO[d.choice]} ${sgn(mine.e)} / ${alts.map((a) => `${CHOICE_KO[a.c]} ${sgn(a.e)}`).join(' / ')} → ${tone === 'good' ? `좋은 선택(+${Math.round(diff)})` : tone === 'bad' ? `${CHOICE_KO[best.c]}이(가) 나았음(${Math.round(diff)})` : `비슷한 선택(차이 ${sgn(diff)}, 표본 오차 안)`}${mine.adj && Math.abs(mine.adj) >= 60 ? ` · ${ko} 보정 ${sgn(mine.adj)}` : ''}${tip.length ? ` · ${tip.join(' · ')}` : ''}`;
+    if (d.choice === 'other' && diff < 0 && !wipe) tip.push('한타·오브젝트 순간의 정글 파밍은 대체로 손해');
+    if (wipe && !objTaker && best.c === 'push' && d.choice !== 'push' && diff < 0) tip.push('상대가 죽어 있는 시간은 포탑을 밀 때(파워 플레이) — 상대가 부활하기 시작하면 빠질 것');
+    if (wipe && d.choice === 'push' && diff >= 0) tip.push('상대가 죽어 있는 동안 포탑을 민 좋은 운영');
+    if (objTaker && best.c === 'push' && diff < 0) tip.push('오브젝트를 친 건 필요한 역할 — 다만 처치에 꼭 필요하지 않은 인원은 그 사이 라인·포탑을 미는 편이 더 이득');
+    if (wipe && d.choice === 'base' && diff < 0) tip.push('상대 부활 전에 귀환하면 이득을 덜 챙김');
+    const text = `[선택] ${what} · ${GS_KO[d.gs]}${wipe ? '' : ` · 나 빼고 ${d.alliesNear}대${d.enemiesNear}`} — ${where}. 같은 상황 데이터(팀이 2분간 얻은 골드): ${CHOICE_KO[d.choice]} ${sgn(mine.e)} / ${alts.map((a) => `${CHOICE_KO[a.c]} ${sgn(a.e)}`).join(' / ')} → ${tone === 'good' ? `좋은 선택(+${Math.round(diff)})` : tone === 'bad' ? `${iga(CHOICE_KO[best.c])} 나았음(${Math.round(diff)})` : `비슷한 선택(차이 ${sgn(diff)}, 표본 오차 안)`}${mine.adj && Math.abs(mine.adj) >= 60 ? ` · ${ko} 보정 ${sgn(mine.adj)}` : ''}${tip.length ? ` · ${tip.join(' · ')}` : ''}`;
     list.push({ ...d, mine: mine.e, best: best.c, bestE: best.e, diff, tone, text });
+  }
+  // 한타 첫 데스 판정 (이니시 후 아군이 따라왔나 / 아군 합류 전에 먼저 죽었나)
+  for (const f of X.findings.filter((x) => x.kind === 'firstDeath' && x.first && !x.judged)) {
+    const j = firstDeathJudge(f.first, ev.arch);
+    f.judged = true;
+    if (!j) continue;
+    f.tone = j.tone;
+    f.text = `${f.text} → ${j.text}`;
+    list.push({ kind: 'FIRST', t: f.t, choice: 'first', diff: (j.wr - j.base) * 3000, tone: j.tone, text: f.text, noFinding: true });
   }
   if (!list.length) return null;
   // 같은 순간의 단순 '불참/오브젝트 놓침' 기록은 선택 판정으로 바꿈
-  X.findings = X.findings.filter((f) => !((f.kind === 'skipFight' || f.kind === 'objMiss' || f.kind === 'sideTrade') && list.some((d) => Math.abs(d.t - f.t) < 75000)));
-  for (const d of list) X.findings.push({ t: d.t, tone: d.tone, kind: 'decision', text: d.text });
+  X.findings = X.findings.filter((f) => !((f.kind === 'skipFight' || f.kind === 'objMiss' || f.kind === 'sideTrade') && list.some((d) => !d.noFinding && Math.abs(d.t - f.t) < 75000)));
+  for (const d of list) if (!d.noFinding) X.findings.push({ t: d.t, tone: d.tone, kind: 'decision', text: d.text });
   X.findings.sort((a, b) => a.t - b.t);
-  const W = { BIG: 2, DRAG: 1.3, FIGHT: 1 };
+  const W = { BIG: 2, DRAG: 1.3, FIGHT: 1, WIPE: 1.3, WIPEOBJ: 1.5, FIRST: 1.2 };
   let s = 0, w = 0;
   for (const d of list) { s += clamp(0.5 + d.diff / 1200, 0, 1) * W[d.kind]; w += W[d.kind]; }
   const q = s / w;
@@ -904,7 +945,7 @@ export function scoreAll(entries) {
     for (const p of info.participants) {
       const ev = evaluate(p, match, tla?.[p.participantId]);
       const dec = judgeDecisions(tla?.replay, ev, p);
-      if (dec) { ev.decision = dec; ev.S.decision = dec.score; ev.d.decision = dec.list.map((x) => [`${mmssE(x.t)} ${x.kind === 'FIGHT' ? '한타' : OBJ_KO[x.obj] || '오브젝트'}`, `${CHOICE_KO[x.choice]} (${x.tone === 'good' ? '좋음' : x.tone === 'bad' ? `${CHOICE_KO[x.best]}이 나았음` : '비슷'})`, `차이 ${sgn(x.diff)}`]); }
+      if (dec) { ev.decision = dec; ev.S.decision = dec.score; ev.d.decision = dec.list.map((x) => [`${mmssE(x.t)} ${x.kind === 'FIRST' ? '한타 첫 데스' : x.kind.startsWith('WIPE') ? '상대 다수 사망' : x.kind === 'FIGHT' ? '한타' : OBJ_KO[x.obj] || '오브젝트'}`, x.kind === 'FIRST' ? (x.tone === 'good' ? '이니시 후 아군 합류' : x.tone === 'bad' ? '아군 합류 전 사망' : '보통') : `${CHOICE_KO[x.choice]} (${x.tone === 'good' ? '좋음' : x.tone === 'bad' ? `${CHOICE_KO[x.best]}이 나았음` : '비슷'})`, x.kind === 'FIRST' ? `승률 차이 ${sgn(x.diff / 30)}%p` : `차이 ${sgn(x.diff)}`]); }
       rows.push({
         matchId: match.metadata?.matchId || String(info.gameId || Math.random()),
         match, p, ev, remake, tl: tla?.[p.participantId] || null, replay: tla?.replay || null,

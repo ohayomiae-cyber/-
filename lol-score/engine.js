@@ -959,6 +959,38 @@ function judgeDecisions(R, ev, p) {
     }
   }
   for (const st of (ST && R.situations) || []) {
+    if (st.id !== p.participantId || st.judged3 || !ST.lowhpDied) continue;
+    st.judged3 = true;
+    if (st.sit === 'LOWHP') {
+      const dS = ST.lowhpDied.stay[1], dR = ST.lowhpDied.recall[1], gS = ST.lowhpLane.stay[1], gR = ST.lowhpLane.recall[1];
+      const hp = `체력 ${Math.round(st.hp * 100)}%`;
+      if (st.choice === 'recall') list.push({ kind: 'LOWHP', t: st.t, diff: (gR - gS) * 0.5, tone: 'good', lab: '낮은 체력', cl: '귀환', text: `[상황] 라인전 중 ${hp} — 귀환함. 이럴 때 라인에 남으면 90초 안에 ${pct(dS)}가 죽음(귀환 시 ${pct(dR)}) · 2분 뒤 맞라인 골드 차이 남음 ${sgn(gS)} vs 귀환 ${sgn(gR)}` });
+      else list.push({ kind: 'LOWHP', t: st.t, diff: (gS - gR) * (st.died ? 1.5 : 0.5), tone: st.died ? 'bad' : 'info', lab: '낮은 체력', cl: st.died ? '남았다가 사망' : '남아서 버팀', text: `[상황] 라인전 중 ${hp}로 라인에 남음${st.died ? ' → 90초 안에 사망' : ''}. 이럴 때 라인에 남으면 ${pct(dS)}가 죽음(귀환 시 ${pct(dR)}) · 2분 뒤 맞라인 골드 차이 남음 ${sgn(gS)} vs 귀환 ${sgn(gR)} · 웨이브를 밀어 두고 귀환하는 게 원칙` });
+    } else if (st.sit === 'HOARD' && st.choice === 'hold') {
+      const ph = st.t < 14 * 60000 ? 'early' : 'mid', a = ST.hoardDied[`${ph}|hold`], b = ST.hoardDied[`${ph}|recall`];
+      if (a && b) X.findings.push({ t: st.t, tone: st.died ? 'bad' : 'info', kind: 'sit', text: `[상황] 골드 ${st.gold.toLocaleString()}을 들고 귀환을 미룸${st.died ? ' → 2분 안에 사망' : ''} — 이럴 때 2분 안 사망 ${pct(a[1])} (1분 안에 귀환하면 ${pct(b[1])}) · 아이템을 살 골드가 모이면 웨이브를 밀고 귀환하는 게 원칙` });
+    } else if (st.sit === 'OPPGONE') {
+      const T2 = ST.oppgone; if (!T2.plate || !T2.stay) continue;
+      const mine = T2[st.choice]?.[1], best = T2.plate[1];
+      list.push({ kind: 'OPPGONE', t: st.t, diff: st.choice === 'plate' ? (best - T2.stay[1]) * 0.6 : (mine - best) * 0.3, tone: st.choice === 'plate' ? 'good' : 'info', lab: '맞라인 상대가 라인 비움', cl: { plate: '방패·포탑 침', follow: '따라감', stay: '라인에 있음' }[st.choice],
+        text: `[상황] 맞라인 상대가 라인을 비움(로밍 등) — ${{ plate: '그 사이 방패·포탑을 침', follow: '따라감', stay: '라인에 남아 있었음' }[st.choice]}. 같은 상황 데이터(팀 2분 이득): 방패·포탑 ${sgn(T2.plate[1])} / 라인에 있음 ${sgn(T2.stay[1])}${T2.follow ? ` / 따라감 ${sgn(T2.follow[1])}` : ''} · 상대가 로밍 가면 핑을 찍고 그 사이 포탑을 치는 게 원칙` });
+    } else if (st.sit === 'SUPROAM' && st.choice === 'lots') {
+      const a = ST.suproamAdc.lots, b = ST.suproamAdc.stay, w = ST.suproamWin.lots;
+      if (a && b) X.findings.push({ t: st.t, tone: 'info', kind: 'sit', text: `[상황] 4~12분 중 4분 이상 바텀을 떠나 있음 — 이렇게 많이 로밍한 서포터 판은 14분 원딜 골드 차이 ${sgn(a[1])} (바텀에 있던 판 ${sgn(b[1])}), 승률 ${pct(w[1])} · 로밍은 웨이브를 밀어 둔 뒤 짧게` });
+    } else if (st.sit === 'SOUL') {
+      const tk2 = ST.soulTook, wn = ST.soulWin; if (!tk2.present || !tk2.away) continue;
+      const pres = st.choice === 'present';
+      list.push({ kind: 'SOUL', t: st.t, diff: (wn.present[1] - wn.away[1]) * 3000 * (pres ? 1 : -1), tone: pres ? 'good' : 'bad', lab: '상대 영혼 용 직전', cl: pres ? '막으러 감' : '안 감',
+        text: `[상황] 상대가 용 3개(영혼 직전)인 상태의 용 — ${pres ? '막으러 감' : '근처에 없었음'}. 데이터: 막으러 간 사람이 있던 경우 우리 팀이 용을 가져간 비율 ${pct(tk2.present[1])}·승률 ${pct(wn.present[1])} / 안 간 경우 ${pct(tk2.away[1])}·${pct(wn.away[1])} · 영혼은 그냥 내주면 안 되는 오브젝트` });
+    } else if (st.sit === 'OBJWARD' && !st.deadMost) {
+      const a = ST.objward[`${st.obj}|${st.role}|warded`], b = ST.objward[`${st.obj}|${st.role}|none`];
+      if (!a || !b) continue;
+      const ob = OBJ_KO[st.obj], sup = st.role === 'UTILITY', w = st.choice === 'warded';
+      list.push({ kind: 'OBJWARD', t: st.t - 60000, diff: (a[1] - b[1]) * 3000 * (w ? 1 : -1) * (sup ? 1 : 0.5), tone: a[1] - b[1] < 0.03 ? 'info' : w ? 'good' : sup ? 'bad' : 'info', lab: `${ob} 전 시야`, cl: w ? '와드 설치' : '설치 안 함',
+        text: `[상황] ${ob} 2분 전부터 와드를 ${w ? '설치함' : '하나도 안 설치함'} — ${sup ? '서포터가' : '정글이'} 미리 와드를 깐 경우 우리 팀이 ${eul(ob)} 가져간 비율 ${pct(a[1])}, 안 깐 경우 ${pct(b[1])} · 오브젝트 1분 전부터 시야를 먼저 잡는 게 원칙` });
+    }
+  }
+  for (const st of (ST && R.situations) || []) {
     if (st.sit !== 'OUTNUM' || st.n > -1 || st.starter !== 'died' || st.firstV !== p.participantId || st.judged2) continue;
     st.judged2 = true;
     const a = ST.outnum[`${Math.max(-2, st.n)}|died`], b = ST.outnum['0|died'], c = ST.outnum[`${Math.max(-2, st.n)}|killed`];
@@ -966,10 +998,10 @@ function judgeDecisions(R, ev, p) {
   }
   if (!list.length) { X.findings.sort((a, b) => a.t - b.t); return null; }
   // 같은 순간의 단순 '불참/오브젝트 놓침' 기록은 선택 판정으로 바꿈
-  X.findings = X.findings.filter((f) => !((f.kind === 'skipFight' || f.kind === 'objMiss' || f.kind === 'sideTrade') && list.some((d) => !d.noFinding && Math.abs(d.t - f.t) < 75000)));
+  X.findings = X.findings.filter((f) => !((f.kind === 'skipFight' || f.kind === 'objMiss' || f.kind === 'sideTrade') && list.some((d) => !d.noFinding && ['BIG', 'DRAG', 'FIGHT', 'WIPE', 'WIPEOBJ', 'CONCEDE'].includes(d.kind) && Math.abs(d.t - f.t) < 75000)));
   for (const d of list) if (!d.noFinding) X.findings.push({ t: d.t, tone: d.tone, kind: 'decision', text: d.text });
   X.findings.sort((a, b) => a.t - b.t);
-  const W = { BIG: 2, DRAG: 1.3, FIGHT: 1, WIPE: 1.3, WIPEOBJ: 1.5, FIRST: 1.2, LANEKILL: 0.6, CONCEDE: 1 };
+  const W = { BIG: 2, DRAG: 1.3, FIGHT: 1, WIPE: 1.3, WIPEOBJ: 1.5, FIRST: 1.2, LANEKILL: 0.6, CONCEDE: 1, LOWHP: 0.8, OPPGONE: 0.5, SOUL: 1.3, OBJWARD: 0.6 };
   let s = 0, w = 0;
   for (const d of list) { s += clamp(0.5 + d.diff / 1200, 0, 1) * W[d.kind]; w += W[d.kind]; }
   const q = s / w;

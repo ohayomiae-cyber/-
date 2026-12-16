@@ -393,6 +393,99 @@ function analyzeSituations({ frames, parts, kills, monsters, evs, posAt, teamOf,
       for (const id of dives) out.push({ sit: 'DIVE', id, t: f.start, net: f.score[us] - f.score[them], swing: swing(f.start, us) });
     }
   }
+  const pf = (i, id) => fr(i).participantFrames?.[id];
+  const hpR = (f) => { const h = f?.hp ?? f?.championStats?.health, m = f?.hpMax ?? f?.championStats?.healthMax; return h != null && m ? h / m : null; };
+  const boughtIn = (id, a, b) => buys.some((x) => x.participantId === id && x.timestamp > a && x.timestamp < b);
+  const diedIn = (id, a, b) => kills.some((x) => x.victimId === id && x.timestamp > a && x.timestamp < b);
+  const laneDiff = (id, o, i) => (pf(i, id)?.totalGold || 0) - (pf(i, o)?.totalGold || 0);
+  const lastHoard = {};
+  for (let i = 3; i < frames.length - 3; i++) {
+    const t = i * 60000;
+    for (const p of parts) {
+      const id = p.participantId, f = pf(i, id), o = opp(p), lane = LANE_AREA[p.teamPosition];
+      if (!f || isDead(id, t)) continue;
+      const area = areaOf(f.position, p.teamId);
+      // 7) 라인전 중 체력이 낮은데 라인에 남았나
+      const r = hpR(f);
+      // 20초 안에 죽은 경우는 이미 싸움 중이던 순간이라 제외(선택이 아님)
+      if (i <= 13 && lane && p.teamPosition !== 'JUNGLE' && o && area === lane && r != null && r > 0 && r < 0.35 && !diedIn(id, t - 5000, t + 20000)) {
+        const b = buys.find((x) => x.participantId === id && x.timestamp > t && x.timestamp < t + 60000);
+        const rec = !!b && !diedIn(id, t, b.timestamp);
+        out.push({ sit: 'LOWHP', id, t, choice: rec ? 'recall' : 'stay', hp: r, died: diedIn(id, t, t + 90000) ? 1 : 0, laneG: laneDiff(id, o.participantId, i + 2) - laneDiff(id, o.participantId, i), gold: f.currentGold });
+      }
+      // 8) 골드를 쌓아 두고 귀환을 미룸
+      if (i >= 4 && i <= 25 && area !== '우리 기지' && (f.currentGold ?? 0) >= 1600 && t - (lastHoard[id] ?? -1e9) >= 180000) {
+        lastHoard[id] = t;
+        const b = buys.find((x) => x.participantId === id && x.timestamp > t && x.timestamp < t + 60000);
+        const rec = !!b && !diedIn(id, t, b.timestamp);
+        if (!rec && diedIn(id, t, t + 30000)) continue; // 이미 싸움 중이던 순간은 제외
+        out.push({ sit: 'HOARD', id, t, choice: rec ? 'recall' : 'hold', gold: f.currentGold, died: diedIn(id, t, t + 120000) ? 1 : 0, laneG: o ? laneDiff(id, o.participantId, i + 3) - laneDiff(id, o.participantId, i) : null, swing: swing(t, p.teamId, 3) });
+      }
+      // 9) 맞라인 상대가 라인을 비웠을 때(로밍·귀환 외) — 방패·포탑을 쳤나
+      if (i >= 4 && i <= 13 && lane && p.teamPosition !== 'JUNGLE' && p.teamPosition !== 'UTILITY' && o && area === lane) {
+        const of = pf(i, o.participantId), oa = areaOf(of?.position, o.teamId);
+        if (of && !isDead(o.participantId, t) && oa !== lane && oa !== '우리 기지' && !boughtIn(o.participantId, t - 30000, t + 30000)) {
+          const took = plates.concat(tk).some((x) => x.teamId === o.teamId && x.timestamp > t && x.timestamp < t + 90000 && inv(x, id));
+          const followed = dist(pf(i + 1, id)?.position, pf(i + 1, o.participantId)?.position) < 3000 && areaOf(pf(i + 1, id)?.position, p.teamId) !== lane;
+          out.push({ sit: 'OPPGONE', id, t, choice: took ? 'plate' : followed ? 'follow' : 'stay', swing: swing(t, p.teamId), laneG: laneDiff(id, o.participantId, i + 2) - laneDiff(id, o.participantId, i) });
+        }
+      }
+    }
+  }
+  // 10) 정글 첫 동선: 3~4분에 라인 근처(갱킹) / 상대 정글(카정) / 우리 정글(풀캠)
+  for (const p of parts.filter((q) => q.teamPosition === 'JUNGLE')) {
+    const o = opp(p); if (!o || frames.length < 11) continue;
+    const ar = [3, 4].map((i) => areaOf(pf(i, p.participantId)?.position, p.teamId));
+    const choice = ar.some((a) => /라인|미드/.test(a)) ? 'gank' : ar.some((a) => a === '상대 정글') ? 'invade' : 'farm';
+    out.push({ sit: 'JGPATH', id: p.participantId, t: 180000, choice, g8: tg(8, p.teamId) - tg(3, p.teamId), jg8: laneDiff(p.participantId, o.participantId, 8), win: p.win ? 1 : 0 });
+  }
+  // 11) 서포터 로밍: 4~12분 중 바텀 쪽(바텀 라인·강·우리 정글 아래)을 떠나 있던 분 수
+  for (const p of parts.filter((q) => q.teamPosition === 'UTILITY')) {
+    const adc = parts.find((q) => q.teamId === p.teamId && q.teamPosition === 'BOTTOM'), eadc = parts.find((q) => q.teamId !== p.teamId && q.teamPosition === 'BOTTOM');
+    if (!adc || !eadc || frames.length < 15) continue;
+    let away = 0;
+    for (let i = 4; i <= 12; i++) { const q = pf(i, p.participantId)?.position; if (q && q.y - q.x > 1500 && areaOf(q, p.teamId) !== '우리 기지') away++; }
+    out.push({ sit: 'SUPROAM', id: p.participantId, t: 240000, choice: away <= 1 ? 'stay' : away <= 3 ? 'some' : 'lots', g14: tg(14, p.teamId) - tg(4, p.teamId), adc14: laneDiff(adc.participantId, eadc.participantId, 14), win: p.win ? 1 : 0 });
+  }
+  // 12) 상대가 영혼 직전(용 3개)일 때 다음 용 — 우리 팀 몇 명이 막으러 왔나
+  const dcount = { 100: 0, 200: 0 };
+  for (const m of monsters.filter((x) => x.monsterType === 'DRAGON')) {
+    const t = m.timestamp;
+    for (const us of [100, 200]) {
+      const them = other(us);
+      if (dcount[them] === 3) {
+        const nearUs = parts.filter((q) => q.teamId === us && !isDead(q.participantId, t) && dist(posAt(q.participantId, t), m.position) < 3500);
+        for (const q of parts.filter((x) => x.teamId === us && !isDead(x.participantId, t)))
+          out.push({ sit: 'SOUL', id: q.participantId, t, choice: nearUs.includes(q) ? 'present' : 'away', nearN: nearUs.length, took: m.killerTeamId === us ? 1 : 0, win: q.win ? 1 : 0, swing: swing(t, us) });
+      }
+    }
+    if (m.killerTeamId) dcount[m.killerTeamId]++;
+  }
+  // 13) 오브젝트 전 시야: 14분 이후 용·바론 직전 2분(20초 전까지) 와드 설치
+  const wards = evs.filter((e) => e.type === 'WARD_PLACED' && e.creatorId > 0 && e.wardType !== 'UNDEFINED');
+  for (const m of monsters.filter((x) => x.timestamp >= 14 * 60000 && (x.monsterType === 'DRAGON' || x.monsterType === 'BARON_NASHOR'))) {
+    const t = m.timestamp, w = (team) => wards.filter((x) => x.timestamp > t - 120000 && x.timestamp < t - 20000 && teamOf(x.creatorId) === team).length;
+    for (const us of [100, 200]) {
+      const d = w(us) - w(other(us));
+      out.push({ sit: 'OBJVIS', id: null, team: us, t, obj: m.monsterType, wd: d, took: m.killerTeamId === us ? 1 : 0 });
+      for (const q of parts.filter((x) => x.teamId === us && ['UTILITY', 'JUNGLE'].includes(x.teamPosition)))
+        out.push({ sit: 'OBJWARD', id: q.participantId, t, obj: m.monsterType, choice: wards.some((x) => x.creatorId === q.participantId && x.timestamp > t - 120000 && x.timestamp < t - 20000) ? 'warded' : 'none', deadMost: isDead(q.participantId, t - 90000) || isDead(q.participantId, t - 45000), role: q.teamPosition, took: m.killerTeamId === us ? 1 : 0, teamW: w(us), themW: w(other(us)) });
+    }
+  }
+  // 14) 첫 포탑(바깥) 파괴 뒤 그 라인 사람: 그 라인에 남음 / 다른 곳으로 이동
+  const firstT = {};
+  for (const x of tk) {
+    if (x.towerType !== 'OUTER_TURRET' || x.timestamp > 20 * 60000) continue;
+    const us = other(x.teamId);
+    const lp = { TOP_LANE: 'TOP', MID_LANE: 'MIDDLE', BOT_LANE: 'BOTTOM' }[x.laneType];
+    for (const q of parts.filter((y) => y.teamId === us && (y.teamPosition === lp || (lp === 'BOTTOM' && y.teamPosition === 'UTILITY')))) {
+      if (isDead(q.participantId, x.timestamp)) continue;
+      const a = areaOf(posAt(q.participantId, x.timestamp + 90000), us), lane = LANE_AREA[q.teamPosition];
+      const choice = a === '우리 기지' ? 'recall' : a === lane ? 'stay' : 'rotate';
+      out.push({ sit: 'TOWERDOWN', id: q.participantId, t: x.timestamp, choice, first: !firstT[us], role: q.teamPosition, swing: swing(x.timestamp, us, 3), myG: (pf(Math.floor(x.timestamp / 60000) + 3, q.participantId)?.totalGold || 0) - (pf(Math.floor(x.timestamp / 60000), q.participantId)?.totalGold || 0) });
+    }
+    firstT[us] = true;
+  }
   // 6) 수적 열세(먼저 아군이 죽어 있는 상태)에서 열린 한타
   for (const f of bigFights) {
     if (f.start < 10 * 60000) continue;

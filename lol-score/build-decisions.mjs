@@ -70,6 +70,16 @@ out.sit = {
   lead: agg(sitOf('LEAD'), (r) => `dives:${Math.min(2, r.dives.length)}`, (r) => r.swing),
   outnum: agg(sitOf('OUTNUM'), (r) => `${Math.max(-2, Math.min(2, r.n))}|${r.starter}`, (r) => r.won),
   outnumAll: agg(sitOf('OUTNUM'), (r) => `${Math.max(-2, Math.min(2, r.n))}`, (r) => r.won),
+  lowhpDied: agg(sitOf('LOWHP'), (r) => r.choice, (r) => r.died),
+  lowhpLane: agg(sitOf('LOWHP'), (r) => r.choice, (r) => r.laneG),
+  hoardDied: agg(sitOf('HOARD'), (r) => `${r.t < 14 * 60000 ? 'early' : 'mid'}|${r.choice}`, (r) => r.died),
+  oppgone: agg(sitOf('OPPGONE'), (r) => r.choice, (r) => r.swing),
+  suproamAdc: agg(sitOf('SUPROAM'), (r) => r.choice, (r) => r.adc14),
+  suproamWin: agg(sitOf('SUPROAM'), (r) => r.choice, (r) => r.win),
+  soulTook: agg(sitOf('SOUL'), (r) => r.choice, (r) => r.took),
+  soulWin: agg(sitOf('SOUL'), (r) => r.choice, (r) => r.win),
+  objward: agg(sitOf('OBJWARD').filter((r) => !r.deadMost), (r) => `${r.obj}|${r.role}|${r.choice}`, (r) => r.took),
+  jgpath: agg(sitOf('JGPATH'), (r) => r.choice, (r) => r.win),
   jgspot: { took: agg(sitOf('JGSPOT'), (r) => `${r.enemyJg}|${r.choice}`, (r) => r.took), lost: agg(sitOf('JGSPOT'), (r) => `${r.enemyJg}|${r.choice}`, (r) => r.lost) },
 };
 console.error(`운영 상황 기록 ${SIT.length}개`);

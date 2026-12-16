@@ -92,6 +92,10 @@ WP_BUCKETS.forEach((bk, b) => {
   console.error(`${bk}분~ n=${X[b].length} 정확도 ${(a * 100).toFixed(1)}%${t2 ? ` · 검증 v1 ${(t1[1] * 100).toFixed(1)}% → v2 ${(t2[1] * 100).toFixed(1)}% (로그손실 ${(-t1[0]).toFixed(4)} → ${(-t2[0]).toFixed(4)})` : ''}`);
   console.error('   ' + WP_FEATS.map((k, i) => `${k} ${V2.W[b][i].toFixed(2)}`).join(' '));
 });
+// 확신 구간: 예측이 80% 이상(또는 20% 이하)일 때 맞힌 비율과 그런 순간의 비율
+if (TX.some((b) => b.length)) { let n = 0, c = 0, all = 0;
+  V2.W.forEach((w, b) => V2.RT[b].forEach((x, k) => { let z = 0; for (let i = 0; i < w.length; i++) z += w[i] * x[i]; const p = 1 / (1 + Math.exp(-z)); all++; if (Math.abs(p - 0.5) >= 0.3) { n++; c += (p > 0.5) === !!TY[b][k] ? 1 : 0; } }));
+  console.error(`확신 80%+ 예측: 전체 순간의 ${(n / all * 100).toFixed(0)}% · 그때 정확도 ${(c / n * 100).toFixed(1)}%`); }
 // 보정 확인(검증 경기): 예측 구간별 실제 승률
 if (TX.some((b) => b.length)) { const cal = Array.from({ length: 10 }, () => [0, 0]);
   V2.W.forEach((w, b) => V2.RT[b].forEach((x, n) => { let z = 0; for (let i = 0; i < w.length; i++) z += w[i] * x[i]; const p = 1 / (1 + Math.exp(-z)); const k = Math.min(9, Math.floor(p * 10)); cal[k][0]++; cal[k][1] += TY[b][n]; }));

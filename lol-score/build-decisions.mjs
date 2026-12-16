@@ -8,6 +8,8 @@ import { gunzipSync, constants as Z } from 'node:zlib';
 writeFileSync(new URL('./decisions.js', import.meta.url), 'export const DECISIONS = null;\n');
 const { analyzeTimeline, champKeyOf, profileOf, roleOf, fdClass } = await import('./engine.js');
 const { decisionKey } = await import('./replay.js');
+const { fitCVM } = await import('./cvm-fit.mjs');
+const { cvmEst, cvmDiffSE } = await import('./cvm.js');
 const TIERS = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'];
 const dir = new URL('./.cache/riot/', import.meta.url);
 const rd = (f) => gunzipSync(readFileSync(f), { finishFlush: Z.Z_SYNC_FLUSH }).toString().split('\n').filter(Boolean).flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } });
@@ -18,15 +20,15 @@ let games = 0;
 for (const T of TIERS) {
   const f2 = new URL(`${T}.tl2.jsonl.gz`, dir);
   const rich = existsSync(f2) ? new Map(rd(f2).map((x) => [x.id, x.tl])) : new Map();
-  for (const x of rd(new URL(`${T}.jsonl.gz`, dir)).slice(0, perTier)) {
+  for (const [gi, x] of rd(new URL(`${T}.jsonl.gz`, dir)).slice(0, perTier).entries()) {
     const tl = rich.get(x.match.metadata.matchId) || x.tl;
     if (!tl || x.match.info.gameDuration < 900) continue;
     const R = analyzeTimeline(tl, x.match).replay;
     if (!R?.decisions) continue;
     games++;
     const byId = Object.fromEntries(x.match.info.participants.map((p) => [p.participantId, p]));
-    for (const d of R.decisions) D.push({ ...d, ck: champKeyOf(byId[d.id]), T });
-    for (const x2 of R.situations || []) if (x2.sit !== 'BASE' || x2.t % 120000 < 60000) SIT.push({ ...x2, T });
+    for (const d of R.decisions) D.push({ ...d, ck: champKeyOf(byId[d.id]), T, gi });
+    for (const x2 of R.situations || []) if (x2.sit !== 'BASE' || x2.t % 120000 < 60000) SIT.push({ ...x2, T, gi, role: x2.role ?? byId[x2.id]?.teamPosition });
     for (const f of R.fights) if (f.first) { const p = byId[f.first.v]; FD.push({ ...f.first, arch: profileOf(p, roleOf(p) || 'MIDDLE').arch }); }
   }
   console.error(`${T} 누적 ${games}판 · 선택 순간 ${D.length}`);
@@ -108,6 +110,59 @@ out.sit = mkSit();
   for (const g of ['LOW', 'MID', 'HIGH']) { SIT = all.filter((r) => TG(r.T) === g); out.sitTier[g] = mkSit(); }
   SIT = all; }
 console.error(`운영 상황 기록 ${SIT.length}개`);
+// ── 선택 가치 모델(CVM): 상태(승리 확률·골드·시간·수적 상황·티어·역할…)를 보정한 선택별 예측 ──
+// 순간 종류마다 '표'와 'CVM' 중 처음 보는 경기(티어별 4판 중 1판)에서 좋음/나쁨을 더 잘 가른 쪽을 씀
+{
+  const CV_SITS = ['LANEKILL', 'CONCEDE', 'JGSPOT', 'OPPGONE', 'HOARD', 'SOUL', 'TOWERDOWN', 'TOWERDIVE'];
+  const rows = D.filter((d) => d.wp0 != null).concat(SIT.filter((r) => CV_SITS.includes(r.sit) && r.swing != null && r.wp0 != null));
+  const kOf = (r) => (r.sit ? `S:${r.sit}` : r.kind), test = (r) => r.gi % 4 === 3;
+  const tr = rows.filter((r) => !test(r)), te = rows.filter(test);
+  const Mt = fitCVM(tr, { lv: 1000, minN: 100 });
+  const B0 = fitCVM(tr.map((r) => ({ ...r, choice: r.gi % 2 ? 'A' : 'B' })), { minN: 1 });
+  const base = (d) => { const a = cvmEst(B0, d, 'A', d.T), b = cvmEst(B0, d, 'B', d.T); return a && b ? (a.e * a.n + b.e * b.n) / (a.n + b.n) : 0; };
+  // 비교용 표(학습 쪽만): 결정 순간은 기존 5단계 키 + 티어 보정, 운영 상황은 (상황|오브젝트|초반|선택)
+  const tabs = Array.from({ length: LV }, () => ({})), tT = {}, sT = {}, SDk = {};
+  for (const d of tr) {
+    const a0 = (SDk[kOf(d)] ??= [0, 0, 0]); a0[0]++; a0[1] += d.swing; a0[2] += d.swing ** 2;
+    if (d.sit) { const a = ((sT[`${d.sit}|${d.obj || ''}|${d.early ? 1 : 0}`] ??= {})[d.choice] ??= [0, 0]); a[0]++; a[1] += d.swing; continue; }
+    for (let l = 0; l < LV; l++) { const a = ((tabs[l][decisionKey(d, l)] ??= {})[d.choice] ??= [0, 0]); a[0]++; a[1] += d.swing; }
+    const a = ((tT[`${TG(d.T)}|${decisionKey(d, 1)}`] ??= {})[d.choice] ??= [0, 0]); a[0]++; a[1] += d.swing;
+  }
+  const sdk = (k) => { const [n, a, q] = SDk[k]; return Math.sqrt(q / n - (a / n) ** 2); };
+  const tab = (d, c) => {
+    if (d.sit) { const a = sT[`${d.sit}|${d.obj || ''}|${d.early ? 1 : 0}`]?.[c]; return a && a[0] >= 30 ? { e: a[1] / a[0], se: sdk(kOf(d)) / Math.sqrt(a[0]) } : null; }
+    let e = null, n = 0;
+    for (let l = LV - 1; l >= 0; l--) { const a = tabs[l][decisionKey(d, l)]?.[c]; if (e == null) { if (a) { e = a[1] / a[0]; n = a[0]; } } else if (a) { e = (a[1] + K * e) / (a[0] + K); n = a[0]; } }
+    if (e == null) return null;
+    const k1 = decisionKey(d, 1), ta = tT[`${TG(d.T)}|${k1}`]?.[c], tb = tabs[1][k1]?.[c];
+    return { e: e + (ta && tb ? ((ta[1] / ta[0] - tb[1] / tb[0]) * ta[0]) / (ta[0] + 200) : 0), se: sdk(kOf(d)) / Math.sqrt(n + K) };
+  };
+  const cv = (d, c) => cvmEst(Mt, d, c, d.T);
+  const clear = (a, b) => Math.abs(a.e - b.e) >= Math.max(1, 1.5 * (a.cvm && b.cvm ? cvmDiffSE(Mt, a.cvm.d, a.cvm.choice, b.cvm.choice, a.cvm.tier) : Math.hypot(a.se, b.se)));
+  const check = {};
+  for (const k of Object.keys(Mt)) {
+    const R = te.filter((r) => kOf(r) === k), res = [];
+    for (const f of [tab, cv]) {
+      const g = [0, 0], b = [0, 0]; let tot = 0;
+      for (const d of R) {
+        const mine = f(d, d.choice); if (!mine) continue;
+        const alts = Mt[k].ch.filter((c) => c !== d.choice).map((c) => ({ c, ...f(d, c) })).filter((a) => a.e != null);
+        if (!alts.length) continue;
+        tot++;
+        const best = alts.sort((x, y) => y.e - x.e)[0];
+        if (!clear(mine, best)) continue;
+        const o = mine.e > best.e ? g : b; o[0]++; o[1] += d.swing - base(d);
+      }
+      // 분리값: (좋음 판정의 상태 보정 결과 합 − 나쁨 판정의 합) / 전체 — 판정을 많이, 정확하게 할수록 큼
+      res.push([+((g[1] - b[1]) / Math.max(1, tot)).toFixed(3), +(g[0] ? g[1] / g[0] : 0).toFixed(2), +(b[0] ? b[1] / b[0] : 0).toFixed(2), +((g[0] + b[0]) / Math.max(1, tot)).toFixed(2)]);
+    }
+    check[k] = { table: res[0], cvm: res[1], use: res[1][0] > res[0][0] + 0.02 && res[1][1] > 0 && res[1][2] < 0 ? 'cvm' : 'table', n: R.length };
+    console.error(`CVM 검증 ${k.padEnd(12)} 표 분리 ${res[0][0]} (좋음 ${res[0][1]} / 나쁨 ${res[0][2]}, 판정 ${res[0][3]}) · CVM 분리 ${res[1][0]} (좋음 ${res[1][1]} / 나쁨 ${res[1][2]}, 판정 ${res[1][3]}) → ${check[k].use}`);
+  }
+  const M = fitCVM(rows, { lv: 1000, minN: 100 });
+  out.cvmCheck = check;
+  out.cvm = Object.fromEntries(Object.entries(M).filter(([k]) => check[k]?.use === 'cvm'));
+}
 writeFileSync(new URL('./decisions.js', import.meta.url), `// 자동 생성: node build-decisions.mjs (Riot API ${games}판, 선택 순간 ${D.length}개)\nexport const DECISIONS = ${JSON.stringify(out)};\n`);
 writeFileSync('/tmp/claude-0/s/276995936556/scratchpad/decisions-raw.json', JSON.stringify(D.map((d) => ({ ...d, c: undefined }))));
 console.error(`decisions.js: 상황 ${Object.keys(out.levels[0]).length}개 · 챔피언 ${Object.keys(out.champ).length}명`);

@@ -266,6 +266,10 @@ export function analyzeReplay(match, timeline, { nameOf = (p) => p.championName,
   };
   const decisions = analyzeDecisions({ frames, parts, kills, monsters, bigFights, posAt, teamOf, P, styleOf, evs, dwp });
   const situations = rich ? analyzeSituations({ frames, parts, kills, monsters, evs, posAt, teamOf, byId, bigFights, dwp }) : [];
+  // 선택 가치 모델 입력: 순간 직전의 승리 확률(%)
+  const wpAt = (t, team) => { const v = wpOf(wst(Math.max(0, t), team), t); return v == null ? null : Math.round(v * 1000) / 10; };
+  for (const d of decisions) d.wp0 = wpAt(d.kind === 'WIPE' || d.kind === 'WIPEOBJ' ? d.t + 5000 : d.t - 20000, teamOf(d.id));
+  for (const x of situations) if (x.wp0 == null) x.wp0 = wpAt(x.t - 5000, teamOf(x.id));
   for (const d of decisions) P[d.id].decisions = (P[d.id].decisions || []).concat(d);
   // 점수 지표로 쓸 값
   const metrics = {};

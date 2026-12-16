@@ -2,6 +2,7 @@
 import { DECISIONS } from './decisions.js';
 import { decisionKey, CHOICE_KO, mmss as mmssE } from './replay.js';
 import { styleOf } from './champ-style.js';
+import { cvmEst, cvmDiffSE } from './cvm.js';
 import { CHAMPS as CH, champKeyOf } from './engine.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -17,6 +18,13 @@ export function decisionEst(d, choice, ckey, tier = null) {
     else if (a) { e = (a[0] * a[1] + X.K * e) / (a[0] + X.K); n = a[0]; }
   }
   if (e == null) return null;
+  // 선택 가치 모델: 이 순간 종류에서 처음 보는 경기 검증을 통과했으면 상태(승리 확률·골드·시간·수적 상황·티어)를 보정한 예측을 씀
+  const cv = d.wp0 != null && X.cvm?.[d.kind] ? cvmEst(X.cvm, d, choice, tier) : null;
+  if (cv) {
+    const c = ckey && X.champ?.[ckey]?.[choice];
+    const adj = c ? (c[1] * c[0]) / (c[0] + 300) : 0;
+    return { ...cv, e: cv.e + adj, adj, tadj: 0 };
+  }
   const c = ckey && X.champ?.[ckey]?.[choice];
   const adj = c ? (c[1] * c[0]) / (c[0] + 300) : 0;
   // 티어 구간 보정: 그 구간의 넓은 상황 평균이 전체와 다르면 표본만큼 반영
@@ -30,7 +38,12 @@ const SWING_SD = { BIG: 25, DRAG: 15, FIGHT: 17, WIPE: 20, WIPEOBJ: 25 }; // 승
 const G2P = 1 / 150; // 맞라인 골드 → 승리 확률 %p 대략 환산(20분 전후 1,000골드 ≈ 6~7%p)
 const pp = (v) => `${v >= 0 ? '+' : ''}${(Math.round(v * 10) / 10).toFixed(1)}%p`;
 // 두 선택의 차이가 표본 오차보다 확실히 큰가 (1.5 표준오차 이상, 최소 1%p)
-const clearDiff = (a, b) => Math.abs(a.e - b.e) >= Math.max(1, 1.5 * Math.hypot(a.se, b.se));
+const clearDiff = (a, b) => {
+  const se = a.cvm && b.cvm ? cvmDiffSE(a.cvm.M, a.cvm.d, a.cvm.choice, b.cvm.choice, a.cvm.tier) : null;
+  return Math.abs(a.e - b.e) >= Math.max(1, 1.5 * (se ?? Math.hypot(a.se, b.se)));
+};
+// 운영 상황용 CVM 예측(그 상황 종류가 검증을 통과했을 때만): [{ c, e, se, cvm }]
+const sitCvm = (st, choices, tier) => (DECISIONS?.cvm?.[`S:${st.sit}`] && st.wp0 != null ? choices.map((c) => ({ c, ...cvmEst(DECISIONS.cvm, st, c, tier) })).filter((x) => x.e != null) : null);
 // 공략 화면용: 이 챔피언의 대표 상황별 선택 결과
 export function champDecisionTable(ckey, arch, styleOverride = null) {
   if (!DECISIONS) return null;
@@ -127,7 +140,7 @@ export function judgeDecisions(R, ev, p) {
     if (wipe && d.choice === 'push' && diff >= 0) tip.push('상대가 죽어 있는 동안 포탑을 민 좋은 운영');
     if (objTaker && best.c === 'push' && diff < 0) tip.push('오브젝트를 친 건 필요한 역할 — 다만 처치에 꼭 필요하지 않은 인원은 그 사이 라인·포탑을 미는 편이 더 이득');
     if (wipe && d.choice === 'base' && diff < 0) tip.push('상대 부활 전에 귀환하면 이득을 덜 챙김');
-    const text = `[선택] ${what} · ${GS_KO[d.gs]}${wipe ? '' : ` · 나 빼고 ${d.alliesNear}대${d.enemiesNear}`} — ${where}. 같은 상황 데이터(2분 뒤 승리 확률 변화): ${CHOICE_KO[d.choice]} ${pp(mine.e)} / ${alts.map((a) => `${CHOICE_KO[a.c]} ${pp(a.e)}`).join(' / ')} → ${tone === 'good' ? `좋은 선택(${pp(diff)})` : tone === 'bad' ? `${iga(CHOICE_KO[best.c])} 나았음(${pp(diff)})` : `비슷한 선택(차이 ${pp(diff)}, 표본 오차 안)`}${mine.adj && Math.abs(mine.adj) >= 0.4 ? ` · ${ko} 보정 ${pp(mine.adj)}` : ''}${tip.length ? ` · ${tip.join(' · ')}` : ''}`;
+    const text = `[선택] ${what} · ${GS_KO[d.gs]}${wipe ? '' : ` · 나 빼고 ${d.alliesNear}대${d.enemiesNear}`} — ${where}. ${mine.cvm ? '이 상황 예측(승리 확률·골드·시간·인원·티어 보정, 2분 뒤 승리 확률 변화)' : '같은 상황 데이터(2분 뒤 승리 확률 변화)'}: ${CHOICE_KO[d.choice]} ${pp(mine.e)} / ${alts.map((a) => `${CHOICE_KO[a.c]} ${pp(a.e)}`).join(' / ')} → ${tone === 'good' ? `좋은 선택(${pp(diff)})` : tone === 'bad' ? `${iga(CHOICE_KO[best.c])} 나았음(${pp(diff)})` : `비슷한 선택(차이 ${pp(diff)}, 표본 오차 안)`}${mine.adj && Math.abs(mine.adj) >= 0.4 ? ` · ${ko} 보정 ${pp(mine.adj)}` : ''}${tip.length ? ` · ${tip.join(' · ')}` : ''}`;
     list.push({ ...d, mine: mine.e, best: best.c, bestE: best.e, diff, tone, text });
   }
   // 한타 첫 데스 판정 (이니시 후 아군이 따라왔나 / 아군 합류 전에 먼저 죽었나)
@@ -156,13 +169,17 @@ export function judgeDecisions(R, ev, p) {
       list.push({ kind: 'LANEKILL', t: st.t, choice: st.choice, diff, tone, text, lab: '맞라인 킬 뒤', cl: LK_KO[st.choice] });
     } else if (st.sit === 'CONCEDE') {
       const C = ['trade', 'contest', 'other', 'base'].map((c) => ({ c, a: ST.concede[`${st.obj}|${c}`]?.[0] >= 100 ? ST.concede[`${st.obj}|${c}`] : ST.concede[`ALL|${c}`] })).filter((x) => x.a);
+      // CVM이 있으면 이 상태(승리 확률·시간·역할·티어…)에 맞춘 예측으로 바꿈
+      const CV = sitCvm(st, ['trade', 'contest', 'other', 'base'], ev.tier);
+      if (CV) for (const x of C) { const y = CV.find((q) => q.c === x.c); if (y) { x.a = [x.a[0], y.e]; x.cv = y; } }
       const mine = C.find((x) => x.c === st.choice); if (!mine) continue;
       const best = C.filter((x) => x.c !== st.choice).sort((a, b) => b.a[1] - a.a[1])[0];
       const diff = mine.a[1] - best.a[1];
+      const sure = mine.cv && best.cv ? clearDiff(mine.cv, best.cv) : Math.abs(diff) >= 1.5;
       // 라인전(14분 전)엔 자기 라인을 지키는 게 기본이고 공허 유충은 차이가 작아, 이때는 '손해'로 단정하지 않음
-      const tone = diff >= 1.5 ? 'good' : diff <= -1.5 && !st.early && st.obj !== 'HORDE' ? 'bad' : 'info';
+      const tone = sure && diff > 0 ? 'good' : sure && diff < 0 && !st.early && st.obj !== 'HORDE' ? 'bad' : 'info';
       const ob = OBJ_KO[st.obj] || (st.obj === 'HORDE' ? '공허 유충' : '오브젝트');
-      const text = `[상황] 상대가 ${eul(ob)} 거의 싸움 없이 가져감(우리 팀 근처 ${st.nearN}명) — ${CC_KO[st.choice]}. 같은 상황 데이터(2분 뒤 승리 확률 변화): ${C.map((x) => `${CC_KO[x.c]} ${pp(x.a[1])}`).join(' / ')}${tone === 'good' ? ' · 내줄 수밖에 없는 오브젝트는 반대편 포탑·방패로 교환하는 게 원칙' : st.choice === 'contest' ? ' · 수가 모자란 채 혼자 들어가기보다 반대편에서 교환하는 편이 이득' : diff < 0 ? ' · 오브젝트를 못 막을 때는 반대편 포탑·방패를 쳐서 교환' : ''}`;
+      const text = `[상황] 상대가 ${eul(ob)} 거의 싸움 없이 가져감(우리 팀 근처 ${st.nearN}명) — ${CC_KO[st.choice]}. ${C.some((x) => x.cv) ? '이 상황(승리 확률·시간·역할·티어 보정) 예측' : '같은 상황 데이터'}(2분 뒤 승리 확률 변화): ${C.map((x) => `${CC_KO[x.c]} ${pp(x.a[1])}`).join(' / ')}${tone === 'good' ? ' · 내줄 수밖에 없는 오브젝트는 반대편 포탑·방패로 교환하는 게 원칙' : st.choice === 'contest' ? ' · 수가 모자란 채 혼자 들어가기보다 반대편에서 교환하는 편이 이득' : diff < 0 ? ' · 오브젝트를 못 막을 때는 반대편 포탑·방패를 쳐서 교환' : ''}`;
       list.push({ kind: 'CONCEDE', t: st.t, choice: st.choice, diff, tone, text, lab: `상대 ${ob} 때`, cl: CC_KO[st.choice] });
     } else if (st.sit === 'DIVE') {
       const a0 = ST.lead['dives:0'], a1 = ST.lead['dives:1'], a2 = ST.lead['dives:2'];
@@ -184,7 +201,9 @@ export function judgeDecisions(R, ev, p) {
       else list.push({ kind: 'LOWHP', t: st.t, diff: (gS - gR) * (st.died ? 1.5 : 0.5) * G2P, tone: st.died ? 'bad' : 'info', lab: '낮은 체력', cl: st.died ? '남았다가 사망' : '남아서 버팀', text: `[상황] 라인전 중 ${hp}로 라인에 남음${st.died ? ' → 90초 안에 사망' : ''}. 이럴 때 라인에 남으면 ${pct(dS)}가 죽음(귀환 시 ${pct(dR)}) · 2분 뒤 맞라인 골드 차이 남음 ${sgn(gS)} vs 귀환 ${sgn(gR)} · 웨이브를 밀어 두고 귀환하는 게 원칙` });
     } else if (st.sit === 'HOARD' && st.choice === 'hold') {
       const ph = st.t < 14 * 60000 ? 'early' : 'mid', a = ST.hoardDied[`${ph}|hold`], b = ST.hoardDied[`${ph}|recall`];
-      if (a && b) X.findings.push({ t: st.t, tone: st.died ? 'bad' : 'info', kind: 'sit', text: `[상황] 골드 ${st.gold.toLocaleString()}을 들고 귀환을 미룸${st.died ? ' → 2분 안에 사망' : ''} — 이럴 때 2분 안 사망 ${pct(a[1])} (1분 안에 귀환하면 ${pct(b[1])}) · 아이템을 살 골드가 모이면 웨이브를 밀고 귀환하는 게 원칙` });
+      const CV = sitCvm(st, ['hold', 'recall'], ev.tier), h = CV?.find((x) => x.c === 'hold'), r = CV?.find((x) => x.c === 'recall');
+      const cvTxt = h && r ? ` · 이 상황 예측(3분 뒤 승리 확률 변화): 미룸 ${pp(h.e)} / 귀환 ${pp(r.e)}` : '';
+      if (a && b) X.findings.push({ t: st.t, tone: st.died || (h && r && r.e > h.e && clearDiff(h, r)) ? 'bad' : 'info', kind: 'sit', text: `[상황] 골드 ${st.gold.toLocaleString()}을 들고 귀환을 미룸${st.died ? ' → 2분 안에 사망' : ''} — 이럴 때 2분 안 사망 ${pct(a[1])} (1분 안에 귀환하면 ${pct(b[1])})${cvTxt} · 아이템을 살 골드가 모이면 웨이브를 밀고 귀환하는 게 원칙` });
     } else if (st.sit === 'OPPGONE') {
       const T2 = ST.oppgone; if (!T2.plate || !T2.stay) continue;
       const mine = T2[st.choice]?.[1], best = T2.plate[1];

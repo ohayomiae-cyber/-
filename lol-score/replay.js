@@ -237,6 +237,7 @@ export function analyzeReplay(match, timeline, { nameOf = (p) => p.championName,
   }
   // ── 선택 순간: 14분 이후 한타·큰 오브젝트 때 각자 어디서 무엇을 했나 + 그 뒤 2분 동안 팀이 얻은 것 ──
   const decisions = analyzeDecisions({ frames, parts, kills, monsters, bigFights, posAt, teamOf, P, styleOf, evs });
+  const situations = rich ? analyzeSituations({ frames, parts, kills, monsters, evs, posAt, teamOf, byId, bigFights }) : [];
   for (const d of decisions) P[d.id].decisions = (P[d.id].decisions || []).concat(d);
   // 점수 지표로 쓸 값
   const metrics = {};
@@ -261,7 +262,7 @@ export function analyzeReplay(match, timeline, { nameOf = (p) => p.championName,
       maxFirst: x.maxFirst ?? null,
     };
   }
-  return { rich, frames, parts, P, metrics, fights: bigFights, monsters, kills, end, decisions };
+  return { rich, frames, parts, P, metrics, fights: bigFights, monsters, kills, end, decisions, situations };
 }
 
 // ───────────── 선택 순간 분석 ─────────────
@@ -279,6 +280,132 @@ export function decisionKey(d, level) {
 }
 export const KIND_KO = { BIG: '바론·장로·아타칸', DRAG: '용·전령', FIGHT: '오브젝트 없는 한타', WIPE: '상대 3명 이상 사망', WIPEOBJ: '상대 3명 이상 사망 + 오브젝트' };
 export const CHOICE_KO = { present: '합류', side: '사이드 압박', side2: '사이드에서 상대 2명 이상 묶기', other: '정글·다른 곳', obj: '오브젝트 챙기기', push: '포탑 밀기', enemyside: '상대 진영(라인·정글)', base: '귀환' };
+
+// ── 여러 운영 상황(데이터로 검증용 기록) ──
+// LANEKILL: 라인전 중 맞라인을 잡은 뒤 무엇을 했나 / CONCEDE: 상대가 오브젝트를 거의 무혈로 먹을 때 반대편에서 교환했나
+// JGTOP: 상대 정글이 위쪽에 보이고 용이 있을 때 용을 쳤나 / CAUGHT: 바론이 살아 있을 때 혼자 잡힘 / LEAD: 이기던 싸움에서 포탑 다이브 데스
+export const DRAGON_PIT = { x: 9866, y: 4414 }, BARON_PIT = { x: 5007, y: 10471 };
+function analyzeSituations({ frames, parts, kills, monsters, evs, posAt, teamOf, byId, bigFights }) {
+  const out = [];
+  const end = frames[frames.length - 1].timestamp;
+  const fr = (i) => frames[Math.max(0, Math.min(frames.length - 1, i))];
+  const tg = (i, team) => parts.reduce((s, p) => s + (fr(i).participantFrames?.[p.participantId]?.totalGold || 0) * (p.teamId === team ? 1 : -1), 0);
+  const swing = (t, team, n = 2) => { const i0 = Math.floor(t / 60000), i1 = Math.min(frames.length - 1, i0 + n); return i1 > i0 ? tg(i1, team) - tg(i0, team) : null; };
+  const tk = evs.filter((e) => e.type === 'BUILDING_KILL' && e.buildingType === 'TOWER_BUILDING');
+  const plates = evs.filter((e) => e.type === 'TURRET_PLATE_DESTROYED');
+  const standing = (team, t) => TOWERS.filter(([tm, x, y]) => tm === team && !tk.some((g) => g.timestamp < t && Math.abs(g.position.x - x) + Math.abs(g.position.y - y) < 300));
+  const nearTower = (pt, team, t, r = 1800) => !!pt && standing(team, t).some(([, x, y]) => dist(pt, { x, y }) < r);
+  const dead = {};
+  for (const e of kills) {
+    const lvl = fr(Math.floor(e.timestamp / 60000)).participantFrames?.[e.victimId]?.level || 10;
+    const sec = RESPAWN[Math.min(17, lvl - 1)] * (1 + Math.max(0, e.timestamp / 60000 - 15) * 0.02);
+    (dead[e.victimId] ??= []).push([e.timestamp, e.timestamp + sec * 1000]);
+  }
+  const isDead = (id, t) => (dead[id] || []).some(([a, b]) => t > a - 2000 && t < b);
+  const other = (team) => (team === 100 ? 200 : 100);
+  const opp = (p) => parts.find((q) => q.teamId !== p.teamId && q.teamPosition && q.teamPosition === p.teamPosition);
+  const inv = (e, id) => e.killerId === id || e.assistingParticipantIds?.includes(id);
+  const buys = evs.filter((e) => e.type === 'ITEM_PURCHASED');
+  // 1) 맞라인 킬 뒤
+  for (const e of kills) {
+    if (e.timestamp < 3 * 60000 || e.timestamp >= 14 * 60000) continue;
+    const k = byId[e.killerId], v = byId[e.victimId];
+    if (!k || !v || k.teamPosition === 'JUNGLE' || opp(k)?.participantId !== v.participantId) continue;
+    const t = e.timestamp, id = k.participantId;
+    const plate = plates.some((x) => x.timestamp > t && x.timestamp < t + 90000 && x.teamId !== k.teamId && inv(x, id)) || tk.some((x) => x.timestamp > t && x.timestamp < t + 90000 && x.teamId !== k.teamId && inv(x, id));
+    const bought = buys.some((x) => x.participantId === id && x.timestamp > t + 3000 && x.timestamp < t + 90000);
+    const pt = posAt(id, t + 45000), lane = LANE_AREA[k.teamPosition];
+    const choice = plate ? 'plate' : bought ? 'recall' : areaOf(pt, k.teamId) === lane ? 'stay' : 'roam';
+    const i0 = Math.floor(t / 60000), i1 = Math.min(frames.length - 1, i0 + 3);
+    const lg = (i) => (fr(i).participantFrames?.[id]?.totalGold || 0) - (fr(i).participantFrames?.[v.participantId]?.totalGold || 0);
+    const lx = (i) => (fr(i).participantFrames?.[id]?.xp || 0) - (fr(i).participantFrames?.[v.participantId]?.xp || 0);
+    out.push({ sit: 'LANEKILL', id, t, choice, role: k.teamPosition, laneG: lg(i1) - lg(i0), laneX: lx(i1) - lx(i0), swing: swing(t, k.teamId, 3), win: k.win ? 1 : 0, gold: fr(i0).participantFrames?.[id]?.currentGold ?? null });
+  }
+  // 2) 상대가 오브젝트를 거의 무혈로 먹을 때 (우리 팀이 근처에 1명 이하)
+  const seenObj = {};
+  for (const m of monsters) {
+    const them = m.killerTeamId, us = other(them);
+    if (!them || m.timestamp < 5 * 60000) continue;
+    if (m.monsterType === 'HORDE') { if (m.timestamp - (seenObj[them] ?? -1e9) < 90000) continue; seenObj[them] = m.timestamp; }
+    const t = m.timestamp, alive = parts.filter((q) => q.teamId === us && !isDead(q.participantId, t));
+    const nearN = alive.filter((q) => dist(posAt(q.participantId, t), m.position) < 3000).length;
+    if (nearN > 1 || alive.length < 3) continue;
+    const traded = plates.some((x) => x.teamId === them && Math.abs(x.timestamp - t) < 60000) || tk.some((x) => x.teamId === them && Math.abs(x.timestamp - t) < 60000)
+      || monsters.some((x) => x.killerTeamId === us && Math.abs(x.timestamp - t) < 60000);
+    const type = m.monsterSubType === 'ELDER_DRAGON' ? 'ELDER_DRAGON' : m.monsterType;
+    for (const q of alive) {
+      const id = q.participantId, pt = posAt(id, t - 15000), pt2 = posAt(id, t);
+      const choice = dist(pt2, m.position) < 3000 ? 'contest' : nearTower(pt, them, t) || nearTower(pt2, them, t) || plates.concat(tk).some((x) => x.teamId === them && Math.abs(x.timestamp - t) < 60000 && inv(x, id)) ? 'trade' : areaOf(pt2, us) === '우리 기지' ? 'base' : 'other';
+      out.push({ sit: 'CONCEDE', id, t, obj: type, choice, traded, nearN, swing: swing(t, us), early: t < 14 * 60000 });
+    }
+  }
+  // 3) 라인전 중 상대 정글이 위쪽에서 보이고 용이 살아 있을 때 (1분 단위 기록)
+  const drags = monsters.filter((x) => x.monsterType === 'DRAGON').map((x) => x.timestamp);
+  const dragUp = (t) => { const last = drags.filter((x) => x < t).pop(); return t >= 5 * 60000 && (last == null || t >= last + 5 * 60000); };
+  for (let i = 5; i <= 13 && i < frames.length - 1; i++) {
+    const t = i * 60000;
+    if (!dragUp(t)) continue;
+    for (const us of [100, 200]) {
+      const them = other(us), jg = parts.find((q) => q.teamId === them && q.teamPosition === 'JUNGLE'), myJg = parts.find((q) => q.teamId === us && q.teamPosition === 'JUNGLE');
+      if (!jg || !myJg) continue;
+      const pj = fr(i).participantFrames?.[jg.participantId]?.position;
+      if (!pj || isDead(jg.participantId, t)) continue;
+      const where = pj.y - pj.x > 2500 ? 'top' : pj.x - pj.y > 2500 ? 'bot' : 'mid';
+      const nx = drags.find((x) => x > t && x < t + 120000);
+      const taker = nx != null ? monsters.find((x) => x.timestamp === nx)?.killerTeamId : null;
+      const went = dist(fr(i + 1).participantFrames?.[myJg.participantId]?.position, DRAGON_PIT) < 3500 || (nx != null && taker === us);
+      out.push({ sit: 'JGSPOT', id: myJg.participantId, t, enemyJg: where, choice: went ? 'drag' : 'other', took: taker === us ? 1 : 0, lost: taker === them ? 1 : 0, swing: swing(t, us) });
+    }
+  }
+  // 4) 바론이 살아 있을 때 혼자 잡힘 → 2분 안 상대 바론 / 기준: 같은 조건의 아무 시각
+  const barons = monsters.filter((x) => x.monsterType === 'BARON_NASHOR').map((x) => x.timestamp);
+  const baronUp = (t) => t >= 25 * 60000 && !barons.some((x) => x < t && x > t - 6 * 60000);
+  for (const e of kills) {
+    const t = e.timestamp, v = e.victimId, them = other(teamOf(v));
+    if (t < 20 * 60000 || kills.some((x) => x !== e && Math.abs(x.timestamp - t) < 20000)) continue;
+    const up = baronUp(t) || (t >= 20 * 60000 && t < 25 * 60000 ? false : false);
+    const theyBaron = monsters.some((x) => x.monsterType === 'BARON_NASHOR' && x.killerTeamId === them && x.timestamp > t && x.timestamp < t + 120000);
+    const theyAny = theyBaron || tk.some((x) => x.teamId !== them && x.timestamp > t && x.timestamp < t + 120000);
+    out.push({ sit: 'CAUGHT', id: v, t, up, theyBaron, theyAny, area: areaOf(e.position, teamOf(v)), swing: swing(t, teamOf(v)) });
+  }
+  for (let i = 20; i < frames.length - 2; i++) {
+    const t = i * 60000 + 30000;
+    for (const us of [100, 200]) {
+      const them = other(us);
+      const theyBaron = monsters.some((x) => x.monsterType === 'BARON_NASHOR' && x.killerTeamId === them && x.timestamp > t && x.timestamp < t + 120000);
+      out.push({ sit: 'BASE', id: null, team: us, t, up: baronUp(t), theyBaron });
+    }
+  }
+  // 5) 이기던 싸움에서 상대 포탑 아래·기지에서 죽음(다이브·추격)
+  for (const f of bigFights) {
+    if (f.start < 10 * 60000) continue;
+    for (const us of [100, 200]) {
+      const them = other(us);
+      let sc = 0, lead = false; const dives = [];
+      for (const e of f.k) {
+        const mine = teamOf(e.victimId) === us;
+        if (mine && sc >= 1 && (nearTower(e.position, them, e.timestamp, 1000) || areaOf(e.position, us) === '상대 기지')) dives.push(e.victimId);
+        sc += mine ? -1 : 1;
+        if (sc >= 1) lead = true;
+      }
+      if (!lead) continue;
+      out.push({ sit: 'LEAD', id: null, team: us, t: f.start, dives, net: f.score[us] - f.score[them], swing: swing(f.start, us) });
+      for (const id of dives) out.push({ sit: 'DIVE', id, t: f.start, net: f.score[us] - f.score[them], swing: swing(f.start, us) });
+    }
+  }
+  // 6) 수적 열세(먼저 아군이 죽어 있는 상태)에서 열린 한타
+  for (const f of bigFights) {
+    if (f.start < 10 * 60000) continue;
+    const t = f.start - 3000;
+    for (const us of [100, 200]) {
+      const them = other(us);
+      const a = parts.filter((q) => q.teamId === us && !isDead(q.participantId, t)).length, b = parts.filter((q) => q.teamId === them && !isDead(q.participantId, t)).length;
+      const firstV = f.k[0].victimId, starter = teamOf(firstV) === us ? 'died' : 'killed';
+      out.push({ sit: 'OUTNUM', id: null, team: us, t: f.start, n: a - b, starter, firstV, won: f.score[us] > f.score[them] ? 1 : f.score[us] === f.score[them] ? 0.5 : 0, net: f.score[us] - f.score[them], swing: swing(f.start, us) });
+    }
+  }
+  return out;
+}
 function analyzeDecisions({ frames, parts, kills, monsters, bigFights, posAt, teamOf, P, styleOf, evs }) {
   const end = frames[frames.length - 1].timestamp;
   const teamGold = (i, team) => parts.filter((p) => p.teamId === team).reduce((a, p) => a + (frames[Math.min(i, frames.length - 1)]?.participantFrames?.[p.participantId]?.totalGold || 0), 0);

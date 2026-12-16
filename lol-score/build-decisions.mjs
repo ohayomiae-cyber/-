@@ -12,7 +12,7 @@ const TIERS = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMO
 const dir = new URL('./.cache/riot/', import.meta.url);
 const rd = (f) => gunzipSync(readFileSync(f), { finishFlush: Z.Z_SYNC_FLUSH }).toString().split('\n').filter(Boolean).flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } });
 const perTier = Number(process.argv[2] || 800);
-const D = [], FD = [];
+const D = [], FD = [], SIT = [];
 let games = 0;
 for (const T of TIERS) {
   const f2 = new URL(`${T}.tl2.jsonl.gz`, dir);
@@ -25,6 +25,7 @@ for (const T of TIERS) {
     games++;
     const byId = Object.fromEntries(x.match.info.participants.map((p) => [p.participantId, p]));
     for (const d of R.decisions) D.push({ ...d, ck: champKeyOf(byId[d.id]), T });
+    for (const x2 of R.situations || []) if (x2.sit !== 'BASE' || x2.t % 120000 < 60000) SIT.push(x2);
     for (const f of R.fights) if (f.first) { const p = byId[f.first.v]; FD.push({ ...f.first, arch: profileOf(p, roleOf(p) || 'MIDDLE').arch }); }
   }
   console.error(`${T} 누적 ${games}판 · 선택 순간 ${D.length}`);
@@ -57,6 +58,21 @@ for (const f of FD) { const c = fdClass(f); for (const g of [grpOf(f.arch), 'ALL
 out.firstDeath = Object.fromEntries(Object.entries(fdT).map(([k, [n, w]]) => [k, [n, +(w / n).toFixed(3)]]));
 out.firstDeath.base = +(FD.reduce((a, f) => a + f.won, 0) / FD.length).toFixed(3);
 console.error(`한타 첫 데스 ${FD.length}건 · 먼저 죽은 팀 한타 승률 ${out.firstDeath.base}`);
+// 여러 운영 상황 표
+const agg = (rows, kf, vf) => { const o = {}; for (const r of rows) { const k = kf(r); if (k == null) continue; const a = (o[k] ??= [0, 0]); a[0]++; a[1] += vf(r) ?? 0; } return Object.fromEntries(Object.entries(o).map(([k, [n, v]]) => [k, [n, +(v / n).toFixed(3)]])); };
+const sitOf = (s) => SIT.filter((r) => r.sit === s);
+out.sit = {
+  lanekill: agg(sitOf('LANEKILL'), (r) => r.choice, (r) => r.laneG),
+  lanekillRole: agg(sitOf('LANEKILL'), (r) => `${r.role}|${r.choice}`, (r) => r.laneG),
+  concede: { ...agg(sitOf('CONCEDE'), (r) => `${r.obj}|${r.choice}`, (r) => r.swing), ...agg(sitOf('CONCEDE'), (r) => `ALL|${r.choice}`, (r) => r.swing) },
+  caught: agg(sitOf('CAUGHT'), (r) => `up:${r.up}`, (r) => +r.theyBaron),
+  caughtBase: agg(sitOf('BASE'), (r) => `up:${r.up}`, (r) => +r.theyBaron),
+  lead: agg(sitOf('LEAD'), (r) => `dives:${Math.min(2, r.dives.length)}`, (r) => r.swing),
+  outnum: agg(sitOf('OUTNUM'), (r) => `${Math.max(-2, Math.min(2, r.n))}|${r.starter}`, (r) => r.won),
+  outnumAll: agg(sitOf('OUTNUM'), (r) => `${Math.max(-2, Math.min(2, r.n))}`, (r) => r.won),
+  jgspot: { took: agg(sitOf('JGSPOT'), (r) => `${r.enemyJg}|${r.choice}`, (r) => r.took), lost: agg(sitOf('JGSPOT'), (r) => `${r.enemyJg}|${r.choice}`, (r) => r.lost) },
+};
+console.error(`운영 상황 기록 ${SIT.length}개`);
 writeFileSync(new URL('./decisions.js', import.meta.url), `// 자동 생성: node build-decisions.mjs (Riot API ${games}판, 선택 순간 ${D.length}개)\nexport const DECISIONS = ${JSON.stringify(out)};\n`);
 writeFileSync('/tmp/claude-0/s/276995936556/scratchpad/decisions-raw.json', JSON.stringify(D.map((d) => ({ ...d, c: undefined }))));
 console.error(`decisions.js: 상황 ${Object.keys(out.levels[0]).length}개 · 챔피언 ${Object.keys(out.champ).length}명`);

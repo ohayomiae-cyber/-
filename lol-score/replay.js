@@ -2,6 +2,7 @@
 // 데스 상황, 한타·오브젝트 참여, 로밍, 아이템 타이밍, 스킬 순서 등을 플레이어마다 계산하고, 시각이 붙은 짚을 점을 만듭니다.
 // 엔진(점수 지표)과 화면(다시보기)이 같이 씁니다. 옛 형식(collect-riot.mjs) 타임라인이면 아이템·골드 관련 값은 null입니다.
 import { ITEMS } from './items.js';
+import { makeStateFn, wpOf } from './wp.js';
 
 export const MAP = 14870;
 const BASE = { 100: { x: 400, y: 400 }, 200: { x: 14400, y: 14400 } };
@@ -236,8 +237,16 @@ export function analyzeReplay(match, timeline, { nameOf = (p) => p.championName,
     P[id].findings.sort((a, b) => a.t - b.t);
   }
   // ── 선택 순간: 14분 이후 한타·큰 오브젝트 때 각자 어디서 무엇을 했나 + 그 뒤 2분 동안 팀이 얻은 것 ──
-  const decisions = analyzeDecisions({ frames, parts, kills, monsters, bigFights, posAt, teamOf, P, styleOf, evs });
-  const situations = rich ? analyzeSituations({ frames, parts, kills, monsters, evs, posAt, teamOf, byId, bigFights }) : [];
+  // 승리 확률 변화(%p): 선택·상황의 결과를 '그 뒤 승리 확률이 얼마나 바뀌었나'로 잽니다(모델이 없으면 골드 변화를 대략 환산)
+  const wst = makeStateFn(match, frames);
+  const dwp = (t0, t1, team) => {
+    t1 = Math.min(t1, frames[frames.length - 1].timestamp);
+    if (t1 <= t0) return null;
+    const a = wpOf(wst(t0, team), t0), b = wpOf(wst(t1, team), t1);
+    return a == null || b == null ? (wst(t1, team).gold - wst(t0, team).gold) * 1000 / 150 : (b - a) * 100;
+  };
+  const decisions = analyzeDecisions({ frames, parts, kills, monsters, bigFights, posAt, teamOf, P, styleOf, evs, dwp });
+  const situations = rich ? analyzeSituations({ frames, parts, kills, monsters, evs, posAt, teamOf, byId, bigFights, dwp }) : [];
   for (const d of decisions) P[d.id].decisions = (P[d.id].decisions || []).concat(d);
   // 점수 지표로 쓸 값
   const metrics = {};
@@ -285,12 +294,12 @@ export const CHOICE_KO = { present: '합류', side: '사이드 압박', side2: '
 // LANEKILL: 라인전 중 맞라인을 잡은 뒤 무엇을 했나 / CONCEDE: 상대가 오브젝트를 거의 무혈로 먹을 때 반대편에서 교환했나
 // JGTOP: 상대 정글이 위쪽에 보이고 용이 있을 때 용을 쳤나 / CAUGHT: 바론이 살아 있을 때 혼자 잡힘 / LEAD: 이기던 싸움에서 포탑 다이브 데스
 export const DRAGON_PIT = { x: 9866, y: 4414 }, BARON_PIT = { x: 5007, y: 10471 };
-function analyzeSituations({ frames, parts, kills, monsters, evs, posAt, teamOf, byId, bigFights }) {
+function analyzeSituations({ frames, parts, kills, monsters, evs, posAt, teamOf, byId, bigFights, dwp }) {
   const out = [];
   const end = frames[frames.length - 1].timestamp;
   const fr = (i) => frames[Math.max(0, Math.min(frames.length - 1, i))];
   const tg = (i, team) => parts.reduce((s, p) => s + (fr(i).participantFrames?.[p.participantId]?.totalGold || 0) * (p.teamId === team ? 1 : -1), 0);
-  const swing = (t, team, n = 2) => { const i0 = Math.floor(t / 60000), i1 = Math.min(frames.length - 1, i0 + n); return i1 > i0 ? tg(i1, team) - tg(i0, team) : null; };
+  const swing = (t, team, n = 2) => dwp(t - 5000, t + n * 60000, team); // 승리 확률 변화(%p)
   const tk = evs.filter((e) => e.type === 'BUILDING_KILL' && e.buildingType === 'TOWER_BUILDING');
   const plates = evs.filter((e) => e.type === 'TURRET_PLATE_DESTROYED');
   const standing = (team, t) => TOWERS.filter(([tm, x, y]) => tm === team && !tk.some((g) => g.timestamp < t && Math.abs(g.position.x - x) + Math.abs(g.position.y - y) < 300));
@@ -306,6 +315,7 @@ function analyzeSituations({ frames, parts, kills, monsters, evs, posAt, teamOf,
   const opp = (p) => parts.find((q) => q.teamId !== p.teamId && q.teamPosition && q.teamPosition === p.teamPosition);
   const inv = (e, id) => e.killerId === id || e.assistingParticipantIds?.includes(id);
   const buys = evs.filter((e) => e.type === 'ITEM_PURCHASED');
+  const diedIn = (id, a, b) => kills.some((x) => x.victimId === id && x.timestamp > a && x.timestamp < b);
   // 1) 맞라인 킬 뒤
   for (const e of kills) {
     if (e.timestamp < 3 * 60000 || e.timestamp >= 14 * 60000) continue;
@@ -315,7 +325,9 @@ function analyzeSituations({ frames, parts, kills, monsters, evs, posAt, teamOf,
     const plate = plates.some((x) => x.timestamp > t && x.timestamp < t + 90000 && x.teamId !== k.teamId && inv(x, id)) || tk.some((x) => x.timestamp > t && x.timestamp < t + 90000 && x.teamId !== k.teamId && inv(x, id));
     const bought = buys.some((x) => x.participantId === id && x.timestamp > t + 3000 && x.timestamp < t + 90000);
     const pt = posAt(id, t + 45000), lane = LANE_AREA[k.teamPosition];
-    const choice = plate ? 'plate' : bought ? 'recall' : areaOf(pt, k.teamId) === lane ? 'stay' : 'roam';
+    // 방패 '획득' 여부만 보면 성공한 경우만 골라지므로, 킬 뒤 30~60초에 살아 있는 상대 포탑에 붙었는지(의도)도 봄
+    const pushed = plate || [30000, 45000, 60000].some((dt) => !diedIn(id, t, t + dt) && nearTower(posAt(id, t + dt), v.teamId, t + dt, 1500));
+    const choice = pushed ? 'plate' : bought ? 'recall' : areaOf(pt, k.teamId) === lane ? 'stay' : 'roam';
     const i0 = Math.floor(t / 60000), i1 = Math.min(frames.length - 1, i0 + 3);
     const lg = (i) => (fr(i).participantFrames?.[id]?.totalGold || 0) - (fr(i).participantFrames?.[v.participantId]?.totalGold || 0);
     const lx = (i) => (fr(i).participantFrames?.[id]?.xp || 0) - (fr(i).participantFrames?.[v.participantId]?.xp || 0);
@@ -396,7 +408,6 @@ function analyzeSituations({ frames, parts, kills, monsters, evs, posAt, teamOf,
   const pf = (i, id) => fr(i).participantFrames?.[id];
   const hpR = (f) => { const h = f?.hp ?? f?.championStats?.health, m = f?.hpMax ?? f?.championStats?.healthMax; return h != null && m ? h / m : null; };
   const boughtIn = (id, a, b) => buys.some((x) => x.participantId === id && x.timestamp > a && x.timestamp < b);
-  const diedIn = (id, a, b) => kills.some((x) => x.victimId === id && x.timestamp > a && x.timestamp < b);
   const laneDiff = (id, o, i) => (pf(i, id)?.totalGold || 0) - (pf(i, o)?.totalGold || 0);
   const lastHoard = {};
   for (let i = 3; i < frames.length - 3; i++) {
@@ -425,7 +436,8 @@ function analyzeSituations({ frames, parts, kills, monsters, evs, posAt, teamOf,
       if (i >= 4 && i <= 13 && lane && p.teamPosition !== 'JUNGLE' && p.teamPosition !== 'UTILITY' && o && area === lane) {
         const of = pf(i, o.participantId), oa = areaOf(of?.position, o.teamId);
         if (of && !isDead(o.participantId, t) && oa !== lane && oa !== '우리 기지' && !boughtIn(o.participantId, t - 30000, t + 30000)) {
-          const took = plates.concat(tk).some((x) => x.teamId === o.teamId && x.timestamp > t && x.timestamp < t + 90000 && inv(x, id));
+          const took = plates.concat(tk).some((x) => x.teamId === o.teamId && x.timestamp > t && x.timestamp < t + 90000 && inv(x, id))
+            || [30000, 60000].some((dt) => !diedIn(id, t, t + dt) && nearTower(posAt(id, t + dt), o.teamId, t + dt, 1500)); // 의도(포탑에 붙음)도 포함
           const followed = dist(pf(i + 1, id)?.position, pf(i + 1, o.participantId)?.position) < 3000 && areaOf(pf(i + 1, id)?.position, p.teamId) !== lane;
           out.push({ sit: 'OPPGONE', id, t, choice: took ? 'plate' : followed ? 'follow' : 'stay', swing: swing(t, p.teamId), laneG: laneDiff(id, o.participantId, i + 2) - laneDiff(id, o.participantId, i) });
         }
@@ -499,7 +511,7 @@ function analyzeSituations({ frames, parts, kills, monsters, evs, posAt, teamOf,
   }
   return out;
 }
-function analyzeDecisions({ frames, parts, kills, monsters, bigFights, posAt, teamOf, P, styleOf, evs }) {
+function analyzeDecisions({ frames, parts, kills, monsters, bigFights, posAt, teamOf, P, styleOf, evs, dwp }) {
   const end = frames[frames.length - 1].timestamp;
   const teamGold = (i, team) => parts.filter((p) => p.teamId === team).reduce((a, p) => a + (frames[Math.min(i, frames.length - 1)]?.participantFrames?.[p.participantId]?.totalGold || 0), 0);
   const gdiff = (i, team) => teamGold(i, team) - teamGold(i, team === 100 ? 200 : 100);
@@ -538,7 +550,8 @@ function analyzeDecisions({ frames, parts, kills, monsters, bigFights, posAt, te
     const towersIn = evs.filter((e) => e.type === 'BUILDING_KILL' && e.timestamp >= m.t - 20000 && e.timestamp <= m.t + 100000);
     for (const team of [100, 200]) {
       const objV = objIn.reduce((a, x) => a + (OBJ_VALUE[x.monsterSubType === 'ELDER_DRAGON' ? 'ELDER_DRAGON' : x.monsterType] || 0) * (x.killerTeamId === team ? 1 : -1), 0);
-      const swing = gdiff(i1, team) - gdiff(i0, team) + objV; // 팀이 얻은 것 (골드 차이 변화 + 오브젝트 가치)
+      const swing = dwp(m.t - 20000, m.t + 120000, team); // 그 뒤 약 2분간 승리 확률 변화(%p)
+      if (swing == null) continue;
       const gs0 = gdiff(i0, team);
       const gs = gs0 <= -1500 ? 'behind' : gs0 >= 1500 ? 'ahead' : 'even';
       const half = (team === 100 ? m.c.x + m.c.y < MAP : m.c.x + m.c.y > MAP) ? 'D' : 'A';
@@ -586,7 +599,8 @@ function analyzeDecisions({ frames, parts, kills, monsters, bigFights, posAt, te
     const i0 = Math.floor(t / 60000), i1 = Math.min(frames.length - 1, i0 + 2);
     if (i1 <= i0) continue;
     const objV = monsters.filter((x) => x.timestamp >= t - 5000 && x.timestamp <= t + 100000).reduce((a, x) => a + (OBJ_VALUE[x.monsterSubType === 'ELDER_DRAGON' ? 'ELDER_DRAGON' : x.monsterType] || 0) * (x.killerTeamId === us ? 1 : -1), 0);
-    const swing = gdiff(i1, us) - gdiff(i0, us) + objV;
+    const swing = dwp(t, t + 120000, us);
+    if (swing == null) continue;
     const gs0 = gdiff(i0, us);
     const gs = gs0 <= -1500 ? 'behind' : gs0 >= 1500 ? 'ahead' : 'even';
     const respawnIn = Math.round((until - e.timestamp) / 1000);

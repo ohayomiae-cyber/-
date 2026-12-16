@@ -1,0 +1,250 @@
+{
+ "GOLD": [
+  {
+   "c": "Renekton",
+   "s": 82.8,
+   "good": 4,
+   "bad": 2
+  },
+  {
+   "c": "Trundle",
+   "s": 78.5,
+   "good": 0,
+   "bad": 4
+  },
+  {
+   "c": "Hwei",
+   "s": 69,
+   "good": 2,
+   "bad": 1
+  },
+  {
+   "c": "Ezreal",
+   "s": 64.9,
+   "good": 2,
+   "bad": 6
+  },
+  {
+   "c": "Sona",
+   "s": 86.4,
+   "good": 6,
+   "bad": 4
+  },
+  {
+   "c": "Jax",
+   "s": 45,
+   "good": 0,
+   "bad": 4
+  },
+  {
+   "c": "Naafiri",
+   "s": 75.1,
+   "good": 2,
+   "bad": 1
+  },
+  {
+   "c": "Viktor",
+   "s": 54.2,
+   "good": 2,
+   "bad": 2
+  },
+  {
+   "c": "Zac",
+   "s": 73.1,
+   "good": 1,
+   "bad": 0
+  },
+  {
+   "c": "Lulu",
+   "s": 80.6,
+   "good": 8,
+   "bad": 1
+  }
+ ],
+ "DIAMOND": [
+  {
+   "c": "Sett",
+   "s": 86.3,
+   "good": 6,
+   "bad": 1
+  },
+  {
+   "c": "Kayn",
+   "s": 78,
+   "good": 1,
+   "bad": 1
+  },
+  {
+   "c": "Leblanc",
+   "s": 39.7,
+   "good": 4,
+   "bad": 6
+  },
+  {
+   "c": "Cassiopeia",
+   "s": 37.2,
+   "good": 4,
+   "bad": 2
+  },
+  {
+   "c": "Teemo",
+   "s": 32.6,
+   "good": 3,
+   "bad": 3
+  },
+  {
+   "c": "KSante",
+   "s": 38,
+   "good": 3,
+   "bad": 2
+  },
+  {
+   "c": "Zac",
+   "s": 27.9,
+   "good": 1,
+   "bad": 5
+  },
+  {
+   "c": "Vex",
+   "s": 35.7,
+   "good": 1,
+   "bad": 3
+  },
+  {
+   "c": "Lucian",
+   "s": 54.7,
+   "good": 1,
+   "bad": 3
+  },
+  {
+   "c": "Yuumi",
+   "s": 72.6,
+   "good": 5,
+   "bad": 6
+  }
+ ],
+ "IRON": [
+  {
+   "c": "Teemo",
+   "s": 46.7,
+   "good": 5,
+   "bad": 3
+  },
+  {
+   "c": "Jayce",
+   "s": 57.7,
+   "good": 2,
+   "bad": 2
+  },
+  {
+   "c": "Ahri",
+   "s": 71.8,
+   "good": 3,
+   "bad": 4
+  },
+  {
+   "c": "Ashe",
+   "s": 78.9,
+   "good": 3,
+   "bad": 0
+  },
+  {
+   "c": "Nautilus",
+   "s": 95.7,
+   "good": 8,
+   "bad": 5
+  },
+  {
+   "c": "Aphelios",
+   "s": 50.8,
+   "good": 6,
+   "bad": 2
+  },
+  {
+   "c": "Volibear",
+   "s": 34.1,
+   "good": 5,
+   "bad": 4
+  },
+  {
+   "c": "Zed",
+   "s": 67.6,
+   "good": 4,
+   "bad": 7
+  },
+  {
+   "c": "Kaisa",
+   "s": 46.8,
+   "good": 6,
+   "bad": 2
+  },
+  {
+   "c": "Rell",
+   "s": 40.1,
+   "good": 7,
+   "bad": 8
+  }
+ ],
+ "ZED": [
+  {
+   "c": "Yasuo",
+   "s": 70.1,
+   "good": 3,
+   "bad": 0
+  },
+  {
+   "c": "Chogath",
+   "s": 49.7,
+   "good": 1,
+   "bad": 0
+  },
+  {
+   "c": "Leblanc",
+   "s": 35.3,
+   "good": 0,
+   "bad": 2
+  },
+  {
+   "c": "Lucian",
+   "s": 32.5,
+   "good": 0,
+   "bad": 0
+  },
+  {
+   "c": "Pantheon",
+   "s": 40.1,
+   "good": 1,
+   "bad": 1
+  },
+  {
+   "c": "Jax",
+   "s": 54,
+   "good": 2,
+   "bad": 2
+  },
+  {
+   "c": "Sylas",
+   "s": 46.1,
+   "good": 0,
+   "bad": 0
+  },
+  {
+   "c": "Zed",
+   "s": 77.6,
+   "good": 4,
+   "bad": 1
+  },
+  {
+   "c": "Jhin",
+   "s": 68.3,
+   "good": 0,
+   "bad": 1
+  },
+  {
+   "c": "Morgana",
+   "s": 64.8,
+   "good": 0,
+   "bad": 3
+  }
+ ]
+}

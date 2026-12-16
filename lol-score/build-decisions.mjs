@@ -12,7 +12,8 @@ const TIERS = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMO
 const dir = new URL('./.cache/riot/', import.meta.url);
 const rd = (f) => gunzipSync(readFileSync(f), { finishFlush: Z.Z_SYNC_FLUSH }).toString().split('\n').filter(Boolean).flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } });
 const perTier = Number(process.argv[2] || 800);
-const D = [], FD = [], SIT = [];
+const D = [], FD = [];
+let SIT = [];
 let games = 0;
 for (const T of TIERS) {
   const f2 = new URL(`${T}.tl2.jsonl.gz`, dir);
@@ -25,7 +26,7 @@ for (const T of TIERS) {
     games++;
     const byId = Object.fromEntries(x.match.info.participants.map((p) => [p.participantId, p]));
     for (const d of R.decisions) D.push({ ...d, ck: champKeyOf(byId[d.id]), T });
-    for (const x2 of R.situations || []) if (x2.sit !== 'BASE' || x2.t % 120000 < 60000) SIT.push(x2);
+    for (const x2 of R.situations || []) if (x2.sit !== 'BASE' || x2.t % 120000 < 60000) SIT.push({ ...x2, T });
     for (const f of R.fights) if (f.first) { const p = byId[f.first.v]; FD.push({ ...f.first, arch: profileOf(p, roleOf(p) || 'MIDDLE').arch }); }
   }
   console.error(`${T} 누적 ${games}판 · 선택 순간 ${D.length}`);
@@ -49,8 +50,17 @@ const est = (d, choice) => {
 // 챔피언 보정: 이 챔피언이 그 선택을 했을 때, 같은 상황 평균보다 팀이 얼마나 더(덜) 얻었나
 const champ = {};
 for (const d of D) { if (!d.ck) continue; const o = (champ[d.ck] ??= {}); const a = (o[d.choice] ??= [0, 0]); a[0]++; a[1] += d.swing - est(d, d.choice); }
-const out = { builtAt: new Date().toISOString().slice(0, 10), games, n: D.length, K, levels: tables.map((t) => Object.fromEntries(Object.entries(t).map(([k, o]) => [k, Object.fromEntries(Object.entries(o).map(([c, [n, s]]) => [c, [n, Math.round(s / n)]]))]))),
-  champ: Object.fromEntries(Object.entries(champ).map(([k, o]) => [k, Object.fromEntries(Object.entries(o).map(([c, [n, s]]) => [c, [n, Math.round(s / n)]]))])) };
+const out = { builtAt: new Date().toISOString().slice(0, 10), games, n: D.length, K, levels: tables.map((t) => Object.fromEntries(Object.entries(t).map(([k, o]) => [k, Object.fromEntries(Object.entries(o).map(([c, [n, s]]) => [c, [n, +(s / n).toFixed(2)]]))]))),
+  champ: Object.fromEntries(Object.entries(champ).map(([k, o]) => [k, Object.fromEntries(Object.entries(o).map(([c, [n, s]]) => [c, [n, +(s / n).toFixed(2)]]))])) };
+// 티어 구간별 차이: (구간 | 넓은 상황 키) → 선택별 [표본, 평균] — 엔진이 전체 평균과의 차이를 표본만큼 반영
+const TG = (T) => (['IRON', 'BRONZE', 'SILVER'].includes(T) ? 'LOW' : ['GOLD', 'PLATINUM', 'EMERALD'].includes(T) ? 'MID' : 'HIGH');
+const tierT = {};
+for (const d of D) { const k = `${TG(d.T)}|${decisionKey(d, 1)}`; const o = (tierT[k] ??= {}); const a = (o[d.choice] ??= [0, 0]); a[0]++; a[1] += d.swing; }
+out.tier = Object.fromEntries(Object.entries(tierT).map(([k, o]) => [k, Object.fromEntries(Object.entries(o).map(([c, [n, s]]) => [c, [n, +(s / n).toFixed(2)]]))]));
+// 결과(승리 확률 변화 %p)의 순간 종류별 표준편차 — 표본 오차 계산에 씀
+out.sd = {};
+for (const k of [...new Set(D.map((d) => d.kind))]) { const v = D.filter((d) => d.kind === k).map((d) => d.swing); const m = v.reduce((a, x) => a + x, 0) / v.length; out.sd[k] = +Math.sqrt(v.reduce((a, x) => a + (x - m) ** 2, 0) / v.length).toFixed(2); }
+console.error('결과 표준편차(%p):', JSON.stringify(out.sd));
 // 한타 첫 데스: (유형 묶음 | 넣은 피해 | 12초 안 합류한 아군) → [표본, 한타 승률, 팀 2분 이득은 생략]
 const grpOf = (a) => (['TANK', 'ENGAGE'].includes(a) ? 'TANK' : ['FIGHTER', 'SLAYER'].includes(a) ? 'BRUISER' : 'CARRY');
 const fdT = {};
@@ -61,7 +71,7 @@ console.error(`한타 첫 데스 ${FD.length}건 · 먼저 죽은 팀 한타 승
 // 여러 운영 상황 표
 const agg = (rows, kf, vf) => { const o = {}; for (const r of rows) { const k = kf(r); if (k == null) continue; const a = (o[k] ??= [0, 0]); a[0]++; a[1] += vf(r) ?? 0; } return Object.fromEntries(Object.entries(o).map(([k, [n, v]]) => [k, [n, +(v / n).toFixed(3)]])); };
 const sitOf = (s) => SIT.filter((r) => r.sit === s);
-out.sit = {
+const mkSit = () => ({
   lanekill: agg(sitOf('LANEKILL'), (r) => r.choice, (r) => r.laneG),
   lanekillRole: agg(sitOf('LANEKILL'), (r) => `${r.role}|${r.choice}`, (r) => r.laneG),
   concede: { ...agg(sitOf('CONCEDE'), (r) => `${r.obj}|${r.choice}`, (r) => r.swing), ...agg(sitOf('CONCEDE'), (r) => `ALL|${r.choice}`, (r) => r.swing) },
@@ -81,7 +91,12 @@ out.sit = {
   objward: agg(sitOf('OBJWARD').filter((r) => !r.deadMost), (r) => `${r.obj}|${r.role}|${r.choice}`, (r) => r.took),
   jgpath: agg(sitOf('JGPATH'), (r) => r.choice, (r) => r.win),
   jgspot: { took: agg(sitOf('JGSPOT'), (r) => `${r.enemyJg}|${r.choice}`, (r) => r.took), lost: agg(sitOf('JGSPOT'), (r) => `${r.enemyJg}|${r.choice}`, (r) => r.lost) },
-};
+});
+out.sit = mkSit();
+// 같은 표를 티어 구간별로도(표본이 충분하면 엔진이 그쪽을 씀)
+{ const all = SIT; out.sitTier = {};
+  for (const g of ['LOW', 'MID', 'HIGH']) { SIT = all.filter((r) => TG(r.T) === g); out.sitTier[g] = mkSit(); }
+  SIT = all; }
 console.error(`운영 상황 기록 ${SIT.length}개`);
 writeFileSync(new URL('./decisions.js', import.meta.url), `// 자동 생성: node build-decisions.mjs (Riot API ${games}판, 선택 순간 ${D.length}개)\nexport const DECISIONS = ${JSON.stringify(out)};\n`);
 writeFileSync('/tmp/claude-0/s/276995936556/scratchpad/decisions-raw.json', JSON.stringify(D.map((d) => ({ ...d, c: undefined }))));

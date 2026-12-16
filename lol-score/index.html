@@ -299,7 +299,8 @@ import { RIOT_GUIDE } from './riot-guide.js';
 import { OPGG_BENCH } from './opgg-bench.js';
 import { OPGG_GUIDE } from './opgg-guide.js';
 import { METRICS, fmtMetric } from './metrics.js';
-import { profileOf, champKeyOf, champGoalImp } from './engine.js';
+import { profileOf, champKeyOf, champGoalImp, champDecisionTable } from './engine.js';
+import { STYLE_KO } from './champ-style.js';
 import { fetchOpgg, REGIONS, OPGG_ENDPOINT, httpCaller } from './opgg.js';
 import { fetchRiot } from './riot-web.js';
 import { MAP, mmss, areaOf } from './replay.js';
@@ -797,11 +798,25 @@ function goalBox(key, P, arch, name) {
   if (!list?.length) return '';
   const top = list.filter((g) => g.w > 0).slice(0, 5).map((g) => g.t);
   const mx = Math.max(...list.map((g) => Math.abs(g.imp)), 0.05);
-  const fight = list.find((g) => g.t === 'fight'), push = list.find((g) => g.t === 'push');
-  const vs = fight && push ? `<p style="margin:4px 0 10px">${esc(name)}: <b>${push.imp > fight.imp * 1.15 ? '포탑·사이드 압박이 한타 참여보다' : fight.imp > push.imp * 1.15 ? '한타 참여가 포탑·사이드 압박보다' : '한타 참여와 포탑·사이드 압박이 비슷하게'}</b> 승패를 가릅니다 (포탑·사이드 +${Math.round(push.imp * 100)}%p · 한타 +${Math.round(fight.imp * 100)}%p). 다시보기에서 한타 대신 사이드 포탑을 민 장면도 이 기준으로 판정합니다.</p>` : '';
+  const vs = `<p class="note" style="margin:4px 0 10px">주의: ‘포탑·사이드 압박’은 이긴 팀이 자연히 포탑을 많이 부숴서 거의 모든 챔피언에서 위쪽에 나옵니다. 한타 합류와 사이드 중 무엇이 나은지는 판 전체 통계가 아니라 아래 ‘상황별 최선의 선택’ 표(순간마다의 결과)로 판단합니다.</p>`;
   return `<div class="box gbox" style="margin:14px 0"><h3>${esc(name)}의 주요 목적 (데이터)</h3>
     <p class="note" style="margin-top:0">목적마다 그 목적을 잘한 판(상위 20%)과 못한 판(하위 20%)의 승률 차이입니다. ‘이미 이기고 있어서 좋아 보이는’ 효과를 줄이려고 15분 팀 골드 차이가 비슷한 판끼리 비교했습니다. 금색이 평가에 쓰는 주요 목적(최대 5개)이고, 괄호는 ${ROLE_KO[P]} 평균 대비 배수입니다.</p>${vs}
     ${list.map((g) => `<div class="row"><span>${top.includes(g.t) ? `<b style="color:var(--gold)">${esc(g.name)}</b>` : esc(g.name)}<small>${esc(g.aim)}${g.champ ? '' : ' · 표본 부족: 유형 기준'}</small></span><div class="track"><div class="fill" style="width:${Math.max(0, g.imp) / mx * 100}%;background:${g.imp < 0.03 ? 'var(--mute)' : g.rel >= 1.3 ? 'var(--teal)' : 'var(--gold)'}"></div></div><b>${g.imp >= 0 ? '+' : ''}${Math.round(g.imp * 100)}%p${g.imp > 0.03 ? ` <small>(×${g.rel.toFixed(1)})</small>` : ''}</b></div>`).join('')}</div>`;
+}
+const CHO = { present: '합류', side: '사이드', other: '정글·기타' };
+function decisionBox(key, arch, name) {
+  const T = champDecisionTable(key, arch);
+  if (!T) return '';
+  const KIND = { BIG: '바론·장로·아타칸', DRAG: '용·전령', FIGHT: '오브젝트 없는 한타' };
+  const SIT = (r) => r.adv === -2 ? '나 빼고 2명 이상 열세' : r.adv === 1 ? '나 빼고 수적 우위' : ({ behind: '골드 열세', even: '골드 비슷', ahead: '골드 우세' })[r.gs];
+  const cell = (r, c) => { const v = r.est[c]; return v ? `<td class="n${r.best === c ? ' up' : ''}">${r.best === c ? '<b>' : ''}${v.e >= 0 ? '+' : ''}${Math.round(v.e).toLocaleString()}${r.best === c ? ' ✓</b>' : ''}</td>` : '<td>-</td>'; };
+  const ch = T.champ;
+  const cn = Object.entries(ch).filter(([, v]) => v[0] >= 30).map(([c, [n, m]]) => `${CHO[c] || '사이드(2명 묶기)'} ${m >= 0 ? '+' : ''}${m} (${n.toLocaleString()}번)`).join(' · ');
+  return `<div class="box" style="margin:14px 0"><h3>${esc(name)} · 상황별 최선의 선택</h3>
+    <p class="note" style="margin-top:0">Riot API ${T.games.toLocaleString()}판에서 14분 이후 한타·큰 오브젝트 순간마다 각 플레이어가 합류했는지, 사이드에 있었는지, 정글 등 다른 곳에 있었는지와 그 뒤 약 2분 동안 팀이 얻은 골드(+오브젝트 가치)를 모았습니다. 같은 상황·같은 성향(${STYLE_KO[T.style]}) 챔피언 평균에 ${esc(name)}의 실제 기록 보정을 더한 값이고, ✓가 그 상황에서 가장 나았던 선택입니다. 다시보기의 [선택] 판정도 이 표로 합니다.</p>
+    <div class="scroll"><table class="gtbl"><thead><tr><th>순간</th><th>상황</th><th>합류</th><th>사이드</th><th>정글·기타</th></tr></thead><tbody>
+    ${T.rows.map((r) => `<tr><td>${KIND[r.kind]}</td><td>${SIT(r)}</td>${cell(r, 'present')}${cell(r, 'side')}${cell(r, 'other')}</tr>`).join('')}</tbody></table></div>
+    ${cn ? `<p class="note">${esc(name)} 보정(같은 상황 평균 대비 실제로 팀이 더 얻은 골드): ${esc(cn)}</p>` : ''}</div>`;
 }
 function renderGuide() {
   const PV = $('g_pos').value, key = $('g_champ').value, c = OPGG_BENCH.champs[key];
@@ -849,7 +864,7 @@ function renderGuide() {
     ${b.mastery || b.skills ? `<div><b>스킬</b>${b.mastery ? `선마 ${esc(b.mastery.join(' > '))}` : ''}${b.skills ? `<br><span class="note">${esc(b.skills.order.join(' '))} · 승률 ${Math.round(b.skills.wr * 100)}%</span>` : ''}</div>` : ''}
     ${b.strong?.length || b.weak?.length ? `<div><b>상대 챔피언</b>${b.strong?.length ? `상대하기 좋음: ${b.strong.map((x) => `${esc(x.c)} ${Math.round((x.wr || 0) * 100)}%`).join(', ')}` : ''}${b.weak?.length ? `<br>상대하기 어려움: ${b.weak.map((x) => `${esc(x.c)} ${Math.round((x.wr || 0) * 100)}%`).join(', ')}` : ''}</div>` : ''}
   </div>` : '<p class="note">이 챔피언·포지션의 빌드 데이터가 없습니다.</p>';
-  $('gview').innerHTML = head + goalBox(key, P, prof.arch, c.ko) + tbl + wbox + skbox + bl;
+  $('gview').innerHTML = head + decisionBox(key, prof.arch, c.ko) + goalBox(key, P, prof.arch, c.ko) + tbl + wbox + skbox + bl;
 }
 $('g_pos').addEventListener('change', renderGuide);
 $('g_champ').addEventListener('change', () => { fillPos($('g_champ').value, $('g_pos').value); renderGuide(); });

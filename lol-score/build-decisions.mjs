@@ -1,0 +1,54 @@
+#!/usr/bin/env node
+// 선택 순간(한타·큰 오브젝트 때 합류 / 사이드 압박 / 다른 곳) 결과표를 만듭니다 → decisions.js
+//   node build-decisions.mjs [티어당 경기 수]
+// 같은 상황(오브젝트 종류·우리/상대 진영·골드 상황·나를 뺀 수적 차이·챔피언 성향)에서 각 선택을 했을 때
+// 그 뒤 약 2분 동안 팀이 얻은 것(골드 차이 변화 + 오브젝트 가치)의 평균. 챔피언마다 그 평균과의 차이(보정값)도 계산.
+import { readFileSync, existsSync, writeFileSync } from 'node:fs';
+import { gunzipSync, constants as Z } from 'node:zlib';
+writeFileSync(new URL('./decisions.js', import.meta.url), 'export const DECISIONS = null;\n');
+const { analyzeTimeline, champKeyOf } = await import('./engine.js');
+const { decisionKey } = await import('./replay.js');
+const TIERS = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'];
+const dir = new URL('./.cache/riot/', import.meta.url);
+const rd = (f) => gunzipSync(readFileSync(f), { finishFlush: Z.Z_SYNC_FLUSH }).toString().split('\n').filter(Boolean).flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } });
+const perTier = Number(process.argv[2] || 800);
+const D = [];
+let games = 0;
+for (const T of TIERS) {
+  const f2 = new URL(`${T}.tl2.jsonl.gz`, dir);
+  const rich = existsSync(f2) ? new Map(rd(f2).map((x) => [x.id, x.tl])) : new Map();
+  for (const x of rd(new URL(`${T}.jsonl.gz`, dir)).slice(0, perTier)) {
+    const tl = rich.get(x.match.metadata.matchId) || x.tl;
+    if (!tl || x.match.info.gameDuration < 900) continue;
+    const R = analyzeTimeline(tl, x.match).replay;
+    if (!R?.decisions) continue;
+    games++;
+    const byId = Object.fromEntries(x.match.info.participants.map((p) => [p.participantId, p]));
+    for (const d of R.decisions) D.push({ ...d, ck: champKeyOf(byId[d.id]), T });
+  }
+  console.error(`${T} 누적 ${games}판 · 선택 순간 ${D.length}`);
+}
+const CH = ['present', 'side', 'other'];
+const LV = 5;
+const tables = Array.from({ length: LV }, () => ({}));
+for (const d of D) for (let l = 0; l < LV; l++) { const o = (tables[l][decisionKey(d, l)] ??= {}); const a = (o[d.choice] ??= [0, 0]); a[0]++; a[1] += d.swing; }
+// 같은 순간 안에서 비교(팀 단위 결과라 같은 팀 다른 선택이 섞임) — 평균으로
+const K = 40;
+const est = (d, choice) => {
+  let e = null;
+  for (let l = LV - 1; l >= 0; l--) {
+    const a = tables[l][decisionKey(d, l)]?.[choice];
+    const m = a ? a[1] / a[0] : null;
+    if (e == null) e = m ?? 0;
+    else if (a) e = (a[0] * m + K * e) / (a[0] + K);
+  }
+  return e;
+};
+// 챔피언 보정: 이 챔피언이 그 선택을 했을 때, 같은 상황 평균보다 팀이 얼마나 더(덜) 얻었나
+const champ = {};
+for (const d of D) { if (!d.ck) continue; const o = (champ[d.ck] ??= {}); const a = (o[d.choice] ??= [0, 0]); a[0]++; a[1] += d.swing - est(d, d.choice); }
+const out = { builtAt: new Date().toISOString().slice(0, 10), games, n: D.length, K, levels: tables.map((t) => Object.fromEntries(Object.entries(t).map(([k, o]) => [k, Object.fromEntries(Object.entries(o).map(([c, [n, s]]) => [c, [n, Math.round(s / n)]]))]))),
+  champ: Object.fromEntries(Object.entries(champ).map(([k, o]) => [k, Object.fromEntries(Object.entries(o).map(([c, [n, s]]) => [c, [n, Math.round(s / n)]]))])) };
+writeFileSync(new URL('./decisions.js', import.meta.url), `// 자동 생성: node build-decisions.mjs (Riot API ${games}판, 선택 순간 ${D.length}개)\nexport const DECISIONS = ${JSON.stringify(out)};\n`);
+writeFileSync('/tmp/claude-0/s/276995936556/scratchpad/decisions-raw.json', JSON.stringify(D.map((d) => ({ ...d, c: undefined }))));
+console.error(`decisions.js: 상황 ${Object.keys(out.levels[0]).length}개 · 챔피언 ${Object.keys(out.champ).length}명`);

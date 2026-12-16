@@ -26,7 +26,7 @@ const LANE_AREA = { TOP: '탑 라인', MIDDLE: '미드', BOTTOM: '바텀 라인'
 const ENEMY_HALF = (pt, team) => pt && (team === 100 ? pt.x + pt.y > MAP + 600 : pt.x + pt.y < MAP - 600);
 const MONSTER = { DRAGON: '용', BARON_NASHOR: '바론', RIFTHERALD: '전령', HORDE: '공허 유충', ATAKHAN: '아타칸', ELDER_DRAGON: '장로 용' };
 
-export function analyzeReplay(match, timeline, { nameOf = (p) => p.championName } = {}) {
+export function analyzeReplay(match, timeline, { nameOf = (p) => p.championName, styleOf = () => 'FLEX' } = {}) {
   const frames = timeline?.info?.frames;
   if (!frames?.length) return null;
   const parts = match.info.participants;
@@ -139,7 +139,7 @@ export function analyzeReplay(match, timeline, { nameOf = (p) => p.championName 
         const txt = `한타(우리 ${my}킬 · 상대 ${their}킬, ${areaOf(f.c, p.teamId)}) 불참 — ${Math.round(dist(posAt(id, f.start), f.c)).toLocaleString()} 떨어져 있었음`;
         // 그 사이 다른 곳에서 포탑을 밀었으면 '사이드 압박' 장면으로 따로 표시 (챔피언마다 한타와 포탑 중 뭐가 중요한지에 따라 엔진이 판정)
         if (push) P[id].findings.push({ t: f.start, tone: 'info', kind: 'sideTrade', fightLost: my < their, text: `${txt} · 대신 ${push.what} 공략 (${mmss(push.t)})` });
-        else find(id, f.start, my < their ? 'bad' : 'info', txt);
+        else P[id].findings.push({ t: f.start, tone: my < their ? 'bad' : 'info', kind: 'skipFight', text: txt });
       }
       else if (involved && my > their && f.k.filter((e) => e.killerId === id || e.assistingParticipantIds?.includes(id)).length >= 2) find(id, f.start, 'good', `한타 승리에 크게 기여 (우리 ${my}킬 · 상대 ${their}킬)`);
     }
@@ -157,7 +157,7 @@ export function analyzeReplay(match, timeline, { nameOf = (p) => p.championName 
       const early = m.timestamp < 20 * 60000;
       const offSide = early && ((m.monsterType === 'DRAGON' && p.teamPosition === 'TOP') || (['RIFTHERALD', 'HORDE'].includes(m.monsterType) && ['BOTTOM', 'UTILITY'].includes(p.teamPosition)));
       if (offSide) { P[id].obj--; continue; }
-      if (!near && m.monsterType !== 'HORDE' && (!ours || m.monsterType === 'BARON_NASHOR')) find(id, m.timestamp, ours ? 'info' : 'bad', `${ours ? '우리' : '상대'} 팀이 ${what} 획득 — 그때 ${areaOf(posAt(id, m.timestamp), p.teamId)}에 있었음`);
+      if (!near && m.monsterType !== 'HORDE' && (!ours || m.monsterType === 'BARON_NASHOR')) P[id].findings.push({ t: m.timestamp, tone: ours ? 'info' : 'bad', kind: 'objMiss', text: `${ours ? '우리' : '상대'} 팀이 ${what} 획득 — 그때 ${areaOf(posAt(id, m.timestamp), p.teamId)}에 있었음` });
     }
   }
   // ── 위치: 라인전 시기(3~14분) 상대 진영에 있던 비율 — 그 뒤는 이기는 팀이 자연히 밀고 들어가 결과 효과가 큼 ──
@@ -198,6 +198,9 @@ export function analyzeReplay(match, timeline, { nameOf = (p) => p.championName 
     for (const s of P[id].skills) if (s <= 3 && ++c[s] === 5) { P[id].maxFirst = s; break; }
     P[id].findings.sort((a, b) => a.t - b.t);
   }
+  // ── 선택 순간: 14분 이후 한타·큰 오브젝트 때 각자 어디서 무엇을 했나 + 그 뒤 2분 동안 팀이 얻은 것 ──
+  const decisions = analyzeDecisions({ frames, parts, kills, monsters, bigFights, posAt, teamOf, P, styleOf, evs });
+  for (const d of decisions) P[d.id].decisions = (P[d.id].decisions || []).concat(d);
   // 점수 지표로 쓸 값
   const metrics = {};
   for (const p of parts) {
@@ -221,5 +224,91 @@ export function analyzeReplay(match, timeline, { nameOf = (p) => p.championName 
       maxFirst: x.maxFirst ?? null,
     };
   }
-  return { rich, frames, parts, P, metrics, fights: bigFights, monsters, kills, end };
+  return { rich, frames, parts, P, metrics, fights: bigFights, monsters, kills, end, decisions };
+}
+
+// ───────────── 선택 순간 분석 ─────────────
+// 한타(킬 3개 이상)나 큰 오브젝트(용·바론·장로·아타칸·전령)가 있었던 순간마다, 살아 있던 각 플레이어가
+//   present(그 자리 3,000 안) / side(5,000 넘게 떨어져 탑·바텀 사이드에서 압박) / other(정글 등 다른 곳)
+// 중 무엇을 했는지와, 그 순간 상황(오브젝트 종류·골드 상황·우리/상대 진영·나를 뺀 수적 차이·챔피언 성향),
+// 그리고 결과(그 뒤 약 2분 동안 팀 골드 차이 변화 + 오브젝트 가치)를 기록합니다.
+// 같은 상황에서 다른 선택을 한 수많은 판과 비교해 '그때 어떤 선택이 나았는지'를 판정하는 데 씁니다.
+export const OBJ_VALUE = { DRAGON: 450, ELDER_DRAGON: 2200, BARON_NASHOR: 1600, RIFTHERALD: 450, ATAKHAN: 900, HORDE: 120 };
+const RESPAWN = [6, 6, 8, 8, 10, 12, 16, 21, 26, 32.5, 35, 37.5, 40, 42.5, 45, 47.5, 50, 52.5];
+const BIG = new Set(['BARON_NASHOR', 'ELDER_DRAGON', 'ATAKHAN']);
+export function decisionKey(d, level) {
+  const k = [d.kind, d.half, d.gs, d.adv, d.style];
+  return [k.join('|'), [d.kind, d.gs, d.adv, d.style].join('|'), [d.kind, d.adv, d.style].join('|'), [d.kind, d.adv].join('|'), d.kind][level];
+}
+export const KIND_KO = { BIG: '바론·장로·아타칸', DRAG: '용·전령', FIGHT: '오브젝트 없는 한타' };
+export const CHOICE_KO = { present: '합류', side: '사이드 압박', side2: '사이드에서 상대 2명 이상 묶기', other: '정글·다른 곳' };
+function analyzeDecisions({ frames, parts, kills, monsters, bigFights, posAt, teamOf, P, styleOf, evs }) {
+  const end = frames[frames.length - 1].timestamp;
+  const teamGold = (i, team) => parts.filter((p) => p.teamId === team).reduce((a, p) => a + (frames[Math.min(i, frames.length - 1)]?.participantFrames?.[p.participantId]?.totalGold || 0), 0);
+  const gdiff = (i, team) => teamGold(i, team) - teamGold(i, team === 100 ? 200 : 100);
+  // 죽어 있던 구간 (대략적인 부활 시간)
+  const deadUntil = {};
+  for (const e of kills) {
+    const lvl = frames[Math.floor(e.timestamp / 60000)]?.participantFrames?.[e.victimId]?.level || 10;
+    const min = e.timestamp / 60000;
+    const sec = RESPAWN[Math.min(17, lvl - 1)] * (1 + Math.max(0, min - 15) * 0.02);
+    (deadUntil[e.victimId] ??= []).push([e.timestamp, e.timestamp + sec * 1000]);
+  }
+  const isDead = (id, t) => (deadUntil[id] || []).some(([a, b]) => t > a - 2000 && t < b);
+  const SIDE = (pt) => { const a = areaOf(pt, 100); return a === '탑 라인' || a === '바텀 라인' || a === '상대 기지' || a === '우리 기지' ? a : null; };
+  // 순간 모으기: 큰 오브젝트 + 한타 (60초·3,000 안에 겹치면 하나로)
+  const moments = [];
+  for (const m of monsters) {
+    if (m.timestamp < 14 * 60000 || m.monsterType === 'HORDE') continue;
+    const type = m.monsterSubType === 'ELDER_DRAGON' ? 'ELDER_DRAGON' : m.monsterType;
+    moments.push({ t: m.timestamp - 15000, c: m.position, kind: BIG.has(type) ? 'BIG' : 'DRAG', obj: type, by: m.killerTeamId });
+  }
+  for (const f of bigFights) {
+    if (f.start < 14 * 60000) continue;
+    const near = moments.find((x) => Math.abs(x.t + 15000 - f.start) < 60000 && dist(x.c, f.c) < 3500);
+    if (near) { near.fight = f; continue; }
+    moments.push({ t: f.start, c: f.c, kind: 'FIGHT', fight: f });
+  }
+  moments.sort((a, b) => a.t - b.t);
+  const out = [];
+  let last = -1e9;
+  for (const m of moments) {
+    if (m.t - last < 45000) continue; // 너무 붙은 순간은 하나만
+    last = m.t;
+    const i0 = Math.floor(m.t / 60000), i1 = Math.min(frames.length - 1, i0 + 2);
+    if (i1 <= i0) continue;
+    const objIn = monsters.filter((x) => x.timestamp >= m.t - 20000 && x.timestamp <= m.t + 100000);
+    const towersIn = evs.filter((e) => e.type === 'BUILDING_KILL' && e.timestamp >= m.t - 20000 && e.timestamp <= m.t + 100000);
+    for (const team of [100, 200]) {
+      const objV = objIn.reduce((a, x) => a + (OBJ_VALUE[x.monsterSubType === 'ELDER_DRAGON' ? 'ELDER_DRAGON' : x.monsterType] || 0) * (x.killerTeamId === team ? 1 : -1), 0);
+      const swing = gdiff(i1, team) - gdiff(i0, team) + objV; // 팀이 얻은 것 (골드 차이 변화 + 오브젝트 가치)
+      const gs0 = gdiff(i0, team);
+      const gs = gs0 <= -1500 ? 'behind' : gs0 >= 1500 ? 'ahead' : 'even';
+      const half = (team === 100 ? m.c.x + m.c.y < MAP : m.c.x + m.c.y > MAP) ? 'D' : 'A';
+      const alive = parts.filter((p) => !isDead(p.participantId, m.t));
+      const near = (p) => dist(posAt(p.participantId, m.t), m.c) < 3000 || m.fight?.k.some((e) => e.killerId === p.participantId || e.victimId === p.participantId || e.assistingParticipantIds?.includes(p.participantId));
+      const enemiesNear = alive.filter((p) => p.teamId !== team && near(p)).length;
+      for (const p of parts.filter((q) => q.teamId === team)) {
+        const id = p.participantId;
+        if (isDead(id, m.t)) continue;
+        const pt = posAt(id, m.t), dd = dist(pt, m.c);
+        let choice;
+        if (near(p)) choice = 'present';
+        else if (dd < 5000) continue; // 오는 중 (판정 애매)
+        else {
+          const pushed = towersIn.some((e) => e.teamId !== team && (e.killerId === id || e.assistingParticipantIds?.includes(id) || dist(posAt(id, e.timestamp), e.position) < 3000));
+          const base = areaOf(pt, team) === '우리 기지';
+          if (base) continue; // 귀환·정비 중
+          choice = pushed || SIDE(pt) ? 'side' : 'other';
+        }
+        const alliesNear = alive.filter((q) => q.teamId === team && q.participantId !== id && near(q)).length;
+        const adv = Math.max(-2, Math.min(1, alliesNear - enemiesNear));
+        const enemiesOnMe = choice === 'present' ? 0 : alive.filter((q) => q.teamId !== team && dist(posAt(q.participantId, m.t), pt) < 3000).length;
+        if (choice === 'side' && enemiesOnMe >= 2) choice = 'side2'; // 사이드에서 상대 2명 이상을 묶어 둠
+        out.push({ id, t: m.t, kind: m.kind, obj: m.obj || null, objBy: m.by ?? null, c: m.c, choice, dist: Math.round(dd), gs, gs0, half, adv, alliesNear, enemiesNear, enemiesOnMe,
+          style: styleOf(p), swing, area: areaOf(pt, team), fight: m.fight ? { us: m.fight.score[team], them: m.fight.score[team === 100 ? 200 : 100] } : null });
+      }
+    }
+  }
+  return out;
 }

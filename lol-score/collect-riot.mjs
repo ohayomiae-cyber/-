@@ -1,16 +1,20 @@
 #!/usr/bin/env node
 // Riot API로 티어별 솔로 랭크 경기(match-v5 + timeline-v5)를 골고루 모읍니다. 이어받기 가능.
-//   RIOT_API_KEY=RGAPI-... node collect-riot.mjs [--per-tier 1000] [--per-player 8]
+//   RIOT_API_KEY=RGAPI-... node collect-riot.mjs [--per-tier 1000] [--per-player 8] [--patch 16.24 --since 2026-12-09] [--state state-16.24.json]
+//   --patch: 그 패치 경기만 세고 모음(--since 이후 경기 ID만 요청) · 자세한 타임라인(<TIER>.tl2.jsonl.gz)도 같이 저장
 // 결과: .cache/riot/<TIER>.jsonl.gz  (한 줄 = { tier, match(필요한 필드만), tl(줄인 타임라인) })
 //       .cache/riot/state.json        (티어별 플레이어·경기 ID 목록, 진행 상황)
 // 개발용 키 한도(지역별 2분에 100회·1초에 20회)를 지키고, 429면 Retry-After만큼 쉽니다.
 import { mkdir, readFile, writeFile, appendFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
-import { gzipSync, gunzipSync } from 'node:zlib';
+import { gzipSync, gunzipSync, constants as ZC } from 'node:zlib';
+import { slimTlRich } from './riot-slim.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, x, i, arr) => (x.startsWith('--') && a.push([x.slice(2), arr[i + 1]]), a), []));
 const PER_TIER = Number(args['per-tier'] || 1000);
 const PER_PLAYER = Number(args['per-player'] || 8);
+const PATCH = args.patch || null, SINCE = args.since ? Math.floor(Date.parse(args.since) / 1000) : null, STATE = args.state || 'state.json';
+const onPatch = (v) => !PATCH || String(v || '').startsWith(PATCH + '.');
 const KEY = process.env.RIOT_API_KEY || 'proxy-injected'; // 프록시가 헤더를 실제 키로 바꿔 넣는 환경이면 아무 값이나
 const TIERS = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'];
 const DIVS = ['I', 'II', 'III', 'IV'];
@@ -60,13 +64,13 @@ async function api(host, path) {
 }
 
 // ── 상태 ──
-const state = existsSync(f('state.json')) ? JSON.parse(await readFile(f('state.json'), 'utf8')) : { tiers: {} };
-const save = () => writeFile(f('state.json'), JSON.stringify(state));
+const state = existsSync(f(STATE)) ? JSON.parse(await readFile(f(STATE), 'utf8')) : { tiers: {} };
+const save = () => writeFile(f(STATE), JSON.stringify(state));
 const haveIds = new Set();
 const count = {};
 for (const T of TIERS) {
   count[T] = 0;
-  if (existsSync(f(`${T}.jsonl.gz`))) for (const l of gunzipSync(readFileSync(f(`${T}.jsonl.gz`))).toString().split('\n')) if (l) { haveIds.add(JSON.parse(l).match.metadata.matchId); count[T]++; }
+  if (existsSync(f(`${T}.jsonl.gz`))) for (const l of gunzipSync(readFileSync(f(`${T}.jsonl.gz`)), { finishFlush: ZC.Z_SYNC_FLUSH }).toString().split('\n')) { if (!l) continue; let x; try { x = JSON.parse(l); } catch { continue; } haveIds.add(x.match.metadata.matchId); if (onPatch(x.match.info.gameVersion)) count[T]++; }
 }
 log('이미 모은 경기', JSON.stringify(count));
 
@@ -89,7 +93,7 @@ for (const T of TIERS) {
       }
     }
   }
-  st.players = shuffle([...new Set(list)]).slice(0, need);
+  st.players = shuffle([...new Set(list)]).slice(0, ['MASTER', 'GRANDMASTER', 'CHALLENGER'].includes(T) ? Infinity : need); // 상위 티어는 인원이 적고 서로 같은 경기를 해서 전원 사용
   log(`${T}: 플레이어 ${st.players.length}명`);
   await save();
 }
@@ -131,7 +135,7 @@ for (;;) {
     const st = state.tiers[T];
     while (!st.queue.length && st.pi < st.players.length) {
       const puuid = st.players[st.pi++];
-      const ids = await api('asia', `/lol/match/v5/matches/by-puuid/${puuid}/ids?queue=420&type=ranked&count=${PER_PLAYER}`);
+      const ids = await api('asia', `/lol/match/v5/matches/by-puuid/${puuid}/ids?queue=420&type=ranked&count=${PER_PLAYER}${SINCE ? `&startTime=${SINCE}` : ''}`);
       st.queue.push(...(ids || []).filter((id) => !haveIds.has(id)));
     }
     const id = st.queue.shift();
@@ -139,9 +143,11 @@ for (;;) {
     haveIds.add(id);
     try {
     const m = await api('asia', `/lol/match/v5/matches/${id}`);
-    if (!m?.info?.participants || m.info.participants.length !== 10 || m.info.gameDuration < 600) continue;
+    if (!m?.info?.participants || m.info.participants.length !== 10 || m.info.gameDuration < 600 || !onPatch(m.info.gameVersion)) continue;
     const tl = await api('asia', `/lol/match/v5/matches/${id}/timeline`);
     const row = { tier: T, match: slimMatch(m), tl: tl?.info?.frames ? slimTl(tl) : null };
+    // 자세한 타임라인을 먼저 쓰고(경기 줄이 있으면 짝이 있도록) 경기 줄을 씀
+    if (tl?.info?.frames) await appendFile(f(`${T}.tl2.jsonl.gz`), gzipSync(JSON.stringify({ id, tl: slimTlRich(tl) }) + '\n'));
     await appendFile(f(`${T}.jsonl.gz`), gzipSync(JSON.stringify(row) + '\n'));
     count[T]++; got++;
     if (got % 25 === 0) {

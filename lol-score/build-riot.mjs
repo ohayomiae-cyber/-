@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { METRICS, THEMES } from './metrics.js';
 import { groupStats, fit, r3, q } from './guide-lib.mjs';
 
+const PATCH = process.env.PATCH || null, onPatch = (x) => !PATCH || String(x.match?.info?.gameVersion || '').startsWith(PATCH + '.'); // 예: PATCH=16.24 → 그 패치 경기만
 const TIERS = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'];
 const POSS = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY'];
 const dir = new URL('./.cache/riot/', import.meta.url);
@@ -37,7 +38,7 @@ if (PHASE === 'guide') {
   const games = {};
   let richN = 0;
   for (const T of TIERS) {
-    const rows = load(T).slice(0, perTierMax);
+    const rows = load(T).filter(onPatch).slice(0, perTierMax);
     games[T] = rows.length;
     for (const { match, tl, rich } of rows) {
       if (match.info.gameDuration < 900) continue;
@@ -207,15 +208,17 @@ if (PHASE === 'calib') {
   const out = { builtAt: new Date().toISOString(), riot: {}, opgg: {} };
   const allR = [], allO = [];
   for (const T of TIERS) {
-    const rows = load(T).slice(0, perTierMax).filter((x) => x.match.info.gameDuration >= 600);
+    const rows = load(T).filter(onPatch).slice(0, perTierMax).filter((x) => x.match.info.gameDuration >= 600);
     if (rows.length < 50) continue;
     setCompareTier(T); // 그 티어 기준치로 점수를 매긴 원점수 분포
-    const rr = scoreAll(rows.map((x) => ({ match: x.match, timeline: x.tl }))).filter((r) => !r.remake && r.role);
-    const ro = scoreAll(rows.map((x) => ({ match: asOpgg(x.match) }))).filter((r) => !r.remake && r.role);
+    // 분포에 필요한 값(역할·원점수·승패)만 남겨 메모리를 아낌
+    const slim = (L) => L.filter((r) => !r.remake && r.role).map((r) => ({ role: r.role, raw: r.raw, win: r.win }));
+    const rr = slim(scoreAll(rows.map((x) => ({ match: x.match, timeline: x.tl }))));
+    const ro = slim(scoreAll(rows.map((x) => ({ match: asOpgg(x.match) }))));
     out.riot[T] = table(rr); out.opgg[T] = table(ro);
     setCompareTier('ALL');
-    allR.push(...scoreAll(rows.map((x) => ({ match: x.match, timeline: x.tl }))).filter((r) => !r.remake && r.role));
-    allO.push(...scoreAll(rows.map((x) => ({ match: asOpgg(x.match) }))).filter((r) => !r.remake && r.role));
+    allR.push(...slim(scoreAll(rows.map((x) => ({ match: x.match, timeline: x.tl })))));
+    allO.push(...slim(scoreAll(rows.map((x) => ({ match: asOpgg(x.match) })))));
     console.error(`  보정 ${T}: ${rows.length}판 · Riot 원점수 중앙값 ${out.riot[T].all[50]} · OP.GG형 ${out.opgg[T].all[50]}`);
   }
   if (allR.length >= 500) { out.riot.ALL = table(allR); out.opgg.ALL = table(allO); }

@@ -10,6 +10,7 @@ const { analyzeTimeline, champKeyOf, profileOf, roleOf, fdClass } = await import
 const { decisionKey } = await import('./replay.js');
 const { fitCVM } = await import('./cvm-fit.mjs');
 const { cvmEst, cvmDiffSE } = await import('./cvm.js');
+const PATCH = process.env.PATCH || null, onPatch = (x) => !PATCH || String(x.match?.info?.gameVersion || '').startsWith(PATCH + '.'); // 예: PATCH=16.24 → 그 패치 경기만
 const TIERS = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'];
 const dir = new URL('./.cache/riot/', import.meta.url);
 const rd = (f) => gunzipSync(readFileSync(f), { finishFlush: Z.Z_SYNC_FLUSH }).toString().split('\n').filter(Boolean).flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } });
@@ -20,7 +21,7 @@ let games = 0;
 for (const T of TIERS) {
   const f2 = new URL(`${T}.tl2.jsonl.gz`, dir);
   const rich = existsSync(f2) ? new Map(rd(f2).map((x) => [x.id, x.tl])) : new Map();
-  for (const [gi, x] of rd(new URL(`${T}.jsonl.gz`, dir)).slice(0, perTier).entries()) {
+  for (const [gi, x] of rd(new URL(`${T}.jsonl.gz`, dir)).filter(onPatch).slice(0, perTier).entries()) {
     const tl = rich.get(x.match.metadata.matchId) || x.tl;
     if (!tl || x.match.info.gameDuration < 900) continue;
     const R = analyzeTimeline(tl, x.match).replay;

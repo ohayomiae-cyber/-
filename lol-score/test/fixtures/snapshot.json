@@ -2,187 +2,187 @@
  "GOLD": [
   {
    "c": "Renekton",
-   "s": 82.8,
+   "s": 81.3,
    "good": 4,
-   "bad": 2
+   "bad": 4
   },
   {
    "c": "Trundle",
-   "s": 78.5,
-   "good": 0,
+   "s": 78.1,
+   "good": 1,
    "bad": 4
   },
   {
    "c": "Hwei",
-   "s": 69,
-   "good": 2,
-   "bad": 1
+   "s": 67.7,
+   "good": 1,
+   "bad": 3
   },
   {
    "c": "Ezreal",
-   "s": 64.9,
+   "s": 64.4,
    "good": 2,
    "bad": 6
   },
   {
    "c": "Sona",
-   "s": 86.4,
+   "s": 85.3,
    "good": 6,
-   "bad": 4
+   "bad": 5
   },
   {
    "c": "Jax",
-   "s": 45,
+   "s": 44.8,
    "good": 0,
    "bad": 4
   },
   {
    "c": "Naafiri",
-   "s": 75.1,
+   "s": 75,
    "good": 2,
    "bad": 1
   },
   {
    "c": "Viktor",
    "s": 54.2,
-   "good": 2,
+   "good": 3,
    "bad": 2
   },
   {
    "c": "Zac",
-   "s": 73.1,
+   "s": 72.9,
    "good": 1,
    "bad": 0
   },
   {
    "c": "Lulu",
-   "s": 80.6,
+   "s": 80.3,
    "good": 8,
-   "bad": 1
+   "bad": 2
   }
  ],
  "DIAMOND": [
   {
    "c": "Sett",
    "s": 86.3,
-   "good": 6,
-   "bad": 1
-  },
-  {
-   "c": "Kayn",
-   "s": 78,
-   "good": 1,
-   "bad": 1
-  },
-  {
-   "c": "Leblanc",
-   "s": 39.7,
-   "good": 4,
-   "bad": 6
-  },
-  {
-   "c": "Cassiopeia",
-   "s": 37.2,
-   "good": 4,
+   "good": 5,
    "bad": 2
   },
   {
+   "c": "Kayn",
+   "s": 76.6,
+   "good": 0,
+   "bad": 2
+  },
+  {
+   "c": "Leblanc",
+   "s": 39.9,
+   "good": 4,
+   "bad": 4
+  },
+  {
+   "c": "Cassiopeia",
+   "s": 36.6,
+   "good": 3,
+   "bad": 3
+  },
+  {
    "c": "Teemo",
-   "s": 32.6,
+   "s": 31.5,
    "good": 3,
    "bad": 3
   },
   {
    "c": "KSante",
-   "s": 38,
-   "good": 3,
-   "bad": 2
+   "s": 37.8,
+   "good": 4,
+   "bad": 4
   },
   {
    "c": "Zac",
-   "s": 27.9,
-   "good": 1,
-   "bad": 5
+   "s": 28.7,
+   "good": 2,
+   "bad": 4
   },
   {
    "c": "Vex",
-   "s": 35.7,
+   "s": 36,
    "good": 1,
    "bad": 3
   },
   {
    "c": "Lucian",
-   "s": 54.7,
-   "good": 1,
-   "bad": 3
+   "s": 55.6,
+   "good": 2,
+   "bad": 2
   },
   {
    "c": "Yuumi",
-   "s": 72.6,
-   "good": 5,
-   "bad": 6
+   "s": 74.2,
+   "good": 6,
+   "bad": 3
   }
  ],
  "IRON": [
   {
    "c": "Teemo",
-   "s": 46.7,
-   "good": 5,
-   "bad": 3
+   "s": 45.2,
+   "good": 4,
+   "bad": 6
   },
   {
    "c": "Jayce",
    "s": 57.7,
-   "good": 2,
-   "bad": 2
+   "good": 5,
+   "bad": 3
   },
   {
    "c": "Ahri",
-   "s": 71.8,
-   "good": 3,
-   "bad": 4
+   "s": 71.9,
+   "good": 4,
+   "bad": 6
   },
   {
    "c": "Ashe",
-   "s": 78.9,
+   "s": 78.3,
    "good": 3,
-   "bad": 0
+   "bad": 3
   },
   {
    "c": "Nautilus",
-   "s": 95.7,
+   "s": 95.8,
    "good": 8,
-   "bad": 5
-  },
-  {
-   "c": "Aphelios",
-   "s": 50.8,
-   "good": 6,
-   "bad": 2
-  },
-  {
-   "c": "Volibear",
-   "s": 34.1,
-   "good": 5,
-   "bad": 4
-  },
-  {
-   "c": "Zed",
-   "s": 67.6,
-   "good": 4,
    "bad": 7
   },
   {
+   "c": "Aphelios",
+   "s": 50.5,
+   "good": 7,
+   "bad": 5
+  },
+  {
+   "c": "Volibear",
+   "s": 34.9,
+   "good": 8,
+   "bad": 6
+  },
+  {
+   "c": "Zed",
+   "s": 68.7,
+   "good": 7,
+   "bad": 5
+  },
+  {
    "c": "Kaisa",
-   "s": 46.8,
+   "s": 46.1,
    "good": 6,
-   "bad": 2
+   "bad": 6
   },
   {
    "c": "Rell",
    "s": 40.1,
    "good": 7,
-   "bad": 8
+   "bad": 10
   }
  ],
  "ZED": [
@@ -194,57 +194,57 @@
   },
   {
    "c": "Chogath",
-   "s": 49.7,
+   "s": 48.9,
    "good": 1,
    "bad": 0
   },
   {
    "c": "Leblanc",
-   "s": 35.3,
+   "s": 35,
    "good": 0,
-   "bad": 2
+   "bad": 1
   },
   {
    "c": "Lucian",
-   "s": 32.5,
+   "s": 32.2,
    "good": 0,
    "bad": 0
   },
   {
    "c": "Pantheon",
-   "s": 40.1,
+   "s": 39.9,
    "good": 1,
-   "bad": 1
+   "bad": 0
   },
   {
    "c": "Jax",
-   "s": 54,
+   "s": 53.9,
    "good": 2,
    "bad": 2
   },
   {
    "c": "Sylas",
-   "s": 46.1,
+   "s": 45.6,
    "good": 0,
    "bad": 0
   },
   {
    "c": "Zed",
-   "s": 77.6,
-   "good": 4,
+   "s": 77.5,
+   "good": 5,
    "bad": 1
   },
   {
    "c": "Jhin",
-   "s": 68.3,
+   "s": 67.5,
    "good": 0,
    "bad": 1
   },
   {
    "c": "Morgana",
-   "s": 64.8,
+   "s": 64.7,
    "good": 0,
-   "bad": 3
+   "bad": 2
   }
  ]
 }

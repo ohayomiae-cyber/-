@@ -83,7 +83,9 @@ export function analyzeReplay(match, timeline, { nameOf = (p) => p.championName,
       const p = byId[id]; if (!p) continue;
       const lane = LANE_AREA[p.teamPosition];
       const area = areaOf(e.position, p.teamId);
-      const away = p.teamPosition === 'JUNGLE' ? /라인|미드/.test(area) : lane && area !== lane && !/기지/.test(area);
+      // 내 맞라인 상대를 잡은 건 로밍이 아님 (강가까지 쫓아가 잡은 경우 등)
+      const vsLaner = byId[e.victimId]?.teamPosition === p.teamPosition;
+      const away = !vsLaner && (p.teamPosition === 'JUNGLE' ? /라인|미드/.test(area) : lane && area !== lane && !/기지/.test(area));
       if (away) { P[id].roam++; find(id, e.timestamp, 'good', `${p.teamPosition === 'JUNGLE' ? '갱킹' : '로밍'} 성공: ${area}에서 ${name(e.victimId)} 처치 관여`); }
     }
   }
@@ -157,7 +159,24 @@ export function analyzeReplay(match, timeline, { nameOf = (p) => p.championName,
       const early = m.timestamp < 20 * 60000;
       const offSide = early && ((m.monsterType === 'DRAGON' && p.teamPosition === 'TOP') || (['RIFTHERALD', 'HORDE'].includes(m.monsterType) && ['BOTTOM', 'UTILITY'].includes(p.teamPosition)));
       if (offSide) { P[id].obj--; continue; }
-      if (!near && m.monsterType !== 'HORDE' && (!ours || m.monsterType === 'BARON_NASHOR')) P[id].findings.push({ t: m.timestamp, tone: ours ? 'info' : 'bad', kind: 'objMiss', text: `${ours ? '우리' : '상대'} 팀이 ${what} 획득 — 그때 ${areaOf(posAt(id, m.timestamp), p.teamId)}에 있었음` });
+      if (!near && m.monsterType !== 'HORDE' && (!ours || m.monsterType === 'BARON_NASHOR')) {
+        // 잡히기 15초 전 오브젝트 앞(2,500 안)에 각 팀이 몇 명 있었나, 나는 얼마나 멀었나, 직전에 귀환했나
+        const t0 = m.timestamp - 15000;
+        const at = (q) => dist(posAt(q.participantId, t0), m.position) < 2500;
+        const usN = parts.filter((q) => q.teamId === p.teamId && q.participantId !== id && at(q)).length;
+        const themN = parts.filter((q) => q.teamId !== p.teamId && at(q)).length;
+        const myD = Math.round(dist(posAt(id, t0), m.position));
+        const recalled = evs.some((e) => e.type === 'ITEM_PURCHASED' && e.participantId === id && e.timestamp > m.timestamp - 75000 && e.timestamp < m.timestamp);
+        let tone = ours ? 'info' : 'bad', note = '';
+        if (!ours && m.timestamp < 14 * 60000) {
+          // 라인전 시기(첫 용 4~9분, 약 4,400판): 상대가 먼저 2명 이상 자리 잡고 우리가 0명이면 미드가 가도 뺏는 확률 5%→12%, 팀 2분 이득은 같음(-414 vs -415)
+          if (usN === 0 && themN >= 2) { tone = 'info'; note = ` · 용 앞에 상대 ${themN}명·우리 0명이라 혼자 가도 뺏을 확률이 낮은 상황(비슷한 판 데이터: 가면 12%, 안 가면 5% · 팀 이득은 거의 같음)`; }
+          else if (usN >= 2 && myD < 6000 && !recalled) note = ` · 우리 ${usN}명이 싸우는데 ${myD.toLocaleString()} 거리에 있었음 — 합류했으면 숫자 싸움이 됐을 상황`;
+          else { tone = 'info'; note = ` · 용 앞 상대 ${themN}명·우리 ${usN}명`; }
+        }
+        if (recalled) { tone = 'info'; note += ' · 직전에 귀환해 정비 중이었음'; }
+        P[id].findings.push({ t: m.timestamp, tone, kind: 'objMiss', text: `${ours ? '우리' : '상대'} 팀이 ${what} 획득 — 그때 ${areaOf(posAt(id, m.timestamp), p.teamId)}에 있었음 (${myD.toLocaleString()} 떨어짐)${note}` });
+      }
     }
   }
   // ── 위치: 라인전 시기(3~14분) 상대 진영에 있던 비율 — 그 뒤는 이기는 팀이 자연히 밀고 들어가 결과 효과가 큼 ──

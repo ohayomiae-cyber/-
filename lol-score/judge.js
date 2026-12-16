@@ -96,7 +96,8 @@ function firstDeathJudge(f, arch) {
   if (f.hitBy >= 4) { const a = hGet(c.fol), b = hGet('f3'), w = hGet('f1');
     extra += c.fol === 'f3' ? ` · 상대 ${f.hitBy}명의 공격을 받아내는 사이 아군이 들어옴(이런 한타 승률 ${a ? pct(a[1]) : '-'}, 아군이 안 따라왔다면 ${w ? pct(w[1]) : '-'})` : ` · 혼자 상대 ${f.hitBy}명에게 집중 공격당함 — 이런 한타 승률 ${a ? pct(a[1]) : '-'}(아군 3명 이상이 따라왔다면 ${b ? pct(b[1]) : '-'})`; }
   if (f.ultT != null && U) { const ub = f.ultT >= 3 ? 'u3' : f.ultT >= 1 ? 'u1' : 'u0', a = U[`${g}|${c.fol}|${ub}`] || U[`ALL|${c.fol}|${ub}`];
-    if (f.ultT >= 1) extra += ` · 궁극기로 상대 ${f.ultT}명 적중${a && a[0] >= 40 ? `(이런 한타 승률 ${pct(a[1])})` : ''}`; }
+    const a0 = U[`${g}|${c.fol}|u0`] || U[`ALL|${c.fol}|u0`];
+    if (f.ultT >= 1) extra += ` · 궁극기로 상대 ${f.ultT}명 적중${a && a[0] >= 40 ? `(이런 한타 승률 ${pct(a[1])}${a0 ? `, 궁 적중 없이 먼저 죽은 경우 ${pct(a0[1])} — 결과를 가르는 건 궁 적중 수보다 아군이 따라왔는지` : ''})` : ''}`; }
   return { tone, text: text + extra, wr: me[1], base };
 }
 const sgn = (v) => `${v >= 0 ? '+' : ''}${Math.round(v).toLocaleString()}`;
@@ -127,6 +128,9 @@ export function judgeDecisions(R, ev, p) {
     // 오브젝트는 누군가 쳐야 함 — 오브젝트를 챙긴 사람은 감점하지 않음(처치에 필요 없는 인원이 라인을 미는 것이 데이터상 이득)
     const objTaker = d.kind === 'WIPEOBJ' && d.choice === 'obj';
     if (objTaker && tone === 'bad') tone = 'info';
+    // 처음 보는 경기 검증에서 표·모델 모두 좋음/나쁨을 가르지 못한 순간 종류는 판정 대신 정보로만
+    const chk = DECISIONS.cvmCheck?.[d.kind];
+    if (chk && Math.max(chk.table[0], chk.cvm[0]) <= 0) tone = 'info';
     const what = wipe ? `상대 ${d.deadN}명 사망(부활까지 약 ${d.respawnIn}초)${d.obj ? ` · 그 사이 우리 팀 ${OBJ_KO[d.obj] || '오브젝트'} 획득` : ''}` : d.kind === 'FIGHT' ? `한타(${d.fight ? `우리 ${d.fight.us}킬 · 상대 ${d.fight.them}킬` : ''})` : `${OBJ_KO[d.obj] || '오브젝트'} 싸움`;
     const where = wipe ? `${CHOICE_KO[d.choice]}${d.choice === 'push' ? '' : ` (${d.area})`}` : d.choice === 'present' ? '합류함' : `${d.area}에 있었음(${d.dist.toLocaleString()} 떨어짐)${d.choice === 'side2' ? ` · 상대 ${d.enemiesOnMe}명을 사이드에 묶음` : d.enemiesOnMe ? ` · 상대 ${d.enemiesOnMe}명과 대치` : ''}`;
     // 전문가 원칙: 데이터가 같은 방향일 때만 붙임

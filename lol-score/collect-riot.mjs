@@ -129,6 +129,17 @@ const slimTl = (t) => ({
 const t0 = Date.now();
 let got = 0;
 for (;;) {
+  // 플레이어를 다 썼는데 목표에 못 미친 티어는 다른 쪽(페이지)에서 플레이어를 더 뽑음
+  for (const T of TIERS) {
+    const st = state.tiers[T];
+    if (count[T] >= PER_TIER || st.queue.length || st.pi < st.players.length || (st.refill || 0) >= 6 || ['MASTER', 'GRANDMASTER', 'CHALLENGER'].includes(T)) continue;
+    st.refill = (st.refill || 0) + 1;
+    const have = new Set(st.players), add = [];
+    for (const D of DIVS) { const d = await api('kr', `/lol/league/v4/entries/RANKED_SOLO_5x5/${T}/${D}?page=${st.refill * 3 + 2}`); for (const e of d || []) if (e.puuid && !have.has(e.puuid)) { have.add(e.puuid); add.push(e.puuid); } }
+    st.players.push(...shuffle(add).slice(0, need));
+    log(`${T}: 플레이어 ${add.length ? Math.min(need, add.length) : 0}명 추가`);
+    await save();
+  }
   const active = TIERS.filter((T) => count[T] < PER_TIER && (state.tiers[T].queue.length || state.tiers[T].pi < state.tiers[T].players.length));
   if (!active.length) break;
   for (const T of active) {

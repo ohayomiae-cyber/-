@@ -27,6 +27,23 @@ const LANE_AREA = { TOP: '탑 라인', MIDDLE: '미드', BOTTOM: '바텀 라인'
 // 포탑 위치(소유 팀, x, y) — 타임라인 BUILDING_KILL 좌표에서 추출
 const TOWERS = [[100,10504,1029],[100,6919,1483],[100,4281,1253],[100,981,10441],[100,1512,6699],[100,1169,4287],[100,5846,6396],[100,5048,4812],[100,3651,3696],[100,1748,2270],[100,2177,1807],
   [200,4318,13875],[200,7943,13411],[200,10481,13650],[200,13866,4505],[200,13327,8226],[200,13624,10572],[200,8955,8510],[200,9767,10113],[200,11134,11207],[200,12611,13084],[200,13052,12612]];
+// 킬 기록의 피해 내역(원본 Riot 형식 또는 수집기의 압축 형식): 죽은 사람이 R로 맞힌 상대 수, 나를 때린 상대 수, 포탑 피해 비중
+// ultT가 null이면 기록에 스킬 정보가 없음(예전 압축 형식)
+const dsum = (d) => (d.physicalDamage || 0) + (d.magicDamage || 0) + (d.trueDamage || 0);
+export function dmgInfo(e) {
+  const recv = e.victimDamageReceived, full = Array.isArray(recv) && recv.some((x) => x.type);
+  if (full) {
+    const tot = recv.reduce((a, x) => a + dsum(x), 0) || 1;
+    return {
+      ultT: new Set((e.victimDamageDealt || []).filter((x) => x.spellSlot === 3 && x.participantId > 0 && x.type === 'OTHER').map((x) => x.participantId)).size,
+      hitBy: new Set(recv.filter((x) => x.type === 'OTHER' && x.participantId > 0).map((x) => x.participantId)).size,
+      towerSh: recv.filter((x) => x.type === 'TOWER').reduce((a, x) => a + dsum(x), 0) / tot,
+    };
+  }
+  const by = e.dmgBy || {}, tower = e.towerDmg;
+  const tot = Object.values(by).reduce((a, x) => a + x, 0) + (tower || 0) || 1;
+  return { ultT: e.ultTo ? Object.keys(e.ultTo).length : tower != null ? 0 : null, hitBy: Object.keys(by).filter((k) => +k > 0).length, towerSh: tower != null ? tower / tot : null };
+}
 const ENEMY_HALF = (pt, team) => pt && (team === 100 ? pt.x + pt.y > MAP + 600 : pt.x + pt.y < MAP - 600);
 const MONSTER = { DRAGON: '용', BARON_NASHOR: '바론', RIFTHERALD: '전령', HORDE: '공허 유충', ATAKHAN: '아타칸', ELDER_DRAGON: '장로 용' };
 
@@ -144,7 +161,9 @@ export function analyzeReplay(match, timeline, { nameOf = (p) => p.championName,
     const inv = (id) => f.k.some((e) => e.timestamp <= e0.timestamp + 12000 && (e.killerId === id || e.assistingParticipantIds?.includes(id) || (e.victimId === id && e !== e0)));
     const follow = parts.filter((q) => q.teamId === teamOf(v) && q.participantId !== v && inv(q.participantId)).length;
     const my = f.score[teamOf(v)], their = f.score[teamOf(v) === 100 ? 200 : 100];
-    f.first = { v, t: e0.timestamp, dealt, dpl: dealt / lvl, follow, won: my > their ? 1 : my === their ? 0.5 : 0, my, their };
+    // 킬 기록의 피해 내역: 먼저 죽은 사람이 궁극기(R)로 피해를 준 상대 수, 자신을 때린 상대 챔피언 수, 포탑 피해 비중
+    const { ultT, hitBy, towerSh } = dmgInfo(e0);
+    f.first = { v, t: e0.timestamp, dealt, dpl: dealt / lvl, follow, won: my > their ? 1 : my === their ? 0.5 : 0, my, their, ultT, hitBy, towerSh };
     P[v].findings.push({ t: e0.timestamp, tone: 'info', kind: 'firstDeath', first: f.first, text: `한타에서 가장 먼저 사망 · 죽기 전 넣은 피해 ${Math.round(dealt).toLocaleString()} · 12초 안에 합류한 아군 ${follow}명 · 한타 결과 우리 ${my}킬 · 상대 ${their}킬` });
   }
   for (const f of bigFights) {
@@ -396,7 +415,8 @@ function analyzeSituations({ frames, parts, kills, monsters, evs, posAt, teamOf,
       let sc = 0, lead = false; const dives = [];
       for (const e of f.k) {
         const mine = teamOf(e.victimId) === us;
-        if (mine && sc >= 1 && (nearTower(e.position, them, e.timestamp, 1000) || areaOf(e.position, us) === '상대 기지')) dives.push(e.victimId);
+        const tsh = dmgInfo(e).towerSh; // 포탑 피해 기록이 있으면 그걸로, 없으면 위치로
+        if (mine && sc >= 1 && (tsh != null ? tsh >= 0.15 : nearTower(e.position, them, e.timestamp, 1000) || areaOf(e.position, us) === '상대 기지')) dives.push(e.victimId);
         sc += mine ? -1 : 1;
         if (sc >= 1) lead = true;
       }
@@ -497,6 +517,16 @@ function analyzeSituations({ frames, parts, kills, monsters, evs, posAt, teamOf,
       out.push({ sit: 'TOWERDOWN', id: q.participantId, t: x.timestamp, choice, first: !firstT[us], role: q.teamPosition, swing: swing(x.timestamp, us, 3), myG: (pf(Math.floor(x.timestamp / 60000) + 3, q.participantId)?.totalGold || 0) - (pf(Math.floor(x.timestamp / 60000), q.participantId)?.totalGold || 0) });
     }
     firstT[us] = true;
+  }
+  // 15) 포탑 다이브: 받은 피해의 25% 이상이 포탑 피해인 데스 — 10초 안에 그 자리에서 상대를 잡았나(교환) / 못 잡았나
+  const towerShare = (e) => dmgInfo(e).towerSh ?? 0;
+  for (const e of kills) {
+    if (e.timestamp < 3 * 60000) continue;
+    const sh = towerShare(e); if (sh < 0.25) continue;
+    const us = teamOf(e.victimId), them = other(us);
+    const got = kills.filter((x) => teamOf(x.victimId) === them && Math.abs(x.timestamp - e.timestamp) < 10000 && dist(x.position, e.position) < 2500).length;
+    const lost = kills.filter((x) => teamOf(x.victimId) === us && Math.abs(x.timestamp - e.timestamp) < 10000 && dist(x.position, e.position) < 2500).length;
+    out.push({ sit: 'TOWERDIVE', id: e.victimId, t: e.timestamp, early: e.timestamp < 14 * 60000, sh, got, lost, choice: got > lost ? 'won' : got === lost ? 'trade' : got ? 'lost' : 'nothing', swing: swing(e.timestamp, us) });
   }
   // 6) 수적 열세(먼저 아군이 죽어 있는 상태)에서 열린 한타
   for (const f of bigFights) {

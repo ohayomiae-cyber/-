@@ -66,6 +66,14 @@ const grpOf = (a) => (['TANK', 'ENGAGE'].includes(a) ? 'TANK' : ['FIGHTER', 'SLA
 const fdT = {};
 for (const f of FD) { const c = fdClass(f); for (const g of [grpOf(f.arch), 'ALL']) { const a = (fdT[`${g}|${c.dmg}|${c.fol}`] ??= [0, 0]); a[0]++; a[1] += f.won; } }
 out.firstDeath = Object.fromEntries(Object.entries(fdT).map(([k, [n, w]]) => [k, [n, +(w / n).toFixed(3)]]));
+// 피해 내역 기반: (묶음 | 합류 | 궁 적중 수) · (묶음 | 합류 | 나를 때린 상대 수)
+const uB = (f) => (f.ultT == null ? null : f.ultT >= 3 ? 'u3' : f.ultT >= 1 ? 'u1' : 'u0'), hB = (f) => (f.hitBy >= 4 ? 'h4' : f.hitBy >= 2 ? 'h2' : 'h1');
+const fdU = {}, fdH = {};
+for (const f of FD) { const c = fdClass(f); for (const g of [grpOf(f.arch), 'ALL']) {
+  if (uB(f)) { const a = (fdU[`${g}|${c.fol}|${uB(f)}`] ??= [0, 0]); a[0]++; a[1] += f.won; }
+  const b = (fdH[`${g}|${c.fol}|${hB(f)}`] ??= [0, 0]); b[0]++; b[1] += f.won; } }
+out.firstDeathUlt = Object.fromEntries(Object.entries(fdU).map(([k, [n, w]]) => [k, [n, +(w / n).toFixed(3)]]));
+out.firstDeathHit = Object.fromEntries(Object.entries(fdH).map(([k, [n, w]]) => [k, [n, +(w / n).toFixed(3)]]));
 out.firstDeath.base = +(FD.reduce((a, f) => a + f.won, 0) / FD.length).toFixed(3);
 console.error(`한타 첫 데스 ${FD.length}건 · 먼저 죽은 팀 한타 승률 ${out.firstDeath.base}`);
 // 여러 운영 상황 표
@@ -89,6 +97,8 @@ const mkSit = () => ({
   soulTook: agg(sitOf('SOUL'), (r) => r.choice, (r) => r.took),
   soulWin: agg(sitOf('SOUL'), (r) => r.choice, (r) => r.win),
   objward: agg(sitOf('OBJWARD').filter((r) => !r.deadMost), (r) => `${r.obj}|${r.role}|${r.choice}`, (r) => r.took),
+  towerdive: agg(sitOf('TOWERDIVE'), (r) => `${r.early ? 'early' : 'late'}|${r.choice}`, (r) => r.swing),
+  towerdiveN: agg(sitOf('TOWERDIVE'), (r) => `${r.early ? 'early' : 'late'}`, (r) => +(r.choice === 'nothing')),
   jgpath: agg(sitOf('JGPATH'), (r) => r.choice, (r) => r.win),
   jgspot: { took: agg(sitOf('JGSPOT'), (r) => `${r.enemyJg}|${r.choice}`, (r) => r.took), lost: agg(sitOf('JGSPOT'), (r) => `${r.enemyJg}|${r.choice}`, (r) => r.lost) },
 });

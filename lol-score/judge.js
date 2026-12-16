@@ -75,7 +75,15 @@ function firstDeathJudge(f, arch) {
     : c.fol !== 'f3'
       ? `${c.dmg === 'none' ? '피해를 거의 못 넣고 ' : ''}아군이 합류하기 전에 먼저 죽음(12초 안 합류 ${f.follow}명) — 이런 한타 승률 ${pct(me[1])}, 아군 3명 이상이 따라왔다면 ${withTeam ? pct(withTeam[1]) : '-'} · 이니시는 아군이 따라올 거리에서 거는 게 원칙`
       : `먼저 죽었지만 피해를 거의 못 넣음 — 아군은 따라옴, 이런 한타 승률 ${pct(me[1])}`;
-  return { tone, text, wr: me[1], base };
+  // 킬 기록 피해 내역: 나를 때린 상대 수 · 궁극기로 맞힌 상대 수
+  const H = DECISIONS.firstDeathHit, U = DECISIONS.firstDeathUlt, hb = f.hitBy >= 4 ? 'h4' : f.hitBy >= 2 ? 'h2' : 'h1';
+  const hGet = (fol) => H?.[`${g}|${fol}|${hb}`] || H?.[`ALL|${fol}|${hb}`];
+  let extra = '';
+  if (f.hitBy >= 4) { const a = hGet(c.fol), b = hGet('f3'), w = hGet('f1');
+    extra += c.fol === 'f3' ? ` · 상대 ${f.hitBy}명의 공격을 받아내는 사이 아군이 들어옴(이런 한타 승률 ${a ? pct(a[1]) : '-'}, 아군이 안 따라왔다면 ${w ? pct(w[1]) : '-'})` : ` · 혼자 상대 ${f.hitBy}명에게 집중 공격당함 — 이런 한타 승률 ${a ? pct(a[1]) : '-'}(아군 3명 이상이 따라왔다면 ${b ? pct(b[1]) : '-'})`; }
+  if (f.ultT != null && U) { const ub = f.ultT >= 3 ? 'u3' : f.ultT >= 1 ? 'u1' : 'u0', a = U[`${g}|${c.fol}|${ub}`] || U[`ALL|${c.fol}|${ub}`];
+    if (f.ultT >= 1) extra += ` · 궁극기로 상대 ${f.ultT}명 적중${a && a[0] >= 40 ? `(이런 한타 승률 ${pct(a[1])})` : ''}`; }
+  return { tone, text: text + extra, wr: me[1], base };
 }
 const sgn = (v) => `${v >= 0 ? '+' : ''}${Math.round(v).toLocaleString()}`;
 // 운영 상황 표: 티어 구간 표본이 300 이상인 칸은 그 구간 값을 씀
@@ -182,6 +190,13 @@ export function judgeDecisions(R, ev, p) {
       const mine = T2[st.choice]?.[1], best = T2.plate[1];
       list.push({ kind: 'OPPGONE', t: st.t, diff: st.choice === 'plate' ? (best - T2.stay[1]) * 0.6 : (mine - best) * 0.3, tone: st.choice === 'plate' ? 'good' : 'info', lab: '맞라인 상대가 라인 비움', cl: { plate: '방패·포탑 침', follow: '따라감', stay: '라인에 있음' }[st.choice],
         text: `[상황] 맞라인 상대가 라인을 비움(로밍 등) — ${{ plate: '그 사이 방패·포탑을 침', follow: '따라감', stay: '라인에 남아 있었음' }[st.choice]}. 같은 상황 데이터(2분 뒤 승리 확률 변화): 방패·포탑 ${pp(T2.plate[1])} / 라인에 있음 ${pp(T2.stay[1])}${T2.follow ? ` / 따라감 ${pp(T2.follow[1])}` : ''} · 상대가 로밍 가면 핑을 찍고 그 사이 포탑을 치는 게 원칙` });
+    } else if (st.sit === 'TOWERDIVE' && ST.towerdive) {
+      const ph = st.early ? 'early' : 'late', T2 = ST.towerdive, a = T2[`${ph}|${st.choice}`], tr = T2[`${ph}|trade`], wn = T2[`${ph}|won`];
+      if (!a || a[0] < 50) continue;
+      const lab = { nothing: '아무도 못 잡고 포탑에 죽음', lost: '더 많이 잃음', trade: '1:1 교환', won: '더 많이 잡음' }[st.choice];
+      const tone = st.choice === 'nothing' || st.choice === 'lost' ? 'bad' : st.choice === 'won' ? 'good' : 'info';
+      list.push({ kind: 'TOWERDIVE', t: st.t, diff: tr ? (a[1] - tr[1]) * 0.5 : 0, tone, lab: '포탑 다이브', cl: lab,
+        text: `[상황] 상대 포탑 아래에서 사망(받은 피해의 ${Math.round(st.sh * 100)}%가 포탑) — ${lab}. 같은 상황 데이터(2분 뒤 승리 확률 변화): 이번 경우 ${pp(a[1])}${tr ? ` / 1:1 교환 ${pp(tr[1])}` : ''}${wn ? ` / 더 많이 잡음 ${pp(wn[1])}` : ''}${tone === 'bad' ? ' · 포탑 다이브는 포탑 어그로를 받아 줄 아군·확실한 킬각이 있을 때만' : ''}` });
     } else if (st.sit === 'SUPROAM' && st.choice === 'lots') {
       const a = ST.suproamAdc.lots, b = ST.suproamAdc.stay, w = ST.suproamWin.lots;
       if (a && b) X.findings.push({ t: st.t, tone: 'info', kind: 'sit', text: `[상황] 4~12분 중 4분 이상 바텀을 떠나 있음 — 이렇게 많이 로밍한 서포터 판은 14분 원딜 골드 차이 ${sgn(a[1])} (바텀에 있던 판 ${sgn(b[1])}), 승률 ${pct(w[1])} · 로밍은 웨이브를 밀어 둔 뒤 짧게` });
@@ -209,7 +224,7 @@ export function judgeDecisions(R, ev, p) {
   X.findings = X.findings.filter((f) => !((f.kind === 'skipFight' || f.kind === 'objMiss' || f.kind === 'sideTrade') && list.some((d) => !d.noFinding && ['BIG', 'DRAG', 'FIGHT', 'WIPE', 'WIPEOBJ', 'CONCEDE'].includes(d.kind) && Math.abs(d.t - f.t) < 75000)));
   for (const d of list) if (!d.noFinding) X.findings.push({ t: d.t, tone: d.tone, kind: 'decision', text: d.text, imp: Math.abs(d.diff) });
   X.findings.sort((a, b) => a.t - b.t);
-  const W = { BIG: 2, DRAG: 1.3, FIGHT: 1, WIPE: 1.3, WIPEOBJ: 1.5, FIRST: 1.2, LANEKILL: 0.6, CONCEDE: 1, LOWHP: 0.8, OPPGONE: 0.5, SOUL: 1.3, OBJWARD: 0.6, DIVE: 0.8 };
+  const W = { BIG: 2, DRAG: 1.3, FIGHT: 1, WIPE: 1.3, WIPEOBJ: 1.5, FIRST: 1.2, LANEKILL: 0.6, CONCEDE: 1, LOWHP: 0.8, OPPGONE: 0.5, SOUL: 1.3, OBJWARD: 0.6, DIVE: 0.8, TOWERDIVE: 0.8 };
   let s = 0, w = 0;
   for (const d of list) { s += clamp(0.5 + d.diff / 8, 0, 1) * W[d.kind]; w += W[d.kind]; }
   const q = s / w;

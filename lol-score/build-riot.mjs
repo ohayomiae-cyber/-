@@ -6,7 +6,7 @@
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { gunzipSync, constants as Z } from 'node:zlib';
 import { spawnSync } from 'node:child_process';
-import { METRICS } from './metrics.js';
+import { METRICS, THEMES } from './metrics.js';
 import { groupStats, fit, r3, q } from './guide-lib.mjs';
 
 const TIERS = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'];
@@ -43,6 +43,10 @@ if (PHASE === 'guide') {
       if (match.info.gameDuration < 900) continue;
       if (rich) richN++;
       const tla = tl ? analyzeTimeline(tl, match) : null;
+      // 15분 팀 골드 차이: '이미 이기고 있던 판'의 효과를 빼고 비교하려고
+      const f15 = tl?.info?.frames?.[15]?.participantFrames;
+      const tg = { 100: 0, 200: 0 };
+      if (f15) for (const p of match.info.participants) tg[p.teamId] += f15[p.participantId]?.totalGold || 0;
       // 요소 점수(S): 챔피언별 요소 비중을 데이터로 정하기 위해
       const scored = new Map(scoreAll([{ match: { ...match, info: { ...match.info, _tier: T } }, timeline: tl }]).map((r) => [r.p.participantId, r.S]));
       for (const p of match.info.participants) {
@@ -50,7 +54,7 @@ if (PHASE === 'guide') {
         if (!POSS.includes(P) || p.gameEndedInEarlySurrender) continue;
         const key = champKeyOf(p);
         const rp = tla?.[p.participantId]?.rp;
-        samples.push({ T, P, key, arch: key ? profileOf(p, P).arch : null, win: p.win ? 1 : 0, m: playerMetrics(p, match, tla?.[p.participantId]), S: scored.get(p.participantId), mf: rp?.maxFirst ?? null });
+        samples.push({ T, P, key, arch: key ? profileOf(p, P).arch : null, win: p.win ? 1 : 0, m: playerMetrics(p, match, tla?.[p.participantId]), S: scored.get(p.participantId), mf: rp?.maxFirst ?? null, g15: f15 ? tg[p.teamId] - tg[p.teamId === 100 ? 200 : 100] : null });
       }
     }
   }
@@ -121,6 +125,42 @@ if (PHASE === 'guide') {
     out.champW[key] = w;
   }
   console.error(`챔피언(포지션 합산) ${Object.keys(out.champAll).length}명 · 스킬 선마 ${Object.keys(out.skill).length}명 · 요소 비중 ${Object.keys(out.champW).length}명`);
+  // ── 챔피언별 주요 목적: 목적 축(THEMES)마다 '잘한 판과 못한 판의 승률 차이'를 15분 골드 상황이 비슷한 판끼리 비교 ──
+  {
+    const posQ = {};
+    for (const [P, l] of Object.entries(by(samples, (s) => s.P))) {
+      posQ[P] = {};
+      for (const k of Object.keys(METRICS)) { const v = l.map((s) => s.m[k]).filter((x) => x != null).sort((a, b) => a - b); if (v.length >= 200) posQ[P][k] = v; }
+    }
+    const rank = (arr, v) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] < v) lo = m + 1; else hi = m; } let h = lo; while (h < arr.length && arr[h] === v) h++; return (lo + h) / 2 / arr.length; };
+    for (const s of samples) {
+      s.th = {};
+      for (const [t, D] of Object.entries(THEMES)) {
+        if (D.healer && s.arch !== 'ENCHANTER') continue;
+        const r = D.keys.filter((k) => s.m[k] != null && posQ[s.P][k]).map((k) => { const x = rank(posQ[s.P][k], s.m[k]); return METRICS[k].lower ? 1 - x : x; });
+        if (r.length) s.th[t] = r.reduce((a, b) => a + b, 0) / r.length;
+      }
+    }
+    const bucket = (g) => (g == null ? 9 : g < -2500 ? 0 : g < -800 ? 1 : g < 800 ? 2 : g < 2500 ? 3 : 4);
+    const thImp = (l, t) => {
+      let sum = 0, wsum = 0, n = 0;
+      for (const [, v0] of Object.entries(by(l.filter((s) => s.th[t] != null), (s) => String(bucket(s.g15))))) {
+        if (v0.length < 25) continue;
+        const v = v0.slice().sort((a, b) => a.th[t] - b.th[t]), k = Math.max(5, Math.floor(v.length / 5));
+        const wr = (x) => x.reduce((a, s) => a + s.win, 0) / x.length;
+        sum += (wr(v.slice(-k)) - wr(v.slice(0, k))) * v.length; wsum += v.length; n += v.length;
+      }
+      return wsum ? [r3(sum / wsum), n] : null;
+    };
+    const table = (l) => { const o = {}; for (const t of Object.keys(THEMES)) { const x = thImp(l, t); if (x) o[t] = x; } return o; };
+    out.goal = { pos: {}, arch: {}, champ: {}, champAll: {} };
+    for (const [P, l] of Object.entries(by(samples, (s) => s.P))) out.goal.pos[P] = table(l);
+    for (const [k, l] of Object.entries(by(samples, (s) => (s.arch ? `${s.P}|${s.arch}` : null)))) if (l.length >= 200) out.goal.arch[k] = table(l);
+    for (const [k, l] of Object.entries(by(samples, (s) => (s.key ? `${s.key}|${s.P}` : null)))) if (l.length >= 80) out.goal.champ[k] = table(l);
+    for (const [k, l] of Object.entries(by(samples, (s) => s.key))) if (l.length >= 80) out.goal.champAll[k] = table(l);
+    const j = out.goal.champAll.Jax;
+    console.error(`주요 목적: 챔피언·포지션 ${Object.keys(out.goal.champ).length} · 챔피언 ${Object.keys(out.goal.champAll).length}${j ? ` · 예) 잭스 한타 ${j.fight?.[0]} / 포탑 ${j.push?.[0]}` : ''}`);
+  }
   for (const T of TIERS) {
     const lt = samples.filter((s) => s.T === T);
     if (!lt.length) continue;

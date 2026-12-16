@@ -46,7 +46,7 @@ export function analyzeReplay(match, timeline, { nameOf = (p) => p.championName 
   const monsters = evs.filter((e) => e.type === 'ELITE_MONSTER_KILL');
   const end = frames[frames.length - 1].timestamp;
   const P = {};
-  for (const p of parts) P[p.participantId] = { deaths: [], findings: [], fights: 0, fightsIn: 0, obj: 0, objIn: 0, roam: 0, solo: 0, isoD: 0, lateIsoD: 0, deathGold: [], half: 0, halfN: 0, firstCore: null, cores: [], skills: [], ctrlPlaced: 0 };
+  for (const p of parts) P[p.participantId] = { deaths: [], findings: [], fights: 0, fightsIn: 0, obj: 0, objIn: 0, roam: 0, solo: 0, isoD: 0, lateIsoD: 0, deathGold: [], half: 0, halfN: 0, side: 0, group: 0, lateN: 0, plates: 0, towers: 0, towersIn: 0, firstCore: null, cores: [], skills: [], ctrlPlaced: 0 };
   const name = (id) => (byId[id] ? nameOf(byId[id]) : '?');
   const find = (id, t, tone, text) => P[id]?.findings.push({ t, tone, text });
 
@@ -87,6 +87,33 @@ export function analyzeReplay(match, timeline, { nameOf = (p) => p.championName 
       if (away) { P[id].roam++; find(id, e.timestamp, 'good', `${p.teamPosition === 'JUNGLE' ? '갱킹' : '로밍'} 성공: ${area}에서 ${name(e.victimId)} 처치 관여`); }
     }
   }
+  // ── 포탑: 내가 부수거나(막타·어시스트) 근처(3,000 안)에 있었던 상대 포탑 / 포탑 방패 막타 ──
+  const builds = evs.filter((e) => e.type === 'BUILDING_KILL' && e.buildingType === 'TOWER_BUILDING');
+  const pushAt = {}; // 참가자별 포탑·방패 기록 시각 (한타 불참 때 사이드 압박 중이었는지 보려고)
+  for (const e of evs.filter((x) => x.type === 'TURRET_PLATE_DESTROYED')) {
+    for (const id of [e.killerId, ...(e.assistingParticipantIds || [])]) if (P[id] && teamOf(id) !== e.teamId) { if (id === e.killerId) P[id].plates++; (pushAt[id] ??= []).push({ t: e.timestamp, what: '포탑 방패' }); }
+  }
+  for (const e of builds) {
+    for (const p of parts) {
+      if (p.teamId === e.teamId) continue; // 부서진 건 상대 포탑만
+      const id = p.participantId;
+      const by = e.killerId === id || e.assistingParticipantIds?.includes(id);
+      const near = by || dist(posAt(id, e.timestamp), e.position) < 3000;
+      P[id].towers++;
+      if (near) { P[id].towersIn++; (pushAt[id] ??= []).push({ t: e.timestamp, what: `${areaOf(e.position, p.teamId).replace(/ 라인$/, '')} 포탑` }); }
+    }
+  }
+  // ── 14분 이후 위치: 혼자 사이드(탑·바텀 라인, 상대 진영 쪽)에 있었나 / 아군 2명 이상과 뭉쳐 있었나 ──
+  for (let i = 14; i < frames.length; i++) for (const p of parts) {
+    const pf = frames[i].participantFrames || {}, pt = pf[p.participantId]?.position;
+    if (!pt) continue;
+    const near = parts.filter((q) => q.teamId === p.teamId && q.participantId !== p.participantId).map((q) => dist(pf[q.participantId]?.position, pt));
+    const x = P[p.participantId];
+    x.lateN++;
+    if (near.filter((d) => d < 2500).length >= 2) x.group++;
+    const area = areaOf(pt, p.teamId);
+    if (/탑 라인|바텀 라인/.test(area) && Math.min(...near) > 3500 && (p.teamId === 100 ? pt.x + pt.y > MAP - 2500 : pt.x + pt.y < MAP + 2500)) x.side++;
+  }
   // ── 한타: 15초 안·3,000 거리 안에서 이어진 킬이 3개 이상 ──
   const fights = [];
   for (const e of kills) {
@@ -107,7 +134,13 @@ export function analyzeReplay(match, timeline, { nameOf = (p) => p.championName 
       P[id].fights++;
       if (involved || near) P[id].fightsIn++;
       const my = f.score[p.teamId], their = f.score[p.teamId === 100 ? 200 : 100];
-      if (!(involved || near) && f.start > 10 * 60000) find(id, f.start, my < their ? 'bad' : 'info', `한타(우리 ${my}킬 · 상대 ${their}킬, ${areaOf(f.c, p.teamId)}) 불참 — ${Math.round(dist(posAt(id, f.start), f.c)).toLocaleString()} 떨어져 있었음`);
+      if (!(involved || near) && f.start > 10 * 60000) {
+        const push = (pushAt[id] || []).find((b) => b.t >= f.start - 45000 && b.t <= f.end + 60000);
+        const txt = `한타(우리 ${my}킬 · 상대 ${their}킬, ${areaOf(f.c, p.teamId)}) 불참 — ${Math.round(dist(posAt(id, f.start), f.c)).toLocaleString()} 떨어져 있었음`;
+        // 그 사이 다른 곳에서 포탑을 밀었으면 '사이드 압박' 장면으로 따로 표시 (챔피언마다 한타와 포탑 중 뭐가 중요한지에 따라 엔진이 판정)
+        if (push) P[id].findings.push({ t: f.start, tone: 'info', kind: 'sideTrade', fightLost: my < their, text: `${txt} · 대신 ${push.what} 공략 (${mmss(push.t)})` });
+        else find(id, f.start, my < their ? 'bad' : 'info', txt);
+      }
       else if (involved && my > their && f.k.filter((e) => e.killerId === id || e.assistingParticipantIds?.includes(id)).length >= 2) find(id, f.start, 'good', `한타 승리에 크게 기여 (우리 ${my}킬 · 상대 ${their}킬)`);
     }
   }
@@ -180,6 +213,10 @@ export function analyzeReplay(match, timeline, { nameOf = (p) => p.championName 
       deathGold: rich && x.deathGold.length ? x.deathGold.reduce((a, b) => a + b, 0) / x.deathGold.length : null,
       firstCore: rich && x.firstCore != null ? x.firstCore / 60000 : null,
       jg5: x.jg5 ?? null,
+      towerPart: x.towers >= 2 ? x.towersIn / x.towers : null,
+      plates: p.teamPosition !== 'UTILITY' ? x.plates : null,
+      sidePush: x.lateN >= 4 ? x.side / x.lateN : null, // 14분 이후
+      groupUp: x.lateN >= 4 ? x.group / x.lateN : null,
       gd10: x.gd10 ?? null,
       maxFirst: x.maxFirst ?? null,
     };

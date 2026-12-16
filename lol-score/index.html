@@ -70,6 +70,7 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .ladder small{display:block;font-size:13px;opacity:.8}
 .sim{margin-top:16px;padding:12px 14px;border:1px solid #1e2328;border-left:3px solid var(--teal);background:#010a1380}
 .sim strong{font:900 26px/1 "Noto Serif KR",serif;color:var(--teal);margin-left:6px}
+.gbox .row{grid-template-columns:minmax(180px,260px) 1fr auto}
 .arch{margin-top:16px;padding:12px 14px;border:1px solid var(--gold2);background:linear-gradient(90deg,#1e2328,#091428)}
 .arch b{font:900 19px/1.2 "Noto Serif KR",serif;color:var(--gold)}
 .arch .aim{color:var(--ink);margin:2px 0 8px}
@@ -298,7 +299,7 @@ import { RIOT_GUIDE } from './riot-guide.js';
 import { OPGG_BENCH } from './opgg-bench.js';
 import { OPGG_GUIDE } from './opgg-guide.js';
 import { METRICS, fmtMetric } from './metrics.js';
-import { profileOf, champKeyOf } from './engine.js';
+import { profileOf, champKeyOf, champGoalImp } from './engine.js';
 import { fetchOpgg, REGIONS, OPGG_ENDPOINT, httpCaller } from './opgg.js';
 import { fetchRiot } from './riot-web.js';
 import { MAP, mmss, areaOf } from './replay.js';
@@ -407,6 +408,8 @@ function renderReplay(r) {
     ['한타 참여', pct(m.fightPart), `${X.fightsIn}/${X.fights}번`],
     ['오브젝트 때 근처', pct(m.objPresence), `${X.objIn}/${X.obj}번`],
     ['혼자 잡힌 데스', `${X.isoD}번`, `20분 이후 ${X.lateIsoD}번`],
+    ['상대 포탑 파괴 관여', pct(m.towerPart), `${X.towersIn}/${X.towers}개 · 방패 막타 ${X.plates}`],
+    ['14분 이후 위치', pct(m.sidePush), `혼자 사이드 · 뭉침 ${pct(m.groupUp)}`],
     ['로밍·갱킹(14분 전)', m.roam == null ? '-' : `${m.roam}번`, '다른 라인 킬 관여'],
     ['10분 맞라인 골드', m.gd10 == null ? '-' : `${m.gd10 > 0 ? '+' : ''}${m.gd10.toLocaleString()}`, '같은 포지션 상대 대비'],
     ['첫 핵심 아이템', m.firstCore == null ? '-' : mmss(m.firstCore * 60000), X.cores[0] ? ITEMS[X.cores[0].item]?.[0] || '' : ''],
@@ -480,9 +483,9 @@ function coachPrompt(r) {
 
 [경기] ${koOf(r.p)} ${ROLE_KO[r.role]} · ${r.win ? '승리' : '패배'} · ${r.p.kills}/${r.p.deaths}/${r.p.assists} · ${Math.round(r.ev.min)}분 · 맞라인 상대 ${opp ? koOf(opp) : '없음'} · 비교 티어 ${r.ev.tier ? TIER_KO[r.ev.tier] : '전체'}
 [점수] ${r.score.toFixed(1)}점 (${r.tier.name}) · 요소: ${comps}
-[챔피언 승리 요건 — 같은 챔피언·같은 결과 판들과 비교]
+${r.ev.goalData ? `[이 챔피언의 주요 목적 — 데이터상 승패를 크게 가른 순]\n${r.ev.goals.map((g) => `- ${g.name}: ${g.value} (${g.done}) · ${g.bench} · ${g.parts.join(', ')}`).join('\n')}\n` : ''}[챔피언 승리 요건 — 같은 챔피언·같은 결과 판들과 비교]
 ${req}
-[다시보기 요약] 한타 참여 ${X.fightsIn}/${X.fights} · 오브젝트 때 근처 ${X.objIn}/${X.obj} · 혼자 잡힌 데스 ${X.isoD}(20분 이후 ${X.lateIsoD}) · 14분 전 로밍/갱킹 ${m.roam ?? '-'} · 10분 골드차 ${m.gd10 ?? '-'} · 3~14분 상대 진영 비율 ${pct(m.enemyHalf)} · 첫 핵심템 ${m.firstCore == null ? '-' : mmss(m.firstCore * 60000)} · 스킬 순서 ${X.skills.slice(0, 9).map((k) => ({ 1: 'Q', 2: 'W', 3: 'E' })[k] || 'R').join('')}
+[다시보기 요약] 한타 참여 ${X.fightsIn}/${X.fights} · 상대 포탑 파괴 관여 ${X.towersIn}/${X.towers} · 포탑 방패 막타 ${X.plates} · 14분 이후 혼자 사이드 ${m.sidePush == null ? '-' : Math.round(m.sidePush * 100) + '%'} · 아군과 뭉침 ${m.groupUp == null ? '-' : Math.round(m.groupUp * 100) + '%'} · 오브젝트 때 근처 ${X.objIn}/${X.obj} · 혼자 잡힌 데스 ${X.isoD}(20분 이후 ${X.lateIsoD}) · 14분 전 로밍/갱킹 ${m.roam ?? '-'} · 10분 골드차 ${m.gd10 ?? '-'} · 3~14분 상대 진영 비율 ${pct(m.enemyHalf)} · 첫 핵심템 ${m.firstCore == null ? '-' : mmss(m.firstCore * 60000)} · 스킬 순서 ${X.skills.slice(0, 9).map((k) => ({ 1: 'Q', 2: 'W', 3: 'E' })[k] || 'R').join('')}
 [시각별 장면]
 ${finds}
 
@@ -573,8 +576,8 @@ function render() {
       <div class="note">${r.sim.n ? `가장 비슷한 기록 ${r.sim.n}개의 실제 승률 ${Math.round(r.sim.knn * 100)}% (표본 수·유사도 보정 전) · 실제 결과 ${r.win ? '승리' : '패배'}${(r.sim.p >= 0.5) === r.win ? '' : r.win ? ' (경기력보다 좋은 결과)' : ' (경기력에 비해 아쉬운 결과)'}` : '비교할 다른 경기가 없어 요소 점수로 만든 예상 승률을 씁니다.'}${r.ev.modelP != null ? `<br>${esc(r.ev.modelSrc || 'OP.GG 랭크')} 게임으로 학습한 플레이 기반 예상 승률 ${Math.round(r.ev.modelP * 100)}%` : ''}</div>
     </div>
     <div class="arch"><b>${ARCH[r.ev.arch].name}</b> <span class="note">· ${ROLE_KO[r.role]}${r.ev.prof.src ? ` · OP.GG 역할 비율 ${esc(r.ev.prof.src)}` : r.ev.prof.c ? ' · 다른 포지션 기록으로 추정' : ' · 포지션 기본값'}</span>
-      <div class="aim">주요 목적: ${ARCH[r.ev.arch].aim}</div>
-      <ul class="goals">${r.ev.goals.map((g) => `<li><span>${g.name}</span><span class="v">${g.score == null ? '' : `${esc(g.value)} / 기준 ${esc(g.bench)}`}</span>${g.score == null ? '<span class="nd">데이터 없음</span>' : `<span class="${g.done === '달성' ? 'ok' : g.done === '미달' ? 'no' : 'half'}">${g.done}</span>`}</li>`).join('')}</ul>
+      <div class="aim">주요 목적: ${r.ev.goalData ? `${esc(r.ev.goals.slice(0, 2).map((g) => g.aim).join(', '))} <span class="note">(${esc(OPGG_BENCH.champs[champKeyOf(r.p)]?.ko || r.p.championName)} 데이터 · 승패를 크게 가른 순)</span>` : ARCH[r.ev.arch].aim}</div>
+      <ul class="goals">${r.ev.goals.map((g) => `<li><span>${g.name}${g.share ? ` <small class="note">비중 ${Math.round(g.share * 100)}%</small>` : ''}</span><span class="v">${g.score == null ? '' : g.parts ? `${esc(g.value)} · ${esc(g.bench)}<br>${esc(g.parts.join(' · '))}` : `${esc(g.value)} / 기준 ${esc(g.bench)}`}</span>${g.score == null ? '<span class="nd">데이터 없음</span>' : `<span class="${g.done === '달성' ? 'ok' : g.done === '미달' ? 'no' : 'half'}">${g.done}</span>`}</li>`).join('')}</ul>
       ${r.ev.offset.combat > 0.005 || r.ev.offset.survival > 0.005 ? `<div class="offset">팀을 위한 플레이·목적 달성 ${Math.round(r.ev.offset.support * 100)}%로 ${r.ev.offset.combat > 0.005 ? `KDA·교전 +${Math.round(r.ev.offset.combat * 100)}%p` : ''}${r.ev.offset.combat > 0.005 && r.ev.offset.survival > 0.005 ? ', ' : ''}${r.ev.offset.survival > 0.005 ? `생존 +${Math.round(r.ev.offset.survival * 100)}%p` : ''} 상쇄</div>` : ''}
     </div>
     ${r.ev.dataGoals ? reqBox(r) : ''}
@@ -788,6 +791,18 @@ const gsrcText = () => {
   const g = RIOT_GUIDE, tot = Object.values(g.games).reduce((a, b) => a + b, 0);
   return `Riot API 한국 솔로 랭크 ${T ? `${TIER_KO[T]} ${g.games[T].toLocaleString()}판` : `아이언~챌린저 티어별로 고르게 ${tot.toLocaleString()}판`} (${g.builtAt} 수집). 시야 점수·와드 제거·오브젝트 관여·건물 피해·15분 맞라인 골드/CS/경험치 차이까지 들어 있습니다. ${T ? '티어별 표는 포지션 단위입니다(챔피언별로 나누기엔 표본이 적음).' : '표본이 60명 미만인 챔피언은 같은 유형 기준을 씁니다.'} 15분 지표는 경기 결과가 정해지기 전 값이라 ‘이겨서 좋아 보이는’ 효과가 적습니다.`;
 };
+// 챔피언 주요 목적: 목적 축별 승패 영향 (15분 골드 상황이 비슷한 판끼리)
+function goalBox(key, P, arch, name) {
+  const list = champGoalImp(key, P, arch);
+  if (!list?.length) return '';
+  const top = list.filter((g) => g.w > 0).slice(0, 5).map((g) => g.t);
+  const mx = Math.max(...list.map((g) => Math.abs(g.imp)), 0.05);
+  const fight = list.find((g) => g.t === 'fight'), push = list.find((g) => g.t === 'push');
+  const vs = fight && push ? `<p style="margin:4px 0 10px">${esc(name)}: <b>${push.imp > fight.imp * 1.15 ? '포탑·사이드 압박이 한타 참여보다' : fight.imp > push.imp * 1.15 ? '한타 참여가 포탑·사이드 압박보다' : '한타 참여와 포탑·사이드 압박이 비슷하게'}</b> 승패를 가릅니다 (포탑·사이드 +${Math.round(push.imp * 100)}%p · 한타 +${Math.round(fight.imp * 100)}%p). 다시보기에서 한타 대신 사이드 포탑을 민 장면도 이 기준으로 판정합니다.</p>` : '';
+  return `<div class="box gbox" style="margin:14px 0"><h3>${esc(name)}의 주요 목적 (데이터)</h3>
+    <p class="note" style="margin-top:0">목적마다 그 목적을 잘한 판(상위 20%)과 못한 판(하위 20%)의 승률 차이입니다. ‘이미 이기고 있어서 좋아 보이는’ 효과를 줄이려고 15분 팀 골드 차이가 비슷한 판끼리 비교했습니다. 금색이 평가에 쓰는 주요 목적(최대 5개)이고, 괄호는 ${ROLE_KO[P]} 평균 대비 배수입니다.</p>${vs}
+    ${list.map((g) => `<div class="row"><span>${top.includes(g.t) ? `<b style="color:var(--gold)">${esc(g.name)}</b>` : esc(g.name)}<small>${esc(g.aim)}${g.champ ? '' : ' · 표본 부족: 유형 기준'}</small></span><div class="track"><div class="fill" style="width:${Math.max(0, g.imp) / mx * 100}%;background:${g.imp < 0.03 ? 'var(--mute)' : g.rel >= 1.3 ? 'var(--teal)' : 'var(--gold)'}"></div></div><b>${g.imp >= 0 ? '+' : ''}${Math.round(g.imp * 100)}%p${g.imp > 0.03 ? ` <small>(×${g.rel.toFixed(1)})</small>` : ''}</b></div>`).join('')}</div>`;
+}
 function renderGuide() {
   const PV = $('g_pos').value, key = $('g_champ').value, c = OPGG_BENCH.champs[key];
   const ALL = PV === 'ALL', P = ALL ? mainPos(key) : PV;
@@ -805,7 +820,7 @@ function renderGuide() {
   const head = `<div class="ghead"><b>${esc(c.ko)}</b><span>${ROLE_KO[P]} · ${ARCH[prof.arch].name}${prof.src ? ` (${esc(prof.src)})` : ''}</span>
     <span class="note">전체 티어 승률 ${meta.win ? Math.round(meta.win * 100) + '%' : '-'} · 평균 KDA ${meta.kda ?? '-'} · 픽률 ${meta.pick ? (meta.pick * 100).toFixed(1) + '%' : '-'}</span>
     <span class="note">${grp ? `기준 표본 ${grp.n.toLocaleString()}명 (${grpWho}) · 표본 승률 ${Math.round(grp.wr * 100)}%` : ''}</span></div>
-    <p style="margin:0 0 10px">주요 목적: ${ARCH[prof.arch].aim}</p>`;
+    <p style="margin:0 0 10px">유형 목적: ${ARCH[prof.arch].aim}</p>`;
   let tbl = '';
   if (grp?.metrics) {
     const rows = Object.entries(grp.metrics).filter(([k]) => METRICS[k].play).sort((a, b) => Math.abs(b[1].imp) - Math.abs(a[1].imp));
@@ -834,7 +849,7 @@ function renderGuide() {
     ${b.mastery || b.skills ? `<div><b>스킬</b>${b.mastery ? `선마 ${esc(b.mastery.join(' > '))}` : ''}${b.skills ? `<br><span class="note">${esc(b.skills.order.join(' '))} · 승률 ${Math.round(b.skills.wr * 100)}%</span>` : ''}</div>` : ''}
     ${b.strong?.length || b.weak?.length ? `<div><b>상대 챔피언</b>${b.strong?.length ? `상대하기 좋음: ${b.strong.map((x) => `${esc(x.c)} ${Math.round((x.wr || 0) * 100)}%`).join(', ')}` : ''}${b.weak?.length ? `<br>상대하기 어려움: ${b.weak.map((x) => `${esc(x.c)} ${Math.round((x.wr || 0) * 100)}%`).join(', ')}` : ''}</div>` : ''}
   </div>` : '<p class="note">이 챔피언·포지션의 빌드 데이터가 없습니다.</p>';
-  $('gview').innerHTML = head + tbl + wbox + skbox + bl;
+  $('gview').innerHTML = head + goalBox(key, P, prof.arch, c.ko) + tbl + wbox + skbox + bl;
 }
 $('g_pos').addEventListener('change', renderGuide);
 $('g_champ').addEventListener('change', () => { fillPos($('g_champ').value, $('g_pos').value); renderGuide(); });

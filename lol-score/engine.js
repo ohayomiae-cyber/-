@@ -3,7 +3,7 @@
 
 import { OPGG_BENCH } from './opgg-bench.js';
 import { OPGG_GUIDE } from './opgg-guide.js';
-import { METRICS, metricsFor, fmtMetric } from './metrics.js';
+import { METRICS, THEMES, metricsFor, fmtMetric } from './metrics.js';
 import { SCORE_CALIB } from './score-calib.js';
 import { RIOT_GUIDE } from './riot-guide.js';
 import { RIOT_CALIB } from './riot-calib.js';
@@ -323,8 +323,9 @@ export function champRequirements({ p, pm, role, arch, ckey, source, tier, mf = 
   // 기준 분포가 어느 티어대 표본인지: Riot 표본은 전체 티어, OP.GG 표본은 대부분 마스터·다이아
   const refPos = (pop) => (pop === 'riot' ? RG?.pos?.[role] : RG?.tiers?.MASTER?.pos?.[role]);
   const items = [];
+  const ranks = {}; // 지표별 '같은 챔피언·같은 결과' 백분위 (방향 보정 전) — 주요 목적 점수에 씀
   for (const [k, M] of Object.entries(METRICS)) {
-    if (!(M.play || (healer && M.healer))) continue;
+    if (!(M.play || M.healer)) continue;
     const v = pm[k];
     if (v == null) continue;
     // 챔피언 통계: 이 지표가 있는 표본 중 가장 큰 것
@@ -334,14 +335,14 @@ export function champRequirements({ p, pm, role, arch, ckey, source, tier, mf = 
     if (!base) continue;
     const prior = a?.st?.imp ?? posG?.metrics?.[k]?.imp ?? 0;
     const imp = c ? (c.g.n * base.st.imp + REQ_K * prior) / (c.g.n + REQ_K) : prior;
-    if (Math.abs(imp) < REQ_MIN_IMP) continue;
-    // 챔피언과 유형의 방향이 엇갈리는데 영향도 약하면 잡음으로 보고 뺌
-    if (c && Math.sign(base.st.imp) !== Math.sign(prior) && Math.abs(imp) < 0.08) continue;
     // 같은 결과끼리의 분포 (없으면 전체 5분위)
     let qs = p.win === true ? base.st.qw : p.win === false ? base.st.ql : null;
     let pp = QP5;
     if (!qs) { qs = base.st.q; pp = [0.2, 0.4, 0.6, 0.8]; }
     if (!qs) continue;
+    const skip = !(M.play || (healer && M.healer)) || Math.abs(imp) < REQ_MIN_IMP
+      // 챔피언과 유형의 방향이 엇갈리는데 영향도 약하면 잡음으로 보고 뺌
+      || (c && Math.sign(base.st.imp) !== Math.sign(prior) && Math.abs(imp) < 0.08);
     // 티어 보정
     let tierNote = null;
     if (tierPos?.metrics?.[k]) {
@@ -350,6 +351,8 @@ export function champRequirements({ p, pm, role, arch, ckey, source, tier, mf = 
       if (key2 && ref) { const shifted = tierShift(qs, k, ref[key2], tierPos.metrics[k][key2]); if (shifted !== qs) { qs = shifted; tierNote = tier; } }
     }
     const pct = pctFromQ(v, qs, pp);
+    ranks[k] = pct;
+    if (skip) continue;
     const up = imp >= 0;
     const dp = up ? pct : 1 - pct;
     const mid = pp.length === 5 ? qs[2] : (qs[1] + qs[2]) / 2;
@@ -374,7 +377,7 @@ export function champRequirements({ p, pm, role, arch, ckey, source, tier, mf = 
       }
     }
   }
-  if (!items.length) return null;
+  if (!items.length) return Object.keys(ranks).length ? { score: null, items: [], ranks } : null;
   // 계열별로 중요도를 나눠 가짐 (계열 중요도 = 계열 안 최댓값)
   const fams = {};
   for (const it of items) (fams[it.fam] ??= []).push(it);
@@ -391,9 +394,55 @@ export function champRequirements({ p, pm, role, arch, ckey, source, tier, mf = 
   const score = clamp(0.6 + (avg - 0.5) * 1.3, 0.03, 1);
   const main = champs.find((x) => items.some((it) => it.champ && it.src === x.src)) || null;
   return {
-    score, avg, items, champ: !!main, n: main ? main.g.n : archG?.n ?? posG?.n ?? 0, wr: main ? main.g.wr : archG?.wr ?? posG?.wr ?? 0.5,
+    score, avg, items, ranks, champ: !!main, n: main ? main.g.n : archG?.n ?? posG?.n ?? 0, wr: main ? main.g.wr : archG?.wr ?? posG?.wr ?? 0.5,
     src: main ? `${main.src} 챔피언` : '유형', tier: items.some((x) => x.tierNote) ? tier : null,
   };
+}
+
+// ───────────── 챔피언별 주요 목적 (Riot 표본 데이터) ─────────────
+// 목적 축(THEMES)마다 이 챔피언에서 '그 축을 잘한 판과 못한 판의 승률 차이'(15분 골드 상황이 비슷한 판끼리 비교)를 보고,
+// 승패를 크게 가른 축을 주요 목적으로 삼습니다. 표본이 적으면 같은 유형·포지션 값 쪽으로 당깁니다.
+const GOAL_K = 250;
+export function champGoalImp(ckey, role, arch) {
+  const G = RIOT_GUIDE?.goal;
+  if (!G) return null;
+  const prior = G.arch?.[`${role}|${arch}`] || G.pos?.[role];
+  if (!prior) return null;
+  const posAvg = G.pos?.[role] || prior;
+  const own = ckey && G.champ?.[`${ckey}|${role}`];
+  const all = ckey && G.champAll?.[ckey];
+  const out = [];
+  for (const [t, D] of Object.entries(THEMES)) {
+    if (D.healer && arch !== 'ENCHANTER') continue;
+    const pr = prior[t]?.[0];
+    if (pr == null) continue;
+    // 챔피언·포지션 표본, 없으면 챔피언 전체(포지션 합산) 표본을 절반 무게로
+    const c = own?.[t] ? [own[t][0], own[t][1]] : all?.[t] ? [all[t][0], all[t][1] * 0.5] : null;
+    const imp = c ? (c[1] * c[0] + GOAL_K * pr) / (c[1] + GOAL_K) : pr;
+    const pa = posAvg[t]?.[0] ?? pr;
+    // 비중: 승률 영향 × (포지션 평균 대비 이 챔피언에서 더 중요한 정도)^0.5 — 모든 챔피언에 공통인 축보다 챔피언 특색을 살림
+    const rel = imp > 0 ? clamp(imp / Math.max(0.03, pa), 0.5, 2) : 0;
+    out.push({ t, name: D.name, aim: D.aim, imp, prior: pr, posAvg: pa, rel, w: Math.max(0, imp) * Math.sqrt(rel), n: c ? Math.round(c[1]) : 0, champ: !!c });
+  }
+  return out.sort((a, b) => b.w - a.w);
+}
+function champGoals({ ckey, role, arch, ranks }) {
+  const list = champGoalImp(ckey, role, arch);
+  if (!list || !ranks) return null;
+  let goals = [];
+  for (const g of list) {
+    if (g.imp < 0.03) continue;
+    const keys = THEMES[g.t].keys.filter((k) => ranks[k] != null);
+    if (!keys.length) continue;
+    const rank = keys.reduce((a, k) => a + (METRICS[k].lower ? 1 - ranks[k] : ranks[k]), 0) / keys.length;
+    goals.push({ ...g, keys, rank, w: g.w, rel: g.rel, score: clamp(0.6 + (rank - 0.5) * 1.1, 0.05, 1),
+      done: rank >= 0.6 ? '달성' : rank >= 0.4 ? '부분 달성' : '미달' });
+  }
+  goals = goals.sort((a, b) => b.w - a.w).slice(0, 5);
+  if (goals.length < 2) return null;
+  const W = goals.reduce((a, g) => a + g.w, 0);
+  for (const g of goals) g.share = g.w / W;
+  return { goals, score: goals.reduce((a, g) => a + g.score * g.w, 0) / W, all: list };
 }
 
 function evaluate(p, match, tl) {
@@ -579,7 +628,7 @@ function evaluate(p, match, tl) {
   if (role === 'JUNGLE' && !goalList.some((g) => g[0] === 'objDpm')) goalList.push(['obj', 2, 1]);
   if (role === 'UTILITY' && !goalList.some((g) => g[0] === 'vision')) goalList.push(['vision', 2, 1]);
   const fmt = (v, t) => (t === 'pct' ? pct(v) : t === 's' ? `${r1(v, 2)}초/분` : t === 'f' || t === 'inv' ? r1(v, 2) : Math.round(v));
-  const goals = goalList.map(([key, w, scale]) => {
+  let goals = goalList.map(([key, w, scale]) => {
     const g = val[key];
     if (!g) return { key, name: GOAL[key], w, score: null };
     const bench = g[1] * scale;
@@ -602,7 +651,17 @@ function evaluate(p, match, tl) {
   // 챔피언 승리 요건: 그 챔피언·포지션 표본에서 승패를 가른 모든 플레이 지표로 세세하게 평가
   const req = champRequirements({ p, pm, role, arch: prof.arch, ckey, source, tier, mf: tl?.rp?.maxFirst ?? null });
   let dataGoals = null;
-  if (req) {
+  // 챔피언별 주요 목적 (데이터): 있으면 유형 기본 목적 대신 씀
+  const cgoal = champGoals({ ckey, role, arch: prof.arch, ranks: req?.ranks });
+  if (cgoal) {
+    goals = cgoal.goals.map((g) => ({ key: g.t, name: g.name, aim: g.aim, w: g.w, share: g.share, score: g.score, rank: g.rank, imp: g.imp, rel: g.rel, champ: g.champ, n: g.n,
+      value: `같은 챔피언 ${p.win === true ? '이긴' : p.win === false ? '진' : ''} 판 중 ${g.rank >= 0.5 ? `상위 ${Math.max(1, Math.round((1 - g.rank) * 100))}%` : `하위 ${Math.max(1, Math.round(g.rank * 100))}%`}`,
+      bench: `승률 영향 +${Math.round(g.imp * 100)}%p${Math.abs(g.rel - 1) >= 0.15 ? ` (포지션 평균의 ${g.rel.toFixed(1)}배)` : ''}`, done: g.done,
+      parts: g.keys.map((k) => `${METRICS[k].name} ${fmtMetric(k, pm[k])}`) }));
+    S.goal = cgoal.score;
+    d.goal = goals.map((g) => [g.name, `${g.value} (${g.done})`, g.bench]);
+  }
+  if (req?.items?.length) {
     S.champ = req.score;
     dataGoals = req;
   } else if (usable(tgv)) {
@@ -641,7 +700,7 @@ function evaluate(p, match, tl) {
     if (['TANK', 'ENGAGE', 'FIGHTER'].includes(prof.arch) && S.survival != null && support > S.survival) { offset.survival = (support - S.survival) * 0.6 * strength; S.survival += offset.survival; }
   }
 
-  return { role, min, S, d, kda, kp, dmgShare, prof, arch: prof.arch, goals, offset, dataGoals, modelP, modelSrc, build, pm, tier, source, B };
+  return { role, min, S, d, kda, kp, dmgShare, prof, arch: prof.arch, goals, goalData: cgoal, offset, dataGoals, modelP, modelSrc, build, pm, tier, source, B };
 }
 
 const pct = (x) => `${(num(x) * 100).toFixed(1)}%`;
@@ -748,6 +807,26 @@ export function calibrate(raw, role, win, source = 'opgg', tier = null) {
   return { score, pct, pctAll, pctSame, same: qSame ? (win ? '이긴 판' : '진 판') : null, basis };
 }
 
+// 다시보기 장면 판정을 챔피언 주요 목적에 맞춤: 한타 대신 사이드에서 포탑을 민 장면은
+// 이 챔피언에서 '포탑·사이드 압박'이 '한타 참여'보다 승패를 더 가르면 잘한 선택, 반대면 아쉬운 선택으로 봄
+function judgeFindings(R, ev, p) {
+  if (!R?.findings) return;
+  const list = champGoalImp(champKeyOf(p), ev.role, ev.arch);
+  const imp = (t) => list?.find((g) => g.t === t)?.imp ?? null;
+  const push = imp('push'), fight = imp('fight');
+  const ko = CH[champKeyOf(p)]?.ko || p.championName;
+  for (const f of R.findings) {
+    if (f.kind !== 'sideTrade' || f.judged) continue;
+    f.judged = true;
+    if (push == null || fight == null) continue;
+    const pushFirst = push > fight * 1.15;
+    f.tone = pushFirst ? 'good' : f.fightLost ? 'bad' : 'info';
+    f.text += pushFirst
+      ? ` — ${ko}는 데이터상 포탑·사이드 압박(+${Math.round(push * 100)}%p)이 한타 참여(+${Math.round(fight * 100)}%p)보다 승패를 더 가름: 좋은 선택`
+      : ` — ${ko}는 데이터상 한타 참여(+${Math.round(fight * 100)}%p)가 포탑 압박(+${Math.round(push * 100)}%p)만큼 중요함${f.fightLost ? ': 한타 합류가 나았음' : ''}`;
+  }
+}
+
 export function scoreAll(entries) {
   const rows = [];
   for (const { match, timeline } of entries) {
@@ -757,6 +836,7 @@ export function scoreAll(entries) {
     const tla = timeline ? analyzeTimeline(timeline, match) : null;
     for (const p of info.participants) {
       const ev = evaluate(p, match, tla?.[p.participantId]);
+      judgeFindings(tla?.replay?.P?.[p.participantId], ev, p);
       rows.push({
         matchId: match.metadata?.matchId || String(info.gameId || Math.random()),
         match, p, ev, remake, tl: tla?.[p.participantId] || null, replay: tla?.replay || null,

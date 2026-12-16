@@ -176,7 +176,7 @@ if (PHASE === 'guide') {
   writeFileSync(new URL('./riot-guide.js', import.meta.url), `// 자동 생성: node build-riot.mjs (Riot API KR 솔로 랭크 ${Object.values(games).reduce((a, b) => a + b, 0)}판, 표본 ${samples.length}명)\nexport const RIOT_GUIDE = ${JSON.stringify(out)};\n`);
   console.error(`riot-guide.js: 유형 ${Object.keys(out.arch).length} · 챔피언·포지션 ${Object.keys(out.champ).length}`);
   // 보정표는 새 기준을 읽은 엔진으로 따로 계산
-  const r = spawnSync(process.execPath, [new URL(import.meta.url).pathname, 'calib', String(perTierMax)], { stdio: 'inherit' });
+  const r = spawnSync(process.execPath, ['--max-old-space-size=12000', new URL(import.meta.url).pathname, 'calib', String(perTierMax)], { stdio: 'inherit' });
   process.exit(r.status ?? 1);
 }
 

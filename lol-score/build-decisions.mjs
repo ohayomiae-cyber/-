@@ -33,7 +33,7 @@ const LV = 5;
 const tables = Array.from({ length: LV }, () => ({}));
 for (const d of D) for (let l = 0; l < LV; l++) { const o = (tables[l][decisionKey(d, l)] ??= {}); const a = (o[d.choice] ??= [0, 0]); a[0]++; a[1] += d.swing; }
 // 같은 순간 안에서 비교(팀 단위 결과라 같은 팀 다른 선택이 섞임) — 평균으로
-const K = 40;
+const K = 100; // 결과 편차가 커서(표준편차 2,200~3,800골드) 표본 적은 세부 상황은 넓은 상황 쪽으로 강하게 당김
 const est = (d, choice) => {
   let e = null;
   for (let l = LV - 1; l >= 0; l--) {

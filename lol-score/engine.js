@@ -827,18 +827,25 @@ export function decisionEst(d, choice, ckey) {
   if (e == null) return null;
   const c = ckey && X.champ?.[ckey]?.[choice];
   const adj = c ? (c[1] * c[0]) / (c[0] + 300) : 0;
-  return { e: e + adj, n, adj };
+  // 표준오차: 결과 편차 / √(가장 세부 상황 표본 + 넓은 상황에서 빌린 몫)
+  const se = SWING_SD[d.kind] / Math.sqrt(n + X.K);
+  return { e: e + adj, n, adj, se };
 }
+const SWING_SD = { BIG: 3800, DRAG: 2200, FIGHT: 2500 };
+// 두 선택의 차이가 표본 오차보다 확실히 큰가 (1.5 표준오차 이상, 최소 150골드)
+const clearDiff = (a, b) => Math.abs(a.e - b.e) >= Math.max(150, 1.5 * Math.hypot(a.se, b.se));
 // 공략 화면용: 이 챔피언의 대표 상황별 선택 결과
-export function champDecisionTable(ckey, arch) {
+export function champDecisionTable(ckey, arch, styleOverride = null) {
   if (!DECISIONS) return null;
-  const style = styleOf(ckey, arch);
+  const style = styleOverride || styleOf(ckey, arch);
   const rows = [];
   for (const kind of ['BIG', 'DRAG', 'FIGHT']) for (const [gs, adv] of [['behind', 0], ['even', 0], ['ahead', 0], ['even', -2], ['even', 1]]) {
     const d = { kind, gs, adv, style, half: 'D' };
     const est = Object.fromEntries(['present', 'side', 'other'].map((c) => [c, decisionEst(d, c, ckey)]).filter(([, v]) => v));
-    const best = Object.entries(est).sort((a, b) => b[1].e - a[1].e)[0]?.[0];
-    rows.push({ kind, gs, adv, est, best });
+    const srt = Object.entries(est).sort((a, b) => b[1].e - a[1].e);
+    const best = srt[0]?.[0];
+    const sure = srt.length >= 2 && clearDiff(srt[0][1], srt[1][1]); // 2등보다 확실히 나은가
+    rows.push({ kind, gs, adv, est, best, sure, close: sure ? null : srt[1]?.[0] });
   }
   const c = DECISIONS.champ?.[ckey] || {};
   return { style, rows, champ: c, games: DECISIONS.games };
@@ -859,7 +866,8 @@ function judgeDecisions(R, ev, p) {
     if (!alts.length) continue;
     const best = alts.sort((a, b) => b.e - a.e)[0];
     const diff = mine.e - best.e;
-    const tone = diff >= 200 ? 'good' : diff <= -300 ? 'bad' : 'info';
+    const sure = clearDiff(mine, best);
+    const tone = sure && diff > 0 ? 'good' : sure && diff < 0 ? 'bad' : 'info';
     const what = d.kind === 'FIGHT' ? `한타(${d.fight ? `우리 ${d.fight.us}킬 · 상대 ${d.fight.them}킬` : ''})` : `${OBJ_KO[d.obj] || '오브젝트'} 싸움`;
     const where = d.choice === 'present' ? '합류함' : `${d.area}에 있었음(${d.dist.toLocaleString()} 떨어짐)${d.choice === 'side2' ? ` · 상대 ${d.enemiesOnMe}명을 사이드에 묶음` : d.enemiesOnMe ? ` · 상대 ${d.enemiesOnMe}명과 대치` : ''}`;
     // 전문가 원칙: 데이터가 같은 방향일 때만 붙임
@@ -870,7 +878,7 @@ function judgeDecisions(R, ev, p) {
     if (d.adv <= -2 && d.choice === 'present' && diff < 0) tip.push('나 없이 2명 이상 열세인 싸움은 합류해도 뒤집기 어려움 — 반대편 포탑·오브젝트로 교환');
     if (d.gs === 'ahead' && d.choice === 'side' && diff > -100) tip.push('앞설 때 사이드 압박은 합류만큼 가치 있음');
     if (d.choice === 'other' && diff < 0) tip.push('한타·오브젝트 순간의 정글 파밍은 대체로 손해');
-    const text = `[선택] ${what} · ${GS_KO[d.gs]} · 나 빼고 ${d.alliesNear}대${d.enemiesNear} — ${where}. 같은 상황 데이터(팀이 2분간 얻은 골드): ${CHOICE_KO[d.choice]} ${sgn(mine.e)} / ${alts.map((a) => `${CHOICE_KO[a.c]} ${sgn(a.e)}`).join(' / ')} → ${tone === 'good' ? `좋은 선택(+${Math.round(diff)})` : tone === 'bad' ? `${CHOICE_KO[best.c]}이(가) 나았음(${Math.round(diff)})` : '비슷한 선택'}${mine.adj && Math.abs(mine.adj) >= 60 ? ` · ${ko} 보정 ${sgn(mine.adj)}` : ''}${tip.length ? ` · ${tip.join(' · ')}` : ''}`;
+    const text = `[선택] ${what} · ${GS_KO[d.gs]} · 나 빼고 ${d.alliesNear}대${d.enemiesNear} — ${where}. 같은 상황 데이터(팀이 2분간 얻은 골드): ${CHOICE_KO[d.choice]} ${sgn(mine.e)} / ${alts.map((a) => `${CHOICE_KO[a.c]} ${sgn(a.e)}`).join(' / ')} → ${tone === 'good' ? `좋은 선택(+${Math.round(diff)})` : tone === 'bad' ? `${CHOICE_KO[best.c]}이(가) 나았음(${Math.round(diff)})` : `비슷한 선택(차이 ${sgn(diff)}, 표본 오차 안)`}${mine.adj && Math.abs(mine.adj) >= 60 ? ` · ${ko} 보정 ${sgn(mine.adj)}` : ''}${tip.length ? ` · ${tip.join(' · ')}` : ''}`;
     list.push({ ...d, mine: mine.e, best: best.c, bestE: best.e, diff, tone, text });
   }
   if (!list.length) return null;

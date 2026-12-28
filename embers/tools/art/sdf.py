@@ -1,7 +1,7 @@
 """작은 3D 모형을 저해상도로 찍어 도트로 바꾸는 렌더러.
 포즈(관절 각도)만 바꾸면 새 애니메이션 프레임이 나옵니다."""
 import numpy as np
-from pix import rgb, OUT
+from pix import rgb, OUT, U
 
 def V(*a): return np.array(a, float)
 
@@ -53,7 +53,7 @@ class Model:
 
 def render(model, w, h, ox, oy, mats, yaw=0, ss=3, light=(.35, .8, .55), zmax=40, outline=OUT, steps=28, pitch=0, displace=None, info=False):
     """(ox, oy) = 원점(발)이 놓일 픽셀. mats[이름] = dict(ramp, th, glow, rim)"""
-    xs = (np.arange(w * ss) + .5) / ss - ox; ys = oy - (np.arange(h * ss) + .5) / ss
+    lw, lh = w, h; w, h = int(w * U + .5), int(h * U + .5); xs = (np.arange(w * ss) + .5) / ss / U - ox; ys = oy - (np.arange(h * ss) + .5) / ss / U
     X, Y = np.meshgrid(xs, ys)
     O = np.stack([X.ravel(), Y.ravel(), np.full(X.size, float(zmax))], 1)
     cy, sy = np.cos(np.radians(yaw)), np.sin(np.radians(yaw))

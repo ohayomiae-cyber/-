@@ -41,7 +41,7 @@ export class Effects {
       const f = Math.floor(s.t * s.fps);
       if (s.who) { s.x = s.who.cx + s.f * 6; s.y = s.who.foot - 30; } drawFx(ctx, s.k, f, s.x - cam.x, s.y - cam.y, s.f);
     }
-    for (const p of this.p) { ctx.fillStyle = p.c; const x = Math.round(p.x - cam.x), y = Math.round(p.y - cam.y); ctx.fillRect(x, y, p.z, p.z); if (p.tail) { ctx.fillRect(Math.round(p.x - p.vx * .012 - cam.x), Math.round(p.y - p.vy * .012 - cam.y), 1, 1); } }
+    for (const p of this.p) { ctx.fillStyle = p.c; const x = p.x - cam.x, y = p.y - cam.y, z = p.z + (p.z > 1); ctx.dots(x, y, 0, 0, z, z); if (p.tail) ctx.dots(x - p.vx * .012, y - p.vy * .012, 0, 0, 1, 1); }
     for (const m of this.motes) drawFx(ctx, 'mote', Math.floor((m.t + 1) * 10) % 4, m.x - cam.x, m.y - cam.y);
   }
   drawPops(ctx, cam) { for (const s of this.pops) text(ctx, s.n, s.x - cam.x, s.y - cam.y - 10 - Math.min(1, s.t * 5) * 9, { font: 'Galmuri9', color: s.c, align: 'center', alpha: s.t > .5 ? 1 - (s.t - .5) / .2 : 1 }); }

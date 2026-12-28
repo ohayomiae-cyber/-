@@ -1,22 +1,23 @@
 // 효과음은 파일 없이 전부 합성한다.
 let ac = null, master = null, noiseBuf = null, air = null, hum = null, place = 'rain';
-export const audio = { on: true };
+export const audio = { sfx: .8, amb: .7 };        // 0..1. 설정 메뉴가 바꾼다
+let bed = null;
 
 export function unlockAudio() {
   if (ac) { ac.resume?.(); return; }
   try {
     ac = new (window.AudioContext || window.webkitAudioContext)();
-    master = ac.createGain(); master.gain.value = audio.on ? .5 : 0;
+    master = ac.createGain(); master.gain.value = audio.sfx * .62; bed = ac.createGain(); bed.gain.value = audio.amb * .72; bed.connect(ac.destination);
     const comp = ac.createDynamicsCompressor(); master.connect(comp).connect(ac.destination);
     noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const rain = ac.createBufferSource(); rain.buffer = noiseBuf; rain.loop = true;
-    air = ac.createBiquadFilter(); air.type = 'bandpass'; air.Q.value = .4; const g = ac.createGain(); g.gain.value = .05; rain.connect(air).connect(g).connect(master); rain.start();
-    const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 60; const lf = ac.createBiquadFilter(); lf.type = 'lowpass'; lf.frequency.value = 170; hum = ac.createGain(); hum.gain.value = 0; o.connect(lf).connect(hum).connect(master); o.start(); ambience(place);
+    air = ac.createBiquadFilter(); air.type = 'bandpass'; air.Q.value = .4; const g = ac.createGain(); g.gain.value = .05; rain.connect(air).connect(g).connect(bed); rain.start();
+    const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 60; const lf = ac.createBiquadFilter(); lf.type = 'lowpass'; lf.frequency.value = 170; hum = ac.createGain(); hum.gain.value = 0; o.connect(lf).connect(hum).connect(bed); o.start(); ambience(place);
   } catch { ac = null; }
 }
 /** 배경 소리: rain(빗소리) | metro(변압기 울림과 터널 바람) */
 export function ambience(p) { place = p; if (!ac) return; const t = ac.currentTime; air.frequency.setTargetAtTime(p === 'rain' ? 1900 : 260, t, .4); hum.gain.setTargetAtTime(p === 'rain' ? 0 : .05, t, .6); }
-export function setSound(on) { audio.on = on; if (master) master.gain.setTargetAtTime(on ? .5 : 0, ac.currentTime, .02); }
+export function setVolume(sfx, amb) { audio.sfx = sfx; audio.amb = amb; if (master) { master.gain.setTargetAtTime(sfx * .62, ac.currentTime, .02); bed.gain.setTargetAtTime(amb * .72, ac.currentTime, .05); } }
 
 function tone(type, f0, f1, dur, vol, delay = 0) {
   const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
@@ -67,4 +68,4 @@ const SFX = {
   ui: () => { tone('triangle', 620, 760, .05, .12); },
   start: () => { noise('lowpass', 1600, 60, .5, 1, .7); tone('sawtooth', 110, 55, .8, .16); tone('triangle', 660, 220, .5, .1); },
 };
-export function sfx(name) { if (ac && audio.on && ac.state === 'running') SFX[name]?.(); }
+export function sfx(name) { if (ac && audio.sfx > 0 && ac.state === 'running') SFX[name]?.(); }

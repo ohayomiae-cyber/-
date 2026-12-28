@@ -1,6 +1,6 @@
 // 1스테이지의 몹. 새 몹은 Foe 를 상속해 think() 와 draw() 만 채우면 됩니다.
 import { SHADE, GATEMAN, STRAP, TILE as T } from './tuning.js';
-import { atlas, drawChar, glow } from '../core/assets.js';
+import { anchor, drawChar, glow } from '../core/assets.js';
 import { sfx } from '../core/audio.js';
 
 const sign = Math.sign, abs = Math.abs;
@@ -30,7 +30,7 @@ export class Foe {
   }
   blocks() { return false; } onHurt() { }
   die(stage, dir) { this.alive = false; stage.kills++; stage.fx.shards(this.cx, this.cy, 22, dir); stage.fx.sparks(this.cx, this.cy, '#7fe8d6', 12, 210); stage.fx.spark(this.cx, this.cy); stage.fx.charge(this.cx, this.cy, this.c.drop); stage.shake(3.5); stage.freeze(.05); sfx('crack'); }
-  bar(ctx, cam) { if (this.barT <= 0 || !this.alive) return; const x = Math.round(this.cx - cam.x) - 13, y = Math.round(this.y - cam.y) - 16; ctx.fillStyle = '#04070c'; ctx.fillRect(x, y, 26, 4); ctx.fillStyle = '#2b1a1c'; ctx.fillRect(x + 1, y + 1, 24, 2); ctx.fillStyle = '#ff8a6a'; ctx.fillRect(x + 1, y + 1, Math.ceil(24 * Math.max(0, this.hp) / this.c.hp), 2); }
+  bar(ctx, cam) { if (this.barT <= 0 || !this.alive) return; const x = this.cx - cam.x, y = this.y - cam.y - 18; ctx.fillStyle = '#04070c'; ctx.dots(x, y, -20, 0, 40, 6); ctx.fillStyle = '#2b1a1c'; ctx.dots(x, y, -19, 1, 38, 4); const w = Math.ceil(38 * Math.max(0, this.hp) / this.c.hp); ctx.fillStyle = '#d9583c'; ctx.dots(x, y, -19, 1, w, 4); ctx.fillStyle = '#ff9d7a'; ctx.dots(x, y, -19, 1, w, 1); }
 }
 
 // ───────── 환승객의 그림자 ─────────
@@ -68,8 +68,8 @@ export class Shade extends Foe {
   draw(ctx, cam) {
     const q = this.q, x = this.cx - cam.x, y = this.foot - cam.y, k = this.i % 3, a = Math.min(this.a, Math.max(.12, Math.min(1, (this.cx - q.x0) / 26, (q.x1 - this.cx) / 26))), run = this.go && !(this.held > 0), ch = q.st === 'chime' && !this.go;
     if (this.flash > 0) return drawChar(ctx, 'shade', 'stand' + k, 0, x, y, this.face, { sheet: '_white' });
-    drawChar(ctx, 'shade', (run ? 'run' : 'stand') + k, run ? this.t * 15 + this.i * 3 : this.t * 4 + this.i, x + (ch ? Math.round(Math.sin(this.t * 50)) * .5 : 0), y, this.face, { alpha: a });
-    if (ch) { ctx.fillStyle = '#d9ceff'; for (const o of [0, 5, 10]) if (q.t * 14 > o / 5 + 2) ctx.fillRect(Math.round(x + q.dir * (10 + o)), Math.round(y) - 3, 3, 2); }      // 발끝이 가리키는 쪽
+    drawChar(ctx, 'shade', (run ? 'run' : 'stand') + k, run ? this.t * 15 + this.i * 3 : this.t * 4 + this.i, x + (ch ? Math.round(Math.sin(this.t * 50)) * .67 : 0), y, this.face, { alpha: a });
+    if (ch) { ctx.fillStyle = '#d9ceff'; for (const o of [0, 5, 10]) if (q.t * 14 > o / 5 + 2) ctx.dots(x + q.dir * (12 + o), y, -2, -4, 4, 3); }      // 발끝이 가리키는 쪽
   }
 }
 
@@ -106,8 +106,8 @@ export class Gateman extends Foe {
   draw(ctx, cam) { const [a, f] = this.pose(); drawChar(ctx, 'gateman', a, f, this.cx - cam.x, this.foot - cam.y, this.face, { sheet: this.flash > 0 ? '_white' : '' }); drawLamp(ctx, cam, this, 'gateman', a, f); }
 }
 export function drawLamp(ctx, cam, f, sheet, a, fr) {
-  if (!f.lamp || !f.alive) return; const an = atlas.chars[sheet].anims[a], q = an.pts?.[Math.min(an.n - 1, fr | 0)]?.lamp; if (!q) return; const x = f.cx + q[0] * f.face - cam.x, y = f.foot + q[1] - cam.y, c = LAMP[f.lamp];
-  ctx.fillStyle = '#0a0f0e'; ctx.fillRect(Math.round(x) - 3, Math.round(y) - 3, 6, 6); ctx.fillStyle = c; ctx.fillRect(Math.round(x) - 2, Math.round(y) - 2, 4, 4); ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 2, 1, 1); ctx.globalCompositeOperation = 'lighter'; glow(ctx, x, y, f.lamp === 'green' ? 30 : 20, c, .8); ctx.globalCompositeOperation = 'source-over';
+  if (!f.lamp || !f.alive) return; const q = anchor(sheet, a, fr, 'lamp'); if (!q) return; const x = f.cx + q[0] * f.face - cam.x, y = f.foot + q[1] - cam.y, c = LAMP[f.lamp];
+  ctx.fillStyle = '#0a0f0e'; ctx.dots(x, y, -4, -4, 8, 8); ctx.fillStyle = c; ctx.dots(x, y, -3, -3, 6, 6); ctx.fillStyle = '#fff'; ctx.dots(x, y, -2, -3, 2, 1); ctx.globalCompositeOperation = 'lighter'; glow(ctx, x, y, f.lamp === 'green' ? 30 : 20, c, .8); ctx.globalCompositeOperation = 'source-over';
 }
 
 // ───────── 막차 손잡이 ─────────
@@ -129,15 +129,19 @@ export class Strap extends Foe {
     const up = this.st === 'out' || this.st === 'lash'; this.x = this.ax - 7; this.y = up ? this.ring - 36 : -999;          // 늘어졌을 때만 맞는다
   }
   draw(ctx, cam) {
-    const x = Math.round(this.ax - cam.x), y0 = this.top - cam.y, jit = this.st === 'warn' ? Math.round(Math.sin(this.t * 70)) : 0, sw = this.st === 'idle' ? Math.sin(this.t * 1.4 + this.ax) * 1.5 : 0;
+    const x = this.ax - cam.x, y0 = this.top - cam.y, jit = this.st === 'warn' ? Math.round(Math.sin(this.t * 70)) * .67 : 0, sw = this.st === 'idle' ? Math.sin(this.t * 1.4 + this.ax) * 1.5 : 0;
     if (this.show > 0 && (this.st === 'idle' || this.st === 'warn')) { const a = this.show * .75, Y = this.floor - cam.y; ctx.globalAlpha = a; ctx.fillStyle = '#07060d'; ctx.fillRect(x - 13, Y - 1, 26, 3); ctx.fillRect(x - 9, Y + 2, 18, 1); ctx.globalAlpha = 1; drawChar(ctx, 'shade', 'stand2', this.t * 3, x, Y, 1, { alpha: a * (this.st === 'warn' ? 1 : .8) }); }
     drawStrap(ctx, x + jit, y0, this.len, sw, this.st === 'idle' ? 0 : 1, this.flash > 0);
     if (this.st === 'out') { ctx.globalCompositeOperation = 'lighter'; glow(ctx, x, this.ring - 6 - cam.y, 20, '#7fe8d6', .5 + Math.sin(this.t * 12) * .2); ctx.globalCompositeOperation = 'source-over'; }
   }
 }
+/** 손잡이: 천 끈과 둥근 고리 */
 export function drawStrap(ctx, x, y, len, sway = 0, hot = 0, white = false) {
-  const n = Math.max(4, len - 14); for (let i = 0; i < n; i += 2) { const X = Math.round(x + sway * i / n); ctx.fillStyle = '#0a1014'; ctx.fillRect(X - 2, Math.round(y + i), 5, 2); ctx.fillStyle = white ? '#fff' : (i >> 1) % 6 ? '#d8d0b4' : '#a39b80'; ctx.fillRect(X - 1, Math.round(y + i), 3, 2); }
-  const X = Math.round(x + sway) - 6, Y = Math.round(y + n), c = white ? '#fff' : hot ? '#c4432f' : '#cfc9ac'; ctx.fillStyle = '#0a1014'; ctx.fillRect(X, Y, 13, 13); ctx.fillStyle = c; ctx.fillRect(X + 1, Y + 1, 11, 11); ctx.fillStyle = hot ? '#f07850' : '#efe9cf'; ctx.fillRect(X + 1, Y + 1, 11, 2); ctx.fillStyle = '#0a1014'; ctx.fillRect(X + 4, Y + 4, 5, 5); ctx.fillRect(X + 3, Y, 7, 1);
+  const c = (n, k) => { ctx.fillStyle = white ? '#fff' : n; ctx.dots(...k); }, n = Math.max(6, Math.round(len * 1.5) - 22), W = sway * 1.5, end = Math.round(W);
+  for (let i = 0; i < n; i += 3) { const d = Math.round(W * i / n), h = Math.min(3, n - i); ctx.fillStyle = '#0a1014'; ctx.dots(x, y, d - 4, i, 8, h); c((i / 3) % 7 ? '#cfc7aa' : '#8f876d', [x, y, d - 3, i, 6, h]); c((i / 3) % 7 ? '#a69d80' : '#776f58', [x, y, d + 1, i, 2, h]); }
+  const f = hot ? ['#7d2a22', '#c4432f', '#f07850'] : ['#8b8468', '#cfc9ac', '#f1ecd6'], ring = [[7, 6], [4, 12], [2, 16], [1, 18], [1, 18], [0, 20], [0, 20], [0, 20], [0, 20], [0, 20], [0, 20], [0, 20], [1, 18], [1, 18], [2, 16], [4, 12], [7, 6]];          // 줄마다 [왼쪽, 폭]
+  ring.forEach(([a, w], j) => { const Y = n + j + 2, X = end - 10; ctx.fillStyle = '#0a1014'; ctx.dots(x, y, X + a - 1, Y, w + 2, 1); if (j === 0 || j === 16) ctx.dots(x, y, X + a, Y + (j ? 1 : -1), w, 1); c(j < 3 ? f[2] : j > 13 ? f[0] : f[1], [x, y, X + a, Y, w, 1]); if (j > 3 && j < 13) { const q = j === 4 || j === 12 ? 4 : 0; ctx.fillStyle = '#0a1014'; ctx.dots(x, y, X + 4 + q / 2, Y, 12 - q, 1); } });
+  ctx.fillStyle = '#0a1014'; ctx.dots(x, y, end - 6, n - 1, 12, 5); c('#414e5a', [x, y, end - 5, n, 10, 3]); c('#657682', [x, y, end - 5, n, 10, 1]);
 }
 
 export const FOES = { g: Gateman, s: Strap };

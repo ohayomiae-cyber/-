@@ -25,6 +25,6 @@ export default {
   setup(s) { if (s.flags.note) s.prop('door').n = 'cardoor1'; },
   *enter(s) { s.fadeTo = 0; },
   under(ctx, cam) {                                               // 객차 아래의 대차
-    for (const [a, b] of [[9, 44], [59, 100], [113, 147]]) { const y = 18 * T - cam.y; ctx.fillStyle = '#0c1114'; ctx.fillRect(a * T - cam.x, y, (b - a + 1) * T, 5); for (const x of [a + 3, a + 7, b - 8, b - 4]) { const X = x * T - cam.x; if (X < -40 || X > 700) continue; ctx.fillStyle = '#1b2329'; ctx.fillRect(X - 6, y + 3, 28, 9); ctx.fillStyle = '#414e5a'; ctx.fillRect(X, y + 5, 14, 11); ctx.fillStyle = '#161b22'; ctx.fillRect(X + 4, y + 8, 6, 5); } }
+    for (const [a, b] of [[9, 44], [59, 100], [113, 147]]) { const y = 18 * T - cam.y; ctx.fillStyle = '#0c1114'; ctx.fillRect(a * T - cam.x, y, (b - a + 1) * T, 5); for (const x of [a + 3, a + 7, b - 8, b - 4]) { const X = x * T - cam.x; if (X < -40 || X > 660) continue; ctx.fillStyle = '#1b2329'; ctx.fillRect(X - 6, y + 3, 28, 9); ctx.fillStyle = '#414e5a'; ctx.fillRect(X, y + 5, 14, 11); ctx.fillStyle = '#161b22'; ctx.fillRect(X + 4, y + 8, 6, 5); } }
   },
 };

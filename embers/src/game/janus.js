@@ -1,6 +1,6 @@
 // 첫 보스: 마지막 역장, 야누스
 import { JANUS as J } from './tuning.js';
-import { atlas, drawChar, drawProp, glow } from '../core/assets.js';
+import { anchor, drawChar, drawProp, glow } from '../core/assets.js';
 import { sfx } from '../core/audio.js';
 
 const sign = Math.sign, abs = Math.abs;
@@ -34,7 +34,7 @@ export class Janus {
     const p = stage.player; this.t += dt; this.stT += dt; this.flash = Math.max(0, this.flash - dt); this.hpLag += (this.hp - this.hpLag) * Math.min(1, dt * 3); this.doorGlow = this.doorGlow.map(g => Math.max(0, g - dt * 1.6));
     if (!this.alive) return; if (p.dead) { this.vx = 0; if (this.st !== 'arms') this.set('idle'); this.crowd = null; this.fists = []; return; }
     this.think(dt, stage, p); this.x = Math.max(this.a.x0 + 4, Math.min(this.a.x1 - this.w - 4, this.x + this.vx * dt)); this.runCrowd(dt, stage, p); this.runFists(dt, stage, p);
-    if (abs(this.vx) > 200 && (this.gt = (this.gt || 0) + dt) > .03) { this.gt = 0; this.ghosts.push({ x: this.cx, a: this.pose(), f: this.face, l: .2 }); } this.ghosts = this.ghosts.filter(g => (g.l -= dt) > 0);
+    if (abs(this.vx) > 200 && (this.gt = (this.gt || 0) + dt) > .055) { this.gt = 0; this.ghosts.push({ x: this.cx, a: this.pose(), f: this.face, l: .2 }); } this.ghosts = this.ghosts.filter(g => (g.l -= dt) > 0);
   }
   think(dt, stage, p) {
     const dx = p.cx - this.cx, d = abs(dx), low = this.hp < this.max * (this.phase === 1 ? .75 : .25);
@@ -85,7 +85,7 @@ export class Janus {
   }
   draw(ctx, cam) {
     const y = this.foot - cam.y, c = this.crowd; for (const g of this.ghosts) drawChar(ctx, 'janus', g.a[0], g.a[1], g.x - cam.x, y, g.f, { sheet: '_ghost', alpha: g.l * 2 });
-    if (!this.hidden) { const [a, f] = this.pose(); drawChar(ctx, 'janus', a, f, this.cx - cam.x, y, this.face, { sheet: this.flash > 0 ? '_white' : '' }); if (this.flash <= 0) drawEyes(ctx, cam, this.cx, this.foot, this.face, a, f, 1); if (this.st === 'daze') for (let i = 0; i < 4; i++) { const q = this.t * 5 + i * 1.57; ctx.fillStyle = i % 2 ? '#e6c559' : '#7fe8d6'; ctx.fillRect(Math.round(this.cx - cam.x + Math.cos(q) * 18), Math.round(this.y - cam.y - 10 + Math.sin(q) * 4), 3, 3); } }
+    if (!this.hidden) { const [a, f] = this.pose(); drawChar(ctx, 'janus', a, f, this.cx - cam.x, y, this.face, { sheet: this.flash > 0 ? '_white' : '' }); if (this.flash <= 0) drawEyes(ctx, cam, this.cx, this.foot, this.face, a, f, 1); if (this.st === 'daze') for (let i = 0; i < 4; i++) { const q = this.t * 5 + i * 1.57; ctx.fillStyle = i % 2 ? '#e6c559' : '#7fe8d6'; ctx.dots(this.cx - cam.x + Math.cos(q) * 18, this.y - cam.y - 10 + Math.sin(q) * 4, -2, -2, 4, 4); } }
     if (c) for (let i = c.n - 1; i >= 0; i--) { const x = c.x - c.dir * i * 20, al = Math.min(1, Math.max(0, (x - this.a.x0) / 22), Math.max(0, (this.a.x1 - x) / 22)); if (al > .02) drawChar(ctx, 'shade', 'run' + i % 3, c.t * 15 + i * 3, x - cam.x, y, c.dir, { alpha: al }); }
     for (const f of this.fists) { drawProp(ctx, 'fist', f.x - 23 - cam.x, f.y - 13 - cam.y, f.dir < 0); }
     if (this.pull && !this.pull.out) { const s = this.pull.s, x = (s < 0 ? this.a.x1 : this.a.x0) + s * 14, yy = this.foot - (this.pull.high ? 66 : 20); ctx.globalCompositeOperation = 'lighter'; glow(ctx, x - cam.x, yy - cam.y, 26, '#ff5a3c', Math.min(1, this.pull.t * 3)); ctx.globalCompositeOperation = 'source-over'; }       // 나올 자리
@@ -93,6 +93,5 @@ export class Janus {
 }
 /** 앞뒤 얼굴의 눈빛 */
 export function drawEyes(ctx, cam, x, foot, face, anim, frame, back) {
-  const an = atlas.chars.janus.anims[anim], p = an.pts[/^(walk|idle)/.test(anim) ? (frame | 0) % an.n : Math.min(an.n - 1, frame | 0)]; ctx.globalCompositeOperation = 'lighter';
-  for (const [k, on] of [['eyeF', 1], ['eyeB', back]]) if (on > 0) { const X = Math.round(x + p[k][0] * face - cam.x), Y = Math.round(foot + p[k][1] - cam.y); glow(ctx, X, Y, 10, '#e6c559', on * .8); ctx.fillStyle = '#fff3b8'; ctx.globalAlpha = on; ctx.fillRect(X - 1, Y, 2, 1); ctx.globalAlpha = 1; } ctx.globalCompositeOperation = 'source-over';
+  ctx.globalCompositeOperation = 'lighter'; for (const [k, on, c] of [['eyeF', 1, '#3fbf7a'], ['eyeB', back, '#c4432f']]) { const p = anchor('janus', anim, frame, k); if (on > 0 && p) glow(ctx, x + p[0] * face - cam.x, foot + p[1] - cam.y, 7, c, on * .7); } ctx.globalCompositeOperation = 'source-over';
 }

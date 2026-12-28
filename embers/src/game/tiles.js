@@ -1,15 +1,17 @@
 // 글자 지도를 보고 타일 그림을 골라 512px 조각 캔버스에 미리 그려 둔다.
 import { img, atlas, makeCanvas } from '../core/assets.js';
+import { Pen } from '../core/pen.js';
+import { U } from '../core/view.js';
 import { TILE as T } from './tuning.js';
 
-const CH = 512;
+const CH = 512, D = T * U;            // D: 타일 한 칸의 도트 수(24)
 export class TileArt {
   /** o: { theme: 'city' | 'metro', tact: [[x0, x1]] 점자블록 구간, band: 색띠가 지나는 줄 } */
   constructor(map, o = {}) {
     this.map = map; this.o = o; this.metro = o.theme !== 'city'; this.paint = this.metro ? this.metroPaint : this.cityPaint; this.chunks = []; this.spikes = [];
-    for (let x = 0; x < map.pw; x += CH) { const [c, g] = makeCanvas(CH, map.ph); this.chunks.push(c); this.paint(g, x / T, CH / T); }
+    for (let x = 0; x < map.pw; x += CH) { const [c, g] = makeCanvas(CH * U, map.ph * U); this.chunks.push(c); this.paint(new Pen(g), x / T, CH / T); }
   }
-  put(g, name, x, y) { const i = atlas.tiles[name]; g.drawImage(img.tiles, i % 8 * T, (i >> 3) * T, T, T, x, y, T, T); }
+  put(g, name, x, y) { const i = atlas.tiles[name]; g.g.drawImage(img.tiles, i % 8 * D, (i >> 3) * D, D, D, Math.round(x * U), Math.round(y * U), D, D); }
   metroPaint(g, x0, n) {
     const m = this.map, o = this.o, conc = c => c === '#', wall = (x, y) => y >= m.h || conc(m.at(x, y)), rnd = (x, y, k) => ((x * 73856093 ^ y * 19349663) >>> 3) % k;
     for (let y = 0; y < m.h; y++) for (let x = Math.max(0, x0); x < Math.min(m.w, x0 + n); x++) {
@@ -30,14 +32,15 @@ export class TileArt {
     }
     for (const r of m.ramps) this.stairs(g, r, x0 * T);
   }
-  /** 계단 옆모습 */
-  stairs(g, r, ox) {
-    const base = Math.max(r.y0, r.y1), W = r.x1 - r.x0, up = r.y1 < r.y0, n = Math.round(W / 8);
+  /** 계단 옆모습. 도트 단위로 그린다 */
+  stairs(pen, r, ox) {
+    const g = pen.g, X0 = (r.x0 - ox) * U, W = (r.x1 - r.x0) * U, base = Math.max(r.y0, r.y1) * U, H = Math.abs(r.y1 - r.y0) * U, up = r.y1 < r.y0, n = Math.round(W / 12), f = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }, rail = i => base - (up ? i : W - i) * H / W;
     for (let i = 0; i < n; i++) {
-      const x = Math.round(r.x0 + i * W / n) - ox, w = Math.ceil(W / n) + 1, t = (up ? i + 1 : n - i) / n, y = Math.round(base - Math.abs(r.y1 - r.y0) * t); g.fillStyle = '#1f2e2f'; g.fillRect(x, y, w, base - y + 1); g.fillStyle = '#8a988a'; g.fillRect(x, y, w, 2); g.fillStyle = '#b98f2e'; g.fillRect(up ? x : x + w - 3, y, 3, 1); g.fillStyle = '#56645f'; g.fillRect(x, y + 2, w, 2); g.fillStyle = '#141d1f'; g.fillRect(up ? x : x + w - 1, y + 2, 1, 7);
-      if (i % 3 === 0) { g.fillStyle = '#414e5a'; g.fillRect(x + 3, y - 32, 2, 32); }
+      const a = Math.round(X0 + i * W / n), b = Math.round(X0 + (i + 1) * W / n), w = b - a, y = Math.round(base - H * (up ? i + 1 : n - i) / n), nose = up ? a : b - 4, side = up ? b - 2 : a;
+      f('#1f2e2f', a, y, w, base - y + 1); f('#273839', a, y + 6, w, 5); f('#9aa898', a, y, w, 2); f('#5d6c66', a, y + 2, w, 3); f('#c99e38', nose, y, 4, 2); f('#141d1f', a, y + 5, w, 1); f('#141d1f', side, y + 5, 2, Math.max(0, base - y - 5));
+      if (i % 4 === 1) { f('#0a1013', a + 4, y - 50, 5, 50); f('#414e5a', a + 5, y - 50, 3, 50); f('#657682', a + 5, y - 50, 1, 50); }
     }
-    for (let i = 0; i <= W; i++) { const y = Math.round(r.y0 + (r.y1 - r.y0) * i / W); g.fillStyle = '#95a6ac'; g.fillRect(r.x0 + i - ox, y - 37, 1, 2); g.fillStyle = '#28313b'; g.fillRect(r.x0 + i - ox, y - 35, 1, 2); g.fillStyle = '#28313b'; g.fillRect(r.x0 + i - ox, Math.min(base, y + 12), 1, 2); }
+    for (let i = 0; i < W; i++) { const y = rail(i); f('#0a1013', X0 + i, y - 57, 1, 6); f('#b3c1c4', X0 + i, y - 56, 1, 1); f('#7f9096', X0 + i, y - 55, 1, 2); f('#3c4853', X0 + i, y - 53, 1, 1); f('#0a1013', X0 + i, y - 32, 1, 3); f('#4d5b67', X0 + i, y - 31, 1, 1); }
   }
   cityPaint(g, x0, n) {
     const m = this.map, wall = (x, y) => y >= m.h || m.at(x, y) === '#', isBack = (x, y) => ':wdp'.includes(m.at(x, y));
@@ -59,7 +62,7 @@ export class TileArt {
     }
   }
   draw(ctx, cam, w, t) {
-    for (let i = Math.max(0, Math.floor(cam.x / CH)); i <= Math.floor((cam.x + w) / CH) && i < this.chunks.length; i++) ctx.drawImage(this.chunks[i], i * CH - cam.x, -cam.y);
-    const f = this.metro ? 'live' + Math.floor(t * 12) % 3 : 'spike' + Math.floor(t * 12) % 2; for (const [x, y] of this.spikes) { const X = x * T - cam.x; if (X > -T && X < w) this.put(ctx, f, X, y * T - cam.y); }
+    for (let i = Math.max(0, Math.floor(cam.x / CH)); i <= Math.floor((cam.x + w) / CH) && i < this.chunks.length; i++) if (this.chunks[i]) ctx.drawImage(this.chunks[i], i * CH - cam.x, -cam.y);
+    const f = 'live' + Math.floor(t * 12) % 3; for (const [x, y] of this.spikes) { const X = x * T - cam.x; if (X > -T && X < w) this.put(ctx, f, X, y * T - cam.y); }
   }
 }

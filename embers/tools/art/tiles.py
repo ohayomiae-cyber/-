@@ -1,40 +1,25 @@
-"""16px 타일셋. 이름→번호는 TILES 순서를 따른다."""
+"""타일셋. 한 칸은 세계 단위 16, 도트로는 24. 이름→번호는 TILES 순서를 따른다."""
 import numpy as np
 from pix import *
 
 T = 16
-MEANDER = ['1111111101111111', '1000000101000000', '1011110101011110', '1010010101010010', '1011000101011000', '1000011101000011'][:6]
+KEY = ['11111110', '10000010', '10111010', '10001010', '11111011']          # 처마의 그리스 무늬(도트 단위)
 
 def brick(seed, deep=False):
-    c = Canvas(T, T); r = np.random.default_rng(seed)
-    base, hi, lo = (K[1], K[2], K[0]) if not deep else ('#0b1219', '#101a23', '#080d13')
-    c.rect(0, 0, T, T, base)
-    for row in range(2):
-        y = row * 8; off = 0 if row == 0 else 8
-        c.rect(0, y + 7, T, 1, lo)
-        for x in (off, (off + 8) % 16):
-            if x == off: c.rect(x, y, 1, 7, lo); c.rect((x + 1) % 16, y, 14 if x == 0 else 7, 1, hi)
-        if off: c.rect(0, y, 8, 1, hi)
-    for _ in range(int(r.integers(1, 5))):
-        x, y = r.integers(1, 15, 2); c.px(x, y, lo if r.random() < .6 else hi)
-    if seed % 5 == 1:                                  # 금이 간 벽돌
-        x, y = 5, 1
-        for i in range(9): c.px(x, y + i, lo); x += int(r.integers(-1, 2))
-    if seed % 5 == 3 and not deep: c.rect(3, 9, 6, 4, K[2]); c.rect(3, 12, 6, 1, K[0])
+    c = Canvas(T, T); b, hi, lo = (K[1], K[2], K[0]) if not deep else ('#0b1219', '#101a23', '#080d13'); c.rect(0, 0, T, T, b)
+    for y, o in ((0, 0), (12, 12)):
+        c.dots(0, y + 11, 24, 1, lo); c.dots(0, y, 24, 1, hi); c.dots(o, y, 1, 11, lo); c.dots(o + 1, y + 1, 1, 10, hi)
+    if seed == 1: c.line(5, 1, 7, 4, lo); c.line(7, 4, 5, 9, lo)
+    if seed == 3 and not deep: c.dots(3, 14, 8, 7, K[2]); c.dots(3, 20, 8, 1, K[0])
     return c
 
 def top(seed):
-    c = brick(seed); r = np.random.default_rng(seed + 50)
-    c.rect(0, 0, T, 1, '#a9c4ba'); c.rect(0, 1, T, 2, '#6d8c8b'); c.rect(0, 3, T, 1, '#4c6a70'); c.rect(0, 4, T, 1, K[0])
-    c.rect(0, 5, T, 6, K[2])
-    for j, row in enumerate(MEANDER):
-        for i, ch in enumerate(row):
-            if ch == '1': c.px(i, 5 + j, '#3f5a62')
-    c.rect(0, 11, T, 1, K[3]); c.rect(0, 12, T, 1, K[0])
-    if seed % 4 == 1:                                  # 깨진 처마
-        a = int(r.integers(3, 9)); c.rect(a, 1, 4, 3, '#4c6a70'); c.rect(a + 1, 2, 2, 3, K[0])
-    if seed % 4 == 2:                                  # 빗물이 고인 반사
-        a = int(r.integers(2, 7)); c.rect(a, 0, 7, 1, '#d9ece0'); c.rect(a + 2, 1, 3, 1, '#a9c4ba')
+    c = brick(seed); d = c.dots; d(0, 0, 24, 1, '#c3dacd'); d(0, 1, 24, 2, '#8aa9a4'); d(0, 3, 24, 2, '#5d7c7e'); d(0, 5, 24, 1, K[0]); d(0, 6, 24, 9, K[2]); d(0, 15, 24, 1, K[3]); d(0, 16, 24, 2, K[0])
+    for j, row in enumerate(KEY):
+        for i in range(24):
+            if row[i % 8] == '1': d(i, 8 + j, 1, 1, '#4a6a70')
+    if seed == 1: d(9, 1, 6, 4, '#4c6a70'); d(11, 3, 3, 5, K[0])                    # 깨진 처마
+    if seed == 2: d(5, 0, 12, 1, '#eef6ee'); d(8, 2, 6, 1, '#c3dacd')               # 빗물이 고인 반사
     return c
 
 def over(kind):
@@ -56,30 +41,6 @@ def platform(part):
     if part == 'R': c.rect(14, 0, 2, 8, B[2]); c.rect(15, 0, 1, 8, B[1])
     return c
 
-def girder():
-    c = Canvas(T, T); c.rect(0, 0, T, 16, '#1c1512'); c.rect(0, 0, T, 1, '#b9764a'); c.rect(0, 1, T, 3, '#7c4a30'); c.rect(0, 12, T, 3, '#5a3222'); c.rect(0, 12, T, 1, '#8d5638'); c.rect(0, 15, T, 1, '#2c1810')
-    for i in range(8): c.rect(i, 4 + i, 2, 1, '#6d4029'); c.rect(14 - i, 4 + i, 2, 1, '#523021')
-    for x in (1, 13): c.px(x, 2, '#e0a878'); c.px(x, 13, '#b9764a')
-    return c
-
-def gold(seed):
-    """사슬이 박히지 않는 신의 금판"""
-    c = Canvas(T, T); c.rect(0, 0, T, T, G[2]); c.dither(1, 1, 14, 14, G[3], G[1]); c.frame(0, 0, T, T, G[0]); c.rect(1, 1, 14, 1, G[4]); c.rect(1, 1, 1, 14, G[4]); c.rect(1, 14, 14, 1, G[1])
-    for x, y in ((9, 3), (8, 4), (7, 5), (6, 6), (5, 7), (6, 7), (7, 7), (8, 7), (9, 7), (8, 8), (7, 9), (6, 10), (5, 11)): c.px(x, y, G[5]); c.px(x + 1, y, G[0])
-    return c
-
-def spike(f):
-    """전류가 흐르는 대리석 파편"""
-    c = Canvas(T, T)
-    for x, h, w in ((1, 9, 5), (5, 13, 5), (9, 8, 4), (12, 11, 4)):
-        for j in range(h):
-            ww = max(1, round(w * (j + 1) / h)); a = x + (w - ww) // 2
-            c.rect(a, 15 - h + j + 1, ww, 1, M[3]); c.px(a, 15 - h + j + 1, M[4]); c.px(a + ww - 1, 15 - h + j + 1, M[1])
-    r = np.random.default_rng(f + 3); y = 7
-    for x in range(T):
-        y = int(np.clip(y + r.integers(-2, 3), 3, 12)); c.px(x, y, G[5]); c.px(x, y + 1, G[3])
-    return c
-
 def back(kind):
     """충돌 없는 뒷벽"""
     c = Canvas(T, T); c.rect(0, 0, T, T, '#0e1a23')
@@ -91,8 +52,7 @@ def back(kind):
 
 TILES = [(f'fill{i}', lambda i=i: brick(i)) for i in range(5)] + [(f'deep{i}', lambda i=i: brick(i, True)) for i in range(3)] + \
         [(f'top{i}', lambda i=i: top(i)) for i in range(4)] + [(k, lambda k=k: over(k)) for k in ('L', 'R', 'B', 'capL', 'capR')] + \
-        [('platL', lambda: platform('L')), ('platM', lambda: platform('M')), ('platR', lambda: platform('R')), ('girder', girder), ('gold', lambda: gold(0)),
-         ('spike0', lambda: spike(0)), ('spike1', lambda: spike(1)), ('back', lambda: back('')), ('backWin', lambda: back('win')), ('backDark', lambda: back('dark')), ('backPipe', lambda: back('pipe'))]
+        [('platL', lambda: platform('L')), ('platM', lambda: platform('M')), ('platR', lambda: platform('R')), ('back', lambda: back('')), ('backWin', lambda: back('win')), ('backDark', lambda: back('dark')), ('backPipe', lambda: back('pipe'))]
 
 def build():
     n = 8; c = Canvas(n * T, -(-len(TILES) // n) * T); names = {}

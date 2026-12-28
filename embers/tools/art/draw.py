@@ -19,8 +19,8 @@ def rows(d, W=50, H=94):
 def D(deg): t = np.radians(deg); return np.array([np.sin(t), np.cos(t)])           # 0 = 아래, 90 = 앞
 
 class Frame:
-    """원본 좌표로 그리는 도화지. 원본의 발 중앙이 (ox, oy) 에 온다"""
-    def __init__(self, W, H, ox, oy): self.W, self.H = W, H; self.X, self.Y = ox - FX, oy - FY; self.a = np.zeros((H, W, 4), np.uint8); y, x = np.mgrid[:H, :W]; self.gx, self.gy = x - self.X + .5, y - self.Y + .5
+    """원본 좌표로 그리는 도화지. 원본의 발 중앙(fx, fy)이 (ox, oy) 에 온다"""
+    def __init__(self, W, H, ox, oy, fx=FX, fy=FY): self.W, self.H = W, H; self.X, self.Y = ox - fx, oy - fy; self.a = np.zeros((H, W, 4), np.uint8); y, x = np.mgrid[:H, :W]; self.gx, self.gy = x - self.X + .5, y - self.Y + .5
     def layer(self): return np.zeros_like(self.a)
     def fill(self, a, m, c): a[m] = (*c[:3], 255)
     def over(self, a): m = a[..., 3] > 0; self.a[m] = a[m]

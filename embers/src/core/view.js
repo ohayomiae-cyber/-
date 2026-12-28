@@ -1,29 +1,29 @@
-// 도트가 찌그러지지 않도록 '정수배' 로만 확대하고, 남는 폭은 시야를 넓혀 채운다.
-export const view = { w: 480, h: 270, scale: 1, css: 1, canvas: null, ctx: null };
+// 화면. 그림은 전부 '도트 1칸 = 1픽셀' 인 작은 화면(약 640x360)에 그린 뒤, 모니터의 실제 픽셀에 정수배로 옮긴다.
+// 그래서 화면 배율(125%, 150%)이나 창 크기가 어떻든 도트의 크기가 모두 같고 번지지 않는다.
+
+/** 세계 1단위에 들어가는 도트 수. 물리와 대본은 세계 단위(타일 = 16)로, 그림은 도트로 센다 */
+export const U = 1.5;
+export const view = { w: 640, h: 360, ww: 640 / U, wh: 360 / U, scale: 1, ox: 0, oy: 0, dpr: 1, canvas: null, ctx: null, out: null, buf: null };
+const BASE = [640, 360], MIN = [560, 320], MAX = [960, 480];
 
 export function initView(canvas) {
-  view.canvas = canvas;
-  view.ctx = canvas.getContext('2d', { alpha: false });
-  addEventListener('resize', resize);
-  resize();
+  view.canvas = canvas; view.out = canvas.getContext('2d', { alpha: false }); view.buf = document.createElement('canvas'); view.ctx = view.buf.getContext('2d', { alpha: false });
+  const fit = e => { const d = e?.devicePixelContentBoxSize?.[0], r = devicePixelRatio || 1; resize(d ? d.inlineSize : Math.round(canvas.clientWidth * r), d ? d.blockSize : Math.round(canvas.clientHeight * r)); };
+  const ro = new ResizeObserver(l => fit(l[0])); try { ro.observe(canvas, { box: 'device-pixel-content-box' }); } catch { ro.observe(canvas); addEventListener('resize', () => fit()); } fit();
 }
 
-function resize() {
-  const dpr = devicePixelRatio || 1, W = innerWidth * dpr, H = innerHeight * dpr;
-  let s = Math.max(1, Math.round(Math.min(W / 480, H / 270)));
-  if (H > W) s = Math.max(1, Math.floor(W / 360));                       // 세로로 든 휴대폰
-  else if (s > 1 && (W / s < 420 || H / s < 232)) s--;
-  view.w = Math.max(320, Math.min(640, Math.ceil(W / s)));
-  view.h = Math.max(200, Math.min(330, Math.ceil(H / s)));
-  view.scale = s; view.css = s / dpr;
-  view.canvas.width = view.w; view.canvas.height = view.h;
-  view.canvas.style.width = view.w * view.css + 'px';
-  view.canvas.style.height = view.h * view.css + 'px';
-  view.ctx.imageSmoothingEnabled = false;
+function resize(W, H) {
+  W = Math.max(1, W); H = Math.max(1, H); let s;
+  if (H > W) s = Math.max(1, Math.floor(W / 480));                       // 세로로 든 휴대폰
+  else { s = Math.max(1, Math.round(Math.min(W / BASE[0], H / BASE[1]))); while (s > 1 && (W / s < MIN[0] || H / s < MIN[1])) s--; while (W / s > MAX[0] * 1.15 && H / s > MAX[1] * 1.15) s++; }
+  view.w = Math.max(480, Math.min(MAX[0], Math.ceil(W / s))); view.h = Math.max(300, Math.min(MAX[1], Math.ceil(H / s))); view.ww = view.w / U; view.wh = view.h / U; view.scale = s; view.dpr = W / (view.canvas.clientWidth || W);
+  if (W < view.w * s * .98 || H < view.h * s * .98) view.scale = Math.min(W / view.w, H / view.h);      // 화면이 아주 작을 때만 줄인다
+  view.canvas.width = W; view.canvas.height = H; view.buf.width = view.w; view.buf.height = view.h; view.ctx.imageSmoothingEnabled = view.out.imageSmoothingEnabled = false;
+  view.ox = Math.round((W - view.w * view.scale) / 2); view.oy = H > W ? Math.min(Math.round(72 * view.dpr), Math.max(0, H - view.h * view.scale)) : Math.round((H - view.h * view.scale) / 2); view.onResize?.();
 }
 
-/** 화면 좌표(CSS px) → 게임 화면 좌표 */
-export function toView(x, y) {
-  const r = view.canvas.getBoundingClientRect();
-  return { x: (x - r.left) / r.width * view.w, y: (y - r.top) / r.height * view.h };
-}
+/** 다 그린 작은 화면을 모니터로 옮긴다 */
+export function present() { const { out, buf, ox, oy, scale: s, w, h, canvas } = view; if (ox > 0 || oy > 0) { out.fillStyle = '#05090f'; out.fillRect(0, 0, canvas.width, canvas.height); } out.imageSmoothingEnabled = false; out.drawImage(buf, ox, oy, w * s, h * s); }
+
+/** 화면 좌표(CSS px) → 도트 좌표 */
+export function toView(x, y) { const r = view.canvas.getBoundingClientRect(); return { x: ((x - r.left) * view.dpr - view.ox) / view.scale, y: ((y - r.top) * view.dpr - view.oy) / view.scale }; }

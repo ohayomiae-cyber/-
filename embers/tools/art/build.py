@@ -1,57 +1,83 @@
-"""assets/ 의 모든 PNG 와 atlas.json 을 다시 만든다:  python3 tools/art/build.py [이름 ...]"""
-import json, os, sys
-from concurrent.futures import ProcessPoolExecutor
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import numpy as np
-from pix import Canvas
-OUT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets'))
+"""assets/ 의 모든 PNG 와 atlas.json 을 다시 만든다:  python3 tools/art/build.py [이름 ...]
 
-def _mod(name):
-    import worker, cast
-    return getattr(worker if name in ('hero', 'mate') else cast, name)
+직접 그린 그림 넣기: tools/art/src/<이름>/<동작>_<번호>.png (번호는 0부터) 를 두면 그 동작은 통째로 그 그림을 쓴다. 픽셀은 하나도 바꾸지 않는다.
+크기와 장수는 자유. 발 자리는 그림 맨 아래 줄의 가운데이고, 다르면 같은 폴더의 meta.json 에 적는다:
+  {"foot": [x, y], "run": {"foot": [x, y], "base": 8, "pts": [{"near": [x, y]}, ...]}}      (도트 단위, 왼쪽 위 기준)"""
+import glob, json, os, re, sys
+from concurrent.futures import ProcessPoolExecutor
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import numpy as np
+from PIL import Image
+from pix import Canvas, U
+OUT = os.path.abspath(os.path.join(HERE, '..', '..', 'assets'))
+CAST = dict(hero='people', mate='people', shade='mobs', soul='mobs', gateman='mobs', janus='janus')
+
+def _mod(name): return getattr(__import__(CAST[name]), name)
 def _frame(a): return _mod(a[0]).draw(a[1])
 
+def drawn(name):
+    """src/<이름>/ 에 놓인 그림들: 동작 → [(번호, 파일)]"""
+    out = {}
+    for p in glob.glob(f'{HERE}/src/{name}/*_*.png'):
+        m = re.fullmatch(r'(.+)_(\d+)', os.path.basename(p)[:-4])
+        if m: out.setdefault(m[1], []).append((int(m[2]), p))
+    return {k: sorted(v) for k, v in out.items()}
+
+def pack(sizes, W=1024):
+    """높이 순으로 줄을 채워 넣는다. 그림 사이는 한 칸 띄운다"""
+    x = y = h = 0; pos = [None] * len(sizes)
+    for i in sorted(range(len(sizes)), key=lambda i: -sizes[i][1]):
+        w, k = sizes[i]
+        if x + w > W: x = 0; y += h + 1; h = 0
+        pos[i] = (x, y); x += w + 1; h = max(h, k)
+    return pos, y + h
+
 def character(name, pool):
-    """가로 = 프레임, 세로 = 동작"""
-    mod = _mod(name); A = mod.anims(); jobs = [(name, p) for v in A.values() for p in v]
-    res = list(pool.map(_frame, jobs, chunksize=2)); cols = max(map(len, A.values())); c = Canvas(cols * mod.W, len(A) * mod.H); meta = {}; k = 0
-    for row, (an, v) in enumerate(A.items()):
-        pts = []
-        for i in range(len(v)): img, p = res[k]; k += 1; c.blit(img, i * mod.W, row * mod.H); pts.append(p)
-        meta[an] = dict(row=row, n=len(v)); 
-        if pts[0]: meta[an]['pts'] = pts
-    c.save(f'{OUT}/{name}.png'); return dict(w=mod.W, h=mod.H, ox=mod.OX, oy=mod.OY, anims=meta)
+    mod = _mod(name); A = mod.anims(); mine = drawn(name); p = f'{HERE}/src/{name}/meta.json'; meta = json.load(open(p)) if os.path.exists(p) else {}
+    jobs = [(name, p) for v in A.values() for p in v]; res = iter(pool.map(_frame, jobs, chunksize=2)); frames = []; out = {}; seen = {}
+    for an, v in A.items():
+        made = [next(res) for _ in v]; o = out[an] = dict(n=len(v), f=[]); shots = [(img, mod.OX, mod.OY, pt) for img, pt in made]
+        if an in mine:
+            m = meta.get(an, {}); shots = []
+            for i, (_, p) in enumerate(mine[an]):
+                img = np.array(Image.open(p).convert('RGBA')); ys, xs = np.nonzero(img[..., 3]); foot = m.get('foot') or meta.get('foot') or [int(round((xs[ys >= ys.max() - 2].min() + xs[ys >= ys.max() - 2].max()) / 2)), int(ys.max()) + 1]
+                q = m.get('pts'); pt = {k: [a - foot[0], b - foot[1]] for k, (a, b) in q[min(i, len(q) - 1)].items()} if q else made[min(len(made) - 1, i * len(made) // len(mine[an]))][1]; shots.append((img, *foot, pt))
+            o['n'] = len(shots); o['base'] = m.get('base', len(v))
+        for img, ox, oy, _ in shots:
+            ys, xs = np.nonzero(img[..., 3]); x0, y0 = xs.min(), ys.min(); a = img[y0:ys.max() + 1, x0:xs.max() + 1].copy(); a[a[..., 3] == 0] = 0; key = (a.shape, a.tobytes())
+            if key not in seen: seen[key] = len(frames); frames.append(a)                       # 같은 그림은 한 번만 담는다
+            o['f'].append([seen[key], int(ox - x0), int(oy - y0)])
+        if shots[0][3]: o['pts'] = [{k: [round(a / U, 1) for a in v] for k, v in s[3].items()} for s in shots]
+    pos, H = pack([a.shape[1::-1] for a in frames]); s = np.zeros((H, 1024, 4), np.uint8)
+    for (x, y), a in zip(pos, frames): s[y:y + a.shape[0], x:x + a.shape[1]] = a
+    for o in out.values(): o['f'] = [[*pos[i], frames[i].shape[1], frames[i].shape[0], ox, oy] for i, ox, oy in o['f']]
+    w = max(x + a.shape[1] for (x, _), a in zip(pos, frames)); Image.fromarray(s[:, :w]).save(f'{OUT}/{name}.png', optimize=True); return dict(anims=out)
 
 def main():
     want = set(sys.argv[1:]); os.makedirs(OUT, exist_ok=True); p = f'{OUT}/atlas.json'; at = json.load(open(p)) if os.path.exists(p) else {}
     go = lambda n: not want or n in want
     with ProcessPoolExecutor() as pool:
-        for n in ('hero', 'mate', 'shade', 'soul', 'gateman', 'janus'):
+        for n in CAST:
             if go(n): at.setdefault('chars', {})[n] = character(n, pool); print(n)
         fs = []
-        if go('sky'): import sky; fs += [('sky', sky.sky), ('colossus', sky.colossus), ('far', sky.far)]
+        if go('sky'): import sky; fs += [('sky', sky.sky), ('sky_lit', sky.lit), ('colossus', sky.colossus), ('far', sky.far)]
         if go('city'): import city; fs += [('mid', city.mid), ('near', city.near), ('fore', city.fore)]
         if go('metro'): import metro; fs += list(metro.BACK.items())
         for n, c in zip([f[0] for f in fs], pool.map(_call, [f[1] for f in fs])): c.save(f'{OUT}/{n}.png'); print(n)
-        if go('sky'): _call2(sky.sky, True).save(f'{OUT}/sky_lit.png')
     if go('tiles'): import tiles, metro; tiles.TILES += metro.TILES; c, names = tiles.build(); c.save(f'{OUT}/tiles.png'); at['tiles'] = names
     if go('props'):
-        import props as P
-        import metro
-        items = dict(broken=P.column(46, True), head=P.head(), aircon=P.aircon(), logo=P.logo(), hud=P.hud(), **metro.items())
-        W = 512; x = y = hh = 0; pos = {}
-        for n, c in sorted(items.items(), key=lambda t: -t[1].h):
-            if x + c.w > W: x = 0; y += hh; hh = 0
-            pos[n] = [x, y, c.w, c.h]; x += c.w; hh = max(hh, c.h)
-        s = Canvas(W, y + hh)
-        for n, c in items.items(): s.blit(c, pos[n][0], pos[n][1])
-        s.save(f'{OUT}/props.png'); at['props'] = pos
+        import props as P, metro
+        items = dict(aircon=P.aircon(), logo=P.logo(), hud=P.hud(), **metro.items()); pos, H = pack([(c.W, c.H) for c in items.values()], 768); s = Canvas(768 / U, H / U); at['props'] = {}
+        for (n, c), (x, y) in zip(items.items(), pos): s.a[y:y + c.H, x:x + c.W] = c.a; at['props'][n] = [x, y, c.W, c.H]
+        s.save(f'{OUT}/props.png')
         fx = dict(slash1=P.slash(120, -50, 34, 62, .74), slash2=P.slash(-55, 130, 34, 63, .8), slash3=P.slash(165, -62, 38, 74, .8), slashAir=P.slash(140, -120, 34, 60, .88), spark=P.spark(), dust=P.dust(), mote=P.mote())
-        W = max(f[0].w * len(f) for f in fx.values()); s = Canvas(W, sum(f[0].h for f in fx.values())); y = 0; at['fx'] = {}
-        for n, f in fx.items(): s.blit(P.strip(f), 0, y); at['fx'][n] = dict(x=0, y=y, w=f[0].w, h=f[0].h, n=len(f)); y += f[0].h
-        s.save(f'{OUT}/fx.png')
+        W = max(f[0].W * len(f) for f in fx.values()); a = np.zeros((sum(f[0].H for f in fx.values()), W, 4), np.uint8); y = 0; at['fx'] = {}
+        for n, f in fx.items():
+            w, h = f[0].W, f[0].H; at['fx'][n] = dict(x=0, y=y, w=w, h=h, n=len(f))
+            for i, c in enumerate(f): a[y:y + h, i * w:i * w + w] = c.a
+            y += h
+        Image.fromarray(a).save(f'{OUT}/fx.png', optimize=True)
     json.dump(at, open(p, 'w'), ensure_ascii=False, separators=(',', ':')); print('ok')
 
 def _call(f): return f()
-def _call2(f, a): return f(a)
 if __name__ == '__main__': main()

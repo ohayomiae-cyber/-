@@ -4,33 +4,17 @@ from pix import *
 from sdf import Model, render, V
 from text import text
 
-def posterize(cv, val, ramp, x=0, y=0, al=None):
-    """0..len-1 실수 배열을 디더링하며 팔레트로"""
-    h, w = val.shape
-    b = np.tile(BAYER, (h // 4 + 1, w // 4 + 1))[:h, :w]
-    i = np.clip(np.floor(val + b * .96), 0, len(ramp) - 1).astype(int)
-    lut = np.array([rgb(c) for c in ramp], np.uint8)
-    img = np.dstack([lut[i], np.full((h, w), 255, np.uint8)])
-    if al is not None: img[~al, 3] = 0
-    cv.blit(img, x, y)
-
 SW, SH, GX = 860, 330, 470     # GX: 신의 빛이 새어 나오는 중심
 def sky(lit=False):
-    c = Canvas(SW, SH); X, Y = np.meshgrid(np.arange(SW), np.arange(SH))
-    base = 1.0 + (Y / SH) ** 1.25 * 5.2
-    glow = np.exp(-(((X - GX) / 300) ** 2 + ((Y - 205) / 120) ** 2)) * 2.5
-    v = base + glow
-    n = fbm(SW, SH, 230, 46, 4, 5); n2 = fbm(SW, SH, 120, 22, 9, 4)
-    band = np.clip((n * .65 + n2 * .35 - .47) * 9, -1.2, 1.9) * np.clip(1.15 - Y / SH * 1.05, .1, 1)
-    v = v - band * 1.25
+    """구름을 넓고 평평한 색면으로만 쌓는다"""
+    c = Canvas(SW, SH); X, Y = c.xy(); Y = np.maximum(Y, 0); v = 1.0 + (Y / SH) ** 1.25 * 5.2 + np.exp(-(((X - GX) / 300) ** 2 + ((Y - 205) / 120) ** 2)) * 2.5; glow = np.exp(-(((X - GX) / 300) ** 2 + ((Y - 205) / 120) ** 2)) * 2.5
+    n = Noise(fbm(SW, SH, 230, 46, 4, 3))[Y, X]; n2 = Noise(fbm(SW, SH, 120, 22, 9, 3))[Y, X]; band = np.clip((n * .65 + n2 * .35 - .47) * 9, -1.2, 1.9) * np.clip(1.15 - Y / SH * 1.05, .1, 1); v = v - band * 1.25
     if lit: v = v + 1.4 + np.exp(-(((X - GX) / 380) ** 2 + ((Y - 60) / 90) ** 2)) * 2.2
-    # 색은 넓은 단으로 끊어서 도트 느낌을 살린다
-    posterize(c, np.round(v * 2.4) / 2.4, N[1:8] + ['#c9c98a', '#f0dc9a'])
-    # 구름 아래로 비치는 금빛
-    up = np.roll(band, 5, 0); rim = (band < .15) & (up > .3) & (glow > .85)
-    b = np.tile(BAYER, (SH // 4 + 1, SW // 4 + 1))[:SH, :SW]
-    c.mask(rim & (glow * .42 > b), '#c9a552'); c.mask(rim & (glow * .22 > b), '#f7d264')
-    return c
+    ramp = N[1:8] + ['#c9c98a', '#f0dc9a']; q = [np.array(rgb(k), float) for k in ramp]; steps = [q[0]] + [p for a, b in zip(q, q[1:]) for p in ((a + b) / 2, b)]          # 단마다 중간색을 하나씩 더해 경계를 부드럽게
+    c.a[..., :3] = np.array(steps)[np.clip(np.round(v * 2 - .4), 0, len(steps) - 1).astype(int)].astype(np.uint8); c.a[..., 3] = 255
+    up = np.roll(band, 7, 0); rim = (band < .15) & (up > .3); c.mask(rim & (glow > 1.1), '#c9a552'); c.mask(rim & (glow > 1.9), '#f7d264'); return c
+
+def lit(): return sky(True)
 
 def colossus():
     """도시를 내려다보는 제우스상. 눈과 번개만 살아 있다."""
@@ -66,7 +50,7 @@ def colossus():
     c = Canvas(W, H); c.blit(img, 0, 0)
     # 눈에서 흐르는 이코르(신의 피)
     for s in (-1, 1):
-        ex, ey = map(int, proj((s * 6.6, 107, 24)))
+        ex, ey = (int(v) for v in proj((s * 6.6, 107, 24)))
         c.rect(ex - 2, ey, 5, 2, G[5]); c.rect(ex - 3, ey + 1, 1, 1, G[4]); c.rect(ex + 3, ey, 1, 1, G[4])
         y = ey + 2; x = ex
         for j in range(46 if s > 0 else 30):
@@ -81,18 +65,17 @@ def colossus():
             bx = x
             for q in range(12): bx += 1 if j != 26 else -1; c.px(bx, y + j + q // 2 * (1 if j != 39 else -1), G[3])
     # 번개창
-    hx, hy = map(int, proj((-60, 128, 12)))
+    hx, hy = (int(v) for v in proj((-60, 128, 12)))
     pts = [(hx + 26, hy - 44), (hx + 6, hy - 14), (hx + 13, hy - 12), (hx - 10, hy + 18), (hx - 3, hy + 18), (hx - 26, hy + 50)]
     from PIL import Image, ImageDraw
-    im = Image.new('1', (W, H)); d = ImageDraw.Draw(im)
-    lay = [(4, G[3]), (2, G[4]), (0, '#fffbe0')]
-    hand = c.a[hy - 9:hy + 10, hx - 9:hx + 10].copy()
-    for wd, col in lay:
-        im = Image.new('1', (W, H)); d = ImageDraw.Draw(im)
-        for a, b in zip(pts, pts[1:]): d.line([a, b], 1, width=wd + 2)
-        c.mask(np.array(im), col)
-    hand[:4] = 0; hand[-4:] = 0; c.blit(hand, hx - 9, hy - 9)
-    return c
+    k, m = R(9), R(4); X0, Y0 = R(hx), R(hy); hand = c.a[Y0 - k:Y0 + k, X0 - k:X0 + k].copy()
+    for wd, col in ((4, G[3]), (2, G[4]), (0, '#fffbe0')):
+        im = Image.new('1', (c.W, c.H)); d = ImageDraw.Draw(im); q = [(R(a), R(b)) for a, b in pts]; [d.line([a, b], 1, width=R(wd) + 2) for a, b in zip(q, q[1:])]; c.mask(np.array(im), col)
+    hand[:m] = 0; hand[-m:] = 0; c.blit(hand, hx - 9, hy - 9); return c
+
+def fog(c, col, start, strength=1.4, n=5):
+    """아래로 갈수록 안개색으로 물드는 평평한 띠"""
+    k = np.clip(np.floor(((np.arange(c.H) / c.H - start) * strength) * n + .5) / n, 0, 1)[:, None, None]; m = c.a[..., 3] > 0; a = c.a[..., :3] * (1 - k) + np.array(rgb(col)) * k; c.a[m, :3] = a[m].astype(np.uint8); c.rect(0, c.h - 5, c.w, 5, col)
 
 def windows(c, x, y, w, h, on, dim, rng, p=.3, sx=4, sy=5, ww=2, wh=2):
     for j in range(y, y + h - wh, sy):
@@ -104,8 +87,8 @@ def windows(c, x, y, w, h, on, dim, rng, p=.3, sx=4, sy=5, ww=2, wh=2):
 def temple(c, x, y, w, h, cols, body, lit, dark, cw=3):
     """박공지붕 + 기둥 (y = 지붕 꼭대기)"""
     ph = max(5, w // 6)
-    for j in range(ph): c.rect(x + w / 2 - (j + 1) * w / 2 / ph, y + j, (j + 1) * w / ph, 1, body if j else lit)
-    for j in range(2, ph - 1): c.rect(x + w / 2 - (j - 1.2) * w / 2 / ph, y + j, (j - 1.2) * w / ph, 1, dark)
+    for j in range(ph): c.run(x + w / 2 - (j + 1) * w / 2 / ph, y + j, (j + 1) * w / ph, 1, body if j else lit)
+    for j in range(2, ph - 1): c.run(x + w / 2 - (j - 1.2) * w / 2 / ph, y + j, (j - 1.2) * w / ph, 1, dark)
     c.rect(x - 1, y + ph, w + 2, 3, body); c.rect(x - 1, y + ph, w + 2, 1, lit)
     c.rect(x, y + ph + 3, w, h - ph - 3, dark)
     for i in range(cols):
@@ -132,11 +115,4 @@ def far():
             d.rect(2, y, w, H - y, body); d.rect(2 + w - 2, y, 2, H - y, lit); d.rect(2, y, w, 1, lit)
             windows(d, 5, y + 5, w - 7, H - y - 8, on, dim, r, .16 if layer else .1)
             put(d, x, 0); x += w - int(r.integers(-6 if layer else 0, 8))
-    # 아래쪽 안개
-    b = np.tile(BAYER, (H // 4 + 1, W // 4 + 1))[:H, :W]; Y = np.arange(H)[:, None] / H
-    c.mask((c.a[..., 3] > 0) & ((Y - .5) * 1.5 > b), N[4]); c.rect(0, H - 6, W, 6, N[4])
-    return c
-
-if __name__ == '__main__':
-    import sys
-    o = sys.argv[1]; sky().save(o + '/sky.png'); sky(True).save(o + '/sky_lit.png'); colossus().save(o + '/colossus.png'); far().save(o + '/far.png')
+    fog(c, N[4], .5, 1.5); return c

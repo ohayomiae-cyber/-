@@ -2,6 +2,7 @@
 import { SNAKE, TILE } from './tuning.js';
 import { input } from '../core/input.js';
 import { sfx } from '../core/audio.js';
+import { U } from '../core/view.js';
 
 const angDiff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
@@ -23,7 +24,7 @@ export class Snake {
     const wall = a => { const h = map.ray(o.x, o.y, Math.cos(a), Math.sin(a), SNAKE.range); return h && { x: h.x, y: h.y, ny: h.ny }; };
 
     if (input.aimMode === 'mouse') {
-      const m = { x: input.aim.x + stage.cam.x, y: input.aim.y + stage.cam.y }, a = Math.atan2(m.y - o.y, m.x - o.x);
+      const m = { x: input.aim.x / U + stage.cam.x, y: input.aim.y / U + stage.cam.y }, a = Math.atan2(m.y - o.y, m.x - o.x);
       let best = null, bd = 1e9;
       for (const t of points) { const d = Math.hypot(t.x - m.x, t.y - m.y), q = angDiff(Math.atan2(t.y - o.y, t.x - o.x), a); if ((d < 26 || q < .13) && d < bd) { bd = d; best = t; } }
       if (best) return best;
@@ -40,7 +41,7 @@ export class Snake {
 
   fire(stage) {
     const o = this.origin, t = this.find(stage); this.target = t; this.state = 'fly'; this.t = 0; this.tip = { ...o }; sfx('snake');
-    if (!t) { const m = input.aimMode === 'mouse' ? { x: input.aim.x + stage.cam.x - o.x, y: input.aim.y + stage.cam.y - o.y } : { x: this.p.face * .6, y: -.85 }, d = Math.hypot(m.x, m.y) || 1; this.end = { x: o.x + m.x / d * SNAKE.range, y: o.y + m.y / d * SNAKE.range }; } else this.end = t;
+    if (!t) { const m = input.aimMode === 'mouse' ? { x: input.aim.x / U + stage.cam.x - o.x, y: input.aim.y / U + stage.cam.y - o.y } : { x: this.p.face * .6, y: -.85 }, d = Math.hypot(m.x, m.y) || 1; this.end = { x: o.x + m.x / d * SNAKE.range, y: o.y + m.y / d * SNAKE.range }; } else this.end = t;
     if (this.end.x !== o.x) this.p.face = Math.sign(this.end.x - o.x);
   }
   release() { if (this.state !== 'idle') { this.state = 'back'; this.t = 0; } this.target = null; }
@@ -84,11 +85,12 @@ export class Snake {
 
   /** 마디가 엇갈려 반짝이는 강철 뱀 한 줄 */
   body(ctx, cam, a, b, wave, head = 0) {
-    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, n = Math.max(1, Math.floor(d / 3)), pts = [];
-    for (let i = 0; i <= n; i++) { const t = i / n, w = wave(t, d); pts.push([Math.round(a.x + dx * t - dy / d * w - cam.x), Math.round(a.y + dy * t + dx / d * w - cam.y)]); }
-    ctx.fillStyle = '#0a1014'; for (const [x, y] of pts) ctx.fillRect(x - 2, y - 2, 5, 5);
-    pts.forEach(([x, y], i) => { ctx.fillStyle = i % 2 ? '#dfeae6' : '#7f959c'; ctx.fillRect(x - 1, y - 1, 3, 3); if (i % 2) { ctx.fillStyle = '#5f7480'; ctx.fillRect(x - 1, y + 1, 3, 1); } });
-    if (!head) return; const x = Math.round(b.x - cam.x), y = Math.round(b.y - cam.y), s = Math.sign(dx) || 1; ctx.fillStyle = '#0a1014'; ctx.fillRect(x - 5, y - 4, 11, 9); ctx.fillStyle = '#a3b8bd'; ctx.fillRect(x - 4, y - 3, 9, 7); ctx.fillStyle = '#eef6ee'; ctx.fillRect(x - 4, y - 3, 9, 3); ctx.fillStyle = '#2fc9b4'; ctx.fillRect(x + s * 2, y - 1, 2, 2);
+    const g = ctx.g, ax = (a.x - cam.x) * U, ay = (a.y - cam.y) * U, dx = (b.x - a.x) * U, dy = (b.y - a.y) * U, d = Math.hypot(dx, dy) || 1, n = Math.max(1, Math.floor(d / 4)), pts = [];
+    for (let i = 0; i <= n; i++) { const t = i / n, w = wave(t, d / U) * U; pts.push([Math.round(ax + dx * t - dy / d * w), Math.round(ay + dy * t + dx / d * w)]); }
+    g.fillStyle = '#0a1014'; for (const [x, y] of pts) g.fillRect(x - 3, y - 3, 7, 7);
+    pts.forEach(([x, y], i) => { const o = i % 2; g.fillStyle = o ? '#a3b8bd' : '#5f7480'; g.fillRect(x - 2, y - 2, 5, 5); g.fillStyle = o ? '#eef6ee' : '#7f959c'; g.fillRect(x - 2, y - 2, 4, 2); if (o) { g.fillStyle = '#34424c'; g.fillRect(x - 1, y + 2, 4, 1); } });
+    if (!head) return; const x = Math.round(ax + dx), y = Math.round(ay + dy), s = Math.sign(dx) || 1, r = (X, Y, w, h, c) => { g.fillStyle = c; g.fillRect(s > 0 ? x + X : x - X - w + 1, y + Y, w, h); };        // 납작한 머리와 벌어진 턱
+    r(-7, -5, 13, 11, '#0a1014'); r(6, -4, 4, 9, '#0a1014'); r(-6, -4, 12, 9, '#5f7480'); r(-6, -4, 12, 5, '#a3b8bd'); r(-5, -4, 10, 2, '#eef6ee'); r(6, -3, 3, 3, '#a3b8bd'); r(6, 2, 3, 2, '#5f7480'); r(3, 1, 7, 1, '#0a1014'); r(1, -2, 3, 2, '#2fc9b4'); r(3, -2, 1, 1, '#eafff6');
   }
   draw(ctx, cam, time) {
     const h = this.p.hand(); if (this.link) { const l = this.link; this.body(ctx, cam, l, h, (t, d) => -Math.sin(t * Math.PI) * Math.min(34, 260 / (d / 40 + 1)) * Math.sign(h.x - l.x || 1)); }
@@ -99,11 +101,7 @@ export class Snake {
   }
 
   drawAim(ctx, cam, time) {
-    const t = this.preview; if (this.state !== 'idle') return;
-    if (t) {
-      const x = Math.round(t.x - cam.x), y = Math.round(t.y - cam.y), r = t.foe ? 13 : 6 + Math.round(Math.sin(time * 7)); ctx.fillStyle = t.foe ? '#ff8a6a' : t.thing ? '#7fe8d6' : '#dfeae6';
-      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { ctx.fillRect(x + a * r - (a > 0 ? 2 : 0), y + b * r, 3, 1); ctx.fillRect(x + a * r, y + b * r - (b > 0 ? 2 : 0), 1, 3); }
-      if (!t.foe) ctx.fillRect(x, y, 1, 1);
-    }
+    const t = this.preview; if (this.state !== 'idle' || !t) return; const x = t.x - cam.x, y = t.y - cam.y, r = t.foe ? 20 : 10 + Math.round(Math.sin(time * 7)); ctx.fillStyle = t.foe ? '#ff8a6a' : t.thing ? '#7fe8d6' : '#dfeae6';
+    for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { ctx.dots(x, y, a * r - (a > 0 ? 4 : 0), b * r - (b > 0 ? 1 : 0), 5, 2); ctx.dots(x, y, a * r - (a > 0 ? 1 : 0), b * r - (b > 0 ? 4 : 0), 2, 5); } if (!t.foe) ctx.dots(x, y, -1, -1, 2, 2);
   }
 }

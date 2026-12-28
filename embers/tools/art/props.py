@@ -1,65 +1,25 @@
 """소품 · 이펙트 · UI 그림"""
-import os
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from pix import *
-from sdf import Model, render, V, rot
-from text import text
 
-MARB = dict(ramp=[M[0], M[1], M[2], M[3], M[4]], th=[.2, .4, .62, .88], rim='#4b877c')
-GOLD = dict(ramp=G[1:5], th=[.25, .5, .8]); BRON = dict(ramp=B, th=[.18, .4, .65, .88])
-
-def column(h, broken=False):
-    m = Model(); r = 7
-    m.box((0, 2, 0), (11, 2, 11), 'm', rnd=.5); m.cone((0, 5.5, 0), (0, 6, 0), 9, 9, 'm')
-    top_ = h - 9 if not broken else h
-    for i in range(12):
-        a = i / 12 * 6.283; m.cone((np.cos(a) * (r - .6), 6, np.sin(a) * (r - .6)), (np.cos(a) * (r - 1.6), top_, np.sin(a) * (r - 1.6)), 1.7, 1.5, 'm')
-    m.cone((0, 6, 0), (0, top_, 0), r - 1, r - 2, 'm')
-    if not broken: m.cone((0, h - 8, 0), (0, h - 6, 0), 7, 9.5, 'm'); m.box((0, h - 2, 0), (11, 2, 11), 'm', rnd=.5)
-    W, H = 30, h + 6; img, _ = render(m, W, H, 15, H - 2, {'m': MARB}, yaw=20, ss=2, zmax=40)
-    c = Canvas(W, H); c.blit(img, 0, 0)
-    if broken:
-        s = np.random.default_rng(h)
-        for x in range(W): k = int(4 + x * .35 + s.integers(0, 4)); c.a[:k, x] = 0
-        c.a[c.a[..., :3].sum(2) < 24] = 0; c.outline()
-    return c
-
-def head():
-    """땅에 떨어진 신상의 머리"""
-    m = Model(); r = np.random.default_rng(4)
-    m.ball((0, 15, 0), (12, 14, 11), 'm', 2); m.cone((10, 17, 0), (14, 13, 0), 1.6, 2.8, 'm', 1.5); m.ball((9, 20, 0), (4, 1.6, 7), 'm', 1.5)
-    for i in range(16): a = np.radians(r.uniform(60, 250)); m.ball((np.cos(a) * 11, 17 + np.sin(a) * 12, r.uniform(-6, 9)), r.uniform(3, 4.6), 'h', .6)
-    for i in range(12): m.ball((r.uniform(1, 11), r.uniform(-1, 9), r.uniform(-5, 8)), r.uniform(2.6, 4), 'h', .6)
-    for q in m.p:                                       # 옆으로 기울이기
-        pass
-    img, pr = render(m, 48, 42, 22, 34, {'m': MARB, 'h': dict(ramp=M[0:4], th=[.25, .5, .8], rim='#4b877c')}, yaw=30, ss=2)
-    c = Canvas(48, 42); c.blit(img, 0, 0); x, y = map(int, pr((11, 17, 5)))
-    c.rect(x - 1, y, 3, 1, M[0])
-    for j in range(12): c.px(x + (j % 5 == 4), y + 1 + j, G[4] if j % 3 else G[3])
-    a = c.a[:36].copy(); o = Canvas(48, 36); o.a = a; return o
 
 def aircon():
-    c = Canvas(24, 18); c.rect(1, 1, 22, 14, K[4]); c.rect(1, 1, 22, 1, '#a9c4ba'); c.rect(20, 1, 3, 14, K[3]); X, Y = np.meshgrid(np.arange(24) - 9, np.arange(18) - 8); d = np.hypot(X, Y)
+    c = Canvas(24, 18); c.rect(1, 1, 22, 14, K[4]); c.rect(1, 1, 22, 1, '#a9c4ba'); c.rect(20, 1, 3, 14, K[3]); X, Y = c.xy(9, 8); d = np.hypot(X, Y)
     c.mask(d < 6, K[1]); c.mask((d < 5) & (np.abs(X * Y) < 5), K[3]); c.mask((d < 5.9) & (d > 5), K[2]); c.rect(3, 15, 3, 2, K[2]); c.rect(17, 15, 3, 2, K[2]); return c.outline()
 
-# ───── 이펙트 ─────
+# ───── 이펙트 ───── 반투명이나 점무늬 없이, 색과 모양만으로 사라진다
 def slash(a0, a1, r0, r1, sq, n=5, W=176, H=136):
-    """쇠뱀을 a0→a1 (도, 앞=0 위=90) 로 휘두른 궤적. 바깥 줄은 뱀의 마디, 안쪽은 전류가 남긴 잔상."""
-    out = []; X, Y = np.meshgrid(np.arange(W) - W / 2 + .5, H / 2 - np.arange(H) - .5); Y = Y / sq
-    r = np.hypot(X, Y); a = np.degrees(np.arctan2(Y, X)); d = 1 if a1 > a0 else -1; span = abs(a1 - a0)
-    u = ((a - a0) * d) % 360; u = np.where(u > 340, u - 360, u) / span; b = np.tile(BAYER, (H // 4 + 1, W // 4 + 1))[:H, :W]
+    """쇠뱀을 a0→a1 (도, 앞=0 위=90) 로 휘두른 궤적. 바깥 줄은 뱀의 마디, 안쪽은 전류가 남긴 잔상"""
+    out = []; c = Canvas(W, H); X, Y = c.xy(W / 2 - .5, H / 2 - .5); Y = -Y / sq; r = np.hypot(X, Y); a = np.degrees(np.arctan2(Y, X)); d = 1 if a1 > a0 else -1; span = abs(a1 - a0)
+    u = ((a - a0) * d) % 360; u = np.where(u > 340, u - 360, u) / span; lane = np.clip(((r1 - r) / 3.2).astype(int), 0, 9); lag = np.array([0, .16, .05, .22, .1, .28, .14, .32, .2, .36])[lane]          # 줄마다 꼬리 길이가 다르다
     for f in range(n):
-        hd = min(1.0, .55 + f * .3); tl = max(0, (f - .4) * .3); c = Canvas(W, H); w = np.clip((u - tl) / max(.05, hd - tl), 0, 1); on = (u >= tl) & (u <= hd)
-        th = (r1 - r0) * np.sin(np.clip(w, 0, 1) * np.pi * .93 + .12) ** .8 * (1 - f * .13); e = (r1 - r) / np.maximum(th, .5); m = on & (e >= 0) & (e <= 1)
-        fade = f / n
-        c.mask(m & (b > fade * 1.1 + .1), '#12525a'); c.mask(m & (e < .6) & (b > fade * 1.2 - .1), '#1f8f8c'); c.mask(m & (e < .36) & (b > fade * 1.3 - .2), '#6fe0cc')
-        band = on & (r <= r1 + 1.5) & (r >= r1 - 3.5) & (w > .12)                       # 마디
+        c = Canvas(W, H); hd = min(1.0, .6 + f * .3); tl = max(0, (f - .4) * .24) + lag * (.4 + f * .28); on = (u >= tl) & (u <= hd); w = np.clip(u / hd, 0, 1); th = (r1 - r0) * np.sin(w * np.pi * .9 + .15) ** .8 * (1 - f * .15); e = (r1 - r) / np.maximum(th, .5); m = on & (e >= 0)
+        for lim, col in (((1, '#12525a'), (.74, '#1f8f8c'), (.46, '#6fe0cc'), (.24, '#eafff6')), ((1, '#12525a'), (.78, '#1f8f8c'), (.46, '#6fe0cc'), (.2, '#eafff6')), ((.9, '#12525a'), (.6, '#1f8f8c'), (.28, '#6fe0cc')), ((.7, '#12525a'), (.36, '#1f8f8c')), ((.5, '#12525a'),))[f]: c.mask(m & (e < lim), col)
         if f < 4:
-            seg = (a * r1 / 57.3 // 3).astype(int) % 2 == 0; edge_ = (r > r1 + .4) | (r < r1 - 2.6)
-            c.mask(band & (b > fade - .3), '#0a1014'); c.mask(band & ~edge_ & seg & (b > fade - .3), '#dfeae6'); c.mask(band & ~edge_ & ~seg & (b > fade - .3), '#7f959c')
-            hx, hy = np.cos(np.radians(a0 + d * span * hd)) * r1, np.sin(np.radians(a0 + d * span * hd)) * r1; q = np.hypot(X - hx, Y - hy)
-            c.mask(q < 5, '#0a1014'); c.mask(q < 4, '#a3b8bd'); c.mask((q < 3.4) & (Y > hy), '#eef6ee'); c.mask(q < 1.3, '#2fc9b4')
+            band = (u >= max(0, (f - .4) * .26)) & (u <= hd) & (r <= r1 + 2) & (r >= r1 - 3) & (u > .05); seg = np.floor(u * span * r1 / 57.3 / 4.4).astype(int); gap = u * span * r1 / 57.3 / 4.4 % 1 < .22; core = (r < r1 + 1.3) & (r > r1 - 2.3)
+            c.mask(band, '#0a1014'); c.mask(band & core & ~gap, '#7f959c'); c.mask(band & core & ~gap & (r > r1 - .4), '#dfeae6'); hx, hy = np.cos(np.radians(a0 + d * span * hd)) * r1, np.sin(np.radians(a0 + d * span * hd)) * r1; q = np.hypot(X - hx, (Y - hy) * sq)
+            c.mask(q < 5.4, '#0a1014'); c.mask(q < 4.6, '#a3b8bd'); c.mask((q < 4) & (Y > hy), '#eef6ee'); c.mask(q < 1.5, '#2fc9b4')
         out.append(c)
     return out
 
@@ -68,62 +28,56 @@ def spark():
     for f in range(4):
         c = Canvas(48, 48); r = np.random.default_rng(2)
         for i in range(9):
-            a = i / 9 * 6.283 + .3; L = (13 + r.integers(0, 10)); s0, s1 = L * [0, .35, .7, .9][f], L * [.7, 1, 1.05, 1.06][f]
-            for q in np.arange(s0, s1, .5): c.px(24 + np.cos(a) * q, 24 + np.sin(a) * q, ['#ffffff', '#eafff6', '#7fe8d6', '#1f8f8c'][f])
-        X, Y = np.meshgrid(np.arange(48) - 24, np.arange(48) - 24); d = np.abs(X) + np.abs(Y)
-        if f < 2: c.mask(d < 9 - f * 4, '#ffffff')
-        if f == 1: c.mask((d < 13) & (d > 9), '#7fe8d6')
+            a = i / 9 * 6.283 + .3; L = 13 + int(r.integers(0, 10)); s0, s1 = L * [0, .35, .7, .92][f], L * [.7, 1, 1.05, 1.06][f]; p = [(24 + np.cos(a) * q, 24 + np.sin(a) * q) for q in (s0, s1)]
+            c.line(*p[0], *p[1], ['#7fe8d6', '#7fe8d6', '#1f8f8c', '#12525a'][f], 3 - (f > 1)); c.line(*p[0], *p[1], ['#ffffff', '#eafff6', '#7fe8d6', '#1f8f8c'][f])
+        X, Y = c.xy(24, 24); d = np.minimum(np.abs(X) + np.abs(Y) * 2.6, np.abs(X) * 2.6 + np.abs(Y))
+        if f < 2: c.mask(d < 17 - f * 6, '#7fe8d6'); c.mask(d < 13 - f * 6, '#ffffff')
         out.append(c)
     return out
 
 def dust():
     out = []
     for f in range(5):
-        c = Canvas(28, 14); r = np.random.default_rng(6); b = np.tile(BAYER, (4, 7))
-        X, Y = np.meshgrid(np.arange(28), np.arange(14))
-        for i in range(5):
-            x = 14 + (i - 2) * (2 + f * 1.4); y = 11 - r.random() * (2 + f); q = 2.8 + r.random() * 1.6 - abs(f - 1.5) * .5
-            m = np.hypot(X - x, Y - y) < q; c.mask(m & (b[:14] >= f * .2 - .1), N[7]); c.mask(m & (Y > y) & (b[:14] >= f * .2), N[5])
+        c = Canvas(30, 16); X, Y = c.xy(); puff = [(15 + s * (3 + i * 3.4 + f * (1.6 + i * .5)), 13 - f * (.7 + i * .25), 3.4 - i * .5 - max(0, f - 1) * .85) for s in (-1, 1) for i in range(3)]
+        for x, y, q in puff: c.mask(np.hypot(X - x, Y - y) < q, N[5])
+        for x, y, q in puff: c.mask(np.hypot(X - x + .4, Y - y + .8) < q - .9, N[7])
         out.append(c)
     return out
 
 def mote():
     out = []
     for f in range(4):
-        c = Canvas(7, 7); s = [2.6, 2.1, 1.4, 2.1][f]; X, Y = np.meshgrid(np.arange(7) - 3, np.arange(7) - 3); d = np.abs(X) + np.abs(Y)
-        c.mask(d <= s + 1, '#1f8f8c'); c.mask(d <= s, '#5fd8c4'); c.mask(d <= s - 1.4, '#eafff6'); out.append(c)
+        c = Canvas(8, 8); s = [3.0, 2.4, 1.7, 2.4][f]; X, Y = c.xy(3.5, 3.5); d = np.abs(X) + np.abs(Y); c.mask(d <= s + .8, '#1f8f8c'); c.mask(d <= s, '#5fd8c4'); c.mask(d <= s - 1.3, '#eafff6'); out.append(c)
     return out
 
 # ───── 로고 · HUD ─────
+GLYPH = {'E': [[(0, 0), (30, 0), (27, 11), (12, 11), (12, 20), (24, 20), (22, 30), (12, 30), (12, 41), (30, 41), (33, 52), (0, 52)]],
+         'M': [[(0, 0), (13, 0), (22, 18), (31, 0), (44, 0), (44, 52), (32, 52), (32, 22), (24, 38), (20, 38), (12, 22), (12, 52), (0, 52)]],
+         'B': [[(0, 0), (25, 0), (33, 8), (33, 19), (27, 25), (35, 32), (35, 44), (27, 52), (0, 52)], [(12, 10), (20, 10), (22, 12), (22, 18), (20, 20), (12, 20)], [(12, 30), (21, 30), (23, 32), (23, 39), (21, 41), (12, 41)]],
+         'R': [[(0, 0), (25, 0), (33, 8), (33, 23), (26, 30), (36, 52), (23, 52), (15, 32), (12, 32), (12, 52), (0, 52)], [(12, 10), (20, 10), (22, 12), (22, 20), (20, 22), (12, 22)]],
+         'S': [[(8, 0), (32, 0), (29, 11), (13, 11), (12, 13), (12, 18), (14, 20), (26, 20), (34, 28), (34, 44), (26, 52), (2, 52), (0, 41), (20, 41), (22, 39), (22, 33), (20, 31), (8, 31), (0, 23), (0, 8)]]}
 def logo():
-    g = np.array(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logo_mask.png')).convert('1')); h, w = g.shape
-    c = Canvas(w + 16, h + 26); ox, oy = 8, 6; Y, X = np.mgrid[:h, :w]
-    c.mask(g, '#0a131c', ox + 2, oy + 3); c.mask(g, M[3], ox, oy)
-    b = np.tile(BAYER, (h // 4 + 1, w // 4 + 1))[:h, :w]
-    c.mask(g & (Y / h * 1.5 - .45 > b), M[2], ox, oy); c.mask(g & (Y / h * 1.8 - 1.0 > b), M[1], ox, oy)
-    sh = lambda dx, dy: np.roll(np.roll(g, dy, 0), dx, 1)
-    c.mask(g & ~sh(1, 1), '#ffffff', ox, oy); c.mask(g & ~sh(-1, -1), M[0], ox, oy)
-    r = np.random.default_rng(13)
-    for x, y, n, dx in ((26, 0, 60, 1), (118, 4, 66, -1), (62, 20, 46, 1)):       # 금빛 균열과 흘러내린 신의 피
+    """EMBERS: 위는 식은 쇠, 아래로 갈수록 달아오른 쇠"""
+    x = 6; im = Image.new('1', (276, 82)); d = ImageDraw.Draw(im)
+    for ch in 'EMBERS': g = GLYPH[ch]; [d.polygon([(x + a, 8 + b) for a, b in p], fill=int(k == 0)) for k, p in enumerate(g)]; x += max(a for a, _ in g[0]) + 8
+    im = im.crop((0, 0, x, 82)); g = np.array(im); h, w = g.shape; c = Canvas(w / U, h / U); sh = lambda m, dx, dy: np.roll(np.roll(m, dy, 0), dx, 1); Y, X = np.mgrid[:h, :w]
+    thick = g.copy()
+    for k in range(1, 6): thick |= sh(g, k // 2, k)
+    c.mask(thick, '#2a1416'); c.mask(thick & ~sh(thick, 0, -2) & ~g, '#5a1d1c'); wave = lambda s: (np.sin(X * .21 + s) + np.sin(X * .083 + s * 2)) * 1.6
+    for y0, col in ((0, '#8d8a8c'), (17, '#6d6468'), (27, '#5a3f42'), (34, '#7c2a22'), (40, '#b63f22'), (46, '#e2662a'), (52, '#ffa14a'), (57, '#ffd982')): c.mask(g & (Y >= y0 + wave(y0)), col)
+    lit = g & ~sh(g, 1, 1); dark = g & ~sh(g, -1, -1); c.mask(dark, '#2a1416'); c.mask(lit & (Y < 26), '#e8e4dc'); c.mask(lit & (Y >= 26) & (Y < 42), '#c8705a'); c.mask(lit & (Y >= 42), '#ffe9b0')
+    r = np.random.default_rng(8)
+    for x0, y0, n, s in ((20, 60, 22, 1), (66, 56, 26, -1), (118, 60, 20, 1), (158, 60, 26, -1), (196, 60, 24, 1), (240, 60, 26, -1)):          # 아래에서 타고 오르는 균열
+        px, py = x0, y0
         for i in range(n):
-            if 0 <= y < h and 0 <= x < w and g[y, x]: c.px(ox + x, oy + y, G[5] if i % 5 else '#ffffff'); c.px(ox + x + 1, oy + y, G[3])
-            y += 1; x += int(r.integers(-1, 2)) + (dx if i % 4 == 0 else 0)
-    for x in (16, 47, 100, 131):
-        ys = np.nonzero(g[:, x])[0]
-        if len(ys):
-            y = ys.max(); L = int(r.integers(5, 14))
-            for i in range(-3, L): c.px(ox + x, oy + y + i, G[4]); c.px(ox + x + 1, oy + y + i, G[2]) if i < L - 3 else None
-            c.rect(ox + x, oy + y + L, 2, 2, G[4])
-    return c.outline()
+            if 0 <= py < h and 0 <= px < w and g[py, px]: c.dots(px, py, 1, 1, '#fff3c4' if i < n * .5 else '#ffa14a'); c.dots(px + s, py, 1, 1, '#ffb84a' if i < n * .5 else '#b63f22') if g[py, min(w - 1, px + s)] else None
+            py -= 1; px += int(r.integers(0, 2)) * (s if i % 7 < 4 else -s)
+    return c.outline('#070508')
 
 def hud():
-    """체력 막대: 용접면과 불빛 세 칸"""
-    c = Canvas(132, 32); X, Y = np.meshgrid(np.arange(132) - 14.5, np.arange(32) - 15)
-    c.rect(24, 7, 104, 11, OUT); c.frame(24, 7, 104, 11, '#5f7480'); c.rect(24, 7, 104, 1, '#a3b8bd'); c.rect(26, 9, 100, 7, '#10191c')
-    m = (np.abs(X) < 11.5) & (np.abs(Y) < 14) & (np.abs(X) + np.abs(Y) < 21); c.mask(m, '#453c41'); c.mask(m & (Y < -8), '#77747a'); c.mask(m & (X < -8), '#2a2326'); c.mask(m & (Y > 8), '#332b2f'); c.rect(6, 12, 18, 7, '#071416'); c.rect(6, 12, 18, 1, '#0c2226')
-    return c.outline()
-
-def strip(frames):
-    w, h = frames[0].w, frames[0].h; c = Canvas(w * len(frames), h)
-    for i, f in enumerate(frames): c.blit(f, i * w, 0)
+    """체력 막대: 용접면과 불빛 세 칸 (도트 단위)"""
+    c = Canvas(134, 32); d = c.dots; d(36, 10, 160, 16, OUT); d(37, 11, 158, 14, '#5f7480'); d(37, 11, 158, 1, '#a3b8bd'); d(38, 12, 156, 12, '#0b1417'); d(40, 14, 152, 8, '#10191c')
+    X, Y = np.meshgrid(np.arange(c.W) - 22.5, np.arange(c.H) - 23.5); f = lambda q: (np.abs(X) < 18 - q) & (np.abs(Y) < 22 - q) & (np.abs(X) + np.abs(Y) < 33 - q)
+    c.mask(f(0), OUT); c.mask(f(1), '#2a2326'); c.mask(f(2), '#453c41'); c.mask(f(2) & (Y < -11), '#5d5559'); c.mask(f(1) & ~f(2) & (Y + X < 0), '#8d8a8c'); c.mask(f(2) & (X > 10), '#332b2f'); c.mask(f(2) & (Y > 12), '#332b2f')
+    d(9, 17, 28, 10, OUT); d(10, 18, 26, 8, '#071416'); d(10, 18, 26, 1, '#12343a'); d(9, 28, 28, 1, '#77747a'); [d(14 + i * 6, 34, 4, 1, OUT) for i in range(3)]; [d(14 + i * 6, 37, 4, 1, OUT) for i in range(3)]; [d(x, y, 2, 2, '#a3a0a4') for x, y in ((11, 11), (32, 11), (11, 33), (32, 33))]
     return c

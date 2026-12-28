@@ -1,24 +1,17 @@
 """중경(간판 거리) · 근경(옥상 실루엣) · 전경"""
 import numpy as np
 from pix import *
-from sky import windows, temple
+from sky import windows, temple, fog
 from text import text
 
 GL = {'gold': (G[1], G[3], G[5]), 'pink': (P[1], P[2], P[3]), 'cyan': (C[1], C[2], C[3]), 'red': (E[1], E[2], E[4]), 'pale': (N[4], N[7], '#e4e7df')}
 
-def sign(s, hue, font='Galmuri9', vertical=False, pad=4, sub=None, dead=()):
-    """네온 간판 한 개. 글자는 밝게, 테두리는 관 형태로."""
-    d, mid, hi = GL[hue]; t = text(s, font, vertical); th, tw = t.shape
-    st = text(sub, 'Galmuri7') if sub else None
-    w = max(tw, st.shape[1] if sub else 0) + pad * 2 + 2; h = th + pad * 2 + 2 + (st.shape[0] + 3 if sub else 0)
-    c = Canvas(w + 2, h + 2)
-    c.rect(1, 1, w, h, '#0b1018'); c.frame(1, 1, w, h, K[1]); c.frame(2, 2, w - 2, h - 2, d); c.rect(3, 2, w - 4, 1, mid)
-    x, y = 1 + (w - tw) // 2, 1 + pad + 1
-    g = np.zeros((h + 2, w + 2), bool); g[y:y + th, x:x + tw] = t
-    hal = np.zeros_like(g); hal[1:] |= g[:-1]; hal[:-1] |= g[1:]; hal[:, 1:] |= g[:, :-1]; hal[:, :-1] |= g[:, 1:]
-    c.mask(hal, d); c.mask(g, hi); lo = g.copy(); lo[:y + th * 2 // 3] = False if not vertical else lo[:y + th * 2 // 3]
-    if not vertical: c.mask(lo, mid)
-    if sub: c.mask(st, mid, 1 + (w - st.shape[1]) // 2, y + th + 3)
+def sign(s, hue, font='Galmuri9', vertical=False, pad=6, sub=None):
+    """네온 간판 한 개. 글자는 밝게, 테두리는 관 형태로 (도트 단위)"""
+    d, mid, hi = GL[hue]; t = text(s, font, vertical).m; th, tw = t.shape; st = text(sub, 'Galmuri7').m if sub else np.zeros((0, 0), bool); w = max(tw, st.shape[1]) + pad * 2 + 4; h = th + pad * 2 + 4 + (st.shape[0] + 4 if sub else 0)
+    c = Canvas((w + 2) / U, (h + 2) / U); f = c.dots; f(1, 1, w, h, K[1]); f(2, 2, w - 2, h - 2, d); f(2, 2, w - 2, 1, mid); f(3, 3, w - 4, h - 4, '#0b1018'); g = np.zeros((c.H, c.W), bool); x, y = 1 + (w - tw) // 2, 3 + pad; g[y:y + th, x:x + tw] = t
+    hal = np.zeros_like(g); hal[1:] |= g[:-1]; hal[:-1] |= g[1:]; hal[:, 1:] |= g[:, :-1]; hal[:, :-1] |= g[:, 1:]; c.mask(hal, d); c.mask(g, hi)
+    if sub: g = np.zeros((c.H, c.W), bool); X = 1 + (w - st.shape[1]) // 2; g[y + th + 5:y + th + 5 + st.shape[0], X:X + st.shape[1]] = st; c.mask(g, mid)
     return c
 
 def building(c, x, w, h, rng, body, side, lit, dim, on, style, H, p):
@@ -43,7 +36,7 @@ def rooftop(c, x, y, w, rng, body, side, lit, warn=True):
     t = rng.integers(0, 4)
     if t == 0:                                        # 물탱크
         a = x + 6 + int(rng.integers(0, max(1, w - 30))); c.rect(a, y - 18, 16, 12, body); c.rect(a, y - 18, 3, 12, lit); c.rect(a + 11, y - 18, 5, 12, side)
-        for i in range(4): c.rect(a + 1 + i * 2, y - 19 - i, 14 - i * 4, 1, body)
+        for i in range(4): c.run(a + 1 + i * 2, y - 19 - i, 14 - i * 4, 1, body)
         c.rect(a + 2, y - 6, 1, 6, body); c.rect(a + 13, y - 6, 1, 6, body); c.line(a + 2, y - 6, a + 13, y - 1, body)
     elif t == 1:                                      # 송신탑
         a = x + w // 2
@@ -55,11 +48,7 @@ def rooftop(c, x, y, w, rng, body, side, lit, warn=True):
 
 def wrap(W, H, draw):
     """왼쪽 끝을 넘어간 그림을 반대편에 이어 붙인다"""
-    big = Canvas(W + 200, H); draw(big); c = Canvas(W, H); c.blit(big.a[:, :W], 0, 0); o = Canvas(200, H); o.a = big.a[:, W:]; c.blit(o, 0, 0); return c
-
-def fog(c, col, start, strength=1.4):
-    H, W = c.h, c.w; b = np.tile(BAYER, (H // 4 + 1, W // 4 + 1))[:H, :W]; Y = np.arange(H)[:, None] / H
-    c.mask((c.a[..., 3] > 0) & ((Y - start) * strength > b), col); c.rect(0, H - 4, W, 4, col)
+    big = Canvas(W + 200, H); draw(big); c = Canvas(W, H); c.blit(big.a[:, :c.W], 0, 0); c.blit(big.a[:, c.W:], 0, 0); return c
 
 def mid():
     W, H = 1280, 250; r = np.random.default_rng(77)
@@ -92,18 +81,13 @@ def near():
             x += w + int(r.integers(6, 42))
         for (x0, y0), (x1, y1) in zip(tops, tops[1:]):
             for q in range(2):
-                n = x1 - x0
-                for i in range(n): t = i / n; c.px(x0 + i, y0 + (y1 - y0) * t + (22 + q * 9) * 4 * t * (1 - t) * .6, N[1])
+                g = lambda x: y0 + (y1 - y0) * (x - x0) / (x1 - x0) + (22 + q * 9) * 2.4 * (x - x0) / (x1 - x0) * (1 - (x - x0) / (x1 - x0)); c.curve(g, x0, x1, N[1])
     c = wrap(W, H, draw); fog(c, N[2], .7); return c
 
 def fore():
     """카메라 바로 앞을 스치는 전선 (플레이를 가리지 않게 화면 위쪽에만)"""
     W, H = 1500, 74; c = Canvas(W, H)
     for y, sag in ((-6, 30), (0, 44), (-12, 60)):
-        for i in range(W): t = (i % 750) / 750; c.rect(i, y + sag * 4 * t * (1 - t), 1, 2, OUT)
+        c.curve(lambda i: y + sag * 4 * (i % 750) / 750 * (1 - (i % 750) / 750), 0, W, OUT, 3)
     for x in (372, 1130): c.rect(x, 14, 3, 14, OUT); c.rect(x - 2, 28, 7, 9, OUT); c.rect(x, 37, 3, 2, E[2])
     return c
-
-if __name__ == '__main__':
-    import sys
-    o = sys.argv[1]; mid().save(o + '/mid.png'); near().save(o + '/near.png'); fore().save(o + '/fore.png')

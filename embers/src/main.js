@@ -1,38 +1,52 @@
 import { STEP } from './game/tuning.js';
-import { view, initView } from './core/view.js';
+import { view, initView, present } from './core/view.js';
 import { input } from './core/input.js';
 import { initTouch } from './core/touch.js';
 import { loadAssets, drawProp, text, atlas } from './core/assets.js';
-import { unlockAudio, setSound, ambience, sfx } from './core/audio.js';
+import { unlockAudio, setVolume, ambience, sfx } from './core/audio.js';
 import { Stage } from './game/stage.js';
-import { Menu } from './game/menu.js';
+import { Menu, panel } from './game/menu.js';
 import { drawHud, drawCard, clock } from './game/hud.js';
 import stage1 from './data/stage1/index.js';
 import titleDef from './data/title.js';
 
-const save = { sound: true, shake: true, best: 0, run: null, load() { try { Object.assign(this, JSON.parse(localStorage.getItem('fallen-olympus') || '{}')); } catch { } }, store() { try { localStorage.setItem('fallen-olympus', JSON.stringify({ sound: this.sound, shake: this.shake, best: this.best, run: this.run })); } catch { } } };
+const KEY = 'embers', DEFAULTS = { sfx: 8, amb: 7, shake: true };
+const save = {
+  ...DEFAULTS, best: 0, run: null,
+  load() { try { const o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('fallen-olympus') || '{}'); if (o.sound === false) o.sfx = o.amb = 0; for (const k in o) if (k in this && k !== 'load') this[k] = o[k]; } catch { } },
+  store() { try { localStorage.setItem(KEY, JSON.stringify({ sfx: this.sfx, amb: this.amb, shake: this.shake, best: this.best, run: this.run })); } catch { } },
+};
+const CONTROLS = [['', '키보드 · 마우스', '게임패드'], ['이동', '방향키 또는 A D', '왼쪽 스틱'], ['점프 / 공중 점프', 'Space 또는 C', 'A'], ['공격', '왼쪽 클릭 또는 X', 'X'], ['쇠뱀 걸기', '오른쪽 클릭 또는 V', 'RB'], ['돌진', 'Shift 또는 Z', 'B'], ['조사', 'E', 'Y'], ['멈춤', 'Esc', 'Start']];
 
 const game = {
   scene: 'title', stage: null, menu: null, paused: false, t: 0, cardT: 9, next: null,
 
-  title() { this.scene = 'title'; this.paused = false; this.stage = new Stage(titleDef); this.stage.cutscene = this.stage.manual = true; this.stage.fadeTo = 0; ambience('rain'); this.t = 0; this.menu = new Menu([...(save.run ? [{ label: '이어서', act: () => this.go(() => this.play(save.run)) }] : []), { label: save.run ? '처음부터' : '야간 근무 시작', act: () => this.go(() => this.play()) }, ...this.options()]); },
+  title() {
+    this.scene = 'title'; this.paused = false; this.stage = new Stage(titleDef); this.stage.cutscene = this.stage.manual = true; this.stage.fadeTo = 0; ambience('rain'); this.t = 0;
+    const start = { label: save.run ? '처음부터' : '시작', act: () => this.go(() => this.play()) }; this.menu = new Menu([...(save.run ? [{ label: '이어서', act: () => this.go(() => this.play(save.run)) }] : []), start, { label: '설정', act: () => this.settings() }]);
+  },
   play(keep) { this.scene = 'play'; this.paused = false; this.fast = 0; this.stage = new Stage(stage1.rooms[keep?.room ?? stage1.first], keep); this.stage.shakeOn = save.shake; ambience('metro'); this.menu = null; if (keep) this.record(); },
   /** 진행 저장: 비상등을 켜거나 방을 옮길 때 */
   record() { save.run = this.stage.keep; save.store(); },
-  options() {
-    const o = [{ label: () => '소리  ' + (save.sound ? '켬' : '끔'), act: () => { save.sound = !save.sound; setSound(save.sound); save.store(); } }, { label: () => '화면 흔들림  ' + (save.shake ? '켬' : '끔'), act: () => { save.shake = !save.shake; if (this.stage) this.stage.shakeOn = save.shake; save.store(); } }];
-    if (document.fullscreenEnabled) o.push({ label: '전체 화면', act: () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }); } }); return o;
+  /** 설정: 타이틀과 멈춤 화면이 같은 것을 연다. 바꾸는 즉시 적용되고 저장된다 */
+  settings() {
+    const prev = this.menu, back = () => { this.menu = prev; }, apply = () => { setVolume(save.sfx / 10, save.amb / 10); if (this.stage) this.stage.shakeOn = save.shake; save.store(); };
+    const level = (label, k) => ({ label, value: () => save[k] ? String(save[k]) : '끔', set: d => { save[k] = (save[k] + d + 11) % 11; apply(); } }), flip = (label, get, set) => ({ label, value: () => get() ? '켬' : '끔', set });
+    this.menu = new Menu([level('효과음', 'sfx'), level('환경음', 'amb'), flip('화면 흔들림', () => save.shake, () => { save.shake = !save.shake; apply(); }),
+      ...(document.fullscreenEnabled ? [flip('전체 화면', () => !!document.fullscreenElement, () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }); })] : []),
+      { label: '조작 방법', act: () => { const s = this.menu; this.menu = new Menu([{ label: '뒤로', act: () => { this.menu = s; } }], { back: () => { this.menu = s; }, title: '조작 방법' }); this.menu.keys = true; } },
+      { label: '기본값으로', act: () => { Object.assign(save, DEFAULTS); apply(); } }, { label: '뒤로', act: back }], { back, title: '설정', width: 210 });
   },
-  pause(on) { this.paused = on; this.menu = on ? new Menu([{ label: '계속하기', act: () => this.pause(false) }, ...this.options(), { label: '처음부터', act: () => this.go(() => this.play()) }, { label: '타이틀로', act: () => this.go(() => this.title()) }]) : null; },
+  pause(on) { this.paused = on; this.menu = on ? new Menu([{ label: '계속하기', act: () => this.pause(false) }, { label: '설정', act: () => this.settings() }, { label: '처음부터', act: () => this.go(() => this.play()) }, { label: '타이틀로', act: () => this.go(() => this.title()) }], { title: '멈춤' }) : null; },
   /** 화면을 덮은 다음 장면을 바꾼다 */
   go(f, loud = true) { if (this.next) return; if (loud) sfx('start'); this.next = { f, t: .38 }; this.stage.fadeTo = 1; },
 
   step(dt) {
     input.tick(); this.t += dt; const s = this.stage;
     if (this.next) { s.fade += (1 - s.fade) * Math.min(1, dt * 14); if ((this.next.t -= dt) <= 0) { const f = this.next.f; this.next = null; this.paused = false; input.tap = null; f(); } return; }
-    if (this.scene === 'title') { s.update(dt); s.cx = 0; s.cy = s.map.ph - view.h; s.setCam(); s.back.t += dt; this.menu.update(); return; }
+    if (this.scene === 'title') { s.update(dt); s.cx = 0; s.cy = s.map.ph - view.wh; s.setCam(); s.back.t += dt; this.menu.update(); return; }
     if (this.scene === 'clear') { s.update(dt); if (this.t > .8) this.menu.update(); else input.tap = null; return; }
-    if (input.pressed.pause) this.pause(!this.paused); if (input.pressed.debug) s.debug = !s.debug;
+    if (input.pressed.pause && !this.menu?.back) { this.pause(!this.paused); input.pressed.pause = false; } if (input.pressed.debug) s.debug = !s.debug;
     if (this.paused) { this.menu.update(); return; } input.tap = null;
     this.cardT += dt; const cut = s.cutscene; s.update(dt);
     this.fast = s.cutscene && !s.done && (input.held.jump || input.held.confirm || input.held.attack) ? this.fast + dt : 0; if (this.fast > .45) for (let i = 0; i < 4 && s.cutscene && !s.exit && !s.done; i++) { input.pressed = {}; s.update(dt); }      // 연출 중에 꾹 누르면 빨리 감기
@@ -45,27 +59,38 @@ const game = {
   draw() {
     const { ctx, w, h } = view, s = this.stage; s.draw(ctx);
     if (this.scene === 'title') this.drawTitle(ctx, w, h);
-    else if (this.scene === 'play') { drawHud(ctx, s); if (!s.cutscene) drawCard(ctx, stage1, this.cardT); if (this.fast > .45) text(ctx, '빨리 감기 >>', w - 12, 3, { font: 'Galmuri9', color: '#8fd8b8', align: 'right' }); else if (s.cutscene && s.bars > .9 && s.t % 60 < 6) text(ctx, '꾹 누르면 빨리 감기', w - 12, 3, { font: 'Galmuri9', color: '#5f7f78', align: 'right' }); if (s.player.dead) text(ctx, '같은 밤이 반복된다', w / 2, h * .34, { font: 'Galmuri11B', color: '#ff8a6a', align: 'center', scale: 2, alpha: Math.min(1, s.player.deadT * 1.5) }); }
+    else if (this.scene === 'play') { drawHud(ctx, s); if (!s.cutscene) drawCard(ctx, stage1, this.cardT); if (this.fast > .45) text(ctx, '빨리 감기 >>', w - 14, 7, { font: 'Galmuri9', color: '#8fd8b8', align: 'right' }); else if (s.cutscene && s.bars > .9 && s.t % 60 < 6) text(ctx, '꾹 누르면 빨리 감기', w - 14, 7, { font: 'Galmuri9', color: '#5f7f78', align: 'right' }); if (s.player.dead) text(ctx, '같은 밤이 반복된다', w / 2, h * .34, { font: 'Galmuri11B', color: '#ff8a6a', align: 'center', scale: 2, alpha: Math.min(1, s.player.deadT * 1.5) }); }
     else this.drawClear(ctx, w, h);
-    if (this.paused) { ctx.globalAlpha = .72; ctx.fillStyle = '#05090f'; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; const y = Math.round(h / 2 - 74); text(ctx, '멈춤', w / 2, y, { font: 'Galmuri11B', align: 'center', scale: 2 }); this.menu.draw(ctx, w / 2, y + 42, this.t, 'center'); }
-    s.drawFade(ctx);
+    if (this.menu?.title) this.drawPanel(ctx, w, h);
+    s.drawFade(ctx); present();
+  },
+  /** 제목이 있는 메뉴(멈춤, 설정, 조작 방법)는 화면 가운데 판 위에 */
+  drawPanel(ctx, w, h) {
+    ctx.globalAlpha = .6; ctx.fillStyle = '#05070b'; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; const m = this.menu, extra = m.keys ? CONTROLS.length * 19 + 10 : 0, pw = m.keys ? 420 : 270, ph = m.height + 74 + extra, x = Math.round((w - pw) / 2), y = Math.round((h - ph) / 2);
+    panel(ctx, x, y, pw, ph); text(ctx, m.title, w / 2, y + 12, { font: 'Galmuri11B', align: 'center', color: '#ffb84a', scale: 2 });
+    if (m.keys) CONTROLS.forEach((r, i) => r.forEach((c, k) => text(ctx, c, x + [24, 150, 316][k], y + 52 + i * 19, { font: i && k ? 'Galmuri11' : 'Galmuri11B', color: !i ? '#8fa9a6' : k ? '#e4e7df' : '#ffb84a' })));
+    m.draw(ctx, w / 2, y + 54 + extra, this.t, 'center');
   },
   drawTitle(ctx, w, h) {
-    const lw = atlas.props.logo[2], x = Math.round(w * .06) + 8, y = Math.round(h * .09), a = Math.min(1, this.t * 1.2); ctx.globalAlpha = a; drawProp(ctx, 'logo', x, y + Math.round((1 - a) * 10)); ctx.globalAlpha = 1;
-     ctx.globalAlpha = .6 * a; ctx.fillStyle = '#05090f'; const my = Math.round(Math.min(h * .56, h - this.menu.items.length * 20 - (save.best ? 30 : 22))); ctx.fillRect(w - 168, my - 50, 160, this.menu.items.length * 20 + (save.best ? 76 : 54)); ctx.globalAlpha = 1; text(ctx, '제1스테이지', w - 158, my - 44, { font: 'Galmuri9', color: '#8fa9a6', alpha: a }); text(ctx, '이번 역은 종점입니다', w - 158, my - 30, { font: 'Galmuri11B', color: '#e6c559', alpha: a }); this.menu.draw(ctx, w - 140, my, this.t);
-    if (save.best) text(ctx, '최고 기록 ' + clock(save.best), w - 158, my + this.menu.items.length * 20 + 2, { font: 'Galmuri9', color: '#8fa9a6' });
+    const [, , lw, lh] = atlas.props.logo, a = Math.min(1, this.t * 1.2), x = Math.round(w * .06), y = Math.round(h * .1); this.embers(ctx, x, y, lw, lh); ctx.globalAlpha = a; drawProp(ctx, 'logo', x, y + Math.round((1 - a) * 14)); ctx.globalAlpha = 1; if (this.menu.title) return;
+    const m = this.menu, pw = 214, ph = m.height + 66 + (save.best ? 20 : 0), px = w - pw - Math.round(w * .04), py = Math.round(Math.min(h * .5, h - ph - 16)); panel(ctx, px, py, pw, ph, .72 * a);
+    text(ctx, '제1스테이지', px + 18, py + 11, { font: 'Galmuri9', color: '#8fa9a6', alpha: a }); text(ctx, '이번 역은 종점입니다', px + 18, py + 26, { font: 'Galmuri11B', color: '#ffb84a', alpha: a }); m.draw(ctx, px + 42, py + 57, this.t); if (save.best) text(ctx, '최고 기록 ' + clock(save.best), px + 18, py + ph - 20, { font: 'Galmuri9', color: '#8fa9a6' });
+  },
+  /** 로고에서 피어오르는 불씨 */
+  embers(ctx, x, y, w, h) {
+    for (let i = 0; i < 34; i++) { const s = i * 97 % 61 / 61, k = (this.t * (.1 + s * .16) + i * .137) % 1, X = x + (i * 53 % 101) / 101 * w + Math.sin(this.t * (1 + s) + i) * 9 + k * 26, Y = y + h * .85 - k * (h + 40), z = k < .35 ? 3 : k < .7 ? 2 : 1; ctx.fillStyle = k < .25 ? '#ffe19a' : k < .5 ? '#ffa14a' : k < .78 ? '#f2622a' : '#7c1a1e'; ctx.fillRect(Math.round(X), Math.round(Y), z, z); }
   },
   drawClear(ctx, w, h) {
-    const s = this.stage, a = Math.min(1, this.t * 1.6); ctx.globalAlpha = a * .78; ctx.fillStyle = '#05090f'; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; if (this.t < .5) return; const y = Math.round(h / 2 - 92), cx = w / 2;
-    text(ctx, '이번 역은 종점입니다', cx, y, { font: 'Galmuri11B', color: '#efe9cf', align: 'center', scale: 2 }); text(ctx, '제1스테이지 완료', cx, y + 32, { color: '#e6c559', align: 'center' });
-    [['시간', clock(s.time) + (this.best ? '  최고 기록' : '')], ['처치', s.kills], ['쓰러진 횟수', s.deaths]].forEach(([k, v], i) => { text(ctx, k, cx - 12, y + 62 + i * 16, { color: '#8fa9a6', align: 'right' }); text(ctx, v, cx + 8, y + 62 + i * 16, { font: 'Galmuri11B', color: '#7fe8d6' }); });
-    this.menu.draw(ctx, cx, y + 128, this.t, 'center');
+    const s = this.stage, a = Math.min(1, this.t * 1.6); ctx.globalAlpha = a * .78; ctx.fillStyle = '#05090f'; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; if (this.t < .5) return; const y = Math.round(h / 2 - 104), cx = w >> 1;
+    text(ctx, '이번 역은 종점입니다', cx, y, { font: 'Galmuri11B', color: '#efe9cf', align: 'center', scale: 2 }); text(ctx, '제1스테이지 완료', cx, y + 34, { color: '#e6c559', align: 'center' });
+    [['시간', clock(s.time) + (this.best ? '  최고 기록' : '')], ['처치', s.kills], ['쓰러진 횟수', s.deaths]].forEach(([k, v], i) => { text(ctx, k, cx - 12, y + 66 + i * 19, { color: '#8fa9a6', align: 'right' }); text(ctx, v, cx + 8, y + 66 + i * 19, { font: 'Galmuri11B', color: '#7fe8d6' }); });
+    this.menu.draw(ctx, cx, y + 142, this.t, 'center');
   },
 };
 
 const boot = document.getElementById('boot'), touch = document.getElementById('touch');
 async function main() {
-  save.load(); initView(document.getElementById('screen')); input.init(view.canvas); initTouch(touch); setSound(save.sound); input.onFirst = unlockAudio;
+  save.load(); initView(document.getElementById('screen')); input.init(view.canvas); initTouch(touch); setVolume(save.sfx / 10, save.amb / 10); input.onFirst = unlockAudio;
   await loadAssets(p => { boot.querySelector('b').style.width = p * 100 + '%'; }); boot.remove(); game.title();
   addEventListener('visibilitychange', () => { if (document.hidden && game.scene === 'play' && !game.paused) game.pause(true); });
   let last = performance.now(), acc = 0;

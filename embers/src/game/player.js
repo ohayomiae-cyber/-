@@ -1,6 +1,7 @@
 import { PLAYER as P, SNAKE, ATTACKS, TILE } from './tuning.js';
 import { input } from '../core/input.js';
-import { atlas, drawChar } from '../core/assets.js';
+import { anchor, drawChar } from '../core/assets.js';
+import { U } from '../core/view.js';
 import { sfx } from '../core/audio.js';
 import { Snake } from './snake.js';
 
@@ -122,7 +123,7 @@ export class Player {
     if (this.atkBuf > 0 && !this.dead && this.dashT <= 0 && this.snake.state !== 'zip' && this.hurtT <= 0) {
       const a = this.atk; if (!a || a.f > a.d.hit) {
         const name = this.ground ? (this.comboT > 0 && this.combo !== 'air' ? this.combo : 'atk1') : 'air', d = ATTACKS[name];
-        if (input.aimMode === 'mouse' && input.held.attack) this.face = Math.sign(input.aim.x + stage.cam.x - this.cx) || this.face; else if (input.x && this.snake.state !== 'hold') this.face = input.x;
+        if (input.aimMode === 'mouse' && input.held.attack) this.face = Math.sign(input.aim.x / U + stage.cam.x - this.cx) || this.face; else if (input.x && this.snake.state !== 'hold') this.face = input.x;
         this.atk = { name, d, f: 0, t: 0, hit: new Set(), air: !this.ground, live: false }; this.atkBuf = 0;
       }
     }
@@ -148,7 +149,7 @@ export class Player {
   finish(dt) {
     // 잔상
     this.ghostT = Math.max(0, (this.ghostT || 0) - dt); this.gt = (this.gt || 0) + dt;
-    if ((this.ghostT > 0 || this.dashT > 0) && this.gt > .022) { this.gt = 0; this.ghosts.push({ x: this.cx, y: this.foot, a: this.anim, f: this.face, l: .22 }); }
+    if ((this.ghostT > 0 || this.dashT > 0) && this.gt > .042) { this.gt = 0; this.ghosts.push({ x: this.cx, y: this.foot, a: this.anim, f: this.face, l: .22 }); }
     this.ghosts = this.ghosts.filter(g => (g.l -= dt) > 0);
     this.anim = this.pickAnim(dt);
   }
@@ -161,7 +162,7 @@ export class Player {
     if (Math.abs(this.vx) > 24) { this.run += dt * (4 + Math.abs(this.vx) / P.run * 10); return ['run', Math.floor(this.run) % 8]; }
     if (this.land > 0) return ['land', this.land > .06 ? 0 : 1]; return ['idle', Math.floor(this.t * 7) % 6];
   }
-  point(k) { const [a, f] = this.anim, c = atlas.chars.hero.anims[a], p = c.pts[Math.min(f, c.n - 1)][k]; return { x: this.cx + p[0] * this.face, y: this.foot + p[1] }; }
+  point(k) { const p = anchor('hero', this.anim[0], this.anim[1], k) || [8, -36]; return { x: this.cx + p[0] * this.face, y: this.foot + p[1] }; }
   hand() { return this.point('near'); }
 
   draw(ctx, cam) {

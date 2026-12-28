@@ -19,6 +19,9 @@ class Retinue extends Foe {
 export class Crow extends Retinue {
   constructor(x, y) { super(x, y, CROW); this.set('perch'); this.cd = 1.1; this.fy = y; this.fx0 = x; }
   shape() { return ['crow', 'perch', 0, this.face]; }
+  set(s) { super.set(s === 'guard' ? 'perch' : s); }
+  /** 전투 구간에서 나올 때: 앉을 데가 없으면 그 자리에 떠 있는다 */
+  arrive(stage, delay) { super.arrive(stage, delay); const y = stage.map.floor(this.cx, this.foot - 2); if (y - this.foot > 6 && !(stage.def.perches || []).some(([x, r]) => abs(x * T - this.cx) < 10 && abs(r * T - this.foot) < 6)) { this.goal = [this.cx, this.foot]; this.set('hover'); } return this; }
   canHook() { return super.canHook() && this.st !== 'dive' && this.st !== 'skim'; }
   onHook() { this.set('stun'); return 'zip'; }
   onHurt(kx, ky) { if (this.st === 'tired' || this.st === 'land') { this.vx = kx * .25; return; } this.set('fall'); this.vx = kx * .7; this.vy = Math.min(-60, ky); }
@@ -113,6 +116,7 @@ export class Cymbalist extends Retinue {
 export class Puppet extends Retinue {
   constructor(x, y) { super(x, y, PUPPET); this.set('idle'); this.fy = y; this.cd = .9; this.line = null; this.n = 0; }
   shape() { return ['puppet', 'idle', 0, this.face]; }
+  set(s) { super.set(s === 'guard' ? 'idle' : s); }
   sleep() { this.set('limp'); return this; }
   wake() { if (this.st === 'limp') { this.set('wake'); sfx('rattle'); } }
   canHook() { return super.canHook() && this.st !== 'limp'; }

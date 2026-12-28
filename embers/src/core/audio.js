@@ -1,7 +1,7 @@
 // 효과음은 파일 없이 전부 합성한다.
 let ac = null, master = null, noiseBuf = null, air = null, hum = null, place = 'rain';
 export const audio = { sfx: .8, amb: .7 };        // 0..1. 설정 메뉴가 바꾼다
-let bed = null, V = 1, P = 1, wind = null;          // V, P: 지금 내는 소리의 크기와 높이 배율
+let bed = null, V = 1, P = 1, wind = null, drone = null, veil = null;          // V, P: 지금 내는 소리의 크기와 높이 배율
 
 export function unlockAudio() {
   if (ac) { ac.resume?.(); return; }
@@ -12,11 +12,14 @@ export function unlockAudio() {
     noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const rain = ac.createBufferSource(); rain.buffer = noiseBuf; rain.loop = true;
     air = ac.createBiquadFilter(); air.type = 'bandpass'; air.Q.value = .4; const g = wind = ac.createGain(); g.gain.value = .05; rain.connect(air).connect(g).connect(bed); rain.start();
-    const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 60; const lf = ac.createBiquadFilter(); lf.type = 'lowpass'; lf.frequency.value = 170; hum = ac.createGain(); hum.gain.value = 0; o.connect(lf).connect(hum).connect(bed); o.start(); ambience(place);
+    const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 60; const lf = ac.createBiquadFilter(); lf.type = 'lowpass'; lf.frequency.value = 170; hum = ac.createGain(); hum.gain.value = 0; o.connect(lf).connect(hum).connect(bed); o.start();
+    drone = ac.createGain(); drone.gain.value = 0; veil = ac.createBiquadFilter(); veil.type = 'lowpass'; veil.frequency.value = 900; const q = ac.createGain(), lfo = ac.createOscillator(), dp = ac.createGain(); q.gain.value = .6; lfo.frequency.value = 5.4; dp.gain.value = .4; lfo.connect(dp).connect(q.gain); lfo.start();          // 추격하는 동안 떨리는 현
+    for (const [f, k] of [[146.8, 'sawtooth'], [147.7, 'sawtooth'], [220.3, 'triangle']]) { const v = ac.createOscillator(); v.type = k; v.frequency.value = f; v.connect(veil); v.start(); } veil.connect(q).connect(drone).connect(bed); ambience(place);
   } catch { ac = null; }
 }
-/** 배경 소리: rain(빗소리) | metro(변압기 울림과 터널 바람) | room(난로가 있는 대기실) | ward(병원 환기구) | none(아무 소리도 없음) */
-export function ambience(p) { place = p; if (!ac) return; const t = ac.currentTime; air.frequency.setTargetAtTime({ rain: 1900, room: 420, ward: 620 }[p] || 260, t, .4); wind.gain.setTargetAtTime({ none: 0, ward: .022 }[p] ?? .05, t, .8); hum.gain.setTargetAtTime({ rain: 0, room: .018, ward: .014, none: 0 }[p] ?? .05, t, .6); }
+/** 배경 소리: rain(빗소리) | metro(변압기 울림과 터널 바람) | room(난로가 있는 대기실) | ward(병원 환기구) | dawn(새벽 거리의 바람) | chase(쫓기는 동안: 바람과 떨리는 현) | dock(벽 너머로 들리는 추격) | none(아무 소리도 없음) */
+const PLACE = { rain: [1900, .05, 0], metro: [260, .05, .05], room: [420, .05, .018], ward: [620, .022, .014], dawn: [900, .026, 0], chase: [1300, .036, 0, .05, 1000], dock: [330, .034, .02, .042, 240], none: [260, 0, 0] };
+export function ambience(p) { place = p; if (!ac) return; const t = ac.currentTime, [f, w, h, d = 0, v = 900] = PLACE[p] || PLACE.metro; air.frequency.setTargetAtTime(f, t, .4); wind.gain.setTargetAtTime(w, t, p === 'none' ? .12 : .8); hum.gain.setTargetAtTime(h, t, p === 'none' ? .12 : .6); drone.gain.setTargetAtTime(d, t, p === 'none' ? .08 : .7); veil.frequency.setTargetAtTime(v, t, .3); }
 export function setVolume(sfx, amb) { audio.sfx = sfx; audio.amb = amb; if (master) { master.gain.setTargetAtTime(sfx * .62, ac.currentTime, .02); bed.gain.setTargetAtTime(amb * .72, ac.currentTime, .05); } }
 
 export const quiet = () => !ac;
@@ -129,6 +132,10 @@ const SFX = {
   thunk: () => { noise('lowpass', 1100, 110, .7, .1, .7); tone('triangle', 200, 80, .13, .3); tone('sine', 236, 228, .4, .07, .03); },
   slack: () => { tone('triangle', 392, 180, .8, .16); tone('sine', 784, 350, .5, .05); },
   wings: () => { for (const d of [0, .2]) noise('lowpass', 620, 130, .6, .26, .6, d); },
+  roof: () => { noise('lowpass', 420, 80, .7, .16, .5); tone('triangle', 120, 60, .12, .2); },
+  clang: () => { tone('triangle', 420, 380, .7, .2); tone('square', 1130, 1110, .25, .05); noise('bandpass', 1500, 700, 2, .2, .4); },
+  chirp: () => { for (const [d, f] of [[0, 2300], [.11, 2700], [.2, 2450]]) tone('sine', f, f * 1.12, .07, .035, d); },
+  heavydoor: () => { noise('lowpass', 260, 60, .6, .9, .6); tone('sawtooth', 62, 44, .8, .09); tone('triangle', 180, 90, .2, .2, .75); },
   ui: () => { tone('triangle', 620, 760, .05, .12); },
   start: () => { noise('lowpass', 1600, 60, .5, 1, .7); tone('sawtooth', 110, 55, .8, .16); tone('triangle', 660, 220, .5, .1); },
 };

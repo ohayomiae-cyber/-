@@ -1,5 +1,5 @@
-import { view } from '../core/view.js';
-import { drawProp, text, textWidth } from '../core/assets.js';
+import { U, view } from '../core/view.js';
+import { drawProp, propSize, text, textWidth } from '../core/assets.js';
 import { drawEcg } from './hospital.js';
 
 export const clock = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
@@ -42,14 +42,16 @@ const COOL = ['#1d5560', '#37909a', '#a5ece6'], HOT = ['#8f2019', '#e2472b', '#f
 function drawBoss(ctx, st, b, f) {
   const T = st.t - (b.barT ??= st.t), H = 10, W = view.w, two = b.phase === 2, hot = b.hot ?? b.look === 'janus2', sk = b.skin || { key: '', cool: COOL, hot: HOT, low: ['#c5341f', '#ff8a4a', '#ffe19a'], text: '#f2cf6e', textHot: '#ff9a62' }, half = b.max / 2, S = sk.key + (hot ? '2' : ''), gone = b.alive ? 0 : b.deadT; if (gone > 1.05) return;
   const open = ease(T / .45), trem = b.st === 'shift' && !hot ? [-1, 1, 0, 1][Math.floor(st.t * 40) % 4] : b.flash > 0 ? Math.floor(st.t * 50) % 2 ? 1 : -1 : 0, w = Math.min(420, W - 72), hw = Math.round(w / 2 * open), cx = (W >> 1) + trem, X = cx - hw, Y = view.h - 32 + Math.round((1 - open) * 50 + Math.max(0, gone - .45) ** 2 * 260), L = hw * 2;
-  drawProp(ctx, 'bossFace' + S, cx - 52, Y - 38);
-  const [edge, brass, shade] = sk.parts ? hot ? ['#a8c4b4', '#5f7a74', '#33454a'] : ['#c9a45e', '#8a6a38', '#4a3820'] : hot ? ['#f6b052', '#e4963e', '#8c4628'] : ['#b08c47', '#a98644', '#6e572e']; f('#12151d', X - 4, Y - 4, L + 8, H + 8); f(brass, X - 3, Y - 3, L + 6, H + 6); f(edge, X - 3, Y - 3, L + 6, 1); f(shade, X - 3, Y + H + 1, L + 6, 2); f('#12151d', X - 1, Y - 1, L + 2, H + 2);
+  const fw = Math.round(propSize('bossFace' + S)[0] * U); drawProp(ctx, 'bossFace' + S, cx - (fw < 110 ? 52 : fw >> 1), Y - 38);
+  const [edge, brass, shade] = sk.frame ? sk.frame[hot ? 1 : 0] : sk.parts ? hot ? ['#a8c4b4', '#5f7a74', '#33454a'] : ['#c9a45e', '#8a6a38', '#4a3820'] : hot ? ['#f6b052', '#e4963e', '#8c4628'] : ['#b08c47', '#a98644', '#6e572e']; f('#12151d', X - 4, Y - 4, L + 8, H + 8); f(brass, X - 3, Y - 3, L + 6, H + 6); f(edge, X - 3, Y - 3, L + 6, 1); f(shade, X - 3, Y + H + 1, L + 6, 2); f('#12151d', X - 1, Y - 1, L + 2, H + 2);
   const line = (v, c, x = X) => { const q = Math.round(L * v); f(c[0], x, Y, q, H); f(c[1], x, Y, q, H - 4); f(c[2], x, Y, q, 1); return q; };
   f(sk.parts ? two ? '#0a1c18' : '#123a30' : two ? '#1c0c12' : '#3c141c', X, Y, L, H); if (!two) f(sk.parts ? '#1d5a48' : '#561c24', X, Y, L, 2);                                             // 아직 남은 다음 줄이 밑에 비친다
   const rise = ease((T - .4) / .6), v = two ? hot ? clamp(b.hp / half) * ease((b.broke - .95) / .8) : 0 : clamp((b.hp - half) / half) * rise, lag = two ? clamp(b.hpLag / half) : clamp((b.hpLag - half) / half); if (rise >= 1 && (!two || b.broke > 1.8)) f('#f3ead2', X, Y, Math.round(L * lag), H);
   const low = two && v < .25 && Math.floor(st.t * 6) % 2, q = line(v, two ? low ? sk.low : sk.hot : sk.cool); if (q > 2) f(two ? '#ffe9b0' : '#eafffb', X + q - 2, Y, 2, H - 3);
   if (two && !hot && b.broke < .1) f('#ffffff', X, Y, L, H); for (let i = 1; i < 10; i++) f('#12151d', X + Math.round(L * i / 10), Y, 1, 3); if (two && sk.parts) { for (let i = 1; i < sk.parts; i++) f('#12151d', X + Math.round(L * i / sk.parts) - 1, Y - 1, 3, H + 2); let u = 0; for (let x = 1; x < q - 1; x++) { const w = ((x / 74 - st.t * 1.1) % 1 + 1) % 1, h = w < .06 ? Math.round(w / .06 * 9) : w < .12 ? Math.round((1 - (w - .06) / .06) * 9) : w > .3 && w < .42 ? 2 : 0; f('#9ff5c8', X + x, Y - 1 - Math.max(h, u), 1, Math.abs(h - u) + 1); u = h; } }          // 둘째 줄은 병동 넷의 박동이다
-  else if (two) for (let x = 1; x < q - 2; x += 3) { const h = Math.round(Math.abs(Math.sin(x * .37 + st.t * 7) + Math.sin(x * .91 - st.t * 5.3)) * 2.3 - .6); if (h > 0) { f('#e2472b', X + x, Y - h, 3, h); if (h > 2) f('#ffb060', X + x + 1, Y - h + 2, 1, h - 2); } }       // 붉은 줄은 타오른다
+  else if (sk.strings) for (let j = 0, n = two ? 3 : 1; j < n; j++) {                                                // 아폴론의 줄은 팽팽한 현이다. 1페이즈에는 한 줄, 2페이즈에는 세 줄. 맞거나 튕기면 크게 떨린다
+    const a = .7 + (b.hum?.[j] || 0) * 4 + (b.flash > 0 ? 2.4 : 0), y0 = Y + (n < 2 ? 4 : 1 + j * 4); let u = null; for (let x = 0; x < q; x++) { const k = Math.sin(x / Math.max(1, q) * Math.PI), h = Math.round(Math.sin(x * (.09 + j * .03)) * Math.sin(st.t * (44 + j * 13)) * a * Math.min(1, k * 3)); u ??= h; f('#4a1a1c', X + x, y0 + Math.min(h, u) + 1, 1, Math.abs(h - u) + 1); f(two ? ['#fff3b8', '#ffd66b', '#ffb060'][j] : '#fffbe0', X + x, y0 + Math.min(h, u), 1, Math.abs(h - u) + 1); u = h; }
+  } else if (two) for (let x = 1; x < q - 2; x += 3) { const h = Math.round(Math.abs(Math.sin(x * .37 + st.t * 7) + Math.sin(x * .91 - st.t * 5.3)) * 2.3 - .6); if (h > 0) { f('#e2472b', X + x, Y - h, 3, h); if (h > 2) f('#ffb060', X + x + 1, Y - h + 2, 1, h - 2); } }       // 붉은 줄은 타오른다
   drawProp(ctx, 'bossJaw' + S, X - 16, Y - 11); drawProp(ctx, 'bossJaw' + S, X + L - 15, Y - 11, true);
   const shard = (t, c) => { for (let i = 0; i < 44; i++) { const r = i * 61 % 44 / 44, k = i * 29 % 44 / 44, z = 2 + i % 4, y = Y + 2 + i % 7 - (50 + k * 120) * t + 420 * t * t; if (t < .5 + r * .5) f(c[i % 3], X + Math.round(L * (i + .5) / 44 + (r - .5) * 130 * t), Math.round(y), z + 1, z); } };
   if (two && b.broke < 1) shard(b.broke, sk.cool); if (gone) shard(gone, sk.hot);

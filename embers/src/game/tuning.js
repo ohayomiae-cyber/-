@@ -33,4 +33,5 @@ export const ATTACKS = {
 export const SHADE = { w: 16, h: 44, hp: 16, speed: 240, dmg: 10, stand: 1.7, chime: .95, back: 7, drop: 1 };
 export const GATEMAN = { w: 22, h: 50, hp: 62, walk: 38, sight: 250, near: 92, red: 1.25, green: .5, stuck: 1.15, turn: .5, dmg: 14, drop: 8 };
 export const STRAP = { reach: 13, warn: .3, lash: .09, out: 1.2, cool: .9, hp: 18, dmg: 14, drop: 4 };
-export const JANUS = { w: 30, h: 78, hp: 620, dmg: 15, crowd: 13, fist: 14, stuck: 1.15, daze: 2.7 };
+export const JANUS = { w: 30, h: 78, hp: 620, dmg: 15, crowd: 13, fist: 14, leap: 14, stuck: 1.15, land: .66, daze: 2.7 };
+export const SIGN = 1;                  // 몹이 나오기 전에 나올 자리를 알려 주는 시간

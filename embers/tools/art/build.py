@@ -70,7 +70,7 @@ def main():
         items = dict(aircon=P.aircon(), logo=P.logo(), hud=P.hud(), **metro.items()); pos, H = pack([(c.W, c.H) for c in items.values()], 768); s = Canvas(768 / U, H / U); at['props'] = {}
         for (n, c), (x, y) in zip(items.items(), pos): s.a[y:y + c.H, x:x + c.W] = c.a; at['props'][n] = [x, y, c.W, c.H]
         s.save(f'{OUT}/props.png')
-        fx = dict(slash1=P.slash(120, -50, 34, 62, .74), slash2=P.slash(-55, 130, 34, 63, .8), slash3=P.slash(165, -62, 38, 74, .8), slashAir=P.slash(140, -120, 34, 60, .88), spark=P.spark(), dust=P.dust(), mote=P.mote())
+        fx = dict(slash1=P.slash(120, -50, 34, 62, .74), slash2=P.slash(-55, 130, 34, 63, .8), slash3=P.slash(165, -62, 38, 74, .8), slashAir=P.slash(140, -120, 34, 60, .88), spark=P.spark(), dust=P.dust(), mote=P.mote(), signR=P.sign('R'), signV=P.sign('V', 52, 20, 22, 7), beamR=P.beam('R'), beamV=P.beam('V', 38))
         W = max(f[0].W * len(f) for f in fx.values()); a = np.zeros((sum(f[0].H for f in fx.values()), W, 4), np.uint8); y = 0; at['fx'] = {}
         for n, f in fx.items():
             w, h = f[0].W, f[0].H; at['fx'][n] = dict(x=0, y=y, w=w, h=h, n=len(f))

@@ -1,17 +1,19 @@
 // 첫 보스: 마지막 역장, 야누스
 import { JANUS as J } from './tuning.js';
+import { drawSign } from './foes.js';
 import { anchor, drawChar, drawProp, glow } from '../core/assets.js';
 import { sfx } from '../core/audio.js';
 
-const sign = Math.sign, abs = Math.abs, toward = (v, to, d) => v < to ? Math.min(to, v + d) : Math.max(to, v - d);
+const sign = Math.sign, abs = Math.abs, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), toward = (v, to, d) => v < to ? Math.min(to, v + d) : Math.max(to, v - d);
 const STEP = { walk: 8, run: 14 }, TURN = .21, RISE = .24;       // 한 장에 나아가는 거리(그림의 디딘 발과 같다), 돌아서기와 일어서기에 걸리는 시간
 /** 시간표: at(t, [끝나는 시각, 장면], …) */
 const at = (t, ...rows) => { for (const [end, f] of rows) if (t < end) return f; return rows.at(-1)[1]; };
 export class Janus {
   name = '마지막 역장, 야누스'; vx = 0; face = 1; t = 0; st = 'idle'; stT = 0; flash = 0; hp = J.hp; hpLag = J.hp; max = J.hp; phase = 1; alive = true; hidden = 0; cd = .8; crowd = null; fists = []; side = 0; ghosts = []; n = 0; doorsOpen = false; doorGlow = [0, 0]; dist = 0; tw = 0; prev = 'idle';
+  z = 0; vz = 0; up = 0; leapCd = 1.5; sign = null;        // z: 바닥에서 뜬 높이, up: 주인공이 떠 있던 시간, sign: 승객이 나올 자리의 표시
   /** arena: {x0, x1, y} px */
   constructor(x, arena) { this.w = J.w; this.h = J.h; this.a = arena; this.x = x - J.w / 2; this.mid = (arena.x0 + arena.x1) / 2; }
-  get cx() { return this.x + this.w / 2; } get cy() { return this.y + this.h / 2; } get foot() { return this.a.y; } get y() { return this.a.y - this.h; }
+  get cx() { return this.x + this.w / 2; } get cy() { return this.y + this.h / 2; } get foot() { return this.a.y - this.z; } get y() { return this.foot - this.h; }
   set(s) { this.prev = this.st; this.st = s; this.stT = 0; }
   /** 돌아서기: 뒤 얼굴이 먼저 보고 몸이 따라 돈다 */
   turn(dir) { if (dir && dir !== this.face && this.tw <= 0) { this.face = dir; this.tw = TURN; this.vx = 0; } }
@@ -38,9 +40,12 @@ export class Janus {
 
   update(dt, stage) {
     const p = stage.player; this.t += dt; this.stT += dt; this.flash = Math.max(0, this.flash - dt); this.tw = Math.max(0, this.tw - dt); this.hpLag += (this.hp - this.hpLag) * Math.min(1, dt * 3); this.doorGlow = this.doorGlow.map(g => Math.max(0, g - dt * 1.6));
-    if (!this.alive) return; if (p.dead) { this.vx = 0; if (this.st !== 'arms' && this.st !== 'idle') this.set('idle'); this.crowd = null; this.fists = []; return; }
+    if (this.z > 0 && (this.st !== 'leap' || !this.alive)) { this.vz -= 1500 * dt; this.z = Math.max(0, this.z + this.vz * dt); }
+    if (this.sign && (this.sign.t += dt) > this.sign.T) this.sign = null; this.leapCd -= dt; this.up = !p.ground && this.a.y - p.foot > 36 ? this.up + dt : Math.max(0, this.up - dt * 2);
+    this.ghosts = this.ghosts.filter(g => (g.l -= dt) > 0);
+    if (!this.alive) return; if (p.dead) { this.sign = null; this.vx = 0; if (this.st !== 'arms' && this.st !== 'idle') this.set('idle'); this.crowd = null; this.fists = []; return; }
     this.think(dt, stage, p); const x = this.x; this.x = Math.max(this.a.x0 + 4, Math.min(this.a.x1 - this.w - 4, x + this.vx * dt)); this.dist += abs(this.x - x); this.runCrowd(dt, stage, p); this.runFists(dt, stage, p);
-    if (abs(this.vx) > 200 && (this.gt = (this.gt || 0) + dt) > .055) { this.gt = 0; this.ghosts.push({ x: this.cx, a: this.pose(), f: this.side_, l: .2 }); } this.ghosts = this.ghosts.filter(g => (g.l -= dt) > 0);
+    if ((abs(this.vx) > 200 || abs(this.vz) > 200 && this.st === 'leap') && (this.gt = (this.gt || 0) + dt) > .055) { this.gt = 0; this.ghosts.push({ x: this.cx, y: this.foot, a: this.pose(), f: this.side_, l: .2 }); }
   }
   think(dt, stage, p) {
     const dx = p.cx - this.cx, d = abs(dx), low = this.hp < this.max * (this.phase === 1 ? .75 : .25);
@@ -48,10 +53,23 @@ export class Janus {
       case 'idle': {
         if (d > 14) this.turn(sign(dx)); this.vx = this.tw > 0 ? 0 : toward(this.vx, d > (abs(this.vx) > 20 ? 128 : 162) ? this.face * 60 : 0, 420 * dt);
         if (this.tw > 0) return; if (this.phase === 1 && this.hp <= this.max * .5) { this.phase = 2; this.set('center'); return; }
+        if (this.up > .28 && this.leapCd <= 0 && d < 190) { this.set('hop'); this.vx = 0; sfx('strap'); return; }          // 주인공이 오래 떠 있으면 낚아채러 뛴다
         if (this.stT > this.cd) { this.n++; if (this.phase === 2 && this.n % 3 === 1) this.set('center'); else if (this.n % 2 || d > 230) { this.set('ticket'); this.done = false; } else this.wind(low ? 2 : 1); } return;
       }
+      case 'hop': {                                                     // 웅크렸다가, 그 순간 주인공이 있는 높이까지 뛴다
+        this.vx = 0; if (this.stT < .24 && d > 14) this.turn(sign(dx)); if (this.tw > 0) { this.stT = Math.min(this.stT, .06); return; } if (this.stT < (low ? .4 : .48)) return;
+        const Z = clamp(this.a.y - p.cy - 80, 26, 112), T = this.rise = .2 + Z * .0011; this.vz = 2 * Z / T; this.gz = this.vz / T; this.vx = clamp((p.cx + clamp(p.vx * .14, -34, 34) - this.face * 24 - this.cx) / (T + .03), -420, 420); this.done = this.snap = false; this.leapCd = low ? 3 : 4.4; this.set('leap'); sfx('dash'); stage.fx.dust(this.cx, this.a.y); return;
+      }
+      case 'leap': {
+        const T = this.rise, hang = this.stT > T && this.stT < T + .1; this.vz -= this.gz * (hang ? .15 : 1.1) * dt * (this.stT < T ? 1 / 1.1 : 1); this.z += this.vz * dt; if (this.stT > T) this.vx *= 1 - 7 * dt;
+        const q = anchor('janus', ...this.pose(), 'tip'), tx = this.cx + q[0] * this.face, ty = this.foot + q[1]; if (!this.snap && this.stT > T) { this.snap = true; sfx('punch'); stage.fx.spark(tx, ty + 8); stage.fx.tickets(tx, ty, 6); stage.shake(2.5); }
+        const y0 = ty - 12, y1 = Math.min(ty + 40, this.a.y - 50), b = this.box = { x: tx - 16, y: y0, w: 32, h: y1 - y0 };                 // 바닥에 서 있으면 닿지 않는 높이까지만
+        if (!this.done && this.stT > T * .3 && this.stT < T + .1 && b.h > 0 && stage.overlap(b, p) && p.damage(J.leap, this.face, stage)) { this.done = true; if (this.stT < T) { this.stT = T; this.vz *= .25; } stage.once('leap', () => stage.say2('오래 떠 있으면 집게가 쫓아온다. 땅에 있으면 닿지 않는다', 4)); }
+        if (this.stT > T + .1 && this.z <= 0) { this.z = this.vz = this.vx = 0; this.box = null; this.set('land'); sfx('heavy'); stage.shake(4); for (const o of [-22, 22]) stage.fx.dust(this.cx + o, this.a.y); } return;
+      }
+      case 'land': this.vx = 0; if (this.stT > J.land) { this.set('idle'); this.cd = low ? .15 : .3; if (d > 14) this.turn(sign(dx)); } return;             // 집게로 바닥을 짚은 채 숨을 고른다
       case 'ticket':                                                    // 표를 끊으면 그쪽 개찰구에 초록불
-        this.vx = 0; if (!this.done && this.stT > .42) { this.done = true; this.side = Math.random() < .5 ? -1 : 1; sfx('punch'); stage.fx.tickets(this.cx + this.face * 30, this.y - 10); stage.gateLamp(this.side, 1); setGreen(); }
+        this.vx = 0; if (!this.done && this.stT > .42) { this.done = true; this.side = Math.random() < .5 ? -1 : 1; sfx('punch'); stage.fx.tickets(this.cx + this.face * 30, this.y - 10); stage.gateLamp(this.side, 1); setGreen(); this.sign = { x: this.side < 0 ? this.a.x0 + 26 : this.a.x1 - 26, dir: -this.side, t: 0, T: .9 }; sfx('arrive'); }
         if (this.stT > .85) { this.set('gone'); stage.fx.tickets(this.cx, this.cy, 26); stage.fx.smoke(this.cx, this.cy, 20, ['#1f1b38', '#4a4478', '#cfc9ac']); this.hidden = 1; this.crowdIn = .38; } return;
       case 'gone':
         this.vx = 0; if (this.crowdIn > 0 && (this.crowdIn -= dt) <= 0) { const x = this.side < 0 ? this.a.x0 : this.a.x1; this.crowd = { dir: -this.side, x, n: 5, t: 0 }; sfx('crowd'); stage.shake(2); this.x = x - this.w / 2 + this.side * 160; }
@@ -70,7 +88,7 @@ export class Janus {
         this.vx = 0; this.turn(1); if (this.tw <= 0) { this.set('arms'); this.k = 0; this.next = 1.1; this.doorsOpen = true; this.doorGlow = [1, 1]; stage.openDoors(true); sfx('seal'); stage.shake(4); stage.once('doors', () => stage.say2('왼쪽 문으로 들어간 것이 오른쪽 문에서 나온다')); } return;
       }
       case 'arms':                                                      // 문 너머로 주먹을 보낸다
-        this.vx = 0; this.next -= dt; if (this.pull) { this.pull.t += dt; if (!this.pull.out && this.pull.t > .5) { this.pull.out = true; const s = this.pull.s, x = s < 0 ? this.a.x1 : this.a.x0; this.doorGlow[s < 0 ? 0 : 1] = 1; this.doorGlow[s < 0 ? 1 : 0] = 1; this.fists.push({ x, dir: s, y: this.foot - (this.pull.high ? 66 : 20), t: 0 }); sfx('dash'); } if (this.pull.t > .8) this.pull = null; }
+        this.vx = 0; this.next -= dt; if (this.pull) { this.pull.t += dt; if (!this.pull.out && this.pull.t > .5) { this.pull.out = true; const s = this.pull.s, x = s < 0 ? this.a.x1 : this.a.x0; this.doorGlow[s < 0 ? 0 : 1] = 1; this.doorGlow[s < 0 ? 1 : 0] = 1; this.fists.push({ x, dir: s, y: this.a.y - (this.pull.high ? 66 : 20), t: 0 }); sfx('dash'); } if (this.pull.t > .8) this.pull = null; }
         else if (this.next <= 0) { if (this.k >= (low ? 7 : 5)) { this.set('idle'); this.cd = .2; this.n = 1; return; } this.k++; this.pull = { s: this.k % 2 ? (Math.random() < .5 ? -1 : 1) : -(this.last || 1), high: Math.random() < .32, t: 0 }; this.last = this.pull.s; this.next = low ? .28 : .5; sfx('strap'); } return;
       case 'daze': this.pull = null; this.vx *= 1 - 5 * dt; if (this.stT > J.daze) { this.set('idle'); this.cd = .3; this.n = 1; } return;
     }
@@ -79,7 +97,7 @@ export class Janus {
   wind(n) { this.combo = n; this.set('wind'); this.vx *= .3; sfx('strap'); }
   runCrowd(dt, stage, p) {
     const c = this.crowd; if (!c) return; c.t += dt; c.x += c.dir * 262 * dt; if (Math.random() < dt * 20) sfx('step');
-    for (let i = 0; i < c.n; i++) { const x = c.x - c.dir * i * 20; if (x < this.a.x0 - 4 || x > this.a.x1 + 4) continue; if (stage.overlap({ x: x - 7, y: this.foot - 40, w: 14, h: 40 }, p)) p.damage(J.crowd, c.dir, stage); }
+    for (let i = 0; i < c.n; i++) { const x = c.x - c.dir * i * 20; if (x < this.a.x0 - 4 || x > this.a.x1 + 4) continue; if (stage.overlap({ x: x - 7, y: this.a.y - 40, w: 14, h: 40 }, p)) p.damage(J.crowd, c.dir, stage); }
     if ((c.dir > 0 ? c.x - c.n * 20 > this.a.x1 : c.x + c.n * 20 < this.a.x0)) { this.crowd = null; stage.gateLamp(0, 0); }
   }
   runFists(dt, stage, p) { for (const f of this.fists) { f.t += dt; f.x += f.dir * 350 * dt; if (!f.done && stage.overlap({ x: f.x - 18, y: f.y - 11, w: 36, h: 22 }, p) && p.damage(J.fist, f.dir, stage)) f.done = true; if (f.x < this.a.x0 || f.x > this.a.x1) { if (f.t > .3) { f.gone = 1; stage.fx.sparks(f.x, f.y, '#5fd8c4', 8); this.doorGlow[f.x < this.mid ? 0 : 1] = .8; } } } this.fists = this.fists.filter(f => !f.gone); }
@@ -87,8 +105,12 @@ export class Janus {
   /** 지금 그릴 [동작, 장면]. 상태가 바뀌는 순간마다 이어 주는 장면을 거친다 */
   pose() {
     const t = this.stT, loop = (list, fps) => list[Math.floor(this.t * fps) % list.length];
-    if (this.tw > 0 && ['idle', 'center', 'wind'].includes(this.st)) return ['turn', at(TURN - this.tw, [TURN * .36, 0], [TURN * .7, 1], [9, 2])];
+    if (this.tw > 0 && ['idle', 'center', 'wind', 'hop'].includes(this.st)) return ['turn', at(TURN - this.tw, [TURN * .36, 0], [TURN * .7, 1], [9, 2])];
+    if (!this.alive) return this.z > 0 ? ['leap', 5] : ['hurt', this.t * 3 % 3];
     switch (this.st) {
+      case 'hop': return ['hop', at(t, [.06, 0], [.2, 1], [9, loop([2, 3], 14)])];
+      case 'leap': { const T = this.rise; return ['leap', at(t, [T * .3, 0], [T, 1], [T + .06, 2], [T + .13, 3], [T + .19, 4], [9, 5])]; }
+      case 'land': return ['land', at(t, [.09, 0], [J.land - .12, loop([1, 2], 5)], [9, 3])];
       case 'ticket': return ['ticket', at(t, [.06, 0], [.12, 1], [.18, 2], [.42, 3], [.47, 4], [.62, 5], [.74, 6], [9, 7])];
       case 'wind': if (this.prev === 'snip' && t < .22) return ['rise', t < .17 ? 0 : 1]; return ['wind', at(t, [.07, 0], [.14, 1], [.22, 2], [9, loop([3, 4], 14)])];
       case 'snip': return ['snip', at(t, [.03, 0], [.08, 1], [.19, 2], [9, 3])];
@@ -97,15 +119,18 @@ export class Janus {
       case 'arms': if (this.pull) { const q = this.pull; return [q.s * this.face > 0 ? 'punchF' : 'punchB', q.out ? (q.t < .62 ? 3 : 4) : q.t < .07 ? 0 : loop([1, 2], 12)]; } return ['arms', at(t, [.06, 0], [.14, 1], [.19, 2], [.32, 3], [9, loop([4, 5, 6, 7], 5)])];
       case 'daze': return ['daze', at(t, [.12, 0], [.24, 1], [9, loop([2, 3, 4, 5], 4)])];
     }
+    if (this.st === 'idle' && t < .03 && (this.prev === 'rise' || this.prev === 'land')) return [this.prev, 3];
     const v = abs(this.vx); if (v > 1) { const a = v > 110 ? 'run' : 'walk'; return [a, this.dist / STEP[a]]; }
     if (this.st === 'idle' && t < .09) { if (this.prev === 'arms') return ['arms', 1]; if (this.prev === 'daze') return ['rise', 3]; } return ['idle', this.t * 5];
   }
   draw(ctx, cam) {
-    const y = this.foot - cam.y, c = this.crowd; for (const g of this.ghosts) drawChar(ctx, 'janus', g.a[0], g.a[1], g.x - cam.x, y, g.f, { sheet: '_ghost', alpha: g.l * 2 });
+    const y = this.foot - cam.y, Y = this.a.y - cam.y, c = this.crowd, q = this.sign; if (q) drawSign(ctx, cam, q.x, this.a.y, q.t / q.T, this.t, ['shade', 'run0', this.t * 15, q.dir], 'V');
+    if (this.z > 4 && !this.hidden) { const w = 26 - this.z * .11; ctx.globalAlpha = .45; ctx.fillStyle = '#05070c'; ctx.fillRect(this.cx - cam.x - w, Y - 1, w * 2, 2); ctx.fillRect(this.cx - cam.x - w * .7, Y + 1, w * 1.4, 1.4); ctx.globalAlpha = 1; }          // 내려설 자리의 그림자
+    for (const g of this.ghosts) drawChar(ctx, 'janus', g.a[0], g.a[1], g.x - cam.x, g.y - cam.y, g.f, { sheet: '_ghost', alpha: g.l * 2 });
     if (!this.hidden) { const [a, f] = this.pose(); drawChar(ctx, 'janus', a, f, this.cx - cam.x, y, this.side_, { sheet: this.flash > 0 ? '_white' : '' }); if (this.flash <= 0) drawEyes(ctx, cam, this.cx, this.foot, this.side_, a, f, 1); if (this.st === 'daze') for (let i = 0; i < 4; i++) { const q = this.t * 5 + i * 1.57; ctx.fillStyle = i % 2 ? '#e6c559' : '#7fe8d6'; ctx.dots(this.cx - cam.x + Math.cos(q) * 18, this.y - cam.y - 10 + Math.sin(q) * 4, -2, -2, 4, 4); } }
-    if (c) for (let i = c.n - 1; i >= 0; i--) { const x = c.x - c.dir * i * 20, al = Math.min(1, Math.max(0, (x - this.a.x0) / 22), Math.max(0, (this.a.x1 - x) / 22)); if (al > .02) drawChar(ctx, 'shade', 'run' + i % 3, c.t * 15 + i * 3, x - cam.x, y, c.dir, { alpha: al }); }
+    if (c) for (let i = c.n - 1; i >= 0; i--) { const x = c.x - c.dir * i * 20, al = Math.min(1, Math.max(0, (x - this.a.x0) / 22), Math.max(0, (this.a.x1 - x) / 22)); if (al > .02) drawChar(ctx, 'shade', 'run' + i % 3, c.t * 15 + i * 3, x - cam.x, Y, c.dir, { alpha: al }); }
     for (const f of this.fists) { drawProp(ctx, 'fist', f.x - 23 - cam.x, f.y - 13 - cam.y, f.dir < 0); }
-    if (this.pull && !this.pull.out) { const s = this.pull.s, x = (s < 0 ? this.a.x1 : this.a.x0) + s * 14, yy = this.foot - (this.pull.high ? 66 : 20); ctx.globalCompositeOperation = 'lighter'; glow(ctx, x - cam.x, yy - cam.y, 26, '#ff5a3c', Math.min(1, this.pull.t * 3)); ctx.globalCompositeOperation = 'source-over'; }       // 나올 자리
+    if (this.pull && !this.pull.out) { const s = this.pull.s, x = (s < 0 ? this.a.x1 : this.a.x0) + s * 14, yy = this.a.y - (this.pull.high ? 66 : 20); ctx.globalCompositeOperation = 'lighter'; glow(ctx, x - cam.x, yy - cam.y, 26, '#ff5a3c', Math.min(1, this.pull.t * 3)); ctx.globalCompositeOperation = 'source-over'; }       // 나올 자리
   }
 }
 /** 앞뒤 얼굴의 눈빛 */

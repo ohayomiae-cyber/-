@@ -103,10 +103,10 @@ export class Stage {
   /** 셔터가 내려오는 전투 구간 */
   runArena(dt) {
     const p = this.player, a = this.arena;
-    if (!a) { for (const [i, d] of (this.def.arenas || []).entries()) if (!this.cleared.has(i) && p.cx > (d.x0 + 2.2) * T && p.cx < (d.x1 - 1) * T && !p.dead) { this.arena = { i, d, wave: -1, wait: .5 }; this.shut(d.L); this.shut(d.R); this.shake(3); } return; }
+    if (!a) { for (const [i, d] of (this.def.arenas || []).entries()) if (!this.cleared.has(i) && p.cx > (d.x0 + 2.2) * T && p.cx < (d.x1 - 1) * T && !p.dead) { this.arena = { i, d, wave: -1, wait: .3 }; this.shut(d.L); this.shut(d.R); this.shake(3); } return; }
     if (a.live?.some(f => f.alive)) return; if ((a.wait -= dt) > 0) return;
     if (++a.wave >= a.d.waves.length) { this.cleared.add(a.i); this.arena = null; this.open(a.d.L); this.open(a.d.R); return; }
-    a.live = a.d.waves[a.wave].map(([k, x, row]) => { const f = new FOES[k](x * T, (row ?? a.d.floor) * T, this); f.spawning = .4; f.set('guard'); f.face = Math.sign(p.cx - f.cx) || -1; this.fx.smoke(x * T, f.cy, 30, ['#28332d', '#64775f', '#93a184']); return f; }); this.foes.push(...a.live); a.wait = .7; sfx('red');
+    a.live = a.d.waves[a.wave].map(([k, x, row], i) => { const f = new FOES[k](x * T, (row ?? a.d.floor) * T, this); f.set('guard'); f.face = Math.sign(p.cx - f.cx) || -1; return f.arrive(this, i * .16); }); this.foes.push(...a.live); a.wait = .35;
   }
 
   // ── 카메라 ──
@@ -142,7 +142,7 @@ export class Stage {
     for (const r of this.hooks) if (r.kind === 'ring' && on(r.x - 12, 24)) { const x = r.x - cam.x, y = r.y - cam.y; ctx.fillStyle = '#28313b'; let j = Math.floor(r.y / T) - 1; while (j > 0 && !this.map.solid(Math.floor(r.x / T), j)) j--; ctx.fillRect(x - 1, (j + 1) * T - cam.y, 2, y - 14 - ((j + 1) * T - cam.y)); drawProp(ctx, 'ring', x - 11, y - 16 + Math.sin(this.t * 2 + r.x)); }
     for (const s of Object.values(this.shutters)) if (on(s.x * T - 10, 36)) this.drawShutter(ctx, cam, s);
     if (hint) this.drawHints(ctx.g, cam); for (const a of this.actors) if (!a.behind && !a.front) { a.draw(ctx, cam); if (a.sheet === 'janus' && a.alpha > .9 && a.to === null) drawEyes(ctx, cam, a.x, a.y, a.face, a.anim, Math.max(0, a.frame), a.eye || 0); }
-    for (const f of this.foes) if (on(f.cx - 70, 140) && !(f.spawning > 0)) f.draw(ctx, cam); this.boss?.draw(ctx, cam);
+    for (const f of this.foes) if (on(f.cx - 70, 140)) f.spawning > 0 ? f.drawSign(ctx, cam) : f.draw(ctx, cam); this.boss?.draw(ctx, cam);
     this.player.snake.draw(ctx, cam, this.t); if (!this.player.hide) this.player.draw(ctx, cam); for (const a of this.actors) if (a.front) a.draw(ctx, cam); this.fx.draw(ctx, cam);
 
     ctx.globalCompositeOperation = 'lighter';                      // 빛

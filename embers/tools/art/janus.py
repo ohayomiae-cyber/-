@@ -149,6 +149,15 @@ class janus:
         plant = dict(ref=1, lean=10, A=(88, 47, -84, 0), br=1); A['stuck'] = [dict(ref=1, lean=5, A=(90, 41, -34, 0)), plant, dict(plant, lean=7, A=(89, 46, -84, 0), head=(-1, 0)), dict(plant, lean=4, A=(90, 46, -83, 0), head=(-1, 0), br=0), dict(plant, lean=8, A=(89, 47, -84, 0), head=(0, 1))]
         low = dict(bk=1, dy=-1, lean=7, A=(86, 46, -58, .3), F=(96, 0, 0), R=(32, 0, 0), hem=(-14, 16), tail=.55, wave=2, kick=4, short=2)          # 앞발은 제자리에 두고 몸이 그 위로 온다
         A['rise'] = [low, dict(low, bk=0, dy=-5, lean=5, F=(86, 0, 0), R=(36, 3, -34), hem=(-8, 12), tail=.45, wave=3, A=(84, 48, -56, .15)), dict(dy=-9, lean=3, F=(76, 0, 0), R=(44, 5, -18), hem=(-3, 6), tail=.3, wave=4, A=(82, 50, -54, 0)), dict(dy=-12, lean=1, tail=.18, wave=5, F=(69, 0, 0), R=(49, 0, 0))]
+        # 공중 낚아채기: 집게를 뒤로 감추고 웅크린다 → 위로 뻗으며 솟는다 → 꼭대기에서 다문다 → 옷자락을 날리며 떨어진다 → 집게로 바닥을 짚는다
+        squat = dict(bk=1, dy=4, lean=11, over=0, A=(63, 41, -140, .35), B=(22, 47, 196), sB=1, head=(0, 0), F=(80, 0, 0), R=(34, 0, 0), hem=(-12, 9), tail=.2, short=6, kick=14, wave=1)
+        A['hop'] = [mix({**BASE, 'B': (32, 52, 214), 'sB': 1}, squat, .5), squat, dict(squat, dy=5, lean=12, A=(62, 41, -144, .5), tail=.26, wave=2), dict(squat, dy=6, lean=11, A=(62, 41, -142, .42), tail=.23, wave=2.7)]
+        jump = dict(dy=-15, lean=5, over=1, A=(83, 20, 66, 1), B=(29, 53, -108), sB=-1, F=(70, -5, -40), R=(48, -9, -58), hem=(3, -3), tail=.02, short=0, kick=4)
+        fly = dict(jump, dy=-13, lean=3, A=(82, 15, 72, 1), F=(80, 3, -20), R=(41, -4, -60), hem=(1, 3), tail=.05, kick=10, wave=1); shut2 = dict(fly, lean=0, A=(82, 11, 75, 0), B=(26, 51, -122), F=(82, 9, -10), R=(39, 2, -52), hem=(-6, 7), tail=.32, short=5, kick=12, wave=2)
+        drop = dict(dy=-12, lean=5, A=(87, 33, 14, .3), B=(18, 36, 168), sB=1, F=(80, 3, 4), R=(40, 10, -32), hem=(-15, 13), tail=.92, short=13, kick=12, wave=3)
+        A['leap'] = [jump, fly, shut2, dict(shut2, A=(83, 14, 70, 0), hem=(-9, 9), tail=.48, wave=3), mix(shut2, drop, .6), drop]
+        down = dict(bk=1, dy=8, lean=15, A=(87, 43, -80, 0), B=(17, 42, 158), sB=1, head=(1, 3), F=(84, 0, 0), R=(31, 0, 0), hem=(-15, 14), tail=.62, short=12, kick=14, wave=2)
+        A['land'] = [down, dict(down, dy=6, lean=13, head=(1, 2), B=(21, 47, 182), tail=.28, hem=(-13, 12), wave=3), dict(down, dy=7, lean=14, head=(1, 3), B=(22, 48, 184), tail=.2, hem=(-12, 11), wave=4), mix(dict(down, B=(28, 52, 210), tail=.2), {**BASE, 'B': (32, 52, 214), 'sB': 1}, .55)]
         # 두 문 사이에서 팔 벌리기
         wide = dict(bk=1, dy=-9, F=(78, 0, 0), R=(35, 0, 0), hem=(-11, 11), A=(88, 34, 6, 1), B=(17, 35, 176), tail=.34, sB=1); hug = dict(dy=-9, lean=2, A=(74, 47, 20, 0), B=(33, 47, 200), sB=1, F=(72, 0, 0), R=(42, 0, 0), hem=(-4, 4), tail=.12, head=(0, 1))
         A['arms'] = [mix({**BASE, 'B': (30, 47, 200), 'sB': 1}, hug, .6), hug, mix(hug, wide, .6), dict(wide, dy=-10, A=(90, 32, 9, 1), B=(14, 33, 172), head=(0, -1), tail=.42, wave=1), wide, dict(wide, br=1, A=(88, 34, 4, .9), wave=1.2, tail=.36), dict(wide, br=1, A=(88, 35, 3, .8), wave=2.4, tail=.38), dict(wide, A=(88, 35, 4, .9), wave=3.6, tail=.36)]

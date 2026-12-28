@@ -16,7 +16,7 @@ export async function loadAssets(onProgress) {
     ...FONTS.map(([n, f]) => new FontFace(n, `url(${new URL('fonts/' + f + '.woff2', base)})`).load().then(f => document.fonts.add(f)).catch(() => { }).then(tick)),
   ]);
   for (const n of ['hero', 'gateman', 'janus', 'shade']) img[n + '_white'] = tint(img[n], '#ffffff');
-  img.hero_ghost = tint(img.hero, '#1f8f8c'); img.janus_ghost = tint(img.janus, '#4a4478');
+  img.hero_ghost = tint(img.hero, '#1f8f8c'); img.janus_ghost = tint(img.janus, '#4a4478'); img.gateman_sign = tint(img.gateman, '#8f2419'); img.shade_sign = tint(img.shade, '#5a4f8c');
 }
 
 export function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; return [c, x]; }

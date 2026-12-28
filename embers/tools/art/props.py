@@ -44,6 +44,34 @@ def dust():
         out.append(c)
     return out
 
+SIGN = dict(R=('#2a0b10', '#7c1a1e', '#c5341f', '#ff6a44', '#ffe1b0'), V=('#161226', '#3b3358', '#6f639c', '#a99be0', '#f0eaff'))
+def sign(k, W=76, H=26, rx=33, ry=9.6):
+    """나올 자리: 바닥에 찍힌 검표 도장. 0-2 펴짐, 3-6 돌아감(반복), 7 터짐 (도트 단위)"""
+    out = []; S = SIGN[k]; g = rx / 33; e = ry / 9.6
+    for f in range(8):
+        c = Canvas(W / U, H / U); X, Y = np.meshgrid(np.arange(W) - W / 2 + .5, np.arange(H) - H / 2 + .5); q = [.35, .8, 1.06, 1, 1, 1, 1, 1.12][f]; ph = max(0, f - 3) / 4 if f < 7 else 0; a = np.arctan2(Y / ry, X / rx) / (2 * np.pi) + .5
+        oval = lambda rx, ry: (X / (rx * q)) ** 2 + (Y / (ry * q)) ** 2 < 1; band = lambda rx, ry, tx, ty: oval(rx, ry) & ~oval(rx - tx / q, ry - ty / q)
+        if f < 7: c.mask(oval(rx, ry), S[0])
+        c.mask(band(rx + 1, ry + .8, 5 * g, 2.6 * e), S[1]); on = (a * 8 + ph) % 1 < .62; c.mask(band(rx, ry, 2.6, 1.3), S[2]); c.mask(band(rx, ry, 2.6, 1.3) & on, S[3 if f < 7 else 4])
+        if 0 < f < 7: c.mask(band(27 * g, 7.4 * e, 6 * g, 1.8 * e) & ((a * 16 + ph) % 1 < .3), S[2]); c.mask(band(20 * g, 5.4 * e, 2.4, 1.2) & ((a * 6 - ph) % 1 < .5), S[4]); c.mask(np.abs(X) / 7 + np.abs(Y) / 2.6 < 1, S[2]); c.mask(np.abs(X) / 4 + np.abs(Y) / 1.6 < 1, S[4])
+        out.append(c)
+    return out
+def beam(k, W=56, H=112):
+    """나올 자리 위의 빛기둥. 0-1 솟음, 2-5 흐름(반복), 6 꺼짐. 끊어진 줄이 위로 흘러간다"""
+    out = []; S = SIGN[k]; r = np.random.default_rng(5); lines = [(round(x * W / 56), int(r.integers(0, 28)), int(r.integers(8, 15))) for x in ((3, 9, 16, 24, 33, 40, 47, 52) if W > 50 else (3, 12, 22, 32, 42, 52))]
+    for f in range(7):
+        c = Canvas(W / U, H / U); h = [34, 78, 108, 108, 108, 108, 100][f]; step = max(0, f - 2) * 7
+        if f < 6:
+            for i, (m, al) in enumerate(((0, 40), (5, 34), (12, 40))): [c.dots(m, H - h * (j + 1) / 4 - (4 if j == 0 else 0), W - m * 2, h / 4 + 1, S[1 + (i > 0)], int(al * (4 - j) / 2.2)) for j in range(4)]
+        for i, (x, o, n) in enumerate(lines):
+            for y in range(-28, 140, 28):
+                Y = H - (y + o + step); top = Y - n; edge = 6 * abs(x - W / 2) / (W / 2)                             # 바닥 고리의 앞뒤를 따라 밑단이 둥글다
+                if f == 6: n2 = 3; top = Y - n2
+                else: n2 = n
+                if top > H - h and Y < H - 6 + edge: c.dots(x, top, 2 if i % 3 else 1, n2, S[4] if i % 4 == 1 else S[3], 255 if top > H - h * .55 else 170)
+        out.append(c)
+    return out
+
 def mote():
     out = []
     for f in range(4):

@@ -51,6 +51,8 @@ const SFX = {
   shutter: () => { for (let i = 0; i < 9; i++) noise('bandpass', 900 + (i % 2) * 500, 500, 2, .05, .24, i * .04); noise('lowpass', 260, 60, .6, .25, .7, .36); },
   punch: () => { tone('square', 2600, 900, .03, .12); noise('highpass', 3500, 1800, 1, .05, .35, .03); tone('triangle', 1500, 700, .06, .12, .05); },
   green: () => { tone('square', 1320, 1320, .09, .08); tone('square', 1760, 1760, .14, .08, .1); },
+  arrive: () => { tone('sine', 98, 196, .85, .2); tone('triangle', 988, 988, .09, .07); tone('triangle', 784, 784, .16, .07, .13); noise('bandpass', 300, 1500, 1.4, .8, .1); },
+  appear: () => { noise('highpass', 1200, 4200, .8, .14, .26); tone('triangle', 392, 98, .22, .18); },
   red: () => { tone('square', 330, 330, .12, .06); },
   crowd: () => { for (let i = 0; i < 12; i++) noise('lowpass', 420, 120, .8, .06, .34, i * .055); },
   chair: () => { for (let i = 0; i < 7; i++) noise('bandpass', 700 + i * 60, 420, 6, .13, .5, i * .11); tone('sawtooth', 150, 95, .8, .05); },

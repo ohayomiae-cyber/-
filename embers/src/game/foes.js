@@ -1,16 +1,36 @@
 // 1스테이지의 몹. 새 몹은 Foe 를 상속해 think() 와 draw() 만 채우면 됩니다.
-import { SHADE, GATEMAN, STRAP, TILE as T } from './tuning.js';
-import { anchor, drawChar, glow } from '../core/assets.js';
+import { SHADE, GATEMAN, STRAP, SIGN, TILE as T } from './tuning.js';
+import { anchor, drawChar, drawFx, glow } from '../core/assets.js';
+import { U } from '../core/view.js';
 import { sfx } from '../core/audio.js';
 
 const sign = Math.sign, abs = Math.abs;
 export const LAMP = { red: '#ff5a3c', green: '#39f0a0' };
+
+// ───────── 나올 자리 ─────────
+/** 몹이 나오기 전에 뜨는 표시. k 0..1: 도장이 펴지고 → 빛기둥 속에서 발끝부터 모습이 차오르고 → 하얗게 번쩍이며 터진다.
+ *  who = [그림, 동작, 장면, 방향], hue: R(개찰원) | V(그림자) */
+export function drawSign(ctx, cam, x, foot, k, t, who, hue, tall = 74) {
+  if (k <= 0) return; const X = x - cam.x, Y = foot - cam.y, late = k > .93, [sheet, a, f, face] = who, c = hue === 'R' ? '#ff5a3c' : '#8f7fe0';
+  drawFx(ctx, 'sign' + hue, late ? 7 : k < .16 ? Math.floor(k / .054) : 3 + Math.floor(t * 12) % 4, X, Y);
+  if (k > .1) drawFx(ctx, 'beam' + hue, late ? 6 : k < .22 ? Math.floor((k - .1) / .06) : 2 + Math.floor(t * 16) % 4, X, Y + 4 - 56 / U);
+  const up = Math.max(0, Math.min(1, (k - .24) / .5)); if (up > 0) {
+    const h = Math.round(tall * up * U) / U; ctx.save(); ctx.beginPath(); ctx.rect(X - 60, Y - h, 120, h + 6); ctx.clip(); drawChar(ctx, sheet, a, f, X, Y, face, { sheet: k > .9 ? '_white' : '_sign' }); ctx.restore();
+    if (up < 1) { const w = hue === 'R' ? 21 : 15; ctx.fillStyle = hue === 'R' ? '#ffe1b0' : '#f0eaff'; ctx.dots(X, Y - h, 4 - w, 0, w * 2 - 8, 1); ctx.fillStyle = c; ctx.dots(X, Y - h, -w, 1, w * 2, 1); }
+  }
+  ctx.globalCompositeOperation = 'lighter'; glow(ctx, X, Y - 4, 46, c, .25 + .45 * k); if (late) glow(ctx, X, Y - 30, 60, c, .8); ctx.globalCompositeOperation = 'source-over';
+}
 
 export class Foe {
   vx = 0; vy = 0; face = -1; t = 0; st = 'idle'; stT = 0; flash = 0; barT = 0; alive = true; spawning = 0; cd = .6;
   constructor(x, y, cfg) { this.c = cfg; this.w = cfg.w; this.h = cfg.h; this.x = x - cfg.w / 2; this.y = y - cfg.h; this.hp = cfg.hp; this.home = x; }
   get cx() { return this.x + this.w / 2; } get cy() { return this.y + this.h / 2; } get foot() { return this.y + this.h; }
   set(s) { this.st = s; this.stT = 0; }
+  /** 표시를 먼저 띄우고 SIGN 초 뒤에 나온다. delay: 여럿일 때 차례로 */
+  arrive(stage, delay = 0) { this.spawning = SIGN + delay; this.barT = this.flash = 0; if (abs(this.cx - stage.player.cx) < 330 && stage.t - (stage.signT ?? -1) > .1) { stage.signT = stage.t; sfx('arrive'); } return this; }
+  appear(stage) { this.set(this.st); this.vy = 0; stage.fx.smoke(this.cx, this.cy, 18, this.hue === 'R' ? ['#3d0f16', '#7c1a1e', '#c5341f'] : undefined); stage.fx.sparks(this.cx, this.cy, this.hue === 'R' ? '#ff6a44' : '#a99be0', 12, 170); if (abs(this.cx - stage.player.cx) < 330) sfx('appear'); }
+  waiting(dt, stage) { if (this.spawning <= 0) return false; this.spawning -= dt; if (this.spawning <= 0) { this.spawning = 0; this.appear(stage); } return true; }
+  drawSign(ctx, cam) { drawSign(ctx, cam, this.cx, this.foot, 1 - this.spawning / SIGN, this.t, this.shape(), this.hue); }
   // 쇠뱀이 물 수 있는가 / 어디를 무는가 / 물렸을 때: 'zip' 이면 주인공이 끌려가 강타한다
   canHook() { return this.alive && !this.spawning; }
   hookAt() { return { x: this.cx, y: this.cy }; }
@@ -18,7 +38,7 @@ export class Foe {
 
   update(dt, stage) {
     this.t += dt; this.stT += dt; this.flash = Math.max(0, this.flash - dt); this.barT = Math.max(0, this.barT - dt); this.cd -= dt;
-    if (this.spawning > 0) { this.spawning = Math.max(0, this.spawning - dt); return; }
+    if (this.waiting(dt, stage)) return;
     this.think(dt, stage, stage.player); this.vy = Math.min(430, this.vy + 920 * dt);
     const a = stage.map.move(this, this.vx * dt, 0), b = stage.map.move(this, 0, this.vy * dt); this.ground = b.down; if (b.down || b.up) this.vy = 0; this.bump = a.left || a.right;
     if (this.y > stage.map.ph + 60) this.alive = false;
@@ -44,20 +64,21 @@ export class Squad {
   near(p) { return p.cx > this.x0 - 90 && p.cx < this.x1 + 90 && abs(p.foot - this.y) < 150; }
   update(dt, stage) {
     const p = stage.player; this.t += dt;
-    for (const m of this.m) if (!m.alive && (m.back -= dt) <= 0 && this.st === 'stand' && abs(m.home - p.cx) > 34) { m.revive(); stage.foes.push(m); stage.once('back', () => stage.say2('승객들이 원래 줄로 돌아왔다')); }
+    for (const m of this.m) if (!m.alive && (m.back -= dt) <= 0 && this.st === 'stand' && abs(m.home - p.cx) > 34) { m.revive(); m.arrive(stage); stage.foes.push(m); stage.once('back', () => stage.say2('승객들이 원래 줄로 돌아왔다')); }
     if (this.st === 'stand') { if (this.t > SHADE.stand && this.near(p) && !stage.cutscene && this.m.some(m => m.alive)) { this.st = 'chime'; this.t = 0; this.dir = this.fix || sign(p.cx - this.home) || 1; sfx('chime'); } }
-    else if (this.st === 'chime') { if (this.t > SHADE.chime) { this.st = 'run'; this.t = 0; for (const m of this.m) m.go = m.alive ? 1 : 0; sfx('crowd'); } }
+    else if (this.st === 'chime') { if (this.t > SHADE.chime) { this.st = 'run'; this.t = 0; for (const m of this.m) m.go = m.alive && !m.spawning ? 1 : 0; sfx('crowd'); } }
     else if (!this.m.some(m => m.alive && m.go)) { this.st = 'stand'; this.t = 0; }
   }
 }
 export class Shade extends Foe {
   constructor(squad, i, x) { super(x, squad.y, SHADE); this.q = squad; this.i = i; this.go = 0; this.a = 0; this.face = i % 2 ? 1 : -1; }
   revive() { this.alive = true; this.hp = this.c.hp; this.x = this.home - this.w / 2; this.a = 0; this.go = 0; this.set('idle'); }
+  hue = 'V'; shape() { return ['shade', 'stand' + this.i % 3, this.t * 4 + this.i, this.face]; }
   onHook() { this.held = .5; return 'zip'; }
   onHurt(kx) { this.held = .16; this.push = kx * .5; }
   die(stage) { this.alive = false; this.back = SHADE.back; stage.fx.smoke(this.cx, this.cy, 26); stage.fx.spark(this.cx, this.cy); stage.fx.charge(this.cx, this.cy, this.c.drop); stage.freeze(.04); sfx('crack'); }
   update(dt, stage) {
-    this.t += dt; this.flash = Math.max(0, this.flash - dt); this.barT = Math.max(0, this.barT - dt); this.a = Math.min(1, this.a + dt * 2.5); const q = this.q;
+    this.t += dt; this.flash = Math.max(0, this.flash - dt); this.barT = Math.max(0, this.barT - dt); const q = this.q; if (this.waiting(dt, stage)) { this.a = 1; return; } this.a = Math.min(1, this.a + dt * 2.5);
     if (this.held > 0) { this.held -= dt; this.x += (this.push || 0) * dt; return; } this.push = 0; this.y = q.y - this.h;
     if (q.st === 'chime') { this.face = q.dir; return; } if (!this.go) return;
     this.face = q.dir; this.x += q.dir * SHADE.speed * dt; if (Math.random() < dt * 20) stage.fx.smoke(this.cx - q.dir * 8, this.cy, 1);
@@ -76,6 +97,7 @@ export class Shade extends Foe {
 // ───────── 개찰원 ─────────
 export class Gateman extends Foe {
   constructor(x, y) { super(x, y, GATEMAN); this.set('walk'); this.lost = 0; }
+  hue = 'R'; shape() { return ['gateman', 'guard', 1, this.face]; }
   get lamp() { return this.st === 'wind' || this.st === 'hit' ? 'green' : this.st === 'stuck' || this.st === 'stun' ? '' : 'red'; }
   blocks(from) { return this.lamp === 'red' && this.st !== 'hurt' && sign(from - this.cx) === this.face; }
   onHook(stage) { if (this.blocks(stage.player.cx)) { sfx('deny'); stage.fx.sparks(this.cx + this.face * 18, this.cy, '#ffd9a0', 8); stage.once('bar', () => stage.say2('빨간불일 때는 앞이 막힌다. 등 뒤를 노린다')); return 'back'; } this.set('stun'); this.vx = 0; return 'zip'; }

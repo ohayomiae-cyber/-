@@ -42,7 +42,7 @@ python3 -m http.server 8000     # http://localhost:8000
 | `src/data/stage1/` | 방 네 개. 지도, 소품, 몹, 안내문, **대사와 연출 대본** |
 | `src/data/plan.js` | 글자 지도를 짜는 도우미와 글자 뜻 |
 | `src/game/player.js`, `snake.js` | 주인공과 쇠뱀 |
-| `src/game/foes.js` | 환승객의 그림자, 개찰원, 막차 손잡이. 새 몹은 `Foe` 를 상속하고 `FOES` 에 글자를 등록 |
+| `src/game/foes.js` | 환승객의 그림자, 개찰원, 막차 손잡이. 새 몹은 `Foe` 를 상속하고 `FOES` 에 글자를 등록. 싸우는 도중에 내보낼 때는 `arrive(stage)` 를 부르면 나올 자리가 먼저 표시된다(시간은 `tuning.js` 의 `SIGN`) |
 | `src/game/janus.js` | 보스 야누스 |
 | `src/game/actor.js` | 연출에 나오는 인물 |
 | `src/game/stage.js` | 카메라, 판정, 전투 구간, 비상등(부활 지점), 대본 진행 |

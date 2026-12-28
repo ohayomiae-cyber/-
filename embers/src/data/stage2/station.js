@@ -14,11 +14,16 @@ function* watch(s) {
 }
 function* note(s) {
   const h = s.player; h.auto = { x: 24.6 * T, v: 80 }; yield () => !h.auto; h.face = 1; h.pose = ['use', 0]; yield .3; yield* show(s, 'docMemo', 9); h.pose = null; yield* s.say(h, '전지를 한 줄로 이어 놓은 거랑 똑같네.', 1.5); yield* s.say(h, '한 곳이 계속 당겨 쓰면 나머지가 같이 꺼져.', 1.7); s.photo = null; yield .4;
-  yield* s.say(h, '위에서 관을 뽑으면 이 사람들이 멎어. 지하 1번만 줄에서 빼야 해.', 2.1); s.focus = { x: 50 * T, foot: F * T }; yield .8; s.prop('exit').n = 'swingO1'; sfx('doors'); yield .6; yield* s.say(h, '지하로 가려면 수술 준비실을 지나야 되네.', 1.4); s.focus = null; s.flags.known = 1; s.saved = true;
+  yield* s.say(h, '위에서 관을 뽑으면 이 사람들이 멎어. 지하 1번만 줄에서 빼야 해.', 2.1); yield* oxygen(s); s.focus = { x: 50 * T, foot: F * T }; yield .8; s.prop('exit').n = 'swingO1'; sfx('doors'); yield .6; yield* s.say(h, '지하로 가려면 수술 준비실을 지나야 되네.', 1.4); s.focus = null; s.flags.known = 1; s.saved = true;
+}
+/** 산소 압력계의 바늘이 바닥까지 떨어진다. 지하에서 배관을 고쳐야 하는 까닭 */
+function* oxygen(s) {
+  const h = s.player; sfx('wrong'); yield .5; h.auto = { x: 26 * T, v: 80 }; yield () => !h.auto; h.face = 1; s.photo = { n: 'oxy0', t: 0 }; sfx('gauge'); yield 1; for (const n of [1, 2, 3]) { s.photo.n = 'oxy' + n; sfx(n === 3 ? 'wrong' : 'steam', .5); yield .5; }
+  yield 1; yield* s.say(h, '산소가 바닥이야. 배관이 어디서 끊어진 거야.', 1.7); yield* s.say(h, '1번을 줄에서 빼면, 위층 사람들은 자기 힘으로 숨을 쉬어야 하는데.', 2.1); yield* s.say(h, '내려가서 산소부터 살려 놓자. 배관 때우는 건 내가 할 수 있는 일이니까.', 2.1); s.photo = null; yield .3;
 }
 export default {
   id: 'station', theme: 'ward', skin: 'x', amb: 'ward', floor: F, rows: p.rows, band: BAND, aura: '#2a4a48', pool: '#4f7a6a', start: [3.4, F],
-  props: [['swing1', .8, F], ['cabinet', 10, F], ['board', BX, 12.8, { id: 'board', glow: [70, 34, 90, '#2f6f5a', .7] }], ['station', 16, F, { glow: [146, 8, 44, '#b98f2e', .8] }], ['cork', 28.6, 12.8], ['cabinet', 29, F], ['clockW', 34.4, 11.4], ['hseats', 37, F], ['posterH0', 40, 12.6], ['signOp', 45, 9.9], ['swingO0', 50, F, { id: 'exit' }]],
+  props: [['swing1', .8, F], ['cabinet', 10, F], ['board', BX, 12.8, { id: 'board', glow: [70, 34, 90, '#2f6f5a', .7] }], ['station', 16, F, { glow: [146, 8, 44, '#b98f2e', .8] }], ['oxyP', 26, 12.6, { id: 'oxy', glow: [6.7, 41, 18, '#c4502e', .8] }], ['cork', 28.6, 12.8], ['cabinet', 29, F], ['clockW', 34.4, 11.4], ['hseats', 37, F], ['posterH0', 40, 12.6], ['signOp', 45, 9.9], ['swingO0', 50, F, { id: 'exit' }]],
   lamps: [[6, 8, .6], [14, 8, 1], [27, 8, 1], [40, 8, .6], [52.8, 8, 1]],
   uses: [{ x: 20.6, y: F, r: 2.2, label: '중앙 감시판을 본다', when: s => !s.flags.board, act: s => s.run(watch(s)) }, { x: 25, y: F, r: 1.8, label: '인계 노트를 읽는다', when: s => s.flags.board && !s.flags.known, act: s => s.run(note(s)) }],
   mark: s => s.flags.known ? null : s.flags.board ? [25.4, 10.4] : [20.6, 7.7 + 3],

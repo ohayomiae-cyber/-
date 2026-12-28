@@ -184,27 +184,43 @@ def gauge():
     for i in range(-5, 6): t = np.radians(i * 24); c.ln(17 + np.sin(t) * 10, 17 - np.cos(t) * 10, 17 + np.sin(t) * 12, 17 - np.cos(t) * 12, '#c4432f' if i > 2 else '#27b37f' if i > -2 else '#3a4a4e')
     return c
 PIPE = ['#0b1215', '#2a3d40', '#48645f', '#7d9a8c', '#b9cdb8']
-def pipe_v(h, brk=0, weld=0):
-    """세로로 오르는 굵은 산소 배관. brk: 끊어진 자리, weld: 용접한 자리"""
+def pipe_v(h):
+    """세로로 오르는 굵은 산소 배관"""
     c = D(34, h); c.r(6, 0, 22, h, PIPE[0]); c.r(7, 0, 20, h, PIPE[2]); c.r(9, 0, 3, h, PIPE[4]); c.r(12, 0, 3, h, PIPE[3]); c.r(21, 0, 6, h, PIPE[1])
     for y in (14, h - 26): c.box(1, y, 32, 12, PIPE[2]); c.r(2, y + 1, 30, 2, PIPE[4]); c.r(2, y + 8, 30, 3, PIPE[1]); [c.r(x, y + 4, 3, 3, PIPE[0]) for x in (5, 26)]
-    m = h // 2
-    if brk: c.a[m - 9:m + 9, 6:28] = 0; [c.r(6 + i, m - 9 - [0, 3, 1, 5, 2, 4, 0, 3, 2, 5, 1][i // 2], 1, [0, 3, 1, 5, 2, 4, 0, 3, 2, 5, 1][i // 2] + 3, PIPE[0]) for i in range(22)]; [c.r(6 + i, m + 7, 1, [2, 5, 3, 1, 4, 2, 5, 1, 3, 4, 2][i // 2], PIPE[0]) for i in range(22)]
-    if weld: c.r(5, m - 6, 24, 11, PIPE[0]); [(c.r(6 + i * 3, m - 4 + (i % 2), 3, 6, ['#6e6258', '#8f8478', '#a89c8c'][i % 3]), c.r(6 + i * 3, m - 4 + (i % 2), 2, 1, '#d8cbb4')) for i in range(7)]; c.r(26, m + 2, 3, 5, '#8f8478'); c.r(23, m + 6, 5, 2, '#8f8478'); c.r(22, m + 4, 2, 3, '#a89c8c')         # 끝이 작은 갈고리처럼 꺾인 용접 자국
     return c
 def pipe_h(w):
     c = D(w, 22); c.r(0, 0, w, 22, PIPE[0]); c.r(0, 1, w, 20, PIPE[2]); c.r(0, 3, w, 3, PIPE[4]); c.r(0, 6, w, 3, PIPE[3]); c.r(0, 15, w, 6, PIPE[1]); return c
-def cover(k):
-    """벽의 정비 덮개. 0 닫힘, 1 반쯤 열림"""
-    c = D(64, 66); c.box(8, 4, 46, 58, S_[1]); c.r(9, 5, 44, 1, S_[3])
-    def leaf(x, w, c_): c.box(x, 6, w, 54, c_[1]); c.r(x + 1, 7, w - 2, 1, c_[2]); c.r(x + 1, 7, 1, 52, c_[2]); c.r(x + w - 2, 8, 1, 51, c_[0])
+def riser(k):
+    """집중치료실 앞에서 위층으로 오르는 산소 배관. k = 0 금빛 관이 뚫고 지나가 끊어졌다, 1 용접했다. 이은 자리보다 위에 오래된 용접 자국이 있다"""
+    h, m = 220, 136; c = pipe_v(h); J = [0, 3, 1, 5, 2, 4, 0, 3, 2, 5, 1]
+    def bead(y, pal):
+        """관을 한 바퀴 도는 자국. 오른쪽 끝이 작은 갈고리처럼 아래로 꺾인다"""
+        c.r(5, y - 6, 24, 11, PIPE[0]); [(c.r(6 + i * 3, y - 4 + i % 2, 3, 6, pal[i % 3]), c.r(6 + i * 3, y - 4 + i % 2, 2, 1, pal[3])) for i in range(7)]; c.r(22, y + 3, 7, 7, PIPE[0]); c.r(26, y + 2, 3, 6, pal[1]); c.r(23, y + 6, 5, 3, pal[1]); c.r(23, y + 4, 2, 3, pal[2])
+    bead(m - 42, ['#5a3826', '#7d5230', '#946238', '#b98350']); [c.r(x, y, 2, n, '#6b4428') for x, y, n in ((9, m - 37, 9), (15, m - 37, 5), (20, m - 37, 12))]                                              # 녹물이 흘러내린 오래된 자국
     if not k:
-        leaf(10, 42, S_[2:5]); [c.r(x, y, 3, 3, S_[1]) for x in (14, 45) for y in (11, 52)]; c.r(43, 30, 4, 9, S_[1]); [c.r(18, y, 18, 1, S_[1]) for y in (20, 24, 28)]; c.r(20, 40, 14, 9, '#5c4a34'); c.r(24, 43, 7, 5, '#7d5a38')
-    else:
-        c.r(10, 6, 42, 54, '#05080b'); c.r(12, 8, 38, 50, '#0c1418'); [c.r(x, 8, 3, 50, '#182428') for x in (18, 30, 42)]; c.r(12, 34, 38, 5, '#3a2a20'); c.r(12, 34, 38, 1, '#5c4030')
-        for i in range(13): c.r(i, 2 + i // 2 * 0 + (12 - i) // 3, 1, 60 - (12 - i) // 3 * 2 + 4, S_[3] if i not in (0, 12) else OUT)
-        c.r(1, 9, 11, 1, S_[5]); c.r(3, 28, 2, 9, S_[1]); c.r(6, 42, 4, 8, '#7d5a38')
+        c.a[m - 11:m + 11, 6:28] = 0; [c.r(6 + i, m - 11 - J[i // 2], 1, J[i // 2] + 3, PIPE[0]) for i in range(22)]; [c.r(6 + i, m + 9, 1, J[-1 - i // 2], PIPE[0]) for i in range(22)]
+        for x, y, w, q in ((3, m - 15, 4, 7), (27, m - 14, 5, 6), (2, m + 9, 5, 6), (28, m + 8, 4, 7)): c.r(x, y, w, q, PIPE[0]); c.r(x + 1, y + 1, w - 2, q - 2, PIPE[3])                                # 바깥으로 벌어진 쇳조각
+    else: bead(m, ['#6e6258', '#8f8478', '#a89c8c', '#d8cbb4'])
     return c
+def breaker(k):
+    """벽의 차단기 상자. k = 0 내려감(붉은 등), 1 올림(초록 등)"""
+    c = D(52, 82); c.box(0, 0, 52, 82, S_[2]); c.r(1, 1, 50, 2, S_[5]); c.r(1, 1, 2, 80, S_[4]); c.r(48, 2, 3, 79, S_[1]); c.tx('차단기', 26, 6, '#e6d9a8'); o = c; c = D(52, 74); c.box(8, 14, 36, 48, '#131b20'); c.r(9, 15, 34, 1, '#2b3a42')
+    c.r(23, 20, 6, 36, S_[0]); c.r(24, 21, 1, 34, S_[2]); [c.r(x, y, 6, 3, '#c39446') for x in (14, 32) for y in (22, 50)]; y = 20 if k else 44; c.r(25, min(y + 6, 38), 3, 14, S_[4]); c.box(16, y, 21, 11, '#c4432f'); c.r(17, y + 1, 19, 2, '#e8785a'); c.r(17, y + 8, 19, 2, '#8e2a1e')
+    c.ds(12, 67, 3.4, OUT); c.ds(12, 67, 2.2, '#5fe0a0' if k else '#3a4a44'); c.ds(40, 67, 3.4, OUT); c.ds(40, 67, 2.2, '#4a2a26' if k else '#ff6a4a'); c.r(20, 66, 12, 2, S_[0]); o.put(c.a, 0, 7); return o
+def oxypanel():
+    """간호사실 벽의 산소 압력계. 바늘은 바닥에 붙어 있다"""
+    c = D(50, 70); c.box(0, 0, 50, 70, '#33464c'); c.r(1, 1, 48, 2, '#6c868a'); c.r(1, 1, 2, 68, '#4a6066'); c.tx('산소', 25, 4, '#d8e6d6'); dial(c, 24.5, 36, 17, -1.9); c.ds(10, 61, 3.6, OUT); c.ds(10, 61, 2.4, '#ff6a4a'); c.r(18, 59, 24, 5, '#1b262b'); return c
+def dial(c, x, y, r, a):
+    """눈금판과 바늘. a = 바늘의 각도(라디안, 0 이 위쪽). 왼쪽 아래가 바닥"""
+    c.ds(x, y, r, OUT); c.ds(x, y, r - 1.4, '#b98f2e'); c.ds(x, y, r - 1.4 - max(1.6, r * .06), '#efe9cf'); w = 3 if r > 30 else 1
+    for i in range(-10, 11): t = i * .2; col = '#c4432f' if i < -4 else '#d9a13a' if i < -1 else '#27b37f'; q = .62 if i % 5 == 0 else .7; c.ln(x + np.sin(t) * r * q, y - np.cos(t) * r * q, x + np.sin(t) * r * .8, y - np.cos(t) * r * .8, col, w)
+    c.ln(x - np.sin(a) * r * .16, y + np.cos(a) * r * .16, x + np.sin(a) * r * .64, y - np.cos(a) * r * .64, '#17242a', w + 1); c.ds(x, y, max(2, r * .1), '#c4432f')
+def oxyshot(k):
+    """산소 압력계의 확대 그림. k = 0..3 바늘이 바닥으로 떨어지고, 3 에서 붉은 등이 켜진다"""
+    c = D(300, 196); c.box(0, 0, 300, 196, '#33464c'); c.r(1, 1, 298, 3, '#6c868a'); c.r(1, 1, 3, 194, '#4a6066'); c.r(295, 3, 4, 192, '#223036'); [(c.ds(x, y, 5, OUT), c.ds(x, y, 3.6, '#6c868a'), c.r(x - 2, y, 5, 1, '#223036')) for x in (14, 285) for y in (16, 181)]
+    c.tx('병동 산소 압력', 150, 14, '#e8f0e2', 'Galmuri9'); dial(c, 104, 114, 70, [-.55, -1.05, -1.55, -1.96][k]); c.tx('0', 60, 146, '#5a4a3a'); c.box(196, 54, 84, 40, '#1b262b'); c.ds(214, 74, 11, OUT); c.ds(214, 74, 9, '#ff5a3a' if k == 3 else '#4a2a26'); k == 3 and c.ds(211, 71, 3, '#ffd0b0'); c.tx('낮음', 252, 68, '#ff8a6a' if k == 3 else '#6a7a78', 'Galmuri9')
+    c.box(196, 108, 84, 52, '#d6cba8'); c.tx('공급 배관', 238, 116, '#2b2a35'); c.r(204, 132, 68, 1, '#8f8468'); c.tx('지하 설비층', 238, 139, '#a8321f'); return c
 def boiler():
     c = D(150, 168); P = PIPE; c.box(6, 20, 138, 148, P[2]); c.r(7, 21, 136, 3, P[4]); c.r(7, 21, 5, 146, P[3]); c.r(128, 21, 15, 146, P[1]); [(c.r(6, y, 138, 6, P[1]), c.r(6, y, 138, 1, P[3])) for y in (48, 120)]; c.box(44, 66, 58, 44, P[1]); c.r(45, 67, 56, 1, P[3]); [c.r(50, y, 46, 3, OUT) for y in (76, 84, 92, 100)]; c.r(50, 100, 46, 2, '#a8502a'); c.r(56, 92, 30, 1, '#c8641e'); c.r(60, 0, 22, 22, P[0]); c.r(61, 0, 20, 20, P[2]); c.r(63, 0, 4, 20, P[4]); c.r(14, 56, 20, 8, '#d8a23c'); c.r(14, 56, 20, 1, '#f7d264'); return c
 def crates():
@@ -240,23 +256,31 @@ def elevator(op, floor='B2'):
     for x, w in ((5, 61), (66, 61)) if not op else ((5, 13), (W - 18, 13)): c.r(x, 26, w, H, S_[3]); c.r(x, 26, 2, H, S_[5]); c.r(x + w - 2, 26, 2, H, S_[1]); w > 20 and (c.r(x + 8, 40, w - 16, 1, S_[2]), c.r(x + 8, 130, w - 16, 1, S_[2]))
     return c
 def weldshot(k):
-    """정비 덮개 안쪽의 확대 그림. 위: 녹슨 오래된 용접 자국, 아래: 방금 남긴 용접 자국. 두 자국은 같은 갈고리 모양으로 끝난다.
-    k = 0 어두움, 1 불빛이 비침, 2~4 검지가 오래된 자국을 따라감, 5 덮개가 닫히는 중"""
-    W, H = 380, 220; c = D(W, H); c.r(0, 0, W, H, '#0a0f12'); Y, X = np.mgrid[:H, :W]; old = ['#1a1412', '#33241c', '#4c3426', '#6e4a30', '#8f6238', '#b98350']; new = ['#141c20', '#27343a', '#3e5055', '#5f757a', '#8ea3a4', '#d8e2d8']
+    """산소 배관의 확대 그림. 위: 녹슨 오래된 용접 자국, 아래: 방금 남긴 용접 자국. 두 자국은 같은 갈고리 모양으로 끝난다.
+    k = 0 아직 달아오른 새 자국만 보인다, 1 식으면서 위쪽의 오래된 자국이 드러난다, 2~4 검지가 오래된 자국을 따라간다, 5 똑같이 꺾인 두 끝"""
+    W, H = 380, 220; c = D(W, H); c.r(0, 0, W, H, '#0b1418'); Y, X = np.mgrid[:H, :W]; [c.r(x, 0, 1, H, '#142026') for x in (6, 374)]; old = ['#1a1412', '#33241c', '#4c3426', '#6e4a30', '#8f6238', '#b98350']; new = ['#141c20', '#27343a', '#3e5055', '#5f757a', '#8ea3a4', '#d8e2d8']; hot = ['#3a1810', '#7a2a14', '#c4501e', '#f08a32', '#ffc45a', '#fff3b8']
+    for x, w, q in ((12, 356, '#0b1215'), (14, 352, '#22343a'), (24, 330, '#2c4247'), (44, 280, '#3b5557'), (58, 226, '#48645f'), (66, 66, '#5d7a72'), (74, 40, '#7d9a8c'), (82, 14, '#a3b9a6')): c.r(x, 0, w, H, q)                # 둥근 관의 색면
+    r = np.random.default_rng(2); [c.r(int(a), int(b), int(w), 1, q) for a, b, w, q in zip(r.integers(26, 320, 44), r.integers(4, 216, 44), r.integers(5, 26, 44), ['#2c4247', '#3b5557'] * 22)]
+    for y0, n in ((58, 23),):                                                                                               # 오래된 자국 둘레의 녹
+        d = np.abs(Y - y0 - 3 + np.sin(X * .11) * 1.6 + np.sin(X * .31 + 1) * 1.4); on = (X > 14) & (X < 366)
+        for t, f in ((n, .22), (n - 7, .45)): m = on & (d < t); c.a[m, :3] = (c.a[m, :3] * (1 - f) + np.array(rgb('#6b4428')) * f).astype(np.uint8)
+        [c.r(int(x), y0 + 6, 3, int(h), '#5a3a26') for x, h in zip((52, 96, 131, 188, 239, 283, 307), (40, 24, 52, 30, 46, 22, 34))]
     def bead(y0, pal, rust):
         """왼쪽에서 오른쪽으로 이어진 비늘 무늬 용접 자국. 끝에서 아래로 짧게 꺾여 되돌아온다"""
-        pts = [(34 + i * 7, y0 + [0, 1, 0, -1][i % 4]) for i in range(39)] + [(306, y0 + 3), (311, y0 + 9), (312, y0 + 16), (308, y0 + 22), (301, y0 + 25), (294, y0 + 24)]
+        pts = [(22 + i * 7, y0 + [0, 1, 0, -1][i % 4]) for i in range(41)] + [(308, y0 + 3), (313, y0 + 9), (314, y0 + 16), (310, y0 + 22), (303, y0 + 25), (296, y0 + 24)]
         for x, y in pts: c.ds(x, y + 1, 9.5, pal[0])
         for i, (x, y) in enumerate(pts): c.ds(x, y, 8, pal[2]); c.ds(x - .5, y - 1, 6.4, pal[3 + (i % 3 == 0)]); c.ds(x + 2.6, y + 1, 5.4, pal[2 + (i % 2)]); c.r(x - 3, y - 6, 4, 2, pal[5])
-        if rust: r = np.random.default_rng(4); [c.r(int(a), int(y0 + b), 2, 2, pal[1 + int(v * 2)]) for a, b, v in zip(r.integers(30, 312, 60), r.integers(-8, 9, 60), r.random(60))]
-    c.r(14, 14, W - 28, 88, old[1]); c.r(14, 14, W - 28, 2, old[2]); r = np.random.default_rng(2); [c.r(int(a), int(b), int(w), 1, old[0 if v < .5 else 2]) for a, b, w, v in zip(r.integers(16, W - 60, 60), r.integers(18, 100, 60), r.integers(4, 30, 60), r.random(60))]; c.r(14, 100, W - 28, 6, '#05080a')
-    c.r(14, 112, W - 28, 94, new[1]); c.r(14, 112, W - 28, 2, new[3]); [c.r(int(a), int(b), int(w), 1, new[2]) for a, b, w in zip(r.integers(16, W - 80, 26), r.integers(118, 204, 26), r.integers(10, 50, 26))]
-    bead(50, old, True); bead(146, new, False)
-    d = np.hypot((X - 236) / 1.35, Y - 104); dark = [d > 40, d > 78, d > 112, d > 146] if k == 0 else [d > 128, d > 160, d > 190]                                       # 용접면의 불빛이 닿는 둥근 자리
-    for m in dark: c.a[m, :3] = (c.a[m, :3] * (.42 if k == 0 else .6)).astype(np.uint8)
-    if k: m = d < 96; c.a[m, :3] = np.clip(c.a[m, :3] * np.array([1.18, 1.1, .96]), 0, 255).astype(np.uint8)
-    if 2 <= k <= 4: thumb(c, [120, 214, 300][k - 2], 52)
-    if k == 5: c.r(0, 0, 210, H, S_[1]); c.r(204, 0, 6, H, S_[4]); c.r(209, 0, 1, H, OUT); [c.r(24, y, 120, 3, OUT) for y in (60, 74, 88)]; [c.ds(180, y, 5, S_[0]) for y in (24, 196)]
+        if rust: r = np.random.default_rng(4); [c.r(int(a), int(y0 + b), 2, 2, pal[1 + int(v * 2)]) for a, b, v in zip(r.integers(20, 312, 60), r.integers(-8, 9, 60), r.random(60))]
+    bead(56, old, True); bead(156, hot if k == 0 else new, False)
+    if k == 0:                                                                                                              # 달아오른 자국의 불빛만 닿는다
+        d = np.hypot(np.maximum(0, np.abs(X - 165) - 145), np.maximum(0, np.abs(Y - 162) - 14)); own = d < 1
+        for lo, hi, f in ((1, 14, (1.3, 1., .74)), (14, 32, (1.04, .76, .58)), (32, 52, (.7, .52, .46)), (52, 76, (.4, .34, .34)), (76, 999, (.2, .2, .24))): m = (d >= lo) & (d < hi) & ~own; c.a[m, :3] = np.clip(c.a[m, :3] * np.array(f), 0, 255).astype(np.uint8)
+        q = own & (np.abs(c.a[..., 0].astype(int) - c.a[..., 2]) < 30); c.a[q, :3] = np.clip(c.a[q, :3] * np.array([1.5, 1.05, .7]), 0, 255).astype(np.uint8)
+    else:                                                                                                                   # 용접면의 불빛. 5 에서는 꺾인 두 끝으로 좁아진다
+        d = np.hypot((X - 220) / 1.5, Y - 100) if k < 5 else np.hypot((X - 296) / .8, (Y - 116) / 1.25)
+        for t in ((128, 160, 190) if k < 5 else (76, 100, 130)): m = d > t; c.a[m, :3] = (c.a[m, :3] * .6).astype(np.uint8)
+        m = d < (90 if k < 5 else 62); c.a[m, :3] = np.clip(c.a[m, :3] * np.array([1.16, 1.1, .98]), 0, 255).astype(np.uint8)
+    if 2 <= k <= 4: thumb(c, [120, 214, 300][k - 2], 58)
     c.fr(0, 0, W, H, OUT); c.fr(1, 1, W - 2, H - 2, S_[2]); return c
 def thumb(c, x, y):
     """가죽 장갑을 낀 손. 오른쪽 아래에서 뻗어 와 검지 끝으로 자국을 짚는다"""
@@ -275,7 +299,7 @@ def bossbar():
 def items():
     o = dict(erDoor0=autodoor(0), erDoor1=autodoor(1), recep=desk(), hseats=seats(), curtain0=curtain(0), curtain1=curtain(1), monitor=monitor(), stool=lowchair(), stoolMask=lowchair(True), maskHang=hung(), cabinet=cabinet(), clockW=clock_small(3, 52), exam=exam(), helmetP=helmet(), posterH0=poster(0), posterH1=poster(1), vent=vent(),
              signWard=dir_sign('야간 병동'), signOp=dir_sign('수술 준비실'), signPlant=dir_sign('설비층 B2'), signIcu=dir_sign('집중치료실'), signTreat=sign('처치실', '#1d4a4a'), oplamp=oplamp(), swing0=swing(0, '야간 병동'), swing1=swing(1, '야간 병동'), swingO0=swing(0, '수술 준비실'), swingO1=swing(1, '수술 준비실'), swingP0=swing(0, '설비층'), swingP1=swing(1, '설비층'), swingI0=swing(0, '집중치료실'), swingI1=swing(1, '집중치료실'),
-             scrub=scrub(), tray=tray(), step=step(), valve0=valve(0), valve1=valve(1), valve2=valve(2), valve3=valve(3), gauge=gauge(), pipeV0=pipe_v(168, brk=1), pipeV1=pipe_v(168, weld=1), pipeT=pipe_v(120), cover0=cover(0), cover1=cover(1), boiler=boiler(), crates=crates(), oldvent=old_vent(), bigclock=big_clock(), wardlamps=lamps_panel(), elev0=elevator(0), elev1=elevator(1))
+             scrub=scrub(), tray=tray(), step=step(), valve0=valve(0), valve1=valve(1), valve2=valve(2), valve3=valve(3), gauge=gauge(), riser0=riser(0), riser1=riser(1), breaker0=breaker(0), breaker1=breaker(1), oxyP=oxypanel(), **{f'oxy{k}': oxyshot(k) for k in range(4)}, boiler=boiler(), crates=crates(), oldvent=old_vent(), bigclock=big_clock(), wardlamps=lamps_panel(), elev0=elevator(0), elev1=elevator(1))
     for i, n in enumerate(('301', '302', '303', '305', '306')): o[f'bay{n}'] = bay(True, n, i); o[f'bayD{n}'] = bay(False, n, i)
     for n in ('307', '308'): o['doorW' + n] = warddoor(n)
     for k in range(6): o[f'weld{k}'] = weldshot(k)

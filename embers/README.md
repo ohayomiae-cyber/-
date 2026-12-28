@@ -1,4 +1,4 @@
-# 폐신 (廢神)
+# Embers
 
 타락한 신과 괴물이 숨어든 현대 도시를 배경으로 한 도트 액션 플랫포머입니다. 주인공은 철제 용접면을 쓴 흰 머리의 지하철 야간 전기 정비공, 헤파이스토스의 후예입니다.
 빌드 과정이나 외부 라이브러리 없이 브라우저에서 바로 돕니다.
@@ -10,7 +10,7 @@
 웹 서버로 열어야 합니다. (`index.html` 을 더블클릭하면 브라우저가 막습니다)
 
 ```
-cd fallen-olympus
+cd embers
 python3 -m http.server 8000     # http://localhost:8000
 ```
 
@@ -30,6 +30,8 @@ python3 -m http.server 8000     # http://localhost:8000
 
 휴대폰에서는 화면 조작판이 뜹니다. 연출은 점프나 공격을 꾹 누르면 빨리 감깁니다. `` ` `` 키를 누르면 판정 상자와 좌표가 보입니다.
 
+효과음, 환경음, 화면 흔들림, 전체 화면, 조작 방법은 타이틀이나 멈춤 화면의 **설정** 한 곳에 모여 있습니다.
+
 쇠뱀은 고리와 벽에 걸면 매달리고, 적에게 걸면 끌려가 강타합니다. 회로 단자 두 곳을 이으면 전류가 흐르고, 늘어진 손잡이는 뽑을 수 있습니다.
 
 ## 구조
@@ -45,7 +47,8 @@ python3 -m http.server 8000     # http://localhost:8000
 | `src/game/actor.js` | 연출에 나오는 인물 |
 | `src/game/stage.js` | 카메라, 판정, 전투 구간, 비상등(부활 지점), 대본 진행 |
 | `src/game/backdrop.js`, `tiles.js` | 배경과 타일 그리기 |
-| `src/core/` | 화면 확대, 입력, 타일 충돌, 그림 읽기, 효과음 |
+| `src/game/menu.js`, `hud.js` | 메뉴와 설정, 체력과 보스 막대 |
+| `src/core/` | 화면 크기(`view.js`), 그리기 도구(`pen.js`), 그림 읽기(`assets.js`), 입력, 타일 충돌, 효과음 |
 | `assets/` | 게임이 읽는 PNG 와 `atlas.json` |
 | `tools/art/` | 위 PNG 를 만드는 파이썬 코드 |
 
@@ -59,10 +62,29 @@ yield m.walk(24 * 16, 62);                              // 걸어올 때까지 �
 yield* s.say(m, '아직도 야간이냐? 난 먼저 들어간다.');    // 말풍선
 ```
 
-## 그림 바꾸기
+## 화면과 도트
 
-- **직접 그리기**: `assets/*.png` 를 도트 편집기로 고치면 바로 반영됩니다. 칸 크기와 순서는 `atlas.json` 과 맞춰 주세요. `build.py` 를 다시 돌리면 손으로 고친 그림이 덮어써집니다.
-- **코드로 만들기**: 캐릭터는 관절 각도로 포즈를 잡은 작은 3D 모형을 저해상도로 찍어 만듭니다. 주인공과 동료는 `tools/art/worker.py`, 몹과 야누스는 `tools/art/cast.py` 에 있고, 포즈를 추가하면 새 동작이 나옵니다.
+- 화면은 약 640x360 도트이고, 모니터의 실제 픽셀에 **정수배로만** 확대합니다. 그래서 도트가 번지거나 크기가 들쭉날쭉해지지 않습니다.
+- 물리와 대본은 "세계 단위"(한 타일 16)를 쓰고, 그림만 1.5배 촘촘합니다(한 타일 24도트). 비율은 `src/core/view.js` 와 `tools/art/pix.py` 의 `U` 입니다.
+- 캐릭터 그림은 장면마다 크기가 달라도 됩니다. 발 위치만 맞으면 큰 보스도, 길게 뻗는 무기도 잘리지 않습니다.
+- 그림을 게임 안에서 줄이거나 돌리지 않습니다. PNG 의 1픽셀이 화면의 1도트입니다.
+
+## 직접 그린 도트 넣기
+
+`tools/art/src/<이름>/<동작>_<번호>.png` 로 두고 `build.py <이름>` 을 돌리면, 코드로 만든 그림 대신 그 그림이 **픽셀 그대로** 들어갑니다. 번호는 0부터이고, 한 동작만 바꿔도 됩니다.
+
+```
+tools/art/src/hero/run_0.png … run_7.png      # 투명 배경, 오른쪽을 보는 자세, 확대하지 않은 1배 크기
+tools/art/src/janus/snip_0.png …
+```
+
+- 이름: `hero`(주인공) `mate`(동료) `shade`(그림자) `soul`(승객) `gateman`(개찰원) `janus`(보스)
+- 발 위치는 그림 맨 아래 가운데로 봅니다. 다르면 같은 폴더의 `meta.json` 에 적습니다. 형식은 `build.py` 맨 위에 있습니다.
+- 확대해서 저장한 그림이나 배경이 붙은 그림은 `tools/art/dots.py` 로 원래 도트 크기로 되돌릴 수 있습니다.
+
+## 그림 다시 만들기
+
+주인공은 `tools/art/people.py`, 몹은 `mobs.py`, 보스는 `janus.py`, 배경과 소품은 `metro.py` 에 있습니다. 원본 도트는 `tools/art/src/` 에 있습니다.
 
 ```
 pip install pillow numpy
@@ -72,4 +94,4 @@ GALMURI=$PWD/package/dist python3 tools/art/build.py       # 전부. 일부만: 
 
 ## 라이선스
 
-글꼴은 [갈무리](https://github.com/quiple/galmuri)(SIL OFL 1.1, `assets/fonts/OFL-Galmuri.txt`)입니다. 로고 글자 `tools/art/logo_mask.png` 의 바탕은 Noto Serif KR(SIL OFL 1.1)입니다.
+글꼴은 [갈무리](https://github.com/quiple/galmuri)(SIL OFL 1.1, `assets/fonts/OFL-Galmuri.txt`)입니다.

@@ -4,6 +4,8 @@ import { Pen } from '../core/pen.js';
 import { U } from '../core/view.js';
 import { TILE as T } from './tuning.js';
 
+/** 칸마다 고른 난수: 무늬가 줄지어 반복되지 않게 섞는다 */
+const pick = (x, y, k) => { let h = Math.imul(x + 101, 374761393) ^ Math.imul(y + 57, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) % k; };
 const CH = 512, D = T * U;            // D: 타일 한 칸의 도트 수(24)
 export class TileArt {
   /** o: { theme: 'city' | 'metro', tact: [[x0, x1]] 점자블록 구간, band: 색띠가 지나는 줄 } */
@@ -13,7 +15,7 @@ export class TileArt {
   }
   put(g, name, x, y) { const i = atlas.tiles[name]; g.g.drawImage(img.tiles, i % 8 * D, (i >> 3) * D, D, D, Math.round(x * U), Math.round(y * U), D, D); }
   metroPaint(g, x0, n) {
-    const m = this.map, o = this.o, conc = c => c === '#', wall = (x, y) => y >= m.h || conc(m.at(x, y)), rnd = (x, y, k) => ((x * 73856093 ^ y * 19349663) >>> 3) % k;
+    const m = this.map, o = this.o, conc = c => c === '#', wall = (x, y) => y >= m.h || conc(m.at(x, y)), rnd = pick;
     for (let y = 0; y < m.h; y++) for (let x = Math.max(0, x0); x < Math.min(m.w, x0 + n); x++) {
       const c = m.at(x, y), X = (x - x0) * T, Y = y * T, p = k => this.put(g, k, X, Y); if (c === '.') continue;
       if (c === ':') { p(y === o.band ? 'wb' + rnd(x, y, 2) : y > o.band + 1 ? 'wl' + rnd(x, y, 2) : 'wt' + rnd(x, y, 4)); if (m.at(x, y - 1) !== ':') { g.fillStyle = 'rgba(6,11,13,.55)'; g.fillRect(X, Y, T, 5); g.fillStyle = 'rgba(6,11,13,.3)'; g.fillRect(X, Y + 5, T, 6); } }
@@ -44,7 +46,7 @@ export class TileArt {
   }
   cityPaint(g, x0, n) {
     const m = this.map, wall = (x, y) => y >= m.h || m.at(x, y) === '#', isBack = (x, y) => ':wdp'.includes(m.at(x, y));
-    const open = (x, y) => !wall(x, y), rnd = (x, y, k) => ((x * 73856093 ^ y * 19349663) >>> 3) % k;
+    const open = (x, y) => !wall(x, y), rnd = pick;
     for (let y = 0; y < m.h; y++) for (let x = Math.max(0, x0 - 1); x < Math.min(m.w, x0 + n + 1); x++) {
       const c = m.at(x, y), X = (x - x0) * T, Y = y * T, p = k => this.put(g, k, X, Y);
       // 사물이 놓인 칸은 옆 칸을 보고 뒷벽을 잇는다

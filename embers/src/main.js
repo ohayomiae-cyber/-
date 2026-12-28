@@ -16,7 +16,7 @@ const save = {
   load() { try { const o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('fallen-olympus') || '{}'); if (o.sound === false) o.sfx = o.amb = 0; for (const k in o) if (k in this && k !== 'load') this[k] = o[k]; } catch { } },
   store() { try { localStorage.setItem(KEY, JSON.stringify({ sfx: this.sfx, amb: this.amb, shake: this.shake, best: this.best, run: this.run })); } catch { } },
 };
-const CONTROLS = [['', '키보드 · 마우스', '게임패드'], ['이동', '방향키 또는 A D', '왼쪽 스틱'], ['점프 / 공중 점프', 'Space 또는 C', 'A'], ['공격', '왼쪽 클릭 또는 X', 'X'], ['쇠뱀 걸기', '오른쪽 클릭 또는 V', 'RB'], ['돌진', 'Shift 또는 Z', 'B'], ['조사', 'E', 'Y'], ['멈춤', 'Esc', 'Start']];
+const CONTROLS = [['', '키보드 · 마우스', '게임패드'], ['이동', '방향키 또는 A D', '왼쪽 스틱'], ['점프 / 공중 점프', 'Space 또는 C', 'A'], ['공격', '왼쪽 클릭 또는 X', 'X'], ['쇠뱀 걸기', '오른쪽 클릭 또는 V', 'RB'], ['쇠뱀 길이', '매달려서 W S', '스틱 위아래'], ['돌진', 'Shift 또는 Z', 'B'], ['발판 내려가기', 'S + Space', '스틱 아래 + A'], ['조사', 'E', 'Y'], ['멈춤', 'Esc', 'Start']];
 
 const game = {
   scene: 'title', stage: null, menu: null, paused: false, t: 0, cardT: 9, next: null,
@@ -73,7 +73,7 @@ const game = {
   },
   drawTitle(ctx, w, h) {
     const [, , lw, lh] = atlas.props.logo, a = Math.min(1, this.t * 1.2), x = Math.round(w * .06), y = Math.round(h * .1); this.embers(ctx, x, y, lw, lh); ctx.globalAlpha = a; drawProp(ctx, 'logo', x, y + Math.round((1 - a) * 14)); ctx.globalAlpha = 1; if (this.menu.title) return;
-    const m = this.menu, pw = 214, ph = m.height + 66 + (save.best ? 20 : 0), px = w - pw - Math.round(w * .04), py = Math.round(Math.min(h * .5, h - ph - 16)); panel(ctx, px, py, pw, ph, .72 * a);
+    const m = this.menu, pw = 214, ph = m.height + 66 + (save.best ? 20 : 0), tall = w < 620 && h > 420, px = tall ? x : w - pw - Math.round(w * .04), py = tall ? y + lh + 10 : Math.round(Math.min(h * .5, h - ph - 16)); panel(ctx, px, py, pw, ph, .72 * a);
     text(ctx, '제1스테이지', px + 18, py + 11, { font: 'Galmuri9', color: '#8fa9a6', alpha: a }); text(ctx, '이번 역은 종점입니다', px + 18, py + 26, { font: 'Galmuri11B', color: '#ffb84a', alpha: a }); m.draw(ctx, px + 42, py + 57, this.t); if (save.best) text(ctx, '최고 기록 ' + clock(save.best), px + 18, py + ph - 20, { font: 'Galmuri9', color: '#8fa9a6' });
   },
   /** 로고에서 피어오르는 불씨 */

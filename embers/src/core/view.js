@@ -8,7 +8,8 @@ const BASE = [640, 360], MIN = [560, 320], MAX = [960, 480];
 
 export function initView(canvas) {
   view.canvas = canvas; view.out = canvas.getContext('2d', { alpha: false }); view.buf = document.createElement('canvas'); view.ctx = view.buf.getContext('2d', { alpha: false });
-  const fit = e => { const d = e?.devicePixelContentBoxSize?.[0], r = devicePixelRatio || 1; resize(d ? d.inlineSize : Math.round(canvas.clientWidth * r), d ? d.blockSize : Math.round(canvas.clientHeight * r)); };
+  // 브라우저가 알려 준 실제 픽셀 크기를 쓰되, 배율로 어림한 값과 크게 다르면(일부 기기의 오류) 어림값을 쓴다
+  const fit = e => { const d = e?.devicePixelContentBoxSize?.[0], r = devicePixelRatio || 1, w = Math.round(canvas.clientWidth * r), h = Math.round(canvas.clientHeight * r), ok = d && Math.abs(d.inlineSize - w) < 3 && Math.abs(d.blockSize - h) < 3; resize(ok ? d.inlineSize : w, ok ? d.blockSize : h); };
   const ro = new ResizeObserver(l => fit(l[0])); try { ro.observe(canvas, { box: 'device-pixel-content-box' }); } catch { ro.observe(canvas); addEventListener('resize', () => fit()); } fit();
 }
 

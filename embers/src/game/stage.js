@@ -173,7 +173,9 @@ export class Stage {
     if (kw) { ctx.fillStyle = '#04070c'; ctx.fillRect(X - 1, Y - 1, kw + 2, 20); ctx.fillStyle = '#e4e7df'; ctx.fillRect(X, Y, kw, 15); ctx.fillStyle = '#8a94a3'; ctx.fillRect(X, Y + 15, kw, 3); ctx.globalAlpha = 1; text(ctx, key, X + 6, Y, { font: 'Galmuri11B', color: '#17222c', outline: '', alpha: al }); } ctx.globalAlpha = 1; text(ctx, label, X + (kw ? kw + 7 : 0), Y + 1, { alpha: al });
   }
   drawHints(ctx, cam) {
-    const p = this.player; for (const h of this.def.hints || []) { if (h.when && !h.when(this)) continue; const x = h.x * T, al = clamp((h.far || 1.9) - abs(p.cx - x) / 105, 0, 1); if (al <= 0 || p.dead) continue; this.keycap(ctx, h.kb ? this.keyName(h) : '', h.label, (x - cam.x) * U, Math.round((h.y * T - cam.y) * U), al); }
+    // 가장 가까운 안내 하나만, 다른 글이 떠 있지 않을 때 보여 준다
+    const p = this.player; let best = null, al = 0; if (p.dead || this.title || this.msg) return;
+    for (const h of this.def.hints || []) { if (h.when && !h.when(this)) continue; const v = (h.far || 1.9) - abs(p.cx - h.x * T) / 105; if (v > al) { al = v; best = h; } } if (best) { const h = best, x = h.x * T; al = Math.min(1, al); this.keycap(ctx, h.kb ? this.keyName(h) : '', h.label, (x - cam.x) * U, Math.max(58, Math.round((h.y * T - cam.y) * U)), al); }
   }
   drawUse(ctx, cam) { const u = this.near; this.keycap(ctx, this.keyName({ kb: 'E', pad: 'Y', touch: '조사' }), u.label, (u.x * T - cam.x) * U, Math.round(((u.y - 5.6) * T - cam.y) * U + Math.sin(this.t * 4))); }
 

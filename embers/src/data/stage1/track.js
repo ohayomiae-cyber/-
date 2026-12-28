@@ -22,8 +22,8 @@ export default {
   trains: [{ x0: 9, x1: 60, dir: -1 }, { x0: 71, x1: 117, dir: 1 }],
   squads: [{ x0: 72, x1: 116, row: F, home: 101, dir: -1 }, { x0: 136, x1: 149, row: F, home: 143, delay: 1 }],
   foes: [['g', 43, F, -1], ['g', 88, F, -1], ['g', 98, 10, -1]], rings: [[125, 7], [131, 7]], cps: [[5, F], [67.6, F], [118.8, F]],
-  hints: [{ x: 121, y: 10, label: '쇠뱀을 고리에 겁니다. 놓으면 날아갑니다', kb: '우클릭 / V', pad: 'RB', touch: '쇠뱀', far: 2.2, use: 'hook' }],
-  uses: [{ x: 65.8, y: F, r: 1.8, label: '노선도를 봅니다', act: s => s.run((function* () { const h = s.player; h.face = -1; yield* s.say(h, '종점역. 선로가 여기서 끝난다.', 1.2); yield* s.say(h, '그럼 저 열차는 어디로 가고, 어디서 돌아오는 거지.', 1.5); })()) }],
+  hints: [{ x: 121, y: 10, label: '고리에 케우스를 건다. 놓으면 날아간다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 2.2, use: 'hook' }],
+  uses: [{ x: 65.8, y: F, r: 1.8, label: '노선도를 본다', act: s => s.run((function* () { const h = s.player; h.face = -1; yield* s.say(h, '종점역. 선로가 여기서 끝난다.', 1.2); yield* s.say(h, '그럼 저 열차는 어디로 가고, 어디서 돌아오는 거지.', 1.5); })()) }],
   *enter(s) { s.fadeTo = 0; },
   tick(s) {
     const h = s.player, a = s.trains[0], b = s.trains[1]; if (!s.flags.train1) a.t = Math.min(a.t, 0); if (s.cutscene) return; if (!s.flags.train1 && h.cx > 13 * T && h.ground) return s.run(first(s));

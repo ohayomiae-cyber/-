@@ -9,7 +9,7 @@ const p = new Plan(W, H).box(0, 0, W - 1, 4, '#').box(0, 5, W - 1, F - 1, ':').b
   .box(107, 5, 117, 18, 'v').box(107, 19, 117, 19, '^')                                   // 무너진 바닥
   .box(GL.x0, GL.y0, GL.x1 - 1, GL.y1 - 1, '.');
 
-function* relight(s) {                                            // 끊어진 비상등 회로를 쇠뱀으로 잇는다
+function* relight(s) {                                            // 끊어진 비상등 회로를 케우스로 잇는다
   const h = s.player; s.msg = null; h.snake.link = null; h.vx = 0; s.flags.lit = 1; sfx('spark'); for (const k of ['A', 'B']) s.prop('t' + k).n = 'term1'; for (let i = 0; i < 9; i++) s.fx.sparks((123.4 + i * 2.2) * T, 13.8 * T, i % 2 ? '#7fe8d6' : '#eafff6', 5); s.shake(2.5); yield .7;
   for (const l of s.lights.filter(l => l.g === 'end').sort((a, b) => a.x - b.x)) { l.on = 1; sfx('lamp'); yield .28; }
   const m = s.addActor('mate', 130.1, 15.3, { behind: true, fixed: true, alpha: 0, alphaTo: 0, face: -1 }); s.focus = { x: 133 * T, foot: F * T }; for (let k = 0; k <= 1.001; k += .05) { s.glassK = k; yield .05; } yield .5; m.alphaTo = 1; yield 1; m.face = Math.sign(h.cx - m.x) || 1; h.face = -m.face; m.pose('look', 0); yield 1.6;       // 이쪽을 본다. 이번에는 같은 말을 하지 않는다
@@ -25,7 +25,7 @@ export default {
   shutters: [['h0', 17, 5, 16, 'half'], ['a0', 48, 5, 16, true], ['a1', 67, 5, 16, true], ['h1', 105, 5, 16, 'half'], ['end', 147, 5, 16, false]],
   squads: [{ x0: 18, x1: 47, row: F, home: 36 }, { x0: 70, x1: 100, row: F, home: 89, dir: -1 }, { x0: 75, x1: 97, row: 12, home: 81, dir: 1 }, { x0: 120, x1: 146, row: F, home: 141, delay: 1 }],
   foes: [['g', 98, F, -1]], arenas: [{ x0: 48, x1: 67, floor: F, L: 'a0', R: 'a1', waves: [[['g', 60, F, 1]], [['g', 51], ['g', 64]]] }], rings: [[109, 7], [114, 7]], cps: [[9, F], [69, F], [103, F]],
-  hints: [{ x: 11, y: 9, label: '쇠뱀을 휘두릅니다. 세 번까지 이어집니다', kb: '좌클릭 / X', pad: 'X', touch: '공격', use: 'attack' }, { x: 106, y: 9, label: '쇠뱀을 고리에 겁니다. 놓으면 날아갑니다', kb: '우클릭 / V', pad: 'RB', touch: '쇠뱀', far: 2.2, use: 'hook' }, { x: 121.6, y: 10, label: '단자에 쇠뱀을 물립니다', kb: '우클릭 / V', pad: 'RB', touch: '쇠뱀', far: 2.2, when: s => !s.flags.lit && !s.player.snake.link }],
+  hints: [{ x: 11, y: 9, label: '케우스를 휘두른다. 세 번까지 이어진다', kb: '좌클릭 / X', pad: 'X', touch: '공격', use: 'attack' }, { x: 106, y: 9, label: '고리에 케우스를 건다. 놓으면 날아간다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 2.2, use: 'hook' }, { x: 121.6, y: 10, label: '단자에 케우스를 물린다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 2.2, when: s => !s.flags.lit && !s.player.snake.link }],
   setup(s) { s.hooks.push(term(s, 'A', 123.35), term(s, 'B', 145.25)); if (s.flags.lit) { s.glassK = 1; s.light('end', 1); s.open('end'); } },
   *enter(s) { s.fadeTo = 0; },
   tick(s) { if (!s.cutscene && s.player.cx > 150.4 * T) s.leave('track'); },

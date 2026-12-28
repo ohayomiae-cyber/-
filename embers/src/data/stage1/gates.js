@@ -48,8 +48,8 @@ export default {
   signs: [['relief', 27.6, 3.4], ['clock', 39.5, 3], ['exitL', 12.4, 3], ['exitR', 44.2, 3]],
   props: [['exit0', 11.2, F, { id: 'dl' }], ['exit0', 45.6, F, { id: 'dr' }], ['office0', 26, F, { id: 'office' }], ['lever0', LEVER - .8, 15.4, { id: 'lever' }], ['turn0', 15.6, F, { gate: -1 }], ['turn0', 41.6, F, { gate: 1, flip: true }]],
   lamps: [[8, 3, .6], [20, 3, 1], [38, 3, 1], [52, 3, 1]],
-  hints: [{ x: LEVER, y: 9.4, label: '', kb: '우클릭 / V', pad: 'RB', touch: '쇠뱀', far: 9, when: s => s.flags.final && !s.flags.pulled && s.finalT > 6 }],
-  uses: [{ x: LEVER, y: F, r: 1.7, label: '비상 개방 레버를 당깁니다', when: s => s.flags.climb && !s.flags.lever1, act: s => s.run(pulled(s)) }],
+  hints: [{ x: LEVER, y: 9.4, label: '', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 9, when: s => s.flags.final && !s.flags.pulled && s.finalT > 6 }],
+  uses: [{ x: LEVER, y: F, r: 1.7, label: '비상 개방 레버를 당긴다', when: s => s.flags.climb && !s.flags.lever1, act: s => s.run(pulled(s)) }],
   setup(s) {
     s.setDoors(s.prop('dl'), s.prop('dr')); s.hooks.push({ kind: 'lever', x: LEVER * T, y: 13.4 * T, on: () => (s.flags.final && !s.flags.pulled) || (s.flags.climb && !s.flags.lever1), onHook: () => { if (s.flags.final) s.flags.pulled = 1; else s.run(pulled(s)); } });
     if (s.flags.met) for (const k of ['final', 'pulled']) delete s.flags[k]; else { for (const k of ['scene', 'climb', 'lever1']) delete s.flags[k]; s.up = s.addActor('mate', 45, F, { face: 1 }); }

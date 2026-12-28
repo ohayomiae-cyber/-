@@ -19,6 +19,7 @@ class Input {
   sources = {};
   onFirst = null;            // 첫 조작 때 한 번 (소리 켜기 용)
   tap = null;                // 메뉴용 클릭 위치
+  any = false; used = false; // 이번 스텝에 무엇이든 새로 눌렀는가, 한 번이라도 눌렀는가
 
   init(canvas) {
     const down = (src, act) => { if (!this.sources[src]) { this.sources[src] = act; this.queue.push([act, 1]); this.first(); } };
@@ -26,7 +27,7 @@ class Input {
     this.down = down; this.up = up;
 
     addEventListener('keydown', e => {
-      const act = KEYS[e.code]; if (!act || e.ctrlKey || e.metaKey || e.altKey) return;
+      const act = KEYS[e.code]; if (e.ctrlKey || e.metaKey || e.altKey) return; if (!e.repeat) this.touch(); if (!act) return;
       e.preventDefault(); if (e.repeat) return;
       this.device = 'keyboard';
       if (['KeyV', 'KeyK', 'KeyX', 'KeyJ'].includes(e.code)) this.aimMode = 'dir';
@@ -39,19 +40,21 @@ class Input {
     canvas.addEventListener('mousedown', e => {
       e.preventDefault(); focus();
       this.aim = toView(e.clientX, e.clientY); this.aimMode = 'mouse'; this.device = 'keyboard';
-      this.tap = { ...this.aim };
+      this.tap = { ...this.aim }; this.touch();
       down('m' + e.button, e.button === 2 ? 'hook' : 'attack');
     });
     addEventListener('mouseup', e => up('m' + e.button));
     addEventListener('contextmenu', e => e.preventDefault());
-    canvas.addEventListener('touchstart', e => { e.preventDefault(); this.device = 'touch'; this.aimMode = 'dir'; const t = e.changedTouches[0]; this.tap = toView(t.clientX, t.clientY); this.first(); }, { passive: false });
+    canvas.addEventListener('touchstart', e => { e.preventDefault(); this.device = 'touch'; this.aimMode = 'dir'; const t = e.changedTouches[0]; this.tap = toView(t.clientX, t.clientY); this.first(); this.touch(); }, { passive: false });
   }
 
+  touch() { this.hit = this.used = true; }
   first() { if (this.onFirst) { const f = this.onFirst; this.onFirst = null; f(); } }
 
   pollPad() {
     let p; try { p = [...(navigator.getGamepads?.() || [])].find(Boolean); } catch { this.pollPad = () => { }; } if (!p) return;      // 게임패드가 막힌 곳(끼워 넣은 창)에서도 멈추지 않게
     let any = false;
+    const on_ = p.buttons.some(b => b.pressed); if (on_ && !this.padOn) this.touch(); this.padOn = on_;
     p.buttons.forEach((b, i) => { const act = PAD[i]; if (!act) return; if (b.pressed) { any = true; this.down('p' + i, act); } else this.up('p' + i); });
     const x = p.axes[0] ?? 0, y = p.axes[1] ?? 0, on = Math.hypot(x, y) > .3;
     if (on || any) { this.device = 'pad'; this.aimMode = 'dir'; }
@@ -65,7 +68,7 @@ class Input {
 
   /** 물리 한 스텝마다 호출. 쌓인 입력을 이번 스텝의 pressed/released 로 바꾼다. */
   tick() {
-    this.pressed = {}; this.released = {};
+    this.pressed = {}; this.released = {}; this.any = !!this.hit; this.hit = false;
     const later = [];
     for (const [act, on] of this.queue) {
       if (!on && this.pressed[act]) { later.push([act, on]); continue; }     // 한 스텝 안에 눌렀다 뗀 입력도 놓치지 않게

@@ -38,20 +38,20 @@ V_ = ((56, 52, 92), (33, 30, 56), (12, 10, 20))
 SHADOW = [dict(top=V_, leg=((44, 40, 74), (28, 25, 48), (12, 10, 20)), bag=((74, 66, 120), (44, 40, 74), (12, 10, 20)), shirt=(98, 90, 150), hi=(98, 90, 150), shoe=((30, 27, 50), (12, 10, 20)), hand=((74, 66, 120), (56, 52, 92), (12, 10, 20)),
                head=dict(h=(38, 34, 64), H=(74, 66, 120), f=(28, 25, 46), F=(28, 25, 46), s=(20, 18, 34), e=(226, 214, 255), b=(56, 52, 92), B=(98, 90, 150)))] * 3
 class shade(Mob):
-    W, H, OX, OY = 120, 108, 58, 98; looks = SHADOW
+    W, H, OX, OY = 124, 118, 60, 108; looks = SHADOW
     @classmethod
     def draw(c, o):
-        q = {**dict(kind=0, lean=6, nod=1, tN=-4, kN=4, tF=7, kF=5, sN=-2, eN=8, sF=4, eF=8, up=0, bag=0, br=0, blow=0), **o}; f = c.frame(); k = q['kind']; L = c.looks[k]; g = np.tan(np.radians(q['lean'])); T_, S_ = 19.5, 18.
+        q = {**dict(kind=0, lean=6, nod=1, tN=-4, kN=4, tF=7, kF=5, sN=-2, eN=8, sF=4, eF=8, up=0, bag=0, br=0, blow=0), **o}; f = c.frame(); k = q['kind']; L = c.looks[k]; g = np.tan(np.radians(q['lean'])); T_, S_ = 22.6, 21.
         hips = {'N': A_([-2.5, 0.]), 'F': A_([3., 0.])}; pos = {}
         for s in 'NF': kn = hips[s] + D(q['t' + s]) * T_; an = kn + D(q['t' + s] - q['k' + s]) * S_; pos[s] = (kn, an, np.clip((q['t' + s] - q['k' + s]) * .8, -58, 22))
         low = max(p[1][1] + max(0, -np.sin(np.radians(p[2])) * -1) * 0 + 4.4 + max(0, np.sin(np.radians(-p[2])) * 7) for p in pos.values()); hy = -low - q['up']
-        P = lambda x, y: (x + max(0, -y - 40) * g, y + hy + 41.5 + (q['br'] if y < -48 else 0))                                        # 숙인 만큼 위가 앞으로
+        P = lambda x, y: (x * .88 + max(0, -y - 40) * g, y + hy + 41.5 + (q['br'] if y < -48 else 0))                                        # 숙인 만큼 위가 앞으로
         sh = {'N': A_(P(-6, -65)), 'F': A_(P(6, -65))}
         def leg(s):
             kn, an, t = pos[s]; o_ = A_([0, hy]); C = L['leg'] if s == 'N' else (L['leg'][1], L['leg'][1], L['leg'][2]); t = np.radians(t); ex, ey = A_([np.cos(t), -np.sin(t)]), A_([np.sin(t), np.cos(t)]); an = an + o_; w = lambda x, y: tuple(an + ex * x + ey * y)
-            shape(f, [w(-3.4, -2), w(3, -2), w(5.5, .6), w(9.4, 2.2), w(9.4, 4.2), w(-3.6, 4.2)], (L['shoe'][0], L['shoe'][1])); cloth(f, [hips[s] + o_ + (0, -2), kn + o_, an + (0, -.5)], [(0, 6), (.5, 4.8), (1, 4.)], C)
+            shape(f, [w(-3.4, -2), w(3, -2), w(5.5, .6), w(9.4, 2.2), w(9.4, 4.2), w(-3.6, 4.2)], (L['shoe'][0], L['shoe'][1])); cloth(f, [hips[s] + o_ + (0, -2), kn + o_, an + (0, -.5)], [(0, 5.2), (.5, 4.1), (1, 3.4)], C)
         def arm(s):
-            a, e = q['s' + s], q['e' + s]; el = sh[s] + D(a) * 14; wr = el + D(a + e) * 13; C = L['top'] if s == 'N' else (L['top'][1], L['top'][1], L['top'][2]); cloth(f, [wr, wr + D(a + e) * 3.4], [(0, 2.8), (1, 2.8)], L['hand'] if s == 'N' else (L['hand'][1], L['hand'][1], L['hand'][2])); cloth(f, [sh[s], el, wr], [(0, 4.8), (.5, 4.6), (1, 3.9)], C, hi=L['hi'] if s == 'N' else None); return wr + D(a + e) * 5
+            a, e = q['s' + s], q['e' + s]; el = sh[s] + D(a) * 14.6; wr = el + D(a + e) * 13.4; C = L['top'] if s == 'N' else (L['top'][1], L['top'][1], L['top'][2]); cloth(f, [wr, wr + D(a + e) * 3.4], [(0, 2.5), (1, 2.5)], L['hand'] if s == 'N' else (L['hand'][1], L['hand'][1], L['hand'][2])); cloth(f, [sh[s], el, wr], [(0, 4.1), (.5, 4.), (1, 3.4)], C, hi=L['hi'] if s == 'N' else None); return wr + D(a + e) * 5
         hF = arm('F'); leg('F'); leg('N'); T, hi = L['top'], L['hi']
         if k == 2: x, y = P(-10, -60); shape(f, [P(-7, -67), P(-17, -65), P(-20 - q['bag'] * .1, -56), P(-19 - q['bag'] * .15, -42), P(-7, -40)], L['bag'], (L['bag'][1], P(-30, -52), P(0, -50), P(0, -30), P(-30, -30)), (L['bag'][1], P(-12, -70), P(-7, -70), P(-7, -30), P(-10, -30)))     # 책가방
         hem = (-21 if k == 1 else -37); b = q['blow']
@@ -78,16 +78,16 @@ GK, GT, GN, GG, Gg = (18, 21, 29), (62, 84, 74), (38, 52, 52), (169, 134, 68), (
 RED, RED2, CR, CR2 = (196, 67, 47), (125, 42, 34), (236, 226, 196), (164, 152, 122)
 CAP = ['....nnnnnnnnnnn....', '..nnnnnnnnnnnnnnn..', '.nnnnnnnnnnnnnnnnkk', '.nnnnnnnnnnkGGkkkkk', '..kkkkkkkkkkGGkkkk.', '..kkkkkkkkkkkkkkk..', '..kggGGGGGGGGGGGk..', '..kkkkkkkkkkkkkkk..', '...kkkkkkkkkkkkkkkkkk', '...kiikkkkkkkkkkkkkkkk', '...kiiiikkkkkkkkkk.', '...kiiiiIIIIIIIIk..', '...kiiiIIkkkkkkIk..', '...kiiiIIIIIIIIIk..', '...kiiiIIkkkkkkIk..', '....kiiIIIIIIIIIk..', '....kkiiIIIIIIIk...', '.....kkkiiIIIkk....', '.......kkkkkk......']          # 얼굴 대신 표 투입구가 뚫린 철판
 class gateman(Mob):
-    W, H, OX, OY = 260, 190, 104, 176; POLE = 104
+    W, H, OX, OY = 260, 196, 104, 182; POLE = 104
     @classmethod
     def draw(c, o):
-        q = {**dict(lean=4, nod=0, dy=0, br=0, feet=((12, 0, 0), (-9, 0, 0)), pole=(20, -44, 0), grip=(-10, 10), front=1, sway=0), **o}; f = c.frame(); g = np.tan(np.radians(q['lean'])); hip = -44 + q['dy']; P = lambda x, y: (x + max(0, -y - 44) * g, y + q['dy'] + (q['br'] if y < -52 else 0)); C = (GT, GN, GK); far = (GN, GN, GK)
+        q = {**dict(lean=4, nod=0, dy=0, br=0, feet=((12, 0, 0), (-9, 0, 0)), pole=(20, -44, 0), grip=(-10, 10), front=1, sway=0), **o}; f = c.frame(); g = np.tan(np.radians(q['lean'])); hip = -50 + q['dy']; P = lambda x, y: (x * .9 + max(0, -y - 44) * g, y - (6 if y < -27 else 0) + q['dy'] + (q['br'] if y < -52 else 0)); C = (GT, GN, GK); far = (GN, GN, GK)
         px, py, ang = q['pole']; d = A_([np.sin(np.radians(ang)), -np.cos(np.radians(ang))]); n = A_([-d[1], d[0]]); o_ = A_([px, py], float); hands = [o_ + d * v for v in q['grip']]; sh = [A_(P(-9, -73)), A_(P(9, -73))]
         def leg(ft, hx, C):
-            x, lift, deg = ft; t = np.radians(deg); ex, ey = A_([np.cos(t), -np.sin(t)]), A_([np.sin(t), np.cos(t)]); an = A_([x, -lift - max(np.cos(t) * b - np.sin(t) * a for a, b in ((-6, 6), (12, 6), (12, 2)))]); w = lambda a, b: tuple(an + ex * a + ey * b); h = A_([hx, hip], float); kn = reach(h, an, 21, 21, -1)
-            cloth(f, [h, kn, an], [(0, 7.6), (.5, 6.4), (1, 5.4)], C, sh=.0); shape(f, [w(-6, -8), w(5.4, -8), w(6.4, -1), w(12, 2), w(12.4, 6), w(-6.4, 6)], ((38, 42, 48), GK), ((92, 98, 100), w(6, 0), w(13, 1), w(13, 4), w(7, 3.4)), (GG, w(-1, -6), w(6, -6), w(6, -4), w(-1, -4)))
+            x, lift, deg = ft; t = np.radians(deg); ex, ey = A_([np.cos(t), -np.sin(t)]), A_([np.sin(t), np.cos(t)]); an = A_([x, -lift - max(np.cos(t) * b - np.sin(t) * a for a, b in ((-6, 6), (12, 6), (12, 2)))]); w = lambda a, b: tuple(an + ex * a + ey * b); h = A_([hx, hip], float); kn = reach(h, an, 22.6, 22, -1)
+            cloth(f, [h, kn, an], [(0, 6.8), (.5, 5.6), (1, 4.8)], C, sh=.0); shape(f, [w(-6, -8), w(5.4, -8), w(6.4, -1), w(12, 2), w(12.4, 6), w(-6.4, 6)], ((38, 42, 48), GK), ((92, 98, 100), w(6, 0), w(13, 1), w(13, 4), w(7, 3.4)), (GG, w(-1, -6), w(6, -6), w(6, -4), w(-1, -4)))
         def arm(i, C, side):
-            el = reach(sh[i], hands[i], 17, 17, side); cloth(f, [sh[i], el, hands[i]], [(0, 7.4), (.5, 6.8), (1, 5.4)], C); u = hands[i] - el; u /= np.hypot(*u) + 1e-6; m = A_([-u[1], u[0]]); w = lambda a, b: tuple(hands[i] + u * a + m * b); shape(f, [w(-5, -6), w(-1.4, -6), w(-1.4, 6), w(-5, 6)], (GG, GK), (Gg, w(-6, -7), w(-3.4, -7), w(-3.4, 7), w(-6, 7)))
+            el = reach(sh[i], hands[i], 18, 18, side); cloth(f, [sh[i], el, hands[i]], [(0, 6.6), (.5, 6.), (1, 4.8)], C); u = hands[i] - el; u /= np.hypot(*u) + 1e-6; m = A_([-u[1], u[0]]); w = lambda a, b: tuple(hands[i] + u * a + m * b); shape(f, [w(-5, -6), w(-1.4, -6), w(-1.4, 6), w(-5, 6)], (GG, GK), (Gg, w(-6, -7), w(-3.4, -7), w(-3.4, 7), w(-6, 7)))
         def pole():
             m = c.POLE / 2; w = lambda a, b: tuple(o_ + d * a + n * b); parts = [(RED if i % 2 else CR, w(-m + i * 13, -4), w(-m + i * 13 + 13, -4), w(-m + i * 13 + 13, 4), w(-m + i * 13, 4)) for i in range(8)] + [((RED2 if i % 2 else CR2), w(-m + i * 13, 1), w(-m + i * 13 + 13, 1), w(-m + i * 13 + 13, 4), w(-m + i * 13, 4)) for i in range(8)]
             shape(f, [w(-m, -2.8), w(m, -2.8), w(m, 2.8), w(-m, 2.8)], (CR, GK), *parts); shape(f, [w(m - 2, -4.4), w(m + 4, -4.4), w(m + 4, 4.4), w(m - 2, 4.4)], ((110, 118, 120), GK), ((62, 68, 74), w(m - 3, 1), w(m + 6, 1), w(m + 6, 6), w(m - 3, 6))); shape(f, [w(-m - 5, -4), w(-m + 2, -4), w(-m + 2, 4), w(-m - 5, 4)], ((62, 68, 74), GK))
@@ -104,7 +104,7 @@ class gateman(Mob):
         A = {}; A['idle'] = [dict(br=int(i in (1, 2)), pole=(22, -57, 0)) for i in range(4)]
         W_ = [(17, 0, 12), (9, 0, 0), (0, 0, 0), (-9, 0, 0), (-17, 0, -20), (-14, 7, -36), (-2, 8, -16), (10, 4, 6)]; A['walk'] = [dict(lean=7, dy=1 + (i % 4 == 0), feet=((4 + W_[i][0], *W_[i][1:]), (-1 + W_[(i + 4) % 8][0], *W_[(i + 4) % 8][1:])), pole=(27, -60 - (i % 4 in (1, 2)), 4), sway=[3, 5, 3, 1][i % 4]) for i in range(8)]
         gd = dict(lean=11, dy=5, nod=1, feet=((24, 0, 0), (-15, 0, 0)), pole=(33, -57, 6), grip=(-8, 14)); A['guard'] = [dict(gd, lean=7, dy=3, pole=(28, -57, 3), feet=((18, 0, 0), (-13, 0, 0))), gd, dict(gd, br=1)]
-        w = dict(lean=-10, dy=3, feet=((18, 0, 0), (-16, 0, 0)), pole=(-20, -112, -52), grip=(-22, -2), front=0, nod=-1, sway=-3); A['wind'] = [dict(w, lean=-3, dy=2, pole=(4, -92, -24), grip=(-24, -4)), w, dict(w, lean=-13, pole=(-24, -111, -58))]
+        w = dict(lean=-10, dy=3, feet=((18, 0, 0), (-16, 0, 0)), pole=(-20, -118, -52), grip=(-22, -2), front=0, nod=-1, sway=-3); A['wind'] = [dict(w, lean=-3, dy=2, pole=(2, -99, -24), grip=(-24, -4)), w, dict(w, lean=-13, pole=(-24, -117, -58))]
         h = dict(lean=26, dy=12, nod=2, feet=((38, 0, 0), (-22, 0, -14)), pole=(78, -36, 104), grip=(-42, -22), sway=6); A['swing'] = [dict(h, lean=16, dy=8, feet=((32, 0, 0), (-19, 0, 0)), pole=(56, -96, 48), grip=(-42, -22)), h]
         k = dict(h, pole=(80, -28, 113), lean=28, dy=13, sway=2); A['stuck'] = [k, dict(k, lean=20, dy=10, pole=(78, -29, 112), nod=0), dict(k, lean=16, dy=9, pole=(76, -30, 111), nod=0)]
         A['hurt'] = [dict(lean=-17, dy=4, feet=((14, 0, 0), (-18, 0, 0)), pole=(22, -72, 28), grip=(-12, 12), nod=-3, sway=-4)]; return A

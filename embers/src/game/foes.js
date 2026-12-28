@@ -31,7 +31,7 @@ export class Foe {
   appear(stage) { this.set(this.st); this.vy = 0; stage.fx.smoke(this.cx, this.cy, 18, this.hue === 'R' ? ['#3d0f16', '#7c1a1e', '#c5341f'] : undefined); stage.fx.sparks(this.cx, this.cy, this.hue === 'R' ? '#ff6a44' : '#a99be0', 12, 170); if (abs(this.cx - stage.player.cx) < 330) sfx('appear'); }
   waiting(dt, stage) { if (this.spawning <= 0) return false; this.spawning -= dt; if (this.spawning <= 0) { this.spawning = 0; this.appear(stage); } return true; }
   drawSign(ctx, cam) { drawSign(ctx, cam, this.cx, this.foot, 1 - this.spawning / SIGN, this.t, this.shape(), this.hue); }
-  // 쇠뱀이 물 수 있는가 / 어디를 무는가 / 물렸을 때: 'zip' 이면 주인공이 끌려가 강타한다
+  // 케우스가 물 수 있는가 / 어디를 무는가 / 물렸을 때: 'zip' 이면 주인공이 끌려가 강타한다
   canHook() { return this.alive && !this.spawning; }
   hookAt() { return { x: this.cx, y: this.cy }; }
   onHook() { this.set('stun'); this.vx = 0; return 'zip'; }
@@ -135,7 +135,7 @@ export function drawLamp(ctx, cam, f, sheet, a, fr) {
 }
 
 // ───────── 막차 손잡이 ─────────
-/** 평범한 손잡이인데 그 아래에만 사람 그림자가 서 있다. 밟으면 바닥을 후려치고, 늘어진 동안 쇠뱀으로 뽑을 수 있다. */
+/** 평범한 손잡이인데 그 아래에만 사람 그림자가 서 있다. 밟으면 바닥을 후려치고, 늘어진 동안 케우스로 뽑을 수 있다. */
 export class Strap extends Foe {
   constructor(x, y, stage) { super(x, y, { ...STRAP, w: 14, h: 40 }); let j = Math.floor(y / T) - 1; while (j > 0 && !stage.map.solid(Math.floor(x / T), j)) j--; this.top = (j + 1) * T; this.floor = y; this.len = 26; this.ax = x; }
   get ring() { return this.top + this.len; }

@@ -1,4 +1,4 @@
-// 헤르메스의 지팡이에서 풀려난 쇠뱀: 조준 → 발사 → 매달리기 / 적에게 끌려가기 / 두 지점을 잇기 / 문 너머로 보내기
+// 헤르메스의 지팡이에서 풀려난 쇠뱀 케우스: 조준 → 발사 → 매달리기 / 적에게 끌려가기 / 두 지점을 잇기 / 문 너머로 보내기
 import { SNAKE, TILE } from './tuning.js';
 import { input } from '../core/input.js';
 import { sfx } from '../core/audio.js';

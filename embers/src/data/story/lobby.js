@@ -29,7 +29,7 @@ const TALKS = {
   after: [
     [['h', '종점역은 왜 닫았어?'], ['c', '몇 년 전에 사고가 있었다. 대피하던 승객들이 출구 계단 한쪽으로 몰렸지.'], ['c', '많이 못 돌아왔다. 역장도 그날 이후로 본 사람이 없고.']],
     [['c', '…그 녀석 사물함은 그대로 뒀다.'], ['c', '정리는 네가 하고 싶을 때 해라. 아무도 재촉 안 한다.'], ['h', '알아.']],
-    [['c', '팔에 그건 또 뭐냐. 뱀이냐?'], ['h', '주웠어. 손에 익어서.'], ['c', '별걸 다 주워 온다. 물리지나 마라.']],
+    [['c', '팔에 그건 또 뭐냐. 뱀이냐?'], ['h', '케우스. 선로에서 주웠어. 손에 익어서.'], ['c', '이름도 있냐. 별걸 다 주워 온다. 물리지나 마라.']],
     [['c', '조심해서 다녀와라. 첫차 전까지다.']]],
   back: [[['c', '올라왔냐. 관제실에서 연락 왔다. 종점역 문 열림 표시, 꺼졌단다.'], ['h', '…다들 들어갔어.'], ['c', '누가?'], ['h', '승객들.']], [['c', '들어가서 좀 자라. 얼굴이 안 보여도 피곤해 보인다.']]],
 };
@@ -51,15 +51,15 @@ function board(s) {
 export default {
   ...room, id: 'lobby', props: props(), lamps: lights, rings: [[100, 6]], foes: [['d', 86, F]],
   hints: [
-    { x: 12, y: 9.4, label: '좌우로 움직입니다', kb: 'A D', pad: '스틱', touch: '왼쪽 화면', use: 'move' }, { x: 85.6, y: 9.6, label: '쇠뱀을 휘두릅니다. 세 번까지 이어집니다', kb: '좌클릭 / X', pad: 'X', touch: '공격' }, { x: 91.6, y: 8, label: '점프합니다. 공중에서 한 번 더 뛸 수 있습니다', kb: 'Space', pad: 'A', touch: '점프' },
-    { x: 98.6, y: 8.6, label: '고리에 쇠뱀을 겁니다. 놓으면 날아갑니다', kb: '우클릭 / V', pad: 'RB', touch: '쇠뱀' }, { x: 105.4, y: 9, label: '돌진합니다. 그동안은 맞지 않습니다', kb: 'Shift', pad: 'B', touch: '돌진' }],
+    { x: 12, y: 9.4, label: '좌우로 움직인다', kb: 'A D', pad: '스틱', touch: '왼쪽 화면', use: 'move' }, { x: 85.6, y: 9.6, label: '케우스를 휘두른다. 세 번까지 이어진다', kb: '좌클릭 / X', pad: 'X', touch: '공격' }, { x: 91.6, y: 8, label: '점프한다. 공중에서 한 번 더 뛸 수 있다', kb: 'Space', pad: 'A', touch: '점프' },
+    { x: 98.6, y: 8.6, label: '고리에 케우스를 건다. 놓으면 날아간다', kb: '우클릭 / V', pad: 'RB', touch: '케우스' }, { x: 105.4, y: 9, label: '돌진한다. 그동안은 맞지 않는다', kb: 'Shift', pad: 'B', touch: '돌진' }],
   uses: [
-    { x: 2.6, y: F, r: 1.4, label: '밖으로 나갑니다', act: s => { s.ask = { title: '대기실 문', items: [['타이틀로 나가기', () => s.leave('title')]] }; } },
-    { x: 24.2, y: F, r: 1.6, label: '동료의 사물함입니다', act: s => s.run(locker(s)) }, { x: 40.4, y: F, r: 2.2, label: '작업 지시서를 봅니다', act: s => s.run(read(s)) }, { x: 44.6, y: F, r: 1.5, label: '반장에게 말을 겁니다', act: s => s.run(talk(s)) },
-    { x: 52.2, y: F, r: 1.5, label: '사진을 봅니다', act: s => s.run((function* () { const h = s.player; h.pose = ['idle', 0]; s.photo = { n: 'photoBig', t: 0 }; sfx('ui'); yield 1; yield () => s.photo.t > 4.5 || s.skip(); s.photo = null; h.pose = null; if (!s.flags.pic) { s.flags.pic = 1; yield* s.say(h, '셋이 찍은 건 이것뿐이다.', 1.3); } })()) },
-    { x: 66, y: F, r: 1.6, label: '지팡이를 살펴봅니다', act: s => s.run((function* () { const h = s.player; h.pose = ['use', 0]; yield .3; yield* s.say(h, '헤르메스의 지팡이. 뱀이 감겨 있던 자국만 남았다.', 1.4); yield* s.say(h, '이 녀석은 돌아갈 생각이 없는 모양이고.', 1.2); h.pose = null; })()) },
-    { x: 70.4, y: F, r: 1.5, label: '불을 쬡니다', act: s => s.run((function* () { const h = s.player; h.face = Math.sign(70.4 * T - h.cx) || 1; h.pose = ['use', 0]; for (let i = 0; i < 12; i++) { s.fx.ember(70.4 * T + (Math.random() - .5) * 16, 15 * T); yield .1; } yield* s.say(h, '불 앞에 서면 마음이 놓인다. 예전부터 그랬다.', 1.6); h.pose = null; })()) },
-    { x: LIFT + 2.4, y: F, r: 2.2, label: '승강기를 탑니다', act: board }],
+    { x: 2.6, y: F, r: 1.4, label: '밖으로 나간다', act: s => { s.ask = { title: '대기실 문', items: [['타이틀로 나가기', () => s.leave('title')]] }; } },
+    { x: 24.2, y: F, r: 1.6, label: '동료의 사물함을 연다', act: s => s.run(locker(s)) }, { x: 40.4, y: F, r: 2.2, label: '작업 지시서를 본다', act: s => s.run(read(s)) }, { x: 44.6, y: F, r: 1.5, label: '반장에게 말을 건다', act: s => s.run(talk(s)) },
+    { x: 52.2, y: F, r: 1.5, label: '사진을 본다', act: s => s.run((function* () { const h = s.player; h.pose = ['idle', 0]; s.photo = { n: 'photoBig', t: 0 }; sfx('ui'); yield 1; yield () => s.photo.t > 4.5 || s.skip(); s.photo = null; h.pose = null; if (!s.flags.pic) { s.flags.pic = 1; yield* s.say(h, '셋이 찍은 건 이것뿐이다.', 1.3); } })()) },
+    { x: 66, y: F, r: 1.6, label: '지팡이를 살펴본다', act: s => s.run((function* () { const h = s.player; h.pose = ['use', 0]; yield .3; yield* s.say(h, '헤르메스의 지팡이. 뱀이 감겨 있던 자국만 남았다.', 1.4); yield* s.say(h, '케우스는 돌아갈 생각이 없는 모양이고.', 1.2); h.pose = null; })()) },
+    { x: 70.4, y: F, r: 1.5, label: '불을 쬔다', act: s => s.run((function* () { const h = s.player; h.face = Math.sign(70.4 * T - h.cx) || 1; h.pose = ['use', 0]; for (let i = 0; i < 12; i++) { s.fx.ember(70.4 * T + (Math.random() - .5) * 16, 15 * T); yield .1; } yield* s.say(h, '불 앞에 서면 마음이 놓인다. 예전부터 그랬다.', 1.6); h.pose = null; })()) },
+    { x: LIFT + 2.4, y: F, r: 2.2, label: '승강기를 탄다', act: board }],
   setup(s) { const c = s.addActor('chief', 44.6, F, { face: -1 }), e = s.env; c.sipT = 4; if (e.cleared) s.prop('orders').n = 'orders1'; if (e.unplug) s.prop('lockers').n = 'lockers0'; if (!s.flags.first && (e.run || e.cleared)) { s.player.place((LIFT - 3) * T, F * T); s.player.face = -1; } },
   *enter(s) {
     const h = s.player, c = chief(s); s.fadeTo = 0; if (s.flags.first) {

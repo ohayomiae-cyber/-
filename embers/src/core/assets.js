@@ -4,7 +4,7 @@ import { U } from './view.js';
 export const img = {};
 export let atlas = null;
 
-const IMAGES = ['hero', 'mate', 'chief', 'shade', 'soul', 'gateman', 'janus', 'janus2', 'tiles', 'props', 'fx', 'm_plat', 'm_tunnel', 'm_hall', 'sky', 'sky_lit', 'colossus', 'far', 'mid', 'near', 'fore'];
+const IMAGES = ['title', 'hero', 'mate', 'chief', 'shade', 'soul', 'gateman', 'janus', 'janus2', 'tiles', 'props', 'fx', 'm_plat', 'm_tunnel', 'm_hall', 'sky', 'sky_lit', 'colossus', 'far', 'mid', 'near', 'fore'];
 const FONTS = [['Galmuri7', 'Galmuri7'], ['Galmuri9', 'Galmuri9'], ['Galmuri11', 'Galmuri11'], ['Galmuri11B', 'Galmuri11-Bold']];
 
 export async function loadAssets(onProgress) {

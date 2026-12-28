@@ -3,6 +3,9 @@ import { drawProp, text, textWidth } from '../core/assets.js';
 
 export const clock = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
 
+/** 네모들이 옆으로 번지며 화면을 덮는다 */
+export function wipe(ctx, fade) { if (fade < .02) return; const n = 20, { w, h } = view, k = fade * 1.25; ctx.fillStyle = '#05090f'; for (let y = 0; y < h; y += n) for (let x = 0; x < w; x += n) { const s = Math.round(n * Math.max(0, Math.min(1, k * 1.6 - (x / w) * .6))); if (s > 0) ctx.fillRect(x + (n - s >> 1), y + (n - s >> 1), s, s); } }
+
 export function drawHud(ctx, st) {
   const p = st.player, x = 12, y = 10, W = view.w, f = (c, X, Y, w, h) => { if (w > 0) { ctx.fillStyle = c; ctx.fillRect(X, Y, w, h); } };
   if (st.bars < .5 && !st.def.calm) {

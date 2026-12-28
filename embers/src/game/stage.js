@@ -14,6 +14,7 @@ import { Pen } from '../core/pen.js';
 import { frames, propSize, drawProp, glow, text, textWidth } from '../core/assets.js';
 import { input } from '../core/input.js';
 import { sfx } from '../core/audio.js';
+import { wipe } from './hud.js';
 
 const abs = Math.abs, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), LIT = '#a9d8c0';
 
@@ -99,7 +100,7 @@ export class Stage {
     for (const a of this.actors) a.update(dt); this.actors = this.actors.filter(a => !a.gone);
     this.fx.update(dt); for (const r of this.hooks) if (r.hit) r.hit = Math.max(0, r.hit - dt * 2); for (const s of Object.values(this.shutters)) s.k += clamp((s.open ? 0 : 1) - s.k, -dt * 2.2, dt * 5);
     for (const l of this.lights) { l.k += (l.on - l.k) * Math.min(1, dt * 14); if (l.on && l.on < 1 && Math.random() < dt * 3) l.k = .1; }
-    this.cps.forEach((c, i) => { c.t += dt; if (!c.lit && !p.dead && abs(p.cx - c.x) < 18 && abs(p.foot - c.y) < 34) { c.lit = true; c.t = 0; this.cp = Math.max(this.cp, i); p.hp = 100; sfx('lamp'); this.fx.sparks(c.x, c.y - 28, '#fff3c4', 22, 170); this.say2('비상등을 켰습니다', 2); this.saved = true; } });
+    this.cps.forEach((c, i) => { c.t += dt; if (!c.lit && !p.dead && abs(p.cx - c.x) < 18 && abs(p.foot - c.y) < 34) { c.lit = true; c.t = 0; this.cp = Math.max(this.cp, i); p.hp = 100; sfx('lamp'); this.fx.sparks(c.x, c.y - 28, '#fff3c4', 22, 170); this.say2('비상등을 켰다', 2); this.saved = true; } });
     this.near = null; if (!this.cutscene && !p.dead) for (const u of this.uses) if (abs(p.cx - u.x * T) < (u.r || 1.6) * T && abs(p.foot - u.y * T) < 40 && (!u.when || u.when(this)) && (!this.near || abs(p.cx - u.x * T) < abs(p.cx - this.near.x * T))) this.near = u;
     if (this.near && input.pressed.use && p.ground) { p.vx = 0; this.near.act(this); this.near = null; }
     if (this.title && (this.title.t += dt) > 3.4) this.title = null; if (this.msg && !this.title && !this.card && (this.msg.t -= dt) <= 0) this.msg = null; if (this.bounds) for (const [a, b] of [this.bounds]) { if (p.x < a) { p.x = a; p.vx = Math.max(0, p.vx); } if (p.x + p.w > b) { p.x = b - p.w; p.vx = Math.min(0, p.vx); } }
@@ -167,7 +168,7 @@ export class Stage {
 
     if (hint) { for (const f of this.foes) f.bar(ctx, cam); const v = p.snake.preview; if (!p.dead && (!this.def.calm || v?.thing || v?.foe)) p.snake.drawAim(ctx, cam, this.t, this.boss); } this.back.drawFront(ctx, cam); this.fx.drawPops(ctx, cam); if (hint && this.near) this.drawUse(ctx.g, cam); else if (hint) this.drawMark(ctx, cam); if (this.debug) this.drawDebug(ctx.g, cam);
   }
-  drawFade(ctx) { if (this.fade < .02) return; const n = 20, w = view.w, h = view.h; ctx.fillStyle = '#05090f'; const k = this.fade * 1.25; for (let y = 0; y < h; y += n) for (let x = 0; x < w; x += n) { const s = Math.round(n * clamp(k * 1.6 - (x / w) * .6, 0, 1)); if (s > 0) ctx.fillRect(x + (n - s >> 1), y + (n - s >> 1), s, s); } }
+  drawFade(ctx) { wipe(ctx, this.fade); }
 
   drawShutter(ctx, cam, s) {
     const x = s.x * T - 4 - cam.x, y0 = s.y0 * T - cam.y, H = (s.y1 - s.y0 + 1) * T, h = Math.round(Math.max(s.min, s.k) * H), [w, ih] = propSize('shutter'); ctx.save(); ctx.beginPath(); ctx.rect(x, y0, w, h); ctx.clip(); for (let b = y0 + h; b > y0; b -= ih - 12) drawProp(ctx, 'shutter', x, b - ih); ctx.restore(); drawProp(ctx, 'shutbox', x - 5, y0 - 6);

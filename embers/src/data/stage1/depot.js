@@ -20,8 +20,8 @@ export default {
   straps: [[12, 11, 2, 2], [19, 11, 2, 2], [25.4, 11, 2, 2.2], [33, 11, 3, 2], [62, 11, 9, 4], [120, 11, 1, 1], [124, 11, 1, 1], [130, 11, 3, 2], [138, 11, 3, 2]],
   foes: [['s', 16.6, F], ['s', 23, F], ['s', 30.6, F], ['g', 35, F, -1], ['g', 74, R, -1], ['g', 92, R, -1], ['s', 122, F], ['s', 126, F], ['s', 128.4, F], ['g', 133, F, -1]],
   rings: [[48, 4], [54, 4], [104, 4], [109, 4]], cps: [[38, F], [61, R], [119.4, F]],
-  hints: [{ x: 16.6, y: 7.8, label: '', kb: '우클릭 / V', pad: 'RB', touch: '쇠뱀', far: 2.4, when: s => s.foes.some(f => f.ax && f.cx < 24 * T && f.st === 'out') }, { x: 46, y: 6, label: '고리를 이어 타고 건넙니다', kb: '우클릭 / V', pad: 'RB', touch: '쇠뱀', far: 2.2, use: 'hook' }],
-  uses: [{ x: 141, y: F, r: 2.4, label: '유리창을 봅니다', when: s => !s.flags.note, act: s => { if (s.foes.some(f => f.lamp !== undefined && f.cx > 113 * T)) { sfx('deny'); return s.mutter('저 개찰원부터 떼어 내야겠는데.'); } s.run(note(s)); } }, { x: 145.9, y: F, r: 1.5, label: '객차에서 내립니다', when: s => s.flags.note, act: s => s.leave('stairs') }, { x: 145.9, y: F, r: 1.2, label: '객차 문입니다', when: s => !s.flags.note, act: s => { sfx('deny'); s.say2('꿈쩍도 하지 않습니다'); } }],
+  hints: [{ x: 16.6, y: 7.8, label: '', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 2.4, when: s => s.foes.some(f => f.ax && f.cx < 24 * T && f.st === 'out') }, { x: 46, y: 6, label: '고리를 이어 타고 건넌다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 2.2, use: 'hook' }],
+  uses: [{ x: 141, y: F, r: 2.4, label: '유리창을 본다', when: s => !s.flags.note, act: s => { if (s.foes.some(f => f.lamp !== undefined && f.cx > 113 * T)) { sfx('deny'); return s.mutter('저 개찰원부터 떼어 내야겠는데.'); } s.run(note(s)); } }, { x: 145.9, y: F, r: 1.5, label: '객차에서 내린다', when: s => s.flags.note, act: s => s.leave('stairs') }, { x: 145.9, y: F, r: 1.2, label: '객차 문을 연다', when: s => !s.flags.note, act: s => { sfx('deny'); s.say2('꿈쩍도 하지 않습니다'); } }],
   setup(s) { const d = s.foes.find(f => f.ax); if (d) d.demo = true; if (s.flags.note) s.prop('door').n = 'cardoor1'; },
   *enter(s) { s.fadeTo = 0; },
   under(ctx, cam) {                                               // 객차 아래의 대차

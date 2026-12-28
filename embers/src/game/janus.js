@@ -25,7 +25,7 @@ export class Janus {
   get guarded() { return this.st === 'arms' || this.st === 'shift'; }
   canHook() { return this.alive && !this.hidden && this.bit <= 0; }
   hookAt() { return { x: this.cx, y: this.cy - 6 }; }
-  /** 쇠뱀에 물렸다: 막지 못하면 주인공이 끌려가 강타한다. 뛰어오른 동안 물리면 바닥으로 끌려 내려와 집게가 박힌다 */
+  /** 케우스에 물렸다: 막지 못하면 주인공이 끌려가 강타한다. 뛰어오른 동안 물리면 바닥으로 끌려 내려와 집게가 박힌다 */
   onHook(stage) {
     if (this.guarded) { this.parry(stage, stage.player.cx); return 'back'; } this.bit = J.bite;
     if (this.st === 'leap' && this.z > 6) { this.set('fall'); this.vz = -520; this.vx = 0; this.box = null; this.leapCd = 4; stage.shake(4); stage.freeze(.06); sfx('strap'); } return 'zip';
@@ -47,7 +47,7 @@ export class Janus {
     this.phase = 2; this.set('shift'); this.tw = this.vx = 0; this.sign = this.box = this.pull = null; this.fists = []; this.lost = null; if (this.crowd) { for (let i = 0; i < this.crowd.n; i++) stage.fx.smoke(this.crowd.x - this.crowd.dir * i * 20, this.a.y - 30, 6); this.crowd = null; } stage.gateLamp(0, 0);
     stage.freeze(.16); stage.shake(6); sfx('crack'); stage.msg = null;
   }
-  /** 쇠뱀 머리가 반대편 문에서 나와 뻗는 중. 닿으면 true */
+  /** 케우스 머리가 반대편 문에서 나와 뻗는 중. 닿으면 true */
   snaked(f, dir, stage) {
     if (!this.alive || this.hidden || this.st === 'shift' || abs(f.x - this.cx) > 20) return false; const open = this.st === 'arms'; stage.fx.spark(f.x, f.y); stage.fx.sparks(f.x, f.y, '#7fe8d6', 16); stage.freeze(.1); stage.shake(5);
     if (open) { stage.flags.turned = 1; this.lost = null; this.set('daze'); this.face = -dir; this.vx = dir * 40; sfx('wrong'); this.hit(30, stage, true); } else this.hit(12, stage, false); return true;
@@ -103,7 +103,7 @@ export class Janus {
         if (this.stT > .12) this.vx *= 1 - 16 * dt; const b = this.box = { x: this.face > 0 ? this.cx : this.cx - 92, y: this.foot - 78, w: 92, h: 70 }; if (this.stT < .16 && !this.done && stage.overlap(b, p) && p.damage(J.dmg, this.face, stage)) this.done = true;
         if (this.stT > .24) { this.box = null; if (--this.combo > 0) { this.set('wind'); this.stT = .12; if (abs(p.cx - this.cx) > 14) this.turn(sign(p.cx - this.cx)); } else { this.set('stuck'); sfx('punch'); stage.shake(3); stage.fx.dust(this.cx + this.face * 50, this.foot); } } return;
       }
-      case 'fall': this.vx = 0; return;                                  // 쇠뱀에 끌려 떨어지는 중
+      case 'fall': this.vx = 0; return;                                  // 케우스에 끌려 떨어지는 중
       case 'stuck': this.vx *= 1 - 12 * dt; if (this.stT > J.stuck + (this.hung || 0)) { this.hung = 0; this.set('rise'); } return;
       case 'rise': this.vx = this.face * 20 / RISE; if (this.stT > RISE) { this.vx = 0; this.set('idle'); this.cd = low ? .12 : .36; if (d > 14) this.turn(sign(dx)); } return;        // 앞발은 제자리에 두고 몸이 그 위로 온다
       case 'center': {                                                  // 두 문 사이로 걸어가 팔을 벌린다
@@ -118,7 +118,7 @@ export class Janus {
     function setGreen() { sfx('green'); }
   }
   wind(n) { this.combo = n; this.set('wind'); this.vx *= .3; sfx('strap'); }
-  /** 길을 잃은 승객 하나가 문으로 뛰어들어 반대편 문에서 나오고, 비어 있는 등을 들이받는다. 쇠뱀을 같은 길로 보내 볼 때까지 되풀이된다 */
+  /** 길을 잃은 승객 하나가 문으로 뛰어들어 반대편 문에서 나오고, 비어 있는 등을 들이받는다. 케우스를 같은 길로 보내 볼 때까지 되풀이된다 */
   runLost(dt, stage) {
     if (this.st !== 'arms') { if (this.lost) { stage.fx.smoke(this.lost.x, this.a.y - 26, 10); this.lost = null; } return; } if (this.jolt > 0 && !this.lost) return;
     const c = this.lost, V = 236; if (!c) { if (!stage.flags.turned && (this.lostIn -= dt) <= 0) { const s = stage.player.cx < this.cx ? -1 : 1; this.lost = { s, x: s < 0 ? this.a.x0 + 118 : this.a.x1 - 118, t: 0, k: this.t * 7 & 3, through: false, d: 0 }; this.lostIn = 3.2; sfx('crowd'); } return; }

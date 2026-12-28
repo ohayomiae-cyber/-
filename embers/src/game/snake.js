@@ -49,7 +49,7 @@ export class Snake {
   update(dt, stage) {
     const p = this.p, o = this.origin; this.t += dt;
     if (this.state === 'fly') {
-      if (this.target?.foe) this.end = this.target.foe.hookAt();
+      const q = this.target?.foe; if (q) { if (!q.alive || q.hidden) return this.release(); this.end = q.hookAt(); }                  // 날아가는 사이 사라진 적
       const dx = this.end.x - this.tip.x, dy = this.end.y - this.tip.y, d = Math.hypot(dx, dy), s = SNAKE.speed * dt;
       if (d > s) { this.tip.x += dx / d * s; this.tip.y += dy / d * s; return; }
       this.tip = { x: this.end.x, y: this.end.y };

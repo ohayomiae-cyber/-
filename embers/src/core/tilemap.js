@@ -26,7 +26,7 @@ export class TileMap {
     const r = { left: false, right: false, up: false, down: false, oneway: false };
     if (dx) {
       b.x += dx; const top = Math.floor((b.y + b.h - .001) / TILE) * TILE - b.h;
-      if (b.onRamp && b.y - top < 9 && this.hits(b.x, b.y, b.w, b.h) && !this.hits(b.x, top, b.w, b.h)) b.y = top;      // 계단 맨 윗단에서 평지로 올라서기
+      if (b.y - top < (b.onRamp ? 9 : 5) && this.hits(b.x, b.y, b.w, b.h) && !this.hits(b.x, top, b.w, b.h)) b.y = top;      // 계단 맨 윗단이나 발판 모서리에 발끝이 걸리면 올라선다
       if (this.hits(b.x, b.y, b.w, b.h)) {
         if (dx > 0) { b.x = Math.floor((b.x + b.w - .001) / TILE) * TILE - b.w; r.right = true; } else { b.x = (Math.floor(b.x / TILE) + 1) * TILE; r.left = true; }
       }
@@ -47,7 +47,7 @@ export class TileMap {
       }
     }
     if (dy >= 0 && !drop && !r.down && this.ramps.length) {
-      const y = this.rampY(b.x + b.w / 2, b.y + b.h - dy); if (y !== null && b.y + b.h >= y - (b.onRamp ? 5 : 0)) { b.y = y - b.h; r.down = r.oneway = r.ramp = true; }
+      const y = this.rampY(b.x + b.w / 2, b.y + b.h - dy); if (y !== null && b.y + b.h >= y - (b.onRamp ? 5 : 0)) { b.y = y - b.h; r.down = r.oneway = r.ramp = true; const top = Math.floor((b.y + b.h - .001) / TILE) * TILE - b.h; if (this.hits(b.x, b.y, b.w, b.h) && !this.hits(b.x, top, b.w, b.h)) b.y = top; }
     }
     if (dy) b.onRamp = !!r.ramp;
     return r;

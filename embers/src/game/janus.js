@@ -3,13 +3,19 @@ import { JANUS as J } from './tuning.js';
 import { anchor, drawChar, drawProp, glow } from '../core/assets.js';
 import { sfx } from '../core/audio.js';
 
-const sign = Math.sign, abs = Math.abs;
+const sign = Math.sign, abs = Math.abs, toward = (v, to, d) => v < to ? Math.min(to, v + d) : Math.max(to, v - d);
+const STEP = { walk: 8, run: 14 }, TURN = .21, RISE = .24;       // 한 장에 나아가는 거리(그림의 디딘 발과 같다), 돌아서기와 일어서기에 걸리는 시간
+/** 시간표: at(t, [끝나는 시각, 장면], …) */
+const at = (t, ...rows) => { for (const [end, f] of rows) if (t < end) return f; return rows.at(-1)[1]; };
 export class Janus {
-  name = '마지막 역장, 야누스'; vx = 0; face = 1; t = 0; st = 'idle'; stT = 0; flash = 0; hp = J.hp; hpLag = J.hp; max = J.hp; phase = 1; alive = true; hidden = 0; cd = .8; crowd = null; fists = []; side = 0; ghosts = []; n = 0; doorsOpen = false; doorGlow = [0, 0]; turns = 0;
+  name = '마지막 역장, 야누스'; vx = 0; face = 1; t = 0; st = 'idle'; stT = 0; flash = 0; hp = J.hp; hpLag = J.hp; max = J.hp; phase = 1; alive = true; hidden = 0; cd = .8; crowd = null; fists = []; side = 0; ghosts = []; n = 0; doorsOpen = false; doorGlow = [0, 0]; dist = 0; tw = 0; prev = 'idle';
   /** arena: {x0, x1, y} px */
   constructor(x, arena) { this.w = J.w; this.h = J.h; this.a = arena; this.x = x - J.w / 2; this.mid = (arena.x0 + arena.x1) / 2; }
   get cx() { return this.x + this.w / 2; } get cy() { return this.y + this.h / 2; } get foot() { return this.a.y; } get y() { return this.a.y - this.h; }
-  set(s) { this.st = s; this.stT = 0; }
+  set(s) { this.prev = this.st; this.st = s; this.stT = 0; }
+  /** 돌아서기: 뒤 얼굴이 먼저 보고 몸이 따라 돈다 */
+  turn(dir) { if (dir && dir !== this.face && this.tw <= 0) { this.face = dir; this.tw = TURN; this.vx = 0; } }
+  get side_() { return this.tw > TURN * .64 ? -this.face : this.face; }
   // 쇠뱀으로 직접 무는 것도 가능하다. 단, 두 얼굴이 모두 보고 있는 동안은 막힌다
   canHook() { return this.alive && !this.hidden && this.st !== 'arms'; }
   hookAt() { return { x: this.cx, y: this.cy - 6 }; }
@@ -31,17 +37,17 @@ export class Janus {
   }
 
   update(dt, stage) {
-    const p = stage.player; this.t += dt; this.stT += dt; this.flash = Math.max(0, this.flash - dt); this.hpLag += (this.hp - this.hpLag) * Math.min(1, dt * 3); this.doorGlow = this.doorGlow.map(g => Math.max(0, g - dt * 1.6));
-    if (!this.alive) return; if (p.dead) { this.vx = 0; if (this.st !== 'arms') this.set('idle'); this.crowd = null; this.fists = []; return; }
-    this.think(dt, stage, p); this.x = Math.max(this.a.x0 + 4, Math.min(this.a.x1 - this.w - 4, this.x + this.vx * dt)); this.runCrowd(dt, stage, p); this.runFists(dt, stage, p);
-    if (abs(this.vx) > 200 && (this.gt = (this.gt || 0) + dt) > .055) { this.gt = 0; this.ghosts.push({ x: this.cx, a: this.pose(), f: this.face, l: .2 }); } this.ghosts = this.ghosts.filter(g => (g.l -= dt) > 0);
+    const p = stage.player; this.t += dt; this.stT += dt; this.flash = Math.max(0, this.flash - dt); this.tw = Math.max(0, this.tw - dt); this.hpLag += (this.hp - this.hpLag) * Math.min(1, dt * 3); this.doorGlow = this.doorGlow.map(g => Math.max(0, g - dt * 1.6));
+    if (!this.alive) return; if (p.dead) { this.vx = 0; if (this.st !== 'arms' && this.st !== 'idle') this.set('idle'); this.crowd = null; this.fists = []; return; }
+    this.think(dt, stage, p); const x = this.x; this.x = Math.max(this.a.x0 + 4, Math.min(this.a.x1 - this.w - 4, x + this.vx * dt)); this.dist += abs(this.x - x); this.runCrowd(dt, stage, p); this.runFists(dt, stage, p);
+    if (abs(this.vx) > 200 && (this.gt = (this.gt || 0) + dt) > .055) { this.gt = 0; this.ghosts.push({ x: this.cx, a: this.pose(), f: this.side_, l: .2 }); } this.ghosts = this.ghosts.filter(g => (g.l -= dt) > 0);
   }
   think(dt, stage, p) {
     const dx = p.cx - this.cx, d = abs(dx), low = this.hp < this.max * (this.phase === 1 ? .75 : .25);
     switch (this.st) {
       case 'idle': {
-        this.face = sign(dx) || this.face; this.vx = d > 150 ? this.face * 60 : 0;
-        if (this.phase === 1 && this.hp <= this.max * .5) { this.phase = 2; this.set('center'); return; }
+        if (d > 14) this.turn(sign(dx)); this.vx = this.tw > 0 ? 0 : toward(this.vx, d > (abs(this.vx) > 20 ? 128 : 162) ? this.face * 60 : 0, 420 * dt);
+        if (this.tw > 0) return; if (this.phase === 1 && this.hp <= this.max * .5) { this.phase = 2; this.set('center'); return; }
         if (this.stT > this.cd) { this.n++; if (this.phase === 2 && this.n % 3 === 1) this.set('center'); else if (this.n % 2 || d > 230) { this.set('ticket'); this.done = false; } else this.wind(low ? 2 : 1); } return;
       }
       case 'ticket':                                                    // 표를 끊으면 그쪽 개찰구에 초록불
@@ -55,12 +61,13 @@ export class Janus {
       case 'wind': this.vx *= 1 - 12 * dt; if (this.stT > .46) { this.set('snip'); this.done = false; this.vx = this.face * 440; sfx('heavy'); } return;
       case 'snip': {
         if (this.stT > .12) this.vx *= 1 - 16 * dt; const b = this.box = { x: this.face > 0 ? this.cx : this.cx - 92, y: this.foot - 78, w: 92, h: 70 }; if (this.stT < .16 && !this.done && stage.overlap(b, p) && p.damage(J.dmg, this.face, stage)) this.done = true;
-        if (this.stT > .24) { this.box = null; if (--this.combo > 0) { this.face = sign(p.cx - this.cx) || this.face; this.set('wind'); this.stT = .12; } else { this.set('stuck'); sfx('punch'); stage.shake(3); stage.fx.dust(this.cx + this.face * 50, this.foot); } } return;
+        if (this.stT > .24) { this.box = null; if (--this.combo > 0) { this.set('wind'); this.stT = .12; if (abs(p.cx - this.cx) > 14) this.turn(sign(p.cx - this.cx)); } else { this.set('stuck'); sfx('punch'); stage.shake(3); stage.fx.dust(this.cx + this.face * 50, this.foot); } } return;
       }
-      case 'stuck': this.vx *= 1 - 12 * dt; if (this.stT > J.stuck) { this.set('idle'); this.cd = low ? .35 : .6; } return;
+      case 'stuck': this.vx *= 1 - 12 * dt; if (this.stT > J.stuck) this.set('rise'); return;
+      case 'rise': this.vx = this.face * 20 / RISE; if (this.stT > RISE) { this.vx = 0; this.set('idle'); this.cd = low ? .12 : .36; if (d > 14) this.turn(sign(dx)); } return;        // 앞발은 제자리에 두고 몸이 그 위로 온다
       case 'center': {                                                  // 두 문 사이로 걸어가 팔을 벌린다
-        const m = this.mid - this.cx; this.face = sign(m) || this.face; this.vx = abs(m) > 6 ? this.face * 170 : 0;
-        if (!this.vx) { this.set('arms'); this.face = 1; this.k = 0; this.next = 1.1; this.doorsOpen = true; this.doorGlow = [1, 1]; stage.openDoors(true); sfx('seal'); stage.shake(4); stage.once('doors', () => stage.say2('왼쪽 문으로 들어간 것이 오른쪽 문에서 나온다')); } return;
+        const m = this.mid - this.cx; if (abs(m) > 6) { this.turn(sign(m)); this.vx = this.tw > 0 ? 0 : toward(this.vx, this.face * Math.min(210, 40 + abs(m) * 3), 900 * dt); return; }
+        this.vx = 0; this.turn(1); if (this.tw <= 0) { this.set('arms'); this.k = 0; this.next = 1.1; this.doorsOpen = true; this.doorGlow = [1, 1]; stage.openDoors(true); sfx('seal'); stage.shake(4); stage.once('doors', () => stage.say2('왼쪽 문으로 들어간 것이 오른쪽 문에서 나온다')); } return;
       }
       case 'arms':                                                      // 문 너머로 주먹을 보낸다
         this.vx = 0; this.next -= dt; if (this.pull) { this.pull.t += dt; if (!this.pull.out && this.pull.t > .5) { this.pull.out = true; const s = this.pull.s, x = s < 0 ? this.a.x1 : this.a.x0; this.doorGlow[s < 0 ? 0 : 1] = 1; this.doorGlow[s < 0 ? 1 : 0] = 1; this.fists.push({ x, dir: s, y: this.foot - (this.pull.high ? 66 : 20), t: 0 }); sfx('dash'); } if (this.pull.t > .8) this.pull = null; }
@@ -77,15 +84,25 @@ export class Janus {
   }
   runFists(dt, stage, p) { for (const f of this.fists) { f.t += dt; f.x += f.dir * 350 * dt; if (!f.done && stage.overlap({ x: f.x - 18, y: f.y - 11, w: 36, h: 22 }, p) && p.damage(J.fist, f.dir, stage)) f.done = true; if (f.x < this.a.x0 || f.x > this.a.x1) { if (f.t > .3) { f.gone = 1; stage.fx.sparks(f.x, f.y, '#5fd8c4', 8); this.doorGlow[f.x < this.mid ? 0 : 1] = .8; } } } this.fists = this.fists.filter(f => !f.gone); }
 
+  /** 지금 그릴 [동작, 장면]. 상태가 바뀌는 순간마다 이어 주는 장면을 거친다 */
   pose() {
-    const t = this.stT; switch (this.st) {
-      case 'ticket': return ['ticket', t < .12 ? 0 : t < .42 ? 1 : t < .6 ? 2 : 3]; case 'wind': return ['wind', t < .1 ? 0 : t < .32 ? 1 : 2]; case 'snip': return ['snip', t < .04 ? 0 : t < .12 ? 1 : t < .2 ? 2 : 3]; case 'stuck': return ['stuck', this.t * 3 % 2]; case 'daze': return ['daze', this.t * 3 % 2];
-      case 'arms': if (this.pull) return [this.pull.s * this.face > 0 ? 'punchF' : 'punchB', this.pull.out ? 1 : 0]; return ['arms', t < .12 ? 0 : t < .26 ? 1 : 2 + this.t * 2 % 2];
-    } return abs(this.vx) > 10 ? ['walk', this.t * Math.max(6, abs(this.vx) / 15)] : ['idle', this.t * 5];
+    const t = this.stT, loop = (list, fps) => list[Math.floor(this.t * fps) % list.length];
+    if (this.tw > 0 && ['idle', 'center', 'wind'].includes(this.st)) return ['turn', at(TURN - this.tw, [TURN * .36, 0], [TURN * .7, 1], [9, 2])];
+    switch (this.st) {
+      case 'ticket': return ['ticket', at(t, [.06, 0], [.12, 1], [.18, 2], [.42, 3], [.47, 4], [.62, 5], [.74, 6], [9, 7])];
+      case 'wind': if (this.prev === 'snip' && t < .22) return ['rise', t < .17 ? 0 : 1]; return ['wind', at(t, [.07, 0], [.14, 1], [.22, 2], [9, loop([3, 4], 14)])];
+      case 'snip': return ['snip', at(t, [.03, 0], [.08, 1], [.19, 2], [9, 3])];
+      case 'stuck': return ['stuck', at(t, [.06, 0], [.26, 1], [9, loop([2, 3, 2, 4, 1], 8)])];
+      case 'rise': return ['rise', Math.min(3, Math.floor(t / RISE * 4))];
+      case 'arms': if (this.pull) { const q = this.pull; return [q.s * this.face > 0 ? 'punchF' : 'punchB', q.out ? (q.t < .62 ? 3 : 4) : q.t < .07 ? 0 : loop([1, 2], 12)]; } return ['arms', at(t, [.06, 0], [.14, 1], [.19, 2], [.32, 3], [9, loop([4, 5, 6, 7], 5)])];
+      case 'daze': return ['daze', at(t, [.12, 0], [.24, 1], [9, loop([2, 3, 4, 5], 4)])];
+    }
+    const v = abs(this.vx); if (v > 1) { const a = v > 110 ? 'run' : 'walk'; return [a, this.dist / STEP[a]]; }
+    if (this.st === 'idle' && t < .09) { if (this.prev === 'arms') return ['arms', 1]; if (this.prev === 'daze') return ['rise', 3]; } return ['idle', this.t * 5];
   }
   draw(ctx, cam) {
     const y = this.foot - cam.y, c = this.crowd; for (const g of this.ghosts) drawChar(ctx, 'janus', g.a[0], g.a[1], g.x - cam.x, y, g.f, { sheet: '_ghost', alpha: g.l * 2 });
-    if (!this.hidden) { const [a, f] = this.pose(); drawChar(ctx, 'janus', a, f, this.cx - cam.x, y, this.face, { sheet: this.flash > 0 ? '_white' : '' }); if (this.flash <= 0) drawEyes(ctx, cam, this.cx, this.foot, this.face, a, f, 1); if (this.st === 'daze') for (let i = 0; i < 4; i++) { const q = this.t * 5 + i * 1.57; ctx.fillStyle = i % 2 ? '#e6c559' : '#7fe8d6'; ctx.dots(this.cx - cam.x + Math.cos(q) * 18, this.y - cam.y - 10 + Math.sin(q) * 4, -2, -2, 4, 4); } }
+    if (!this.hidden) { const [a, f] = this.pose(); drawChar(ctx, 'janus', a, f, this.cx - cam.x, y, this.side_, { sheet: this.flash > 0 ? '_white' : '' }); if (this.flash <= 0) drawEyes(ctx, cam, this.cx, this.foot, this.side_, a, f, 1); if (this.st === 'daze') for (let i = 0; i < 4; i++) { const q = this.t * 5 + i * 1.57; ctx.fillStyle = i % 2 ? '#e6c559' : '#7fe8d6'; ctx.dots(this.cx - cam.x + Math.cos(q) * 18, this.y - cam.y - 10 + Math.sin(q) * 4, -2, -2, 4, 4); } }
     if (c) for (let i = c.n - 1; i >= 0; i--) { const x = c.x - c.dir * i * 20, al = Math.min(1, Math.max(0, (x - this.a.x0) / 22), Math.max(0, (this.a.x1 - x) / 22)); if (al > .02) drawChar(ctx, 'shade', 'run' + i % 3, c.t * 15 + i * 3, x - cam.x, y, c.dir, { alpha: al }); }
     for (const f of this.fists) { drawProp(ctx, 'fist', f.x - 23 - cam.x, f.y - 13 - cam.y, f.dir < 0); }
     if (this.pull && !this.pull.out) { const s = this.pull.s, x = (s < 0 ? this.a.x1 : this.a.x0) + s * 14, yy = this.foot - (this.pull.high ? 66 : 20); ctx.globalCompositeOperation = 'lighter'; glow(ctx, x - cam.x, yy - cam.y, 26, '#ff5a3c', Math.min(1, this.pull.t * 3)); ctx.globalCompositeOperation = 'source-over'; }       // 나올 자리

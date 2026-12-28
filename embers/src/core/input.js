@@ -50,7 +50,7 @@ class Input {
   first() { if (this.onFirst) { const f = this.onFirst; this.onFirst = null; f(); } }
 
   pollPad() {
-    const p = navigator.getGamepads?.().find(Boolean); if (!p) return;
+    let p; try { p = [...(navigator.getGamepads?.() || [])].find(Boolean); } catch { this.pollPad = () => { }; } if (!p) return;      // 게임패드가 막힌 곳(끼워 넣은 창)에서도 멈추지 않게
     let any = false;
     p.buttons.forEach((b, i) => { const act = PAD[i]; if (!act) return; if (b.pressed) { any = true; this.down('p' + i, act); } else this.up('p' + i); });
     const x = p.axes[0] ?? 0, y = p.axes[1] ?? 0, on = Math.hypot(x, y) > .3;

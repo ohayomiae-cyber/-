@@ -54,7 +54,7 @@ export class Stage {
   onBossDown() { this.run(this.def.down(this)); }
 
   // ── 대본 ──  yield 숫자 = 초만큼 기다림, yield 함수 = 참이 될 때까지 기다림
-  run(g, cut = true) { this.script = { g, wait: 0, until: null, cut }; if (cut) this.cutscene = true; }
+  run(g, cut = true) { this.script = { g, wait: 0, until: null, cut }; if (cut) { this.cutscene = true; const p = this.player; if (p.snake.state !== 'idle') p.snake.release(); p.dashT = 0; p.atk = null; } }
   runScript(dt) {
     const c = this.script; if (!c) return; if (c.wait > 0 && (c.wait -= dt) > 0) return; if (c.until && !c.until()) return; c.until = null; const r = c.g.next();
     if (r.done) { if (this.script === c) { this.script = null; this.cutscene = false; this.focus = null; this.player.pose = null; this.player.auto = null; } } else if (typeof r.value === 'number') c.wait = r.value; else c.until = r.value;

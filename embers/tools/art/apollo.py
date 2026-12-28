@@ -239,6 +239,11 @@ W8 = [(20, 0, 14), (10, 0, 0), (0, 0, 0), (-10, 0, 0), (-20, 0, -20), (-17, 9, -
 def do_walk(s, c, i=0):
     n, r = W8[(i + 4) % 8], W8[i % 8]; t = np.sin(i / 8 * 2 * np.pi) * 13; _, d = D(-t); _, d2 = D(-t - 10); E = -d * V(-1, -1) * 1.; E = d * 23; W = E + d2 * 17
     return body(s, c, dy=[2, 1, 0, 0][i % 4], sway=[-2, -4, -3, -1][i % 4], near=(tuple(E), tuple(W), -80 - t, 'fist'), legs=((n[0] - 3, n[1], n[2]), (r[0] + 3, r[1], r[2])))
+R8 = [(21, 2, 10), (5, 0, 0), (-13, 0, -16), (-28, 9, -52), (-27, 31, -84), (-8, 34, -52), (13, 27, -8), (27, 14, 18)]
+def do_run(s, c, i=0):
+    """달리기. 옥상을 건너는 먼 모습에만 쓴다"""
+    n, r = R8[i % 8], R8[(i + 4) % 8]; t = -np.cos(i / 8 * 2 * np.pi) * 30; _, d = D(-t); f2, d2 = D(-t + 62); E = d * 22; W = E + d2 * 17
+    return body(s, c, dy=[3, 5, 1, -3][i % 4], lean=13, sway=[-15, -19, -22, -18][i % 4], far=((12, 15), (27, 22 + [0, 1, 0, -1][i % 4]), -16), bow=dict(deg=-24), near=(tuple(E), tuple(W), -30 - t, 'fist'), legs=((n[0] - 2, n[1], n[2]), (r[0] + 2, r[1], r[2])))
 def do_aim(s, c, ang=0, k=1., arr=True, loose=0):
     """겨누기. ang = 위로 +, k = 당긴 정도 0..1. loose = 놓은 뒤의 장면"""
     R = c.R; f, d = D(ang); P = V(*c.PV); g = P + f * 38 - d * 5; n = g + f * (c.nock[0] - 26 * k); hd = P - f * (5 * loose - 1) - d * (5 - 2 * loose) if loose else n; bk = 0 if loose else k

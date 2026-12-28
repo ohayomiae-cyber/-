@@ -3,6 +3,7 @@ import { TILE as T } from './tuning.js';
 import { TileMap } from '../core/tilemap.js';
 import { TileArt } from './tiles.js';
 import { Backdrop, Metro } from './backdrop.js';
+import { Dawn } from './dawn.js';
 import { Effects } from './effects.js';
 import { Player } from './player.js';
 import { FOES, Squad, drawStrap } from './foes.js';
@@ -29,7 +30,7 @@ export class Stage {
   /** keep: 부활하거나 방을 옮길 때 이어받는 값, env: 저장된 값 { used: 한 번 해 본 조작, … } */
   constructor(def, keep = {}, env = {}) {
     this.def = def; this.env = env; this.used = env.used ??= {}; this.usedAt = {}; this.map = new TileMap(def.rows, def.ramps); this.flags = { ...keep.flags }; this.cleared = new Set(keep.cleared || []); this.cp = keep.cp ?? -1; for (const k of ['kills', 'time', 'deaths']) this[k] = keep[k] || 0;
-    this.art = new TileArt(this.map, def); this.back = def.theme === 'city' ? new Backdrop() : new Metro(def.theme, def.floor * T); this.fx = new Effects(this);
+    this.art = new TileArt(this.map, def); this.back = def.theme === 'city' ? new Backdrop() : def.theme === 'dawn' ? new Dawn(def, this) : new Metro(def.theme, def.floor * T); this.fx = new Effects(this);
     this.cps = (def.cps || []).map(([x, y], i) => ({ x: x * T, y: y * T, lit: i <= this.cp, t: 9 }));
     const c = this.cps[this.cp], s = c ? { x: c.x + 18, y: c.y } : { x: def.start[0] * T, y: def.start[1] * T }; this.player = new Player(s.x, s.y); this.player.ground = true;
     for (const [n, x, row, o] of def.props || []) this.addProp(n, x, row, o); for (const [n, x, row, o] of def.signs || []) this.props.push({ n, x: Math.round(x * T), y: Math.round(row * T), ...o });

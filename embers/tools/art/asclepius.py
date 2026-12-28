@@ -116,12 +116,27 @@ def chest(a, on):
     """가슴이 한 칸 올라온다"""
     if not on: return a
     m = (gx >= 62) & (gx <= 80) & (gy >= 53) & (gy <= 60); o = a.copy(); up = move(cut(m, a), 0, -1); s = up[..., 3] > 0; o[s] = up[s]; return o
+WH = ('#7d859c', '#aeb5c8', '#d6dbe6', '#f1f3f6')
+def shroud(hand=0):
+    """흰 천을 머리끝까지 덮은 침대. 이불 밖으로 나온 한쪽 손만 보인다. hand: 0 옆으로 늘어진 손  1 침대 위에 올려 준 손  2 아폴론이 들어 올리는 동안(팔 없음)"""
+    a = EMPTY.copy(); a = grid(a, PILLOW, 84, 57, {'L': rgb('#aeb5c8'), 't': rgb('#7d859c')}); W = [rgb(c) for c in WH]
+    top = np.full(ww, 99.); X = np.arange(ww); pt = [(8, 62), (12, 56), (16, 54.2), (20, 55.6), (28, 57.6), (40, 57), (48, 55), (58, 53.4), (66, 52.6), (74, 53.2), (79, 54.6), (82, 53), (86, 50.4), (90, 49.8), (94, 51), (97, 54), (99, 58), (101, 63)]; px, py = zip(*pt); top = np.round(np.interp(X, px, py)); on = (X >= 8) & (X <= 101); low = 63 + (np.sin(X * .5) > .4) * 1
+    m = on[None] & (gy >= top[None]) & (gy <= low[None]); d = gy - top[None]; paint = lambda q, c: a.__setitem__(q & m, (*c, 255)); a[m] = (*W[2], 255); paint(d <= 1, W[3]); paint(gy >= 61, W[1])
+    for x0, y0, x1, y1, c in ((17, 56, 24, 62, 1), (24, 58, 33, 63, 1), (36, 58, 46, 63, 1), (49, 56, 57, 63, 1), (62, 54, 70, 62, 1), (72, 55, 77, 60, 1), (80, 55, 84, 62, 0), (81, 55, 85, 62, 1), (88, 54, 91, 60, 1), (95, 55, 97, 61, 1), (52, 57, 58, 62, 0), (28, 60, 33, 63, 0)): n = max(abs(x1 - x0), abs(y1 - y0)); [paint((gx == round(x0 + (x1 - x0) * i / n)) & (gy == round(y0 + (y1 - y0) * i / n)), W[c]) for i in range(n + 1)]
+    r = ring(m); a[r & (gy < 63) & (a[..., 3] == 0)] = (*C['i'], 255)
+    for x, y in ((98, 57), (99, 58), (99, 59), (100, 60), (97, 56), (100, 59), (98, 58)): a[y, x] = (*C['s' if (x + y) % 3 else 'q'], 255)                          # 천 밖으로 삐져나온 붉은 머리카락
+    if hand == 2: return a
+    f = Frame(ww, hh, *FOOT, 0, 0); arm = ((196, 206, 200), (164, 174, 168), (118, 128, 130), INK); pts, hd = ([(9, -31.4), (6.4, -24.6), (4.8, -18.6)], (-.24, .97)) if hand == 0 else ([(20, -36.4), (11.6, -37.4), (4.4, -36.2)], (-.98, .2))
+    limb(f, pts, [(0, 2.7), (.5, 2.9), (1, 2)], arm, light=(-.3, -.95), bend=4); PALHAND(((214, 178, 170), (186, 148, 142), (134, 100, 102), INK), 'rest', .8)(f, np.array(pts[-1], float), np.array(hd), False); f.rim(INK); a = over(a, f.a)
+    if hand == 0: q = (gx >= 57) & (gx <= 66) & (gy >= 55) & (gy <= 61); a[q] = (*W[2], 255); a[q & (gy == 61)] = (*W[0], 255)                                      # 천 아래에서 나온다
+    return a
 VEST = ['...oOOOOo.', '.oOOYYOOOo', 'oOOOYYOOOo', 'oOOOYYOOoo']
 class sickbed:
     """환자가 누운 바퀴 달린 침대. old = 원본의 환자, p1~p3 = 병동 환자, m = 동료"""
     OX, OY = 60, 95
     @staticmethod
     def draw(o):
+        if 'shroud' in o: a = shroud(o['shroud']); out = np.zeros((104, 124, 4), np.uint8); out[95 - FOOT[1]:95 - FOOT[1] + hh, 60 - FOOT[0]:60 - FOOT[0] + ww] = a; return out, {}
         who, br, up, e, mo, tap, hand = (o.get(k, d) for k, d in (('who', 'old'), ('br', 0), ('up', 0), ('eye', 'closed'), ('mouth', 0), ('tap', None), ('hand', None)))
         a = (BED if who == 'old' else EMPTY).copy()
         if who != 'old': a = grid(a, PILLOW, 84, 56, {'L': rgb('#c9ccd4'), 't': rgb('#8d93a5')})
@@ -143,6 +158,6 @@ class sickbed:
     def anims():
         A = {}
         for w in ('old', 'p1', 'p2', 'p3', 'm'): A[w] = [dict(who=w, br=0), dict(who=w, br=1)]
-        A['none'] = [dict(who='none')]; A['finger'] = [dict(hand=0), dict(hand=1), dict(hand=0)]; A['mTap'] = [dict(who='m', tap=0), dict(who='m', tap=1), dict(who='m', tap=2)]; A['arm'] = [dict(who='m', tap=i, only=1) for i in (0, 1, 2)]; A['mOpen'] = [dict(who='m', eye='open', tap=2)]
+        A['none'] = [dict(who='none')]; A['shroud'] = [dict(shroud=i) for i in (0, 1, 2)]; A['finger'] = [dict(hand=0), dict(hand=1), dict(hand=0)]; A['mTap'] = [dict(who='m', tap=0), dict(who='m', tap=1), dict(who='m', tap=2)]; A['arm'] = [dict(who='m', tap=i, only=1) for i in (0, 1, 2)]; A['mOpen'] = [dict(who='m', eye='open', tap=2)]
         A['mUp'] = [dict(who='none', up='a', br=0), dict(who='none', up='a', br=1)] * 4 + [dict(who='none', up='b')]; A['mTalk'] = [dict(who='none', up='t'), dict(who='none', up='a')]; A['mGrin'] = [dict(who='none', up='g')]; A['mStop'] = [dict(who='none', up='s')]
         return A

@@ -4,7 +4,7 @@ import { U } from './view.js';
 export const img = {};
 export let atlas = null;
 
-const IMAGES = ['title', 'hero', 'mate', 'pal', 'duo', 'chief', 'shade', 'soul', 'gateman', 'signal', 'janus', 'janus2', 'tiles', 'props', 'fx', 'asclepius', 'sickbed', 'bed', 'stitch', 'drip', 'viper', 'apollo', 'apollo2', 'wings', 'shaft', 'crow', 'cymbal', 'puppet', 'm_plat', 'm_tunnel', 'm_hall', 'm_ward', 'm_plant', 'sky', 'sky_lit', 'colossus', 'far', 'mid', 'near', 'fore'];
+const IMAGES = ['title', 'hero', 'mate', 'pal', 'duo', 'chief', 'shade', 'soul', 'gateman', 'signal', 'janus', 'janus2', 'tiles', 'props', 'fx', 'asclepius', 'sickbed', 'bed', 'stitch', 'drip', 'viper', 'apollo', 'apollo2', 'wings', 'shaft', 'crow', 'cymbal', 'puppet', 'hunter', 'm_plat', 'm_tunnel', 'm_hall', 'm_ward', 'm_plant', 'sky', 'sky_lit', 'colossus', 'far', 'mid', 'near', 'fore', 'd_sky0', 'd_sky1', 'd_sky2', 'd_sky3', 'd_colossus', 'd_far', 'd_mid', 'd_near', 'd_row', 'd_hall', 'd_seats'];
 const FONTS = [['Galmuri7', 'Galmuri7'], ['Galmuri9', 'Galmuri9'], ['Galmuri11', 'Galmuri11'], ['Galmuri11B', 'Galmuri11-Bold']];
 
 export async function loadAssets(onProgress) {
@@ -20,6 +20,10 @@ export async function loadAssets(onProgress) {
 }
 
 export function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; return [c, x]; }
+
+/** 그림 전체에 한 가지 색을 옅게 덮은 사본. 평평한 색면은 그대로 평평하다 */
+const washes = new Map();
+export function wash(name, color, a) { const k = name + color + a; let c = washes.get(k); if (!c) { const s = img[name]; let x;[c, x] = makeCanvas(s.width, s.height); x.drawImage(s, 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = a; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height); washes.set(k, c); } return c; }
 
 function tint(src, color) {
   const [c, x] = makeCanvas(src.width, src.height);

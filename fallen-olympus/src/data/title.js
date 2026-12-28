@@ -1,4 +1,4 @@
-// 타이틀 화면의 난간
-const W = 44, H = 21, rows = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => (y >= 17 && x < 13) || (y >= 18 && x < 16) || (y >= 19 && x >= 36) ? '#' : '.').join(''));
-const put = (y, x, c) => { rows[y] = rows[y].slice(0, x) + c + rows[y].slice(x + 1); }; put(16, 9, 'P');
-export default { rows, zone: '', name: '', signs: [], props: [['broken', 4.4, 17], ['head', 0.6, 17], ['aircon', 38, 19]] };
+// 타이틀 화면: 비 오는 거리, 폐쇄된 지하철 입구
+import { Plan } from './plan.js';
+const p = new Plan(44, 21).box(0, 17, 19, 20, '#').box(20, 18, 43, 20, '#');
+export default { id: 'title', theme: 'city', floor: 17, rows: p.rows, start: [14.5, 17], signs: [], props: [['entrance', 2.2, 17], ['aircon', 38, 18]] };

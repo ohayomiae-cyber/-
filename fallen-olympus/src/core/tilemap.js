@@ -1,11 +1,16 @@
 // 타일 충돌과 광선 검사
 import { TILE } from '../game/tuning.js';
 
-const SOLID = new Set(['#', 'H', 'G']);
+const SOLID = new Set(['#', 'C', 'c', 'E', 'S']);     // 콘크리트 · 객차 지붕/바닥/끝벽 · 내려온 셔터
 
 export class TileMap {
-  constructor(rows) { this.rows = rows; this.h = rows.length; this.w = rows[0].length; this.pw = this.w * TILE; this.ph = this.h * TILE; }
+  /** ramps: 계단 [{x0, y0, x1, y1}] (px). 위에서만 밟힌다. */
+  constructor(rows, ramps = []) { this.rows = rows.map(r => [...r]); this.ramps = ramps; this.h = rows.length; this.w = rows[0].length; this.pw = this.w * TILE; this.ph = this.h * TILE; }
   at(x, y) { if (x < 0 || x >= this.w) return '#'; if (y < 0 || y >= this.h) return '.'; return this.rows[y][x]; }
+  set(x, y, c) { this.rows[y][x] = c; }
+  rampY(x, y, up = 6) { for (const r of this.ramps) if (x >= r.x0 && x <= r.x1) { const v = r.y0 + (r.y1 - r.y0) * (x - r.x0) / (r.x1 - r.x0); if (y <= v + up) return v; } return null; }
+  /** (x, y) 아래의 바닥 높이 */
+  floor(x, y) { const r = this.rampY(x, y, 20); let j = Math.floor(y / TILE), i = Math.floor(x / TILE); while (j < this.h && !this.solid(i, j) && this.at(i, j) !== '=') j++; return r !== null ? Math.min(r, j * TILE) : j * TILE; }
   solid(x, y) { return SOLID.has(this.at(x, y)); }
   solidPx(x, y) { return this.solid(Math.floor(x / TILE), Math.floor(y / TILE)); }
 
@@ -20,7 +25,8 @@ export class TileMap {
   move(b, dx, dy, { drop = false } = {}) {
     const r = { left: false, right: false, up: false, down: false, oneway: false };
     if (dx) {
-      b.x += dx;
+      b.x += dx; const top = Math.floor((b.y + b.h - .001) / TILE) * TILE - b.h;
+      if (b.onRamp && b.y - top < 9 && this.hits(b.x, b.y, b.w, b.h) && !this.hits(b.x, top, b.w, b.h)) b.y = top;      // 계단 맨 윗단에서 평지로 올라서기
       if (this.hits(b.x, b.y, b.w, b.h)) {
         if (dx > 0) { b.x = Math.floor((b.x + b.w - .001) / TILE) * TILE - b.w; r.right = true; } else { b.x = (Math.floor(b.x / TILE) + 1) * TILE; r.left = true; }
       }
@@ -40,6 +46,10 @@ export class TileMap {
         if (foot <= top + .01) for (let i = Math.floor(b.x / TILE); i <= Math.floor((b.x + b.w - .001) / TILE); i++) if (this.at(i, j) === '=') { b.y = top - b.h; r.down = r.oneway = true; break; }
       }
     }
+    if (dy >= 0 && !drop && !r.down && this.ramps.length) {
+      const y = this.rampY(b.x + b.w / 2, b.y + b.h - dy); if (y !== null && b.y + b.h >= y - (b.onRamp ? 5 : 0)) { b.y = y - b.h; r.down = r.oneway = r.ramp = true; }
+    }
+    if (dy) b.onRamp = !!r.ramp;
     return r;
   }
 

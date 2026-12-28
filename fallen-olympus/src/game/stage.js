@@ -1,146 +1,192 @@
-// 한 구역의 모든 것: 지도 · 사물 · 적 · 카메라 · 전투 판정
+// 방 하나의 모든 것: 지도 · 사물 · 몹 · 카메라 · 판정 · 대본
 import { TILE as T } from './tuning.js';
 import { TileMap } from '../core/tilemap.js';
 import { TileArt } from './tiles.js';
-import { Backdrop } from './backdrop.js';
+import { Backdrop, Metro } from './backdrop.js';
 import { Effects } from './effects.js';
 import { Player } from './player.js';
-import { FOES } from './foes.js';
+import { FOES, Squad, drawStrap } from './foes.js';
+import { Actor } from './actor.js';
+import { drawEyes } from './janus.js';
 import { view } from '../core/view.js';
-import { atlas, drawProp, drawFx, glow, text, textWidth } from '../core/assets.js';
+import { atlas, drawProp, glow, text, textWidth } from '../core/assets.js';
 import { input } from '../core/input.js';
 import { sfx } from '../core/audio.js';
 
-export class Stage {
-  ichor = 0; kills = 0; time = 0; deaths = 0;
-  foes = []; rings = []; fires = []; bolts = []; lights = [];
-  hold = 0; quake = 0; hurtFx = 0; fade = 1; fadeTo = 0; cutscene = false; t = 0; done = false; dead = 0; arena = null; debug = false; shakeOn = true;
+const abs = Math.abs, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), LIT = '#a9d8c0';
 
-  /** keep: 부활할 때 이어받을 값 { cp, cleared, ichor, kills, time, deaths } */
+export class Stage {
+  kills = 0; time = 0; deaths = 0;
+  foes = []; hooks = []; squads = []; actors = []; lights = []; props = []; shutters = {}; boss = null; doors = null;
+  hold = 0; quake = 0; hurtFx = 0; fade = 1; fadeTo = 0; cutscene = false; bars = 0; manual = false; t = 0; done = false; exit = null; dead = 0; arena = null; bounds = null; debug = false; shakeOn = true; split = null; focus = null; talk = null; cast = null; photo = null; orders = null; near = null; script = null;
+
+  /** keep: 부활하거나 방을 옮길 때 이어받는 값 */
   constructor(def, keep = {}) {
-    this.def = def; this.map = new TileMap(def.rows); this.art = new TileArt(this.map); this.back = new Backdrop(); this.fx = new Effects(this);
-    this.cleared = new Set(keep.cleared || []); this.cp = keep.cp ?? -1; for (const k of ['ichor', 'kills', 'time', 'deaths']) this[k] = keep[k] || 0;
-    let start = { x: 40, y: 40 };
-    def.rows.forEach((row, y) => [...row].forEach((c, x) => {
-      const px = x * T + T / 2, py = (y + 1) * T;
-      if (c === 'P') start = { x: px, y: py };
-      else if (c === 'r') this.rings.push({ x: px, y: y * T + T / 2, hit: 0 });
-      else if (c === 'f') this.fires.push({ x: px, y: py, lit: false, t: 0 });
-      else if (FOES[c]) this.foes.push(new FOES[c](px, py));
-    }));
-    this.fires.sort((a, b) => a.x - b.x); for (let i = 0; i <= this.cp; i++) this.fires[i].lit = true;
-    if (this.cp >= 0) start = { x: this.fires[this.cp].x + 14, y: this.fires[this.cp].y };
-    this.player = new Player(start.x, start.y); this.player.ground = true;
-    this.props = def.props.map(([n, x, y]) => { const p = atlas.props[n]; return { n, x: Math.round(x * T), y: y * T - p[3] + (n === 'gate' ? 1 : 1) }; });
-    this.signs = def.signs.map(([n, x, y, c]) => ({ n, x: Math.round(x * T), y: Math.round(y * T), c, w: atlas.props[n][2], h: atlas.props[n][3], ph: Math.random() * 9 }));
-    for (const p of this.props) { if (p.n === 'lamp') this.lights.push([p.x + 19, p.y + 14, 46, '#dca233', .9]); if (p.n === 'vending') this.lights.push([p.x + 10, p.y + 18, 30, '#a8701f', .8]); if (p.n === 'gate') this.lights.push([p.x + 88, p.y + 106, 70, '#a8701f', .9]); }
-    this.cam = { x: 0, y: 0, y0: 0 }; this.cx = this.cy = 0; this.look = 0; this.snap();
+    this.def = def; this.map = new TileMap(def.rows, def.ramps); this.flags = { ...keep.flags }; this.cleared = new Set(keep.cleared || []); this.cp = keep.cp ?? -1; for (const k of ['kills', 'time', 'deaths']) this[k] = keep[k] || 0;
+    this.art = new TileArt(this.map, def); this.back = def.theme === 'city' ? new Backdrop() : new Metro(def.theme, def.floor * T); this.fx = new Effects(this);
+    this.cps = (def.cps || []).map(([x, y], i) => ({ x: x * T, y: y * T, lit: i <= this.cp, t: 9 }));
+    const c = this.cps[this.cp], s = c ? { x: c.x + 18, y: c.y } : { x: def.start[0] * T, y: def.start[1] * T }; this.player = new Player(s.x, s.y); this.player.ground = true;
+    for (const [n, x, row, o] of def.props || []) this.addProp(n, x, row, o); for (const [n, x, row, o] of def.signs || []) this.props.push({ n, x: Math.round(x * T), y: Math.round(row * T), ...o });
+    for (const [x, row, on = 1, g = ''] of def.lamps || []) this.lights.push({ x: x * T, y: row * T, on, g, ph: Math.random() * 9, k: on ? 1 : 0 });
+    for (const [x, y] of def.rings || []) this.hooks.push({ kind: 'ring', x: x * T + 8, y: y * T + 16, hit: 0, on: () => true });
+    for (const [id, x, y0, y1, open] of def.shutters || []) { this.shutters[id] = { x, y0, y1, open: true, k: 0, min: open === 'half' ? .5 : .16 }; if (!open) this.shut(id, true); if (open === 'half') for (let y = y0; y < (y0 + y1) >> 1; y++) this.map.set(x, y, 'S'); }
+    for (const [k, x, row, face] of def.foes || []) { const f = new FOES[k](x * T, row * T, this); if (face) f.face = face; this.foes.push(f); }
+    for (const q of def.squads || []) this.squads.push(new Squad(this, q));
+    this.uses = def.uses || []; def.setup?.(this);
+    this.cam = { x: 0, y: 0, y0: 0 }; this.cx = this.cy = 0; this.look = 0; this.snap(); if (def.enter) this.run(def.enter(this));
   }
-  get keep() { return { cp: this.cp, cleared: [...this.cleared], ichor: this.ichor, kills: this.kills, time: this.time, deaths: this.deaths }; }
+  get keep() { return { room: this.def.id, cp: this.cp, cleared: [...this.cleared], flags: { ...this.flags }, kills: this.kills, time: this.time, deaths: this.deaths }; }
+
+  // ── 사물 ──
+  addProp(n, x, row, o = {}) { const p = { n, x: Math.round(x * T), y: row * T - atlas.props[n][3] + 1, ...o }; this.props.push(p); return p; }
+  prop(id) { return this.props.find(p => p.id === id); }
+  addActor(sheet, x, row, o) { const a = new Actor(this, sheet, x * T, row * T, o); this.actors.push(a); return a; }
+  frames(sheet, a) { return atlas.chars[sheet].anims[a].n; }
+  light(g, on) { for (const l of this.lights) if (l.g === g) l.on = on; }
+  shut(id, now = false) { const s = this.shutters[id]; if (!s || !s.open) return; s.open = false; if (now) s.k = 1; else sfx('shutter'); for (let y = s.y0; y <= s.y1; y++) { s.was ??= []; s.was[y] = this.map.at(s.x, y); this.map.set(s.x, y, 'S'); } }
+  open(id) { const s = this.shutters[id]; if (!s || s.open) return; s.open = true; sfx('shutter'); for (let y = s.y0; y <= s.y1; y++) this.map.set(s.x, y, s.was[y]); }
+  leave(room, flags = {}) { Object.assign(this.flags, flags); this.exit ??= { ...this.keep, room, cp: -1, cleared: [] }; }
+  gateLamp(side, on) { for (const p of this.props) if (p.gate) p.n = side && p.gate === side ? 'turn1' : 'turn0'; }
+  /** 보스전의 두 출입문: 한쪽으로 들어간 것이 다른 쪽에서 나온다 */
+  setDoors(a, b) { const mk = (p, dir) => ({ kind: 'door', p, x: p.x + 26, y: p.y + 48, dir, on: () => !!this.boss?.alive && this.boss.doorsOpen, onHook: () => { sfx('spark'); return 'door'; } }); const l = mk(a, 1), r = mk(b, -1); l.other = r; r.other = l; this.doors = [l, r]; this.hooks.push(l, r); }
+  openDoors(on) { for (const d of this.doors) d.p.n = on ? 'exit1' : 'exit0'; }
+  onBossDown() { this.run(this.def.down(this)); }
+
+  // ── 대본 ──  yield 숫자 = 초만큼 기다림, yield 함수 = 참이 될 때까지 기다림
+  run(g, cut = true) { this.script = { g, wait: 0, until: null, cut }; if (cut) this.cutscene = true; }
+  runScript(dt) {
+    const c = this.script; if (!c) return; if (c.wait > 0 && (c.wait -= dt) > 0) return; if (c.until && !c.until()) return; c.until = null; const r = c.g.next();
+    if (r.done) { if (this.script === c) { this.script = null; this.cutscene = false; this.focus = null; this.player.pose = null; this.player.auto = null; } } else if (typeof r.value === 'number') c.wait = r.value; else c.until = r.value;
+  }
+  /** 말풍선. 누르면 넘어간다. who 가 없으면 화면 아래 자막 */
+  *say(who, s, hold = 1.5) { const k = this.talk = { who, s, t: 0, end: s.length * .06 }; yield () => { if (input.pressed.jump || input.pressed.attack || input.pressed.confirm || input.pressed.use) { if (k.t < k.end) k.t = k.end; else return true; } return k.t > k.end + hold; }; this.talk = null; }
+  /** 역 안내방송 전광판 */
+  *announce(s, hold = 3) { this.cast = { s, t: 0 }; yield hold; if (this.cast?.s === s) this.cast = null; }
+  /** 잠깐 뜨는 알림 */
+  say2(s, t = 3.2) { this.msg = { s, t }; }
+  once(k, f) { if (!this.flags['_' + k]) { this.flags['_' + k] = 1; f(); } }
 
   // ── 연출 ──
   freeze(s) { this.hold = Math.max(this.hold, s); }
   shake(n) { if (this.shakeOn) this.quake = Math.max(this.quake, n); }
   flashHurt() { this.hurtFx = .25; }
-  onDeath() { this.deaths++; this.dead = 1.7; this.msg = null; }
+  onDeath() { this.deaths++; this.dead = 1.8; this.msg = null; }
   warp(x, y) { this.fade = 1; const p = this.player; p.place(x, y); p.hurtT = 0; p.lock = 0; p.inv = 1.2; this.snap(); }
 
   // ── 판정 ──
   overlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
-  onPlatform(p) { const j = Math.floor((p.foot + 2) / T); let any = false; for (let i = Math.floor(p.x / T); i <= Math.floor((p.x + p.w - .01) / T); i++) { if (this.map.solid(i, j)) return false; any ||= this.map.at(i, j) === '='; } return any; }
-  touchSpike(p) { for (let j = Math.floor(p.y / T); j <= Math.floor((p.foot - .01) / T); j++) for (let i = Math.floor(p.x / T); i <= Math.floor((p.x + p.w - .01) / T); i++) if (this.map.at(i, j) === '^' && p.foot > j * T + 6) return true; return false; }
+  onPlatform(p) { if (p.onRamp) return p.foot < this.def.floor * T - 8; const j = Math.floor((p.foot + 2) / T); let any = false; for (let i = Math.floor(p.x / T); i <= Math.floor((p.x + p.w - .01) / T); i++) { if (this.map.solid(i, j)) return false; any ||= this.map.at(i, j) === '='; } return any; }
+  touchSpike(p) { for (let j = Math.floor(p.y / T); j <= Math.floor((p.foot - .01) / T); j++) for (let i = Math.floor(p.x / T); i <= Math.floor((p.x + p.w - .01) / T); i++) if (this.map.at(i, j) === '^' && p.foot > j * T + 7) return true; return false; }
   strike(box, a, pl) {
-    let hit = false;
-    for (const f of this.foes) if (f.alive && !f.spawning && !a.hit.has(f) && this.overlap(box, f)) { a.hit.add(f); hit = true; f.hurt(a.d.dmg, pl.face * a.d.kb, a.d.heavy ? -150 : -50, { heavy: a.d.heavy, stage: this }); this.fx.spark((f.cx + pl.cx + pl.face * 14) / 2, f.cy); this.fx.sparks(f.cx, f.cy, '#ffe19a', 7); }
-    for (const b of this.bolts) if (b.foe && this.overlap(box, { x: b.x - 6, y: b.y - 6, w: 12, h: 12 })) { b.foe = false; b.vx *= -1.7; b.vy *= -1.7; b.dmg = 22; b.l = 2; hit = true; this.fx.spark(b.x, b.y); sfx('clink'); }     // 투사체 되받아치기
+    let hit = '', all = this.boss?.alive && !this.boss.hidden ? [...this.foes, this.boss] : this.foes;
+    for (const f of all) if (f.alive && !f.spawning && !a.hit.has(f) && this.overlap(box, f)) { a.hit.add(f); const r = f.hurt(a.d.dmg, pl.face * a.d.kb, a.d.heavy ? -150 : -50, { heavy: a.d.heavy, stage: this, from: pl.cx }); if (r === 'hit') { hit = 'hit'; this.fx.spark((f.cx + pl.cx + pl.face * 24) / 2, clamp(pl.cy, f.y + 8, f.foot - 8)); this.fx.sparks(f.cx, clamp(pl.cy, f.y + 8, f.foot - 8), '#7fe8d6', 7); } else hit ||= 'block'; }
     return hit;
   }
 
   update(dt) {
-    this.t += dt; this.fade += (this.fadeTo - this.fade) * Math.min(1, dt * 7); this.quake = Math.max(0, this.quake - dt * 16); this.hurtFx = Math.max(0, this.hurtFx - dt); this.back.update(dt);
+    this.t += dt; this.fade += (this.fadeTo - this.fade) * Math.min(1, dt * 7); this.quake = Math.max(0, this.quake - dt * 16); this.hurtFx = Math.max(0, this.hurtFx - dt); this.back.update(dt); this.bars += ((this.cutscene && !this.manual ? 1 : 0) - this.bars) * Math.min(1, dt * 7);
     if (this.hold > 0) { this.hold -= dt; return; }
-    const p = this.player; if (!this.done && !this.cutscene) this.time += dt; if (this.dead > 0) this.dead -= dt;
-    p.update(dt, this); p.chain.preview = p.chain.state === 'idle' && !p.dead && !this.cutscene ? p.chain.find(this) : null;
-    for (const f of this.foes) if (f.alive && Math.abs(f.cx - p.cx) < 560) f.update(dt, this); this.foes = this.foes.filter(f => f.alive);
-    for (const b of this.bolts) {
-      b.x += b.vx * dt; b.y += b.vy * dt; b.l -= dt; b.t += dt; if (this.map.solidPx(b.x, b.y)) { b.l = 0; this.fx.sparks(b.x, b.y, '#f7d264', 8); }
-      if (b.foe) { if (this.overlap({ x: b.x - 4, y: b.y - 4, w: 8, h: 8 }, p) && p.damage(b.dmg, Math.sign(b.vx), this)) b.l = 0; } else for (const f of this.foes) if (b.l > 0 && f.alive && this.overlap({ x: b.x - 7, y: b.y - 7, w: 14, h: 14 }, f)) { b.l = 0; f.hurt(b.dmg, Math.sign(b.vx) * 160, -90, { heavy: true, stage: this }); this.fx.spark(f.cx, f.cy); this.shake(2.5); }
-    }
-    this.bolts = this.bolts.filter(b => b.l > 0); this.fx.update(dt); for (const r of this.rings) r.hit = Math.max(0, r.hit - dt * 2);
-    this.fires.forEach((f, i) => { f.t += dt; if (f.lit) { if (Math.random() < dt * 9) this.fx.ember(f.x, f.y - 26); } else if (Math.abs(p.cx - f.x) < 16 && Math.abs(p.foot - f.y) < 30) { f.lit = true; f.t = 0; this.cp = Math.max(this.cp, i); p.hp = 100; sfx('fire'); this.fx.sparks(f.x, f.y - 24, '#ffa14a', 26, 190); this.msg = { s: '불씨를 되살렸다', t: 2.2 }; } });
-    if (this.msg && (this.msg.t -= dt) <= 0) this.msg = null;
-    this.runArena(dt); if (!this.cutscene) this.camera(dt);
-    const g = this.def.goal; if (g && !this.done && p.ground && Math.abs(p.cx - (g.x + g.w / 2) * T) < g.w * T / 2 && Math.abs(p.foot - g.y * T) < 20) { this.done = true; sfx('open'); }
+    const p = this.player; if (!this.done && !this.cutscene) this.time += dt; if (this.dead > 0) this.dead -= dt; if (this.talk) this.talk.t += dt; if (this.cast) this.cast.t += dt; if (this.photo) this.photo.t += dt; if (this.orders) this.orders.t += dt;
+    this.runScript(dt); p.update(dt, this); p.snake.preview = p.snake.state === 'idle' && !p.dead && !this.cutscene ? p.snake.find(this) : null;
+    for (const q of this.squads) q.update(dt, this); for (const f of this.foes) if (f.alive && abs(f.cx - p.cx) < 620) f.update(dt, this); this.foes = this.foes.filter(f => f.alive); this.boss?.update(dt, this);
+    for (const a of this.actors) a.update(dt); this.actors = this.actors.filter(a => !a.gone);
+    this.fx.update(dt); for (const r of this.hooks) if (r.hit) r.hit = Math.max(0, r.hit - dt * 2); for (const s of Object.values(this.shutters)) s.k += clamp((s.open ? 0 : 1) - s.k, -dt * 2.2, dt * 5);
+    for (const l of this.lights) { l.k += (l.on - l.k) * Math.min(1, dt * 14); if (l.on && l.on < 1 && Math.random() < dt * 3) l.k = .1; }
+    this.cps.forEach((c, i) => { c.t += dt; if (!c.lit && !p.dead && abs(p.cx - c.x) < 18 && abs(p.foot - c.y) < 34) { c.lit = true; c.t = 0; this.cp = Math.max(this.cp, i); p.hp = 100; sfx('lamp'); this.fx.sparks(c.x, c.y - 28, '#fff3c4', 22, 170); this.say2('비상등을 켰다', 2); this.saved = true; } });
+    this.near = null; if (!this.cutscene && !p.dead) for (const u of this.uses) if (abs(p.cx - u.x * T) < (u.r || 1.6) * T && abs(p.foot - u.y * T) < 40 && (!u.when || u.when(this)) && (!this.near || abs(p.cx - u.x * T) < abs(p.cx - this.near.x * T))) this.near = u;
+    if (this.near && input.pressed.use && p.ground) { p.vx = 0; this.near.act(this); this.near = null; }
+    if (this.title && (this.title.t += dt) > 3.4) this.title = null; if (this.msg && !this.title && !this.card && (this.msg.t -= dt) <= 0) this.msg = null; if (this.bounds) for (const [a, b] of [this.bounds]) { if (p.x < a) { p.x = a; p.vx = Math.max(0, p.vx); } if (p.x + p.w > b) { p.x = b - p.w; p.vx = Math.min(0, p.vx); } }
+    this.runArena(dt); this.def.tick?.(this, dt); if (!this.manual) this.camera(dt);
   }
 
+  /** 셔터가 내려오는 전투 구간 */
   runArena(dt) {
     const p = this.player, a = this.arena;
-    if (!a) { for (const [i, d] of (this.def.arenas || []).entries()) if (!this.cleared.has(i) && p.cx > (d.x0 + 1.5) * T && p.cx < d.x1 * T && Math.abs(p.foot - d.floor * T) < 200) { this.arena = { i, d, wave: -1, wait: .7, up: 0 }; sfx('seal'); this.back.strike(); this.msg = { s: '봉쇄', t: 1.6 }; } return; }
-    const L = a.d.x0 * T + 6, Rr = (a.d.x1 + 1) * T - 6; a.up = Math.min(1, a.up + dt * 4);
-    for (const b of [p, ...a.live || []]) { if (b.x < L) { b.x = L; b.vx = Math.max(0, b.vx); } if (b.x + b.w > Rr) { b.x = Rr - b.w; b.vx = Math.min(0, b.vx); } }
+    if (!a) { for (const [i, d] of (this.def.arenas || []).entries()) if (!this.cleared.has(i) && p.cx > (d.x0 + 2.2) * T && p.cx < (d.x1 - 1) * T && !p.dead) { this.arena = { i, d, wave: -1, wait: .5 }; this.shut(d.L); this.shut(d.R); this.shake(3); } return; }
     if (a.live?.some(f => f.alive)) return; if ((a.wait -= dt) > 0) return;
-    if (++a.wave >= a.d.waves.length) { this.cleared.add(a.i); this.arena = null; sfx('open'); this.msg = { s: '돌파', t: 1.8 }; return; }
-    a.live = a.d.waves[a.wave].map(([k, x, y]) => { const f = new FOES[k](x * T + 8, (y ?? a.d.floor) * T); f.spawning = .35; if (k === 'g') f.set('chase'); this.fx.pillar(x * T + 8, (y ?? a.d.floor) * T); return f; });
-    this.foes.push(...a.live); a.wait = .8; this.shake(3); this.back.strike(); sfx('bolt');
+    if (++a.wave >= a.d.waves.length) { this.cleared.add(a.i); this.arena = null; this.open(a.d.L); this.open(a.d.R); return; }
+    a.live = a.d.waves[a.wave].map(([k, x, row]) => { const f = new FOES[k](x * T, (row ?? a.d.floor) * T, this); f.spawning = .4; f.set('guard'); f.face = Math.sign(p.cx - f.cx) || -1; this.fx.smoke(x * T, f.cy, 30, ['#28332d', '#64775f', '#93a184']); return f; }); this.foes.push(...a.live); a.wait = .7; sfx('red');
   }
 
   // ── 카메라 ──
   aimCam() {
-    const p = this.player; let x = p.cx - view.w / 2 + this.look, y = p.cy - view.h * .64, x0 = 0, x1 = this.map.pw; if (this.arena) { x0 = this.arena.d.x0 * T; x1 = (this.arena.d.x1 + 1) * T; if (x1 - x0 < view.w) { const m = (x0 + x1 - view.w) / 2; x0 = m; x1 = m + view.w; } }
-    return [Math.max(x0, Math.min(x1 - view.w, x)), Math.max(0, Math.min(this.map.ph - view.h, y))];
+    const p = this.player, f = this.focus, x = (f ? f.x ?? f.cx : p.cx + this.look) - view.w / 2, y = (f ? (f.foot ?? f.y) - 22 : p.cy) - view.h * .64; let x0 = 0, x1 = this.map.pw; if (this.arena) { x0 = this.arena.d.x0 * T - 8; x1 = (this.arena.d.x1 + 1) * T + 8; } else if (this.bounds) [x0, x1] = [this.bounds[0] - 30, this.bounds[1] + 30];
+    if (x1 - x0 < view.w) { const m = clamp((x0 + x1 - view.w) / 2, 0, Math.max(0, this.map.pw - view.w)); x0 = m; x1 = m + view.w; } return [clamp(x, x0, x1 - view.w), clamp(y, 0, this.map.ph - view.h)];
   }
   snap() { this.look = this.player.face * 24; [this.cx, this.cy] = this.aimCam(); this.setCam(); }
   setCam() { const q = this.quake, s = q > .2 ? [Math.round((Math.random() - .5) * q * 2), Math.round((Math.random() - .5) * q * 2)] : [0, 0]; this.cam.x = Math.round(this.cx) + s[0]; this.cam.y0 = this.map.ph - view.h; this.cam.y = Math.round(this.cy) + s[1]; }
   camera(dt) {
-    const p = this.player; this.look += (p.face * 24 + p.vx * .16 - this.look) * Math.min(1, dt * 2.6); const [x, y] = this.aimCam();
-    this.cx += (x - this.cx) * Math.min(1, dt * 9); this.cy += (y - this.cy) * Math.min(1, dt * (p.ground || p.vy > 250 ? 7 : 4)); this.setCam();
+    const p = this.player; this.look += ((this.cutscene ? 0 : p.face * 24 + p.vx * .16) - this.look) * Math.min(1, dt * 2.6); const [x, y] = this.aimCam(), k = this.cutscene ? 3.4 : 9;
+    this.cx += (x - this.cx) * Math.min(1, dt * k); this.cy += (y - this.cy) * Math.min(1, dt * (p.ground || p.vy > 250 ? 7 : 4)); this.setCam();
   }
 
   // ── 그리기 ──
   draw(ctx) {
-    if (this.hold > 0) this.setCam();
-    const cam = this.cam, W = view.w, H = view.h, on = (x, w) => x + w > cam.x && x < cam.x + W; this.back.draw(ctx, cam);
-    this.art.draw(ctx, cam, W, this.t);
-    for (const s of this.signs) if (on(s.x, s.w)) { ctx.fillStyle = '#17222c'; ctx.fillRect(s.x + 5 - cam.x, s.y - 5 - cam.y, 2, 6); ctx.fillRect(s.x + s.w - 7 - cam.x, s.y - 5 - cam.y, 2, 6); drawProp(ctx, s.n, s.x - cam.x, s.y - cam.y); }
-    for (const p of this.props) if (on(p.x, 180)) drawProp(ctx, p.n, p.x - cam.x, p.y - cam.y);
-    for (const f of this.fires) if (on(f.x - 20, 40)) { drawProp(ctx, f.lit ? 'brazier1' : 'brazier0', f.x - 12 - cam.x, f.y - 25 - cam.y); if (f.lit) drawFx(ctx, 'flame', Math.floor(f.t * 11) % 6, f.x - cam.x, f.y - 30 - cam.y); }
-    for (const r of this.rings) if (on(r.x - 20, 40)) { const y = Math.round(r.y + Math.sin(this.t * 2 + r.x) * 1.5 - cam.y), x = Math.round(r.x - cam.x); for (let i = 0; i < 40; i += 4) { ctx.fillStyle = i % 8 ? '#93603a' : '#593323'; ctx.globalAlpha = 1 - i / 40; ctx.fillRect(x - (i % 8 ? 1 : 0), y - 11 - i, i % 8 ? 2 : 1, 3); } ctx.globalAlpha = 1; drawProp(ctx, 'ring', x - 9, y - 9); }
-    this.drawHints(ctx, cam);
-    for (const f of this.foes) if (on(f.x - 40, 100) && !(f.spawning > 0)) f.draw(ctx, cam);
-    this.player.chain.draw(ctx, cam); this.player.draw(ctx, cam);
-    for (const b of this.bolts) drawFx(ctx, 'bolt', Math.floor(b.t * 20) % 3, b.x - cam.x, b.y - cam.y, 1, Math.atan2(b.vy, b.vx));
-    this.fx.draw(ctx, cam); if (this.arena) this.drawSeal(ctx, cam);
-
-    // 빛
-    ctx.globalCompositeOperation = 'lighter';
-    for (const [x, y, r, c, a] of this.lights) if (on(x - r, r * 2)) glow(ctx, x - cam.x, y - cam.y, r, c, a);
-    for (const s of this.signs) if (on(s.x - 30, s.w + 60)) { const fl = Math.sin(this.t * 31 + s.ph) > .985 ? .3 : 1; glow(ctx, s.x + s.w / 2 - cam.x, s.y + s.h / 2 - cam.y, 44, s.c, .5 * fl); }
-    for (const f of this.fires) if (f.lit && on(f.x - 60, 120)) glow(ctx, f.x - cam.x, f.y - 26 - cam.y, 46 + Math.round(Math.sin(f.t * 9) * 1.4) * 2, '#c5341f', 1);
-    for (const r of this.rings) if (on(r.x - 40, 80)) glow(ctx, r.x - cam.x, r.y - cam.y, 22, '#f2622a', .45 + r.hit * .5 + Math.sin(this.t * 3 + r.x) * .1);
-    for (const b of this.bolts) glow(ctx, b.x - cam.x, b.y - cam.y, 20, b.foe ? '#dca233' : '#f2622a', 1);
-    const p = this.player; if (!p.dead) glow(ctx, p.cx - cam.x, p.cy - cam.y, 34, '#7c1a1e', .55);
-    ctx.globalCompositeOperation = 'source-over';
-
-    if (!this.cutscene) for (const f of this.foes) f.bar(ctx, cam); if (!p.dead && !this.cutscene) p.chain.drawAim(ctx, cam, this.t);
-    this.back.drawFront(ctx, cam); this.fx.drawPops(ctx, cam); if (this.debug) this.drawDebug(ctx, cam);
+    if (this.hold > 0) this.setCam(); const W = view.w, H = view.h;
+    if (this.split) {                                              // 양쪽 계단을 한 화면에
+      this.split.forEach((cx, i) => { const w = W >> 1; ctx.save(); ctx.beginPath(); ctx.rect(i * w, 0, w, H); ctx.clip(); ctx.translate(i * w, 0); this.world(ctx, { x: clamp(Math.round(cx - w / 2), 0, this.map.pw - w), y: this.cam.y, y0: this.cam.y0 }); ctx.restore(); }); ctx.fillStyle = '#04070c'; ctx.fillRect((W >> 1) - 2, 0, 4, H);
+    } else this.world(ctx, this.cam);
     if (this.hurtFx > 0) { ctx.globalAlpha = this.hurtFx * 1.4; ctx.fillStyle = '#7c1a1e'; for (const [x, y, w, h] of [[0, 0, W, 10], [0, H - 10, W, 10], [0, 0, 10, H], [W - 10, 0, 10, H]]) ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; }
+    if (this.bars > .02) { const h = Math.round(20 * this.bars); ctx.fillStyle = '#04070c'; ctx.fillRect(0, 0, W, h); ctx.fillRect(0, H - h, W, h); }
+    if (this.photo) { const p = atlas.props[this.photo.n], a = Math.min(1, this.photo.t * 4); ctx.globalAlpha = a * .7; ctx.fillStyle = '#04070c'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; drawProp(ctx, this.photo.n, (W - p[2]) / 2, (H - p[3]) / 2 - 14 + (1 - a) * 16); }
+    if (this.cast) this.drawCast(ctx); if (this.talk) this.drawTalk(ctx); if (this.orders) this.drawOrders(ctx);
   }
-  drawFade(ctx) { if (this.fade < .02) return; const n = 16, w = view.w, h = view.h; ctx.fillStyle = '#05090f'; const k = this.fade * 1.25; for (let y = 0; y < h; y += n) for (let x = 0; x < w; x += n) { const s = Math.round(n * Math.max(0, Math.min(1, k * 1.6 - (x / w) * .6))); if (s > 0) ctx.fillRect(x + (n - s >> 1), y + (n - s >> 1), s, s); } }
+  world(ctx, cam) {
+    const W = view.w, on = (x, w) => x + w > cam.x && x < cam.x + W, hint = !this.cutscene; this.back.draw(ctx, cam); for (const a of this.actors) if (a.behind) a.draw(ctx, cam); if (this.def.glass) this.drawGlass(ctx, cam, this.def.glass);
+    const put = far => { for (const p of this.props) if (!p.hide && !p.far === !far && on(p.x, atlas.props[p.n][2])) drawProp(ctx, p.n, p.x - cam.x, p.y - cam.y, p.flip); };
+    put(true); this.art.draw(ctx, cam, W, this.t); this.def.under?.(ctx, cam, this); put(false);
+    for (const [x, row, n, gap] of this.def.straps || []) for (let i = 0; i < n; i++) { const X = (x + i * gap) * T; if (on(X - 10, 20)) drawStrap(ctx, X - cam.x, row * T - cam.y, 26, Math.sin(this.t * 1.4 + X) * 1.5); }
+    for (const l of this.lights) if (on(l.x - 26, 52)) drawProp(ctx, l.k > .5 ? 'fluor1' : 'fluor0', l.x - 26 - cam.x, l.y - cam.y);
+    for (const c of this.cps) if (on(c.x - 12, 24)) drawProp(ctx, c.lit ? 'em1' : 'em0', c.x - 12 - cam.x, c.y - 35 - cam.y);
+    for (const r of this.hooks) if (r.kind === 'ring' && on(r.x - 12, 24)) { const x = r.x - cam.x, y = r.y - cam.y; ctx.fillStyle = '#28313b'; let j = Math.floor(r.y / T) - 1; while (j > 0 && !this.map.solid(Math.floor(r.x / T), j)) j--; ctx.fillRect(Math.round(x) - 1, (j + 1) * T - cam.y, 2, y - 14 - ((j + 1) * T - cam.y)); drawProp(ctx, 'ring', x - 11, y - 16 + Math.sin(this.t * 2 + r.x)); }
+    for (const s of Object.values(this.shutters)) if (on(s.x * T - 10, 36)) this.drawShutter(ctx, cam, s);
+    if (hint) this.drawHints(ctx, cam); for (const a of this.actors) if (!a.behind && !a.front) { a.draw(ctx, cam); if (a.sheet === 'janus' && a.alpha > .9 && a.to === null) drawEyes(ctx, cam, a.x, a.y, a.face, a.anim, Math.max(0, a.frame), a.eye || 0); }
+    for (const f of this.foes) if (on(f.cx - 70, 140) && !(f.spawning > 0)) f.draw(ctx, cam); this.boss?.draw(ctx, cam);
+    this.player.snake.draw(ctx, cam, this.t); if (!this.player.hide) this.player.draw(ctx, cam); for (const a of this.actors) if (a.front) a.draw(ctx, cam); this.fx.draw(ctx, cam);
 
-  drawSeal(ctx, cam) {
-    const a = this.arena; for (const X of [a.d.x0 * T, (a.d.x1 + 1) * T - 6]) { const x = X - cam.x, h = Math.round(150 * a.up), y = a.d.floor * T - cam.y - h; for (let j = 0; j < h; j += 2) { const s = Math.round(Math.sin(j * .3 + this.t * 14) * 2); ctx.fillStyle = (j >> 1) % 7 ? '#dca233' : '#fff3b8'; ctx.globalAlpha = Math.min(1, j / 40); ctx.fillRect(x + s, y + j, 3, 2); ctx.fillStyle = '#6e4416'; ctx.fillRect(x + 5 - s, y + j, 1, 2); } ctx.globalAlpha = 1; }
+    ctx.globalCompositeOperation = 'lighter';                      // 빛
+    for (const l of this.lights) if (l.k > .06 && on(l.x - 110, 220)) { glow(ctx, l.x - cam.x, l.y + 10 - cam.y, 40, LIT, l.k * .55); glow(ctx, l.x - cam.x, l.y + 78 - cam.y, 96, '#41685c', l.k * .75); }
+    for (const c of this.cps) if (c.lit && on(c.x - 60, 120)) glow(ctx, c.x - cam.x, c.y - 28 - cam.y, 46, '#e6c559', .75);
+    for (const p of this.props) if (p.glow && !p.hide && on(p.x - 80, atlas.props[p.n][2] + 160)) { const [dx, dy, r, c, a = .8] = p.glow; glow(ctx, p.x + dx - cam.x, p.y + dy - cam.y, r, c, a); }
+    for (const p of this.props) if (p.gate) glow(ctx, p.x + 28 - cam.x, p.y + 4 - cam.y, p.n === 'turn1' ? 42 : 16, p.n === 'turn1' ? '#27b37f' : '#c4432f', p.n === 'turn1' ? 1 : .5);
+    if (this.doors) this.doors.forEach((d, i) => { if (d.p.n === 'exit1') glow(ctx, d.x - cam.x, d.y - 6 - cam.y, 60, '#1f7f80', .7 + Math.sin(this.t * 4 + i) * .15 + (this.boss?.doorGlow[i] || 0) * .5); });
+    for (const r of this.hooks) if (r.kind === 'ring' && on(r.x - 40, 80)) glow(ctx, r.x - cam.x, r.y - cam.y, 24, '#b98f2e', .4 + r.hit * .5 + Math.sin(this.t * 3 + r.x) * .1);
+    const p = this.player; if (!p.dead && !p.hide) glow(ctx, p.cx - cam.x, p.cy - 6 - cam.y, 44, '#1c4a4a', .6); ctx.globalCompositeOperation = 'source-over';
+
+    if (hint) { for (const f of this.foes) f.bar(ctx, cam); if (!p.dead) p.snake.drawAim(ctx, cam, this.t); } this.back.drawFront(ctx, cam); this.fx.drawPops(ctx, cam); if (hint && this.near) this.drawUse(ctx, cam); if (this.debug) this.drawDebug(ctx, cam);
+  }
+  drawFade(ctx) { if (this.fade < .02) return; const n = 16, w = view.w, h = view.h; ctx.fillStyle = '#05090f'; const k = this.fade * 1.25; for (let y = 0; y < h; y += n) for (let x = 0; x < w; x += n) { const s = Math.round(n * clamp(k * 1.6 - (x / w) * .6, 0, 1)); if (s > 0) ctx.fillRect(x + (n - s >> 1), y + (n - s >> 1), s, s); } }
+
+  drawShutter(ctx, cam, s) {
+    const x = s.x * T - 4 - cam.x, y0 = s.y0 * T - cam.y, H = (s.y1 - s.y0 + 1) * T, h = Math.round(Math.max(s.min, s.k) * H), [ax, ay, w, ih] = atlas.props.shutter; ctx.save(); ctx.beginPath(); ctx.rect(x, y0, w, h); ctx.clip(); for (let b = y0 + h; b > y0; b -= ih - 12) drawProp(ctx, 'shutter', x, b - ih); ctx.restore(); drawProp(ctx, 'shutbox', x - 5, y0 - 6);
+  }
+  /** 벽처럼 보이던 유리: k 가 1 이 되면 건너편이 비친다 */
+  drawGlass(ctx, cam, g) {
+    const x = g.x0 * T - cam.x, y = g.y0 * T - cam.y, w = (g.x1 - g.x0) * T, h = (g.y1 - g.y0) * T, k = this.glassK || 0; ctx.globalAlpha = 1 - k * .86; ctx.fillStyle = '#16211f'; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1;
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.globalAlpha = .05 + k * .1; ctx.fillStyle = '#cfe8dc'; for (let i = -1; i < w / 90; i++) { ctx.beginPath(); const X = x + i * 90 + 20; ctx.moveTo(X, y + h); ctx.lineTo(X + 26, y + h); ctx.lineTo(X + 26 + h * .7, y); ctx.lineTo(X + h * .7, y); ctx.fill(); } ctx.restore(); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#414e5a'; for (let i = 0; i <= w; i += 64) ctx.fillRect(Math.min(x + i, x + w - 3), y, 3, h); ctx.fillRect(x, y, w, 3); ctx.fillStyle = '#657682'; ctx.fillRect(x, y + h - 3, w, 3);
+  }
+  keyName(h) { return h[input.device === 'touch' ? 'touch' : input.device === 'pad' ? 'pad' : 'kb']; }
+  keycap(ctx, key, label, cx, Y, al = 1) {
+    const kw = key ? textWidth(key, 'Galmuri11B') + 12 : 0, lw = textWidth(label, 'Galmuri11'), X = clamp(Math.round(cx - (kw + 6 + lw) / 2), 6, Math.max(6, view.w - kw - lw - 14)); ctx.globalAlpha = al * .78; ctx.fillStyle = '#05090f'; ctx.fillRect(X - 5, Y - 5, kw + lw + (kw ? 17 : 10), 28); ctx.globalAlpha = al;
+    if (kw) { ctx.fillStyle = '#04070c'; ctx.fillRect(X - 1, Y - 1, kw + 2, 20); ctx.fillStyle = '#e4e7df'; ctx.fillRect(X, Y, kw, 15); ctx.fillStyle = '#8a94a3'; ctx.fillRect(X, Y + 15, kw, 3); ctx.globalAlpha = 1; text(ctx, key, X + 6, Y, { font: 'Galmuri11B', color: '#17222c', outline: '', alpha: al }); } ctx.globalAlpha = 1; text(ctx, label, X + (kw ? kw + 7 : 0), Y + 1, { alpha: al });
   }
   drawHints(ctx, cam) {
-    const dev = input.device === 'touch' ? 'touch' : input.device === 'pad' ? 'pad' : 'kb', p = this.player;
-    for (const h of this.def.hints || []) {
-      const x = h.x * T, y = h.y * T, al = Math.max(0, Math.min(1, 1.9 - Math.abs(p.cx - x) / 105)) * Math.min(1, Math.max(0, this.t - 2.8) * 2); if (al <= 0 || p.dead) continue;
-      const kw = textWidth(h[dev], 'Galmuri11B') + 12, lw = textWidth(h.label, 'Galmuri11'), X = Math.max(6, Math.min(view.w - kw - lw - 14, Math.round(x - cam.x - (kw + 6 + lw) / 2))), Y = Math.round(y - cam.y); ctx.globalAlpha = al * .72; ctx.fillStyle = '#05090f'; ctx.fillRect(X - 5, Y - 5, kw + lw + 17, 28); ctx.globalAlpha = al;
-      ctx.fillStyle = '#04070c'; ctx.fillRect(X - 1, Y - 1, kw + 2, 20); ctx.fillStyle = '#e4e7df'; ctx.fillRect(X, Y, kw, 15); ctx.fillStyle = '#8a94a3'; ctx.fillRect(X, Y + 15, kw, 3); ctx.globalAlpha = 1;
-      text(ctx, h[dev], X + 6, Y, { font: 'Galmuri11B', color: '#17222c', outline: '', alpha: al }); text(ctx, h.label, X + kw + 7, Y + 1, { alpha: al });
-    }
+    const p = this.player; for (const h of this.def.hints || []) { if (h.when && !h.when(this)) continue; const x = h.x * T, al = clamp((h.far || 1.9) - abs(p.cx - x) / 105, 0, 1); if (al <= 0 || p.dead) continue; this.keycap(ctx, h.kb ? this.keyName(h) : '', h.label, x - cam.x, Math.round(h.y * T - cam.y), al); }
   }
+  drawUse(ctx, cam) { const u = this.near; this.keycap(ctx, this.keyName({ kb: 'E', pad: 'Y', touch: '조사' }), u.label, u.x * T - cam.x, Math.round((u.y - 5.6) * T - cam.y + Math.sin(this.t * 4))); }
+
+  wrap(s, w, font) { const out = []; for (const para of s.split('\n')) { let line = ''; for (const word of para.split(' ')) { const n = line ? line + ' ' + word : word; if (line && textWidth(n, font) > w) { out.push(line); line = word; } else line = n; } out.push(line); } return out; }
+  drawTalk(ctx) {
+    const k = this.talk, lines = this.wrap(k.s, Math.min(280, view.w - 44), 'Galmuri11'), w = Math.max(...lines.map(l => textWidth(l, 'Galmuri11'))) + 20, h = lines.length * 17 + 11; let left = Math.floor(k.t / .06), who = k.who, x, y;
+    if (who) { const sx = who.cx - this.cam.x; x = clamp(Math.round(sx - w / 2), 8, view.w - w - 8); y = Math.max(26, Math.round((who.top ?? who.foot - 66) - this.cam.y) - h - 8); ctx.fillStyle = '#04070c'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); const tx = clamp(Math.round(sx), x + 10, x + w - 12); for (let i = 0; i < 7; i++) ctx.fillRect(tx - 5 + i, y + h + i, 9 - i, 1); ctx.fillStyle = '#e4e7df'; ctx.fillRect(x, y, w, h); for (let i = 0; i < 5; i++) ctx.fillRect(tx - 4 + i, y + h + i, 7 - i, 1); }
+    else { x = Math.round((view.w - w) / 2); y = view.h - h - 28; ctx.globalAlpha = .82; ctx.fillStyle = '#04070c'; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; }
+    lines.forEach((l, i) => { text(ctx, l.slice(0, Math.max(0, left)), x + 10, y + 5 + i * 17, who ? { color: '#17222c', outline: '' } : {}); left -= l.length; });
+  }
+  drawCast(ctx) { const c = this.cast, w = textWidth(c.s, 'Galmuri11B') + 34, a = Math.min(1, c.t * 5), x = Math.round((view.w - w) / 2), y = Math.round(34 - (1 - a) * 30), n = Math.floor(c.t * 22); ctx.fillStyle = '#04070c'; ctx.fillRect(x - 2, y - 2, w + 4, 30); ctx.fillStyle = '#28313b'; ctx.fillRect(x - 1, y - 1, w + 2, 28); ctx.fillStyle = '#0c0f0c'; ctx.fillRect(x + 1, y + 1, w - 2, 24); text(ctx, c.s.slice(0, n), x + 17, y + 5, { font: 'Galmuri11B', color: '#ffb84a', outline: '#3a2410' }); }
+  drawOrders(ctx) { const o = this.orders; ctx.globalAlpha = 1; ctx.fillStyle = '#04070c'; ctx.fillRect(0, 0, view.w, view.h); let left = Math.floor(o.t * 20), y = Math.round(view.h * .34); for (const [i, l] of o.lines.entries()) { const w = this.wrap(l, view.w - 60, 'Galmuri11'); for (const s of w) { text(ctx, s.slice(0, Math.max(0, left)), Math.max(24, Math.round(view.w / 2 - 130)), y, { font: i ? 'Galmuri11' : 'Galmuri11B', color: i ? '#8fd8b8' : '#39f0a0' }); left -= s.length; y += 20; } y += i ? 0 : 6; } }
   drawDebug(ctx, cam) {
-    const r = (b, c) => { if (!b) return; ctx.strokeStyle = c; ctx.strokeRect(Math.round(b.x - cam.x) + .5, Math.round(b.y - cam.y) + .5, b.w - 1, b.h - 1); }; r(this.player, '#a3f3ea'); r(this.player.box, '#f2622a'); for (const f of this.foes) { r(f, '#ff8fb0'); r(f.box, '#f7d264'); }
-    const p = this.player; text(ctx, `x ${(p.cx / T).toFixed(1)}  y ${(p.foot / T).toFixed(1)}  vx ${p.vx | 0}  vy ${p.vy | 0}  ${p.anim[0]}  ${p.chain.state}`, 6, view.h - 18, { font: 'Galmuri9' });
+    const r = (b, c) => { if (!b) return; ctx.strokeStyle = c; ctx.strokeRect(Math.round(b.x - cam.x) + .5, Math.round(b.y - cam.y) + .5, b.w - 1, b.h - 1); }; r(this.player, '#a3f3ea'); r(this.player.box, '#f2622a'); for (const f of [...this.foes, this.boss]) if (f) { r(f, '#ff8fb0'); r(f.box, '#f7d264'); }
+    const p = this.player; text(ctx, `${this.def.id}  x ${(p.cx / T).toFixed(1)}  y ${(p.foot / T).toFixed(1)}  vx ${p.vx | 0}  vy ${p.vy | 0}  ${p.anim[0]}  ${p.snake.state}`, 6, view.h - 18, { font: 'Galmuri9' });
   }
 }

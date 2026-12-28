@@ -3,7 +3,7 @@ const base = new URL('../../assets/', import.meta.url);
 export const img = {};
 export let atlas = null;
 
-const IMAGES = ['hero', 'guard', 'owl', 'tiles', 'props', 'fx', 'sky', 'sky_lit', 'colossus', 'far', 'mid', 'near', 'fore'];
+const IMAGES = ['hero', 'mate', 'shade', 'soul', 'gateman', 'janus', 'tiles', 'props', 'fx', 'm_plat', 'm_tunnel', 'm_hall', 'sky', 'sky_lit', 'colossus', 'far', 'mid', 'near', 'fore'];
 const FONTS = [['Galmuri7', 'Galmuri7'], ['Galmuri9', 'Galmuri9'], ['Galmuri11', 'Galmuri11'], ['Galmuri11B', 'Galmuri11-Bold']];
 
 export async function loadAssets(onProgress) {
@@ -14,7 +14,8 @@ export async function loadAssets(onProgress) {
     ...IMAGES.map(image),
     ...FONTS.map(([n, f]) => new FontFace(n, `url(${new URL('fonts/' + f + '.woff2', base)})`).load().then(f => document.fonts.add(f)).catch(() => { }).then(tick)),
   ]);
-  for (const n of ['hero', 'guard', 'owl']) { img[n + '_white'] = tint(img[n], '#ffffff'); img[n + '_ember'] = tint(img[n], '#f2622a'); }
+  for (const n of ['hero', 'gateman', 'janus', 'shade']) img[n + '_white'] = tint(img[n], '#ffffff');
+  img.hero_ghost = tint(img.hero, '#1f8f8c'); img.janus_ghost = tint(img.janus, '#4a4478');
 }
 
 export function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; return [c, x]; }
@@ -27,15 +28,15 @@ function tint(src, color) {
 
 /** 캐릭터 프레임. (x, y) = 발 중앙. turn: 90도 단위 회전(공중제비) */
 export function drawChar(ctx, name, anim, frame, x, y, face, { sheet = '', alpha = 1, turn = 0 } = {}) {
-  const c = atlas.chars[name], a = c.anims[anim], f = Math.max(0, Math.min(a.n - 1, frame | 0));
+  const c = atlas.chars[name], a = c.anims[anim], f = /^(run|walk|idle|stand)/.test(anim) ? (frame | 0) % a.n : Math.max(0, Math.min(a.n - 1, frame | 0));      // 도는 동작은 되풀이, 나머지는 마지막 장면에서 멈춤
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(Math.round(x), Math.round(y));
   if (face < 0) ctx.scale(-1, 1);
-  if (turn) { ctx.translate(0, -15); ctx.rotate(turn * Math.PI / 2); ctx.translate(0, 15); }
+  if (turn) { ctx.translate(0, -27); ctx.rotate(turn * Math.PI / 2); ctx.translate(0, 27); }
   ctx.drawImage(img[name + sheet], f * c.w, a.row * c.h, c.w, c.h, -c.ox, -c.oy, c.w, c.h);
   ctx.restore();
 }
 
-export function drawProp(ctx, name, x, y) { const p = atlas.props[name]; ctx.drawImage(img.props, p[0], p[1], p[2], p[3], Math.round(x), Math.round(y), p[2], p[3]); }
+export function drawProp(ctx, name, x, y, flip = false) { const p = atlas.props[name]; if (flip) { ctx.save(); ctx.translate(Math.round(x) + p[2], Math.round(y)); ctx.scale(-1, 1); ctx.drawImage(img.props, p[0], p[1], p[2], p[3], 0, 0, p[2], p[3]); ctx.restore(); return; } ctx.drawImage(img.props, p[0], p[1], p[2], p[3], Math.round(x), Math.round(y), p[2], p[3]); }
 
 /** 이펙트 프레임. (x, y) = 중심 */
 export function drawFx(ctx, name, frame, x, y, face = 1, ang = 0) {

@@ -5,7 +5,6 @@ from PIL import Image
 from pix import *
 from sdf import Model, render, V, rot
 from text import text
-from city import sign, temple
 
 MARB = dict(ramp=[M[0], M[1], M[2], M[3], M[4]], th=[.2, .4, .62, .88], rim='#4b877c')
 GOLD = dict(ramp=G[1:5], th=[.25, .5, .8]); BRON = dict(ramp=B, th=[.18, .4, .65, .88])
@@ -40,71 +39,13 @@ def head():
     for j in range(12): c.px(x + (j % 5 == 4), y + 1 + j, G[4] if j % 3 else G[3])
     a = c.a[:36].copy(); o = Canvas(48, 36); o.a = a; return o
 
-def brazier(lit):
-    m = Model()
-    m.cone((0, 1, 0), (0, 2, 0), 5, 4, 'b'); m.cone((0, 2, 0), (0, 13, 0), 1.6, 1.6, 'b'); m.ball((0, 9, 0), (2.4, 1.4, 2.4), 'b')
-    m.cone((0, 14, 0), (0, 18, 0), 3.5, 7.5, 'b'); m.cone((-6.5, 19, 0), (6.5, 19, 0), 1.2, 1.2, 'b')
-    if lit: m.ball((0, 19.6, 3), (5, 1.2, 2), 'e')
-    img, _ = render(m, 24, 26, 12, 24, {'b': BRON, 'e': dict(ramp=E[3:6], glow=True)}, yaw=0, ss=2)
-    c = Canvas(24, 26); c.blit(img, 0, 0); return c
-
-def ring():
-    c = Canvas(18, 18); X, Y = np.meshgrid(np.arange(18) - 8.5, np.arange(18) - 8.5); d = np.hypot(X, Y); n = (-X - Y) / (d + 1e-6)
-    c.mask((d < 8.4) & (d > 4.2), B[2]); c.mask((d < 8.4) & (d > 4.2) & (n > .5), B[4]); c.mask((d < 8.4) & (d > 4.2) & (n < -.5), B[1]); c.mask((d < 5) & (d > 4.2) & (n < 0), B[3])
-    for a in range(6): c.px(8.5 + np.cos(a * 1.047) * 6.4, 8.5 + np.sin(a * 1.047) * 6.4, E[4])
-    c.rect(7, 0, 4, 3, B[3]); return c.outline()
-
-def vending():
-    c = Canvas(26, 40); c.rect(1, 1, 24, 37, G[2]); c.rect(1, 1, 24, 1, G[4]); c.rect(1, 1, 1, 37, G[3]); c.rect(22, 1, 3, 37, G[1]); c.rect(3, 38, 4, 2, OUT); c.rect(19, 38, 4, 2, OUT)
-    c.rect(3, 3, 18, 6, '#0b1018'); t = text('넥타르', 'Galmuri7')[:6, :16]; c.mask(t, G[5], 4, 3)
-    c.rect(3, 11, 14, 18, '#14303a'); c.rect(3, 11, 14, 1, '#0b1018')
-    for j in range(3):
-        c.rect(3, 16 + j * 6, 14, 1, '#0b1018')
-        for i in range(4): col = [G[4], P[2], C[2], E[3]][(i + j) % 4]; c.rect(4 + i * 3, 13 + j * 6, 2, 3, col); c.px(4 + i * 3, 12 + j * 6, '#ffffff')
-    c.rect(5, 31, 10, 4, '#0b1018'); c.rect(18, 12, 3, 5, '#0b1018'); c.px(19, 13, C[3]); c.rect(18, 19, 3, 1, '#0b1018'); return c.outline()
-
-def lamp():
-    c = Canvas(26, 64); c.rect(5, 8, 2, 54, K[3]); c.rect(5, 8, 1, 54, K[4]); c.rect(3, 58, 6, 5, K[2]); c.rect(3, 58, 6, 1, K[4])
-    for i in range(12): c.rect(6 + i, 7 - round(3 * np.sin(i / 11 * 3.14)), 1, 2, K[4])
-    c.rect(15, 6, 9, 3, K[2]); c.rect(16, 9, 7, 2, G[5]); return c.outline()
-
 def aircon():
     c = Canvas(24, 18); c.rect(1, 1, 22, 14, K[4]); c.rect(1, 1, 22, 1, '#a9c4ba'); c.rect(20, 1, 3, 14, K[3]); X, Y = np.meshgrid(np.arange(24) - 9, np.arange(18) - 8); d = np.hypot(X, Y)
     c.mask(d < 6, K[1]); c.mask((d < 5) & (np.abs(X * Y) < 5), K[3]); c.mask((d < 5.9) & (d > 5), K[2]); c.rect(3, 15, 3, 2, K[2]); c.rect(17, 15, 3, 2, K[2]); return c.outline()
 
-def trash():
-    m = Model(); m.ball((-6, 5, 0), (6, 6, 5), 'b', 1); m.cone((-6, 10, 0), (-5, 13, 0), 1.4, 1.8, 'b'); m.ball((5, 4, 3), (6, 5, 5), 'b', 1); m.cone((5, 8, 3), (7, 11, 3), 1.2, 1.6, 'b'); m.box((14, 4, 0), (4, 4, 4), 'c', ang=0)
-    img, _ = render(m, 38, 20, 16, 18, {'b': dict(ramp=['#0f151d', '#1c2733', '#33475a', '#6d8c8b'], th=[.35, .7, .93]), 'c': dict(ramp=B[1:4], th=[.4, .75])}, yaw=20, ss=2)
-    c = Canvas(38, 20); c.blit(img, 0, 0); return c
-
-def poster(s, hue):
-    d = {'gold': (G[1], G[4]), 'pink': (P[1], P[3])}[hue]; c = Canvas(22, 30); c.rect(1, 1, 20, 28, d[0]); c.frame(1, 1, 20, 28, d[1])
-    c.rect(3, 3, 16, 15, OUT)
-    if hue == 'gold': c.grid(['.....###', '....###.', '...###..', '..######', '.....##.', '....##..', '...##...', '..##....', '..#.....'], {'#': d[1]}, 6, 6)
-    else: c.grid(['.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'], {'#': d[1]}, 6, 7)
-    t = text(s, 'Galmuri7'); c.mask(t[:, :18], '#ffffff', 11 - min(18, t.shape[1]) // 2, 20); return c
-
-def gate():
-    """제우스전력 본사 정문 = 보스 방 입구"""
-    W, H = 176, 150; c = Canvas(W, H); ln, md, dk, bk = M[3], M[1], M[0], '#141a26'
-    c.rect(10, 52, 156, 98, dk); c.rect(14, 56, 148, 94, bk)
-    for j in range(34): w = (j + 1) * 168 / 34; c.rect(88 - w / 2, 8 + j, w, 1, md); c.rect(88 - w / 2, 8 + j, 3, 1, ln); c.rect(88 + w / 2 - 2, 8 + j, 2, 1, dk)
-    for j in range(24): w = (j + 1) * 128 / 24; c.rect(88 - w / 2, 15 + j, w, 1, bk)
-    c.rect(2, 42, 172, 4, ln); c.rect(2, 46, 172, 7, md); c.rect(2, 53, 172, 2, dk)
-    for i in range(6, 170, 8): c.rect(i, 47, 4, 5, dk); c.px(i + 1, 48, ln)
-    for p, q, r_, s_ in ((94, 16, 84, 26), (84, 26, 93, 26), (93, 26, 82, 37)):   # 번개 문장
-        for o in range(-2, 3): c.line(p + o, q, r_ + o, s_, G[4] if abs(o) < 2 else G[2])
-    col = column(94)
-    for x in (12, 42, 106, 136): c.blit(col, x, H - 98)
-    c.rect(66, 64, 44, 86, G[0]); c.rect(68, 66, 40, 84, B[1])
-    for x in (69, 89):
-        for y in (69, 96, 123): c.rect(x, y, 18, 24, B[2]); c.frame(x, y, 18, 24, B[3]); c.rect(x + 1, y + 23, 17, 1, B[0]); c.frame(x + 4, y + 4, 10, 16, B[1]); c.rect(x + 7, y + 8, 4, 8, B[3])
-    c.rect(87, 66, 2, 84, G[5]); c.rect(86, 66, 1, 84, G[3]); c.rect(89, 66, 1, 84, G[3]); c.rect(66, 62, 44, 3, B[4])
-    return c.outline()
-
 # ───── 이펙트 ─────
-def slash(a0, a1, r0, r1, sq, n=5, W=112, H=88):
-    """a0→a1 (도, 앞=0 위=90) 로 휘두른 궤적. 바깥이 밝고 꼬리가 흩어진다."""
+def slash(a0, a1, r0, r1, sq, n=5, W=176, H=136):
+    """쇠뱀을 a0→a1 (도, 앞=0 위=90) 로 휘두른 궤적. 바깥 줄은 뱀의 마디, 안쪽은 전류가 남긴 잔상."""
     out = []; X, Y = np.meshgrid(np.arange(W) - W / 2 + .5, H / 2 - np.arange(H) - .5); Y = Y / sq
     r = np.hypot(X, Y); a = np.degrees(np.arctan2(Y, X)); d = 1 if a1 > a0 else -1; span = abs(a1 - a0)
     u = ((a - a0) * d) % 360; u = np.where(u > 340, u - 360, u) / span; b = np.tile(BAYER, (H // 4 + 1, W // 4 + 1))[:H, :W]
@@ -112,9 +53,13 @@ def slash(a0, a1, r0, r1, sq, n=5, W=112, H=88):
         hd = min(1.0, .55 + f * .3); tl = max(0, (f - .4) * .3); c = Canvas(W, H); w = np.clip((u - tl) / max(.05, hd - tl), 0, 1); on = (u >= tl) & (u <= hd)
         th = (r1 - r0) * np.sin(np.clip(w, 0, 1) * np.pi * .93 + .12) ** .8 * (1 - f * .13); e = (r1 - r) / np.maximum(th, .5); m = on & (e >= 0) & (e <= 1)
         fade = f / n
-        c.mask(m & (b > fade * 1.1 - .15), E[2]); c.mask(m & (e < .72) & (b > fade * 1.2 - .2), E[3]); c.mask(m & (e < .46) & (b > fade * 1.3 - .2), E[4])
-        if f < 4: c.mask(m & (e < .3) & (w > .25), E[5]);
-        if f < 3: c.mask(m & (e < .18) & (w > .4), '#ffffff')
+        c.mask(m & (b > fade * 1.1 + .1), '#12525a'); c.mask(m & (e < .6) & (b > fade * 1.2 - .1), '#1f8f8c'); c.mask(m & (e < .36) & (b > fade * 1.3 - .2), '#6fe0cc')
+        band = on & (r <= r1 + 1.5) & (r >= r1 - 3.5) & (w > .12)                       # 마디
+        if f < 4:
+            seg = (a * r1 / 57.3 // 3).astype(int) % 2 == 0; edge_ = (r > r1 + .4) | (r < r1 - 2.6)
+            c.mask(band & (b > fade - .3), '#0a1014'); c.mask(band & ~edge_ & seg & (b > fade - .3), '#dfeae6'); c.mask(band & ~edge_ & ~seg & (b > fade - .3), '#7f959c')
+            hx, hy = np.cos(np.radians(a0 + d * span * hd)) * r1, np.sin(np.radians(a0 + d * span * hd)) * r1; q = np.hypot(X - hx, Y - hy)
+            c.mask(q < 5, '#0a1014'); c.mask(q < 4, '#a3b8bd'); c.mask((q < 3.4) & (Y > hy), '#eef6ee'); c.mask(q < 1.3, '#2fc9b4')
         out.append(c)
     return out
 
@@ -124,10 +69,10 @@ def spark():
         c = Canvas(48, 48); r = np.random.default_rng(2)
         for i in range(9):
             a = i / 9 * 6.283 + .3; L = (13 + r.integers(0, 10)); s0, s1 = L * [0, .35, .7, .9][f], L * [.7, 1, 1.05, 1.06][f]
-            for q in np.arange(s0, s1, .5): c.px(24 + np.cos(a) * q, 24 + np.sin(a) * q, ['#ffffff', E[5], E[4], E[2]][f])
+            for q in np.arange(s0, s1, .5): c.px(24 + np.cos(a) * q, 24 + np.sin(a) * q, ['#ffffff', '#eafff6', '#7fe8d6', '#1f8f8c'][f])
         X, Y = np.meshgrid(np.arange(48) - 24, np.arange(48) - 24); d = np.abs(X) + np.abs(Y)
         if f < 2: c.mask(d < 9 - f * 4, '#ffffff')
-        if f == 1: c.mask((d < 13) & (d > 9), E[4])
+        if f == 1: c.mask((d < 13) & (d > 9), '#7fe8d6')
         out.append(c)
     return out
 
@@ -142,29 +87,11 @@ def dust():
         out.append(c)
     return out
 
-def flame():
-    out = []
-    for f in range(6):
-        c = Canvas(16, 22); X, Y = np.meshgrid(np.arange(16) - 7.5, 21 - np.arange(22))
-        for k, col in ((1, E[2]), (.76, E[3]), (.52, E[4]), (.3, E[5])):
-            hh = 19 * k * (1 + .12 * np.sin(f * 2.1)); w = 6.2 * k * np.sqrt(np.clip(Y / (hh * .3), 0, 1)) * np.clip(1 - Y / hh, 0, 1) ** .7 * 1.35; cx = np.sin(Y * .42 - f * 1.047) * Y * .1
-            c.mask((np.abs(X - cx) < w) & (Y >= 0), col)
-        out.append(c)
-    return out
-
-def bolt():
-    out = []
-    for f in range(3):
-        c = Canvas(20, 11); r = np.random.default_rng(f); y = 5
-        for x in range(1, 19): y = int(np.clip(5 + (1 if (x // 3 + f) % 2 else -1) * (1 + (x % 3)), 1, 9)); c.rect(x, y - 1, 1, 3, G[3]); c.px(x, y, G[5])
-        c.rect(13, 3, 5, 5, G[4]); c.rect(14, 4, 3, 3, '#ffffff'); out.append(c)
-    return out
-
 def mote():
     out = []
     for f in range(4):
         c = Canvas(7, 7); s = [2.6, 2.1, 1.4, 2.1][f]; X, Y = np.meshgrid(np.arange(7) - 3, np.arange(7) - 3); d = np.abs(X) + np.abs(Y)
-        c.mask(d <= s + 1, G[3]); c.mask(d <= s, G[4]); c.mask(d <= s - 1.4, G[5]); out.append(c)
+        c.mask(d <= s + 1, '#1f8f8c'); c.mask(d <= s, '#5fd8c4'); c.mask(d <= s - 1.4, '#eafff6'); out.append(c)
     return out
 
 # ───── 로고 · HUD ─────
@@ -190,11 +117,11 @@ def logo():
     return c.outline()
 
 def hud():
-    c = Canvas(128, 30)
-    X, Y = np.meshgrid(np.arange(128) - 14.5, np.arange(30) - 14.5); d = np.hypot(X, Y)
-    c.rect(22, 6, 102, 11, OUT); c.frame(22, 6, 102, 11, B[2]); c.rect(22, 6, 102, 1, B[3]); c.rect(24, 8, 98, 7, '#1a0d12'); c.rect(122, 8, 4, 7, B[3]); c.rect(124, 9, 3, 5, B[1])
-    c.mask(d < 14.4, OUT); c.mask(d < 13.6, B[2]); c.mask((d < 13.6) & (X + Y < -6), B[4]); c.mask((d < 13.6) & (X + Y > 9), B[1]); c.mask(d < 11, '#150d12')
-    c.mask(d < 10.4, '#231219'); return c
+    """체력 막대: 용접면과 불빛 세 칸"""
+    c = Canvas(132, 32); X, Y = np.meshgrid(np.arange(132) - 14.5, np.arange(32) - 15)
+    c.rect(24, 7, 104, 11, OUT); c.frame(24, 7, 104, 11, '#5f7480'); c.rect(24, 7, 104, 1, '#a3b8bd'); c.rect(26, 9, 100, 7, '#10191c')
+    m = (np.abs(X) < 11.5) & (np.abs(Y) < 14) & (np.abs(X) + np.abs(Y) < 21); c.mask(m, '#453c41'); c.mask(m & (Y < -8), '#77747a'); c.mask(m & (X < -8), '#2a2326'); c.mask(m & (Y > 8), '#332b2f'); c.rect(6, 12, 18, 7, '#071416'); c.rect(6, 12, 18, 1, '#0c2226')
+    return c.outline()
 
 def strip(frames):
     w, h = frames[0].w, frames[0].h; c = Canvas(w * len(frames), h)

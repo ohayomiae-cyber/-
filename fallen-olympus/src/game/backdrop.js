@@ -1,4 +1,4 @@
-// 시차 배경 · 비 · 번개. 새 구역은 LAYERS 만 바꾸면 됩니다.
+// 시차 배경. 도시(비 · 번개)와 지하철역 세 곳.
 import { img } from '../core/assets.js';
 import { view } from '../core/view.js';
 import { sfx } from '../core/audio.js';
@@ -9,6 +9,17 @@ const LAYERS = [
   { im: 'mid', k: .24, ky: .13, up: 196, fill: '#16303b' },
   { im: 'near', k: .46, ky: .3, up: 112, fill: '#0f1f2a' },
 ];
+
+/** 지하 배경. hz: 그림 속 바닥선 */
+const METRO = { platform: { im: 'm_plat', hz: 216, k: .5 }, tunnel: { im: 'm_tunnel', hz: 222, k: .4 }, hall: { im: 'm_hall', hz: 226, k: .45 } };
+export class Metro {
+  constructor(theme, floor) { this.d = METRO[theme]; this.floor = floor; } update() { }
+  draw(ctx, cam) {
+    const im = img[this.d.im], rise = cam.y0 - cam.y, y = Math.round(this.floor - cam.y0 - this.d.hz - 2 + rise * (this.d.k + .2)); let x = -Math.round(cam.x * this.d.k) % im.width; if (x > 0) x -= im.width;
+    ctx.fillStyle = '#0a1013'; ctx.fillRect(0, 0, view.w, view.h); for (; x < view.w; x += im.width) ctx.drawImage(im, x, y);
+  }
+  drawFront() { }
+}
 
 export class Backdrop {
   constructor() { this.t = 0; this.next = 4; this.fl = 0; this.rain = Array.from({ length: 130 }, (_, i) => ({ x: Math.random() * 700, y: Math.random() * 400, z: i % 3 })); }

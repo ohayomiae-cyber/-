@@ -12,20 +12,20 @@ def rot(deg):
 
 class Model:
     def __init__(self):
-        self.p = []
+        self.p = []; self.g = 0            # g: 부위 번호. 서로 다른 부위가 겹치는 경계에 안쪽 외곽선이 생긴다
 
     def cone(self, a, b, ra, rb, mat, k=0):
-        self.p.append(('c', np.array(a, float), np.array(b, float), ra, rb, mat, k)); return self
+        self.p.append(('c', np.array(a, float), np.array(b, float), ra, rb, mat, k, self.g)); return self
 
     def ball(self, c, r, mat, k=0, ang=0):
         r = np.array(r, float) if np.ndim(r) else V(r, r, r)
-        self.p.append(('e', np.array(c, float), r, ang, 0, mat, k)); return self
+        self.p.append(('e', np.array(c, float), r, ang, 0, mat, k, self.g)); return self
 
     def box(self, c, half, mat, ang=0, rnd=.3, k=0):
-        self.p.append(('b', np.array(c, float), np.array(half, float), ang, rnd, mat, k)); return self
+        self.p.append(('b', np.array(c, float), np.array(half, float), ang, rnd, mat, k, self.g)); return self
 
     def _d(self, q, P):
-        t, a, b, r0, r1, m, k = q
+        t, a, b, r0, r1, m, k, _ = q
         if t == 'c':
             ab = b - a; L = max(1e-6, ab @ ab)
             h = np.clip((P - a) @ ab / L, 0, 1)
@@ -51,7 +51,7 @@ class Model:
             else: best = np.minimum(best, d)
         return (best, mat) if want else best
 
-def render(model, w, h, ox, oy, mats, yaw=0, ss=3, light=(.35, .8, .55), zmax=40, outline=OUT, steps=28, pitch=0, displace=None):
+def render(model, w, h, ox, oy, mats, yaw=0, ss=3, light=(.35, .8, .55), zmax=40, outline=OUT, steps=28, pitch=0, displace=None, info=False):
     """(ox, oy) = 원점(발)이 놓일 픽셀. mats[이름] = dict(ramp, th, glow, rim)"""
     xs = (np.arange(w * ss) + .5) / ss - ox; ys = oy - (np.arange(h * ss) + .5) / ss
     X, Y = np.meshgrid(xs, ys)
@@ -72,7 +72,7 @@ def render(model, w, h, ox, oy, mats, yaw=0, ss=3, light=(.35, .8, .55), zmax=40
     Pt = O + D * t[:, None]
     d, m = f(Pt, True)
     hit = (d < .12) & (t < zmax * 2.2)
-    code = np.full(len(O), -1)
+    code = np.full(len(O), -1); part = np.full(len(O), -1)
     i = np.nonzero(hit)[0]
     names = list(mats)
     if len(i):
@@ -89,18 +89,33 @@ def render(model, w, h, ox, oy, mats, yaw=0, ss=3, light=(.35, .8, .55), zmax=40
             else:
                 tone = int(np.searchsorted(mt.get('th') or np.linspace(.18, .85, len(ramp) - 1), lam[j]))
                 if mt.get('rim') and n[j, 0] < -.86 and n[j, 1] > -.3: tone = 7
-            code[idx] = names.index(nm) * 8 + tone
-    code = code.reshape(h * ss, w * ss)
-    out = np.zeros((h, w, 4), np.uint8)
+            if mt.get('fold') and tone < 7 and tone > 0:                       # 부위에 붙어 다니는 주름
+                q = model.p[m[idx]]
+                if q[0] == 'c':
+                    ab = q[2] - q[1]; hh = np.clip((Q[j] - q[1]) @ ab / max(1e-6, ab @ ab), 0, 1); v = Q[j] - q[1] - hh * ab; an = np.arctan2(v[2], v[0] * ab[1] - v[1] * ab[0] if abs(ab[1]) + abs(ab[0]) > 1e-6 else v[0])
+                    if np.sin(an * 2 + hh * 5.5 + m[idx] * 1.9) + .5 * np.sin(hh * 9 - an * 3 + m[idx]) > mt['fold']: tone -= 1
+            code[idx] = names.index(nm) * 8 + tone; part[idx] = model.p[m[idx]][7]
+    code = code.reshape(h * ss, w * ss); part = part.reshape(h * ss, w * ss); dep = t.reshape(h * ss, w * ss)
+    out = np.zeros((h, w, 4), np.uint8); mat = np.full((h, w), -1); prt = np.full((h, w), -1); zz = np.zeros((h, w))
     for y in range(h):
         for x in range(w):
             c = code[y * ss:y * ss + ss, x * ss:x * ss + ss].ravel(); c = c[c >= 0]
             if len(c) * 2 <= ss * ss: continue
-            v = np.bincount(c).argmax(); mt = mats[names[v // 8]]
+            v = np.bincount(c).argmax(); mt = mats[names[v // 8]]; mat[y, x] = v // 8
+            q = part[y * ss:y * ss + ss, x * ss:x * ss + ss].ravel(); d_ = dep[y * ss:y * ss + ss, x * ss:x * ss + ss].ravel()[q >= 0]; q = q[q >= 0]; prt[y, x] = np.bincount(q).argmax(); zz[y, x] = d_[q == prt[y, x]].mean()
             out[y, x] = (*rgb(mt['rim'] if v % 8 == 7 else mt['ramp'][v % 8]), 255)
     proj = lambda p: (lambda s: (float(s[0] + ox), float(oy - s[1])))(R @ np.array(p, float))
     if outline:
         s = out[..., 3] > 0; g = np.zeros_like(s)
         g[1:] |= s[:-1]; g[:-1] |= s[1:]; g[:, 1:] |= s[:, :-1]; g[:, :-1] |= s[:, 1:]
+        for y, x in zip(*np.nonzero(s)):                     # 앞 부위에 가려지는 쪽을 어둡게
+            for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                a, b = y + dy, x + dx
+                if 0 <= a < h and 0 <= b < w and prt[a, b] >= 0 and prt[a, b] != prt[y, x] and zz[y, x] > zz[a, b] + .5: out[y, x] = (*rgb(outline), 255); break
         out[g & ~s] = (*rgb(outline), 255)
+        for y, x in zip(*np.nonzero(g & ~s)):                # 재질이 제 외곽선 색을 가지면 그 색으로
+            nb = [mat[y + dy, x + dx] for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)) if 0 <= y + dy < h and 0 <= x + dx < w and mat[y + dy, x + dx] >= 0]
+            c = [mats[names[i]].get('line') for i in nb]
+            if c and all(c): out[y, x] = (*rgb(c[0]), 255)
+    if info: return out, proj, lambda x, y: names[mat[y, x]] if 0 <= x < w and 0 <= y < h and mat[y, x] >= 0 else ''
     return out, proj

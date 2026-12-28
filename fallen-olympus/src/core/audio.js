@@ -1,5 +1,5 @@
 // 효과음은 파일 없이 전부 합성한다.
-let ac = null, master = null, noiseBuf = null, rain = null;
+let ac = null, master = null, noiseBuf = null, air = null, hum = null, place = 'rain';
 export const audio = { on: true };
 
 export function unlockAudio() {
@@ -9,10 +9,13 @@ export function unlockAudio() {
     master = ac.createGain(); master.gain.value = audio.on ? .5 : 0;
     const comp = ac.createDynamicsCompressor(); master.connect(comp).connect(ac.destination);
     noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    rain = ac.createBufferSource(); rain.buffer = noiseBuf; rain.loop = true;
-    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = .4; const g = ac.createGain(); g.gain.value = .05; rain.connect(f).connect(g).connect(master); rain.start();
+    const rain = ac.createBufferSource(); rain.buffer = noiseBuf; rain.loop = true;
+    air = ac.createBiquadFilter(); air.type = 'bandpass'; air.Q.value = .4; const g = ac.createGain(); g.gain.value = .05; rain.connect(air).connect(g).connect(master); rain.start();
+    const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 60; const lf = ac.createBiquadFilter(); lf.type = 'lowpass'; lf.frequency.value = 170; hum = ac.createGain(); hum.gain.value = 0; o.connect(lf).connect(hum).connect(master); o.start(); ambience(place);
   } catch { ac = null; }
 }
+/** 배경 소리: rain(빗소리) | metro(변압기 울림과 터널 바람) */
+export function ambience(p) { place = p; if (!ac) return; const t = ac.currentTime; air.frequency.setTargetAtTime(p === 'rain' ? 1900 : 260, t, .4); hum.gain.setTargetAtTime(p === 'rain' ? 0 : .05, t, .6); }
 export function setSound(on) { audio.on = on; if (master) master.gain.setTargetAtTime(on ? .5 : 0, ac.currentTime, .02); }
 
 function tone(type, f0, f1, dur, vol, delay = 0) {
@@ -32,15 +35,33 @@ const SFX = {
   heavy: () => { noise('bandpass', 1900, 300, .8, .24, .5); tone('sawtooth', 220, 50, .2, .12); },
   hit: () => { noise('lowpass', 2600, 260, .7, .12, .6); tone('square', 190, 60, .1, .16); },
   crack: () => { noise('highpass', 1600, 3800, 1, .2, .34); for (let i = 0; i < 4; i++) tone('triangle', 900 + Math.random() * 1500, 300, .09, .09, i * .035); noise('lowpass', 700, 80, .6, .3, .5); },
-  chain: () => { for (let i = 0; i < 4; i++) tone('square', 1700 + i * 260, 900, .03, .05, i * .022); noise('highpass', 2500, 5200, 1, .1, .12); },
+  snake: () => { for (let i = 0; i < 4; i++) tone('square', 1700 + i * 260, 900, .03, .05, i * .022); noise('highpass', 2500, 5200, 1, .1, .12); },
   clink: () => { tone('triangle', 2300, 1500, .13, .2); tone('sine', 3400, 3100, .18, .08); },
   deny: () => { tone('square', 700, 420, .08, .07); tone('triangle', 1400, 900, .07, .08); },
   hurt: () => { tone('sawtooth', 260, 70, .24, .22); noise('lowpass', 1500, 180, .7, .2, .4); },
   charge: () => { tone('sawtooth', 240, 980, .55, .05); },
   bolt: () => { tone('square', 1200, 240, .16, .1); noise('highpass', 3000, 1200, 1, .12, .12); },
-  ichor: () => { tone('sine', 1150 + Math.random() * 300, 1900, .08, .07); },
-  fire: () => { noise('lowpass', 300, 1500, .5, .5, .5); tone('triangle', 260, 520, .4, .12); tone('triangle', 390, 780, .5, .1, .1); },
-  seal: () => { tone('sawtooth', 90, 180, .4, .16); tone('square', 440, 220, .3, .05); },
+  charge1: () => { tone('sine', 1150 + Math.random() * 300, 1900, .08, .06); },
+  lamp: () => { noise('highpass', 3000, 6000, 1, .05, .3); tone('square', 120, 120, .1, .06); tone('triangle', 390, 780, .4, .1, .1); },
+  chime: () => { [784, 988, 1175].forEach((f, i) => { tone('sine', f, f, .5, .16, i * .16); tone('triangle', f * 2, f * 2, .3, .04, i * .16); }); },
+  bell: () => { [659, 523, 587, 392].forEach((f, i) => { tone('sine', f, f, .9, .17, i * .42); tone('sine', f * 2, f * 2, .5, .04, i * .42); }); },
+  train: () => { noise('lowpass', 120, 420, .5, 1.6, .5); tone('sawtooth', 50, 130, 1.6, .08); },
+  doors: () => { noise('bandpass', 500, 1400, .8, .5, .3); noise('lowpass', 300, 80, .6, .12, .5, .48); },
+  shutter: () => { for (let i = 0; i < 9; i++) noise('bandpass', 900 + (i % 2) * 500, 500, 2, .05, .24, i * .04); noise('lowpass', 260, 60, .6, .25, .7, .36); },
+  punch: () => { tone('square', 2600, 900, .03, .12); noise('highpass', 3500, 1800, 1, .05, .35, .03); tone('triangle', 1500, 700, .06, .12, .05); },
+  green: () => { tone('square', 1320, 1320, .09, .08); tone('square', 1760, 1760, .14, .08, .1); },
+  red: () => { tone('square', 330, 330, .12, .06); },
+  crowd: () => { for (let i = 0; i < 12; i++) noise('lowpass', 420, 120, .8, .06, .34, i * .055); },
+  chair: () => { for (let i = 0; i < 7; i++) noise('bandpass', 700 + i * 60, 420, 6, .13, .5, i * .11); tone('sawtooth', 150, 95, .8, .05); },
+  step: () => { noise('lowpass', 500, 140, .8, .05, .16); },
+  tap: () => { noise('lowpass', 700, 160, .7, .07, .3); },
+  lever: () => { noise('lowpass', 1200, 120, .7, .16, .7); tone('square', 160, 60, .16, .16); tone('triangle', 900, 500, .1, .1, .05); },
+  strap: () => { tone('sawtooth', 180, 620, .24, .05); },
+  lash: () => { noise('bandpass', 2200, 260, .8, .16, .55); tone('square', 120, 50, .12, .14); },
+  spark: () => { for (let i = 0; i < 5; i++) noise('highpass', 2500 + Math.random() * 3000, 5000, 1, .03, .3, i * .05); },
+  tick: () => { tone('triangle', 1900, 1500, .04, .12); },
+  wrong: () => { tone('sine', 220, 208, .9, .2); tone('sine', 311, 294, .9, .12); },
+  seal: () => { tone('sawtooth', 70, 140, .7, .18); tone('sawtooth', 105, 210, .7, .1); noise('lowpass', 200, 900, .5, .7, .3); },
   open: () => { tone('triangle', 330, 660, .3, .14); tone('triangle', 495, 990, .4, .12, .12); },
   thunder: () => { noise('lowpass', 900, 40, .4, 1.9, .55, .25); noise('lowpass', 240, 50, .5, 2.4, .5, .5); },
   ui: () => { tone('triangle', 620, 760, .05, .12); },

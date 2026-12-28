@@ -4,9 +4,9 @@ import { toView } from './view.js';
 const KEYS = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
   Space: 'jump', KeyC: 'jump', KeyX: 'attack', KeyJ: 'attack', KeyZ: 'dash', KeyL: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash',
-  KeyV: 'hook', KeyK: 'hook', Escape: 'pause', KeyP: 'pause', Enter: 'confirm', Backquote: 'debug',
+  KeyV: 'hook', KeyK: 'hook', KeyE: 'use', KeyF: 'use', Escape: 'pause', KeyP: 'pause', Enter: 'confirm', Backquote: 'debug',
 };
-const PAD = { 0: 'jump', 1: 'dash', 2: 'attack', 3: 'attack', 5: 'hook', 7: 'hook', 4: 'dash', 6: 'dash', 9: 'pause', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+const PAD = { 0: 'jump', 1: 'dash', 2: 'attack', 3: 'use', 5: 'hook', 7: 'hook', 4: 'dash', 6: 'dash', 9: 'pause', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
 
 class Input {
   held = {};                 // 동작 → 누르고 있는 입력원 수

@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 from pix import Canvas, U
 OUT = os.path.abspath(os.path.join(HERE, '..', '..', 'assets'))
-CAST = dict(hero='people', mate='folk', shade='mobs', soul='folk', gateman='mobs', janus='janus', janus2='janus', chief='folk')
+CAST = dict(hero='people', mate='folk', shade='mobs', soul='folk', gateman='mobs', janus='janus', janus2='janus', chief='folk', master='folk')
 
 def _mod(name): return getattr(__import__(CAST[name]), name)
 def _frame(a): return _mod(a[0]).draw(a[1])

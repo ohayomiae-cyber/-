@@ -106,4 +106,4 @@ def linemap():
 
 def items():
     return dict(niche=niche(), sig0=signal(0), sig1=signal(1), run0=train_run(0), run1=train_run(1), runHead=train_head(), runHeadL=train_head(True), belt0=belt(0), belt1=belt(1), belt2=belt(2), belt3=belt(3), handrail=handrail(), flowers=flowers(), lost0=lost(0), lost1=lost(1), lost2=lost(2), mon0=monitors(0), mon1=monitors(1), console0=console(0), console1=console(1),
-                memorial=memorial(), tape=tape(), vending=vending(), hydrant=hydrant(), linemap=linemap(), plate3=board('3번 출구', 'EXIT', num='3', w=88), plateTrk=board('선로 출입 금지', '전원 차단 구역', col='#5a1f1a'), plateGate=board('중앙 개찰구', 'TICKET GATE', w=92))
+                memorial=memorial(), tape=tape(), vending=vending(), hydrant=hydrant(), linemap=linemap(), plateTrk=board('선로 출입 금지', '전원 차단 구역', col='#5a1f1a'), plateGate=board('← 중앙 개찰구', 'TICKET GATE', w=104), plateUp=board('↑ 중앙 개찰구', 'TICKET GATE', w=104))

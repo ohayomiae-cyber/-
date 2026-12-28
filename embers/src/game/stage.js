@@ -134,10 +134,14 @@ export class Stage {
   }
 
   // ── 그리기 ──
+  /** 두 화면으로 나눴을 때 i 번째 화면의 왼쪽 끝 */
+  splitX(i) { const w = (view.w >> 1) / U; return Math.round(clamp(this.split[i] - w / 2, 0, this.map.pw - w) * U) / U; }
+  /** 세계의 x 가 화면의 어디인지, 그리고 그 화면의 폭 [x, 왼쪽 끝, 오른쪽 끝] */
+  screenX(x) { if (!this.split) return [(x - this.cam.x) * U, 0, view.w]; const w = view.w >> 1, i = abs(x - this.split[0]) < abs(x - this.split[1]) ? 0 : 1; return [i * w + (x - this.splitX(i)) * U, i * w, i * w + w]; }
   draw(ctx) {
     if (this.hold > 0) this.setCam(); const W = view.w, H = view.h, pen = this.pen ??= new Pen(ctx); pen.g = ctx;
     if (this.split) {                                              // 양쪽 계단을 한 화면에
-      this.split.forEach((cx, i) => { const w = W >> 1; ctx.save(); ctx.beginPath(); ctx.rect(i * w, 0, w, H); ctx.clip(); ctx.translate(i * w, 0); this.world(pen, { x: Math.round(clamp(cx - w / U / 2, 0, this.map.pw - w / U) * U) / U, y: this.cam.y, y0: this.cam.y0 }); ctx.restore(); }); ctx.fillStyle = '#04070c'; ctx.fillRect((W >> 1) - 3, 0, 6, H);
+      this.split.forEach((cx, i) => { const w = W >> 1; ctx.save(); ctx.beginPath(); ctx.rect(i * w, 0, w, H); ctx.clip(); ctx.translate(i * w, 0); this.world(pen, { x: this.splitX(i), y: this.cam.y, y0: this.cam.y0 }); ctx.restore(); }); ctx.fillStyle = '#04070c'; ctx.fillRect((W >> 1) - 3, 0, 6, H);
     } else this.world(pen, this.cam);
     if (this.hurtFx > 0) { ctx.globalAlpha = this.hurtFx * 1.4; ctx.fillStyle = '#7c1a1e'; for (const [x, y, w, h] of [[0, 0, W, 12], [0, H - 12, W, 12], [0, 0, 12, H], [W - 12, 0, 12, H]]) ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; }
     if (this.bars > .02) { const h = Math.round(28 * this.bars); ctx.fillStyle = '#04070c'; ctx.fillRect(0, 0, W, h); ctx.fillRect(0, H - h, W, h); }
@@ -171,7 +175,7 @@ export class Stage {
   drawFade(ctx) { wipe(ctx, this.fade); }
 
   drawShutter(ctx, cam, s) {
-    const x = s.x * T - 4 - cam.x, y0 = s.y0 * T - cam.y, H = (s.y1 - s.y0 + 1) * T, h = Math.round(Math.max(s.min, s.k) * H), [w, ih] = propSize('shutter'); ctx.save(); ctx.beginPath(); ctx.rect(x, y0, w, h); ctx.clip(); for (let b = y0 + h; b > y0; b -= ih - 12) drawProp(ctx, 'shutter', x, b - ih); ctx.restore(); drawProp(ctx, 'shutbox', x - 5, y0 - 6);
+    const x = s.x * T - 4 - cam.x, y0 = s.y0 * T - cam.y, H = (s.y1 - s.y0 + 1) * T, h = Math.round(Math.max(s.min, s.k) * H), [w, ih] = propSize('shutter'); ctx.save(); ctx.beginPath(); ctx.rect(x, y0, w, h); ctx.clip(); for (let i = Math.ceil(h / (ih - 12)) - 1; i >= 0; i--) drawProp(ctx, 'shutter', x, y0 + h - i * (ih - 12) - ih); ctx.restore(); drawProp(ctx, 'shutbox', x - 5, y0 - 6);
   }
   /** 벽처럼 보이던 유리: k 가 1 이 되면 건너편이 비친다 */
   drawGlass(ctx, cam, g) {
@@ -194,12 +198,12 @@ export class Stage {
     const m = this.def.mark?.(this); if (!m) return; const x = m[0] * T - cam.x, y = m[1] * T - cam.y + Math.round(Math.sin(this.t * 4) * 2); ctx.globalCompositeOperation = 'lighter'; glow(ctx, x, y - 5, 26, '#c8641e', .9); ctx.globalCompositeOperation = 'source-over';
     for (const [c, r] of [['#04070c', 8], ['#f2622a', 6], ['#ffb84a', 4], ['#ffe9a8', 2]]) { ctx.fillStyle = c; for (let i = -r; i <= r; i++) { const w = r - Math.abs(i); ctx.dots(x, y, -w, i - 10, w * 2 + 1, 1); } } ctx.fillStyle = '#04070c'; for (let i = 0; i < 6; i++) ctx.dots(x, y, i - 6, i + 1, 13 - i * 2, 1); ctx.fillStyle = '#ffb84a'; for (let i = 0; i < 4; i++) ctx.dots(x, y, i - 4, i + 1, 9 - i * 2, 1);
   }
-  drawUse(ctx, cam) { const u = this.near; this.keycap(ctx, this.keyName({ kb: 'E', pad: 'Y', touch: '조사' }), u.label, (u.x * T - cam.x) * U, Math.round(((u.y - 5.6) * T - cam.y) * U + Math.sin(this.t * 4))); }
+  drawUse(ctx, cam) { const u = this.near; this.keycap(ctx, this.keyName({ kb: 'E', pad: 'Y', touch: '조사' }), u.label, (u.x * T - cam.x) * U, Math.round(((u.y - (u.h ?? 5.6)) * T - cam.y) * U + Math.sin(this.t * 4))); }
 
   wrap(s, w, font) { const out = []; for (const para of s.split('\n')) { let line = ''; for (const word of para.split(' ')) { const n = line ? line + ' ' + word : word; if (line && textWidth(n, font) > w) { out.push(line); line = word; } else line = n; } out.push(line); } return out; }
   drawTalk(ctx) {
-    const k = this.talk || this.aside, lines = this.wrap(k.s, Math.min(330, view.w - 44), 'Galmuri11'), w = Math.max(...lines.map(l => textWidth(l, 'Galmuri11'))) + 20, h = lines.length * 17 + 11; let left = Math.floor(k.t / .06), who = k.who, x, y;
-    if (who) { const sx = (who.cx - this.cam.x) * U; x = clamp(Math.round(sx - w / 2), 8, view.w - w - 8); y = Math.max(26, Math.round(((who.top ?? who.foot - 66) - this.cam.y) * U) - h - 10); ctx.fillStyle = '#04070c'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); const tx = clamp(Math.round(sx), x + 10, x + w - 12); for (let i = 0; i < 7; i++) ctx.fillRect(tx - 5 + i, y + h + i, 9 - i, 1); ctx.fillStyle = who.radio ? '#13302b' : '#e4e7df'; ctx.fillRect(x, y, w, h); for (let i = 0; i < 5; i++) ctx.fillRect(tx - 4 + i, y + h + i, 7 - i, 1); if (who.radio) { ctx.fillStyle = '#2f7a62'; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); } }
+    const k = this.talk || this.aside, lines = this.wrap(k.s, Math.min(330, (this.split && k.who ? view.w >> 1 : view.w) - 44), 'Galmuri11'), w = Math.max(...lines.map(l => textWidth(l, 'Galmuri11'))) + 20, h = lines.length * 17 + 11; let left = Math.floor(k.t / .06), who = k.who, x, y;
+    if (who) { const [sx, a, b] = this.screenX(who.cx); x = clamp(Math.round(sx - w / 2), a + 8, b - w - 8); y = Math.max(26, Math.round(((who.top ?? who.foot - 66) - this.cam.y) * U) - h - 10); ctx.fillStyle = '#04070c'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); const tx = clamp(Math.round(sx), x + 10, x + w - 12); for (let i = 0; i < 7; i++) ctx.fillRect(tx - 5 + i, y + h + i, 9 - i, 1); ctx.fillStyle = who.radio ? '#13302b' : '#e4e7df'; ctx.fillRect(x, y, w, h); for (let i = 0; i < 5; i++) ctx.fillRect(tx - 4 + i, y + h + i, 7 - i, 1); if (who.radio) { ctx.fillStyle = '#2f7a62'; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); } }
     else { x = Math.round((view.w - w) / 2); y = view.h - h - 28; ctx.globalAlpha = .82; ctx.fillStyle = '#04070c'; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; }
     lines.forEach((l, i) => { text(ctx, l.slice(0, Math.max(0, left)), x + 10, y + 5 + i * 17, who?.radio ? { color: '#9ff5c8', outline: '#0a1c18' } : who ? { color: '#17222c', outline: '' } : {}); left -= l.length; });
   }

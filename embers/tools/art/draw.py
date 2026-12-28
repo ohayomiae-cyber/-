@@ -84,20 +84,23 @@ def foot(f, a, ank, deg, pal, d):
     m, *_ = f.tube([np.array(ank) - d * 3, np.array(ank) + ey * 2], [(0, 3.1), (1, 3.4)]); f.fill(a, m, B[0]); m2, u, v, nx, ny = f.tube([np.array(ank) - d * 3, np.array(ank) + ey * 2], [(0, 3.1), (1, 3.4)]); f.fill(a, m2 & (nx < -.2), B[1])
     f.poly(a, [q(-4, 1), q(1, -.6), q(4.4, 0), q(8.6, 1.6), q(9.8, 3.6), q(9.8, 6), q(-4, 6)], S[0]); f.poly(a, [q(-4, .6), q(-.4, 0), q(1.6, 4), q(-4, 4)], B[1]); f.poly(a, [q(2.6, .2), q(4.8, .2), q(8.2, 1.4), q(8, 2.4), q(3.2, 1.6)], S[1]); f.poly(a, [q(-4, 4.7), q(9.9, 4.7), q(9.9, 6.1), q(-4, 6.1)], S[2])
 
+SLEEVE = [(0, 1.7), (.1, 2.5), (.2, 3.2), (.36, 3.9), (.6, 4.7), (.86, 4.8), (1, 4.4)]       # 소매 굵기: 원본처럼 어깨가 가장 좁고 팔꿈치 아래가 가장 넉넉하다
 def arm(f, sh, el, wr, pal=HERO, fist='side', far=False, open_=False):
-    """팔 하나: 어깨 덧댐 → 부푼 소매 → 걷은 단 → 가죽 장갑"""
-    a = f.layer(); C, T, G = pal['coat'], pal['trim'], pal['glove']; sh, el, wr = (np.array(p, float) for p in (sh, el, wr)); d = wr - el; d /= np.linalg.norm(d) + 1e-6; n = np.array([-d[1], d[0]]); up = el - sh; up /= np.linalg.norm(up) + 1e-6
+    """팔 하나: 비스듬한 어깨 덧댐 → 아래로 갈수록 넉넉한 소매 → 걷은 단 → 가죽 장갑"""
+    a = f.layer(); C, T, G = pal['coat'], pal['trim'], pal['glove']; sh, el, wr = (np.array(p, float) for p in (sh, el, wr)); d = wr - el; d /= np.linalg.norm(d) + 1e-6; n = np.array([-d[1], d[0]])
     # 장갑
-    h = f.layer(); c = wr + d * 4.6; m, u, v, nx, ny = f.tube([wr + d * .4, c + d * .6], [(0, 3.3), (.4, 4.1), (1, 4.1)]); f.fill(h, m, G[0]); s = nx * -.2 - ny * .9; f.fill(h, m & (s > .35), G[1]); f.fill(h, m & (s < -.62), G[2])
+    h = f.layer(); c = wr + d * 4.6; m, u, v, nx, ny = f.tube([wr + d * .4, c + d * .6], [(0, 3.2), (.4, 3.9), (1, 3.9)]); f.fill(h, m, G[0]); s = nx * -.2 - ny * .9; f.fill(h, m & (s > .35), G[1]); f.fill(h, m & (s < -.62), G[2])
     for k in (-.9, 1.3): q = [c + d * 1.2 + n * k, c + d * 5 + n * k * 1.4, c + d * 5 + n * (k * 1.4 + .95), c + d * 1.2 + n * (k + .95)]; f.fill(h, f.poly(f.layer(), q, G[2]) & m, G[2])
     f.line(h, ink=BLACK); a[h[..., 3] > 0] = h[h[..., 3] > 0]
     # 소매
-    s_ = f.layer(); e = wr - d * 2.4; m, u, v, nx, ny = f.tube([sh, el, e], [(0, 3.8), (.25, 4.7), (.55, 5.7), (.8, 6.0), (1, 5.1)]); s = nx * -.45 - ny * .75; f.fill(s_, m, C[0]); f.fill(s_, m & (s < -.3), C[1]); f.fill(s_, m & (s < -.86), C[2])
-    f.fill(s_, m & _poly([(.52, 1.1), (.60, -.2), (.68, -.2), (.64, 1.1)])(u, v), C[1]); f.fill(s_, m & _poly([(.74, -1.1), (.80, .1), (.86, .1), (.84, -1.1)])(u, v), C[1])
-    f.fill(s_, m & (u < .20) & (s > -.55), T[0]); f.fill(s_, m & (u >= .20) & (u < .26), C[1]); f.fill(s_, m & (u > .33) & (u < .41), T[0]); f.fill(s_, m & (u > .33) & (u < .41) & (s < -.6), T[1])
+    s_ = f.layer(); e = wr - d * 2.4; m, u, v, nx, ny = f.tube([sh, el, e], SLEEVE, 5.); s = nx * -.45 - ny * .75; f.fill(s_, m, C[0]); f.fill(s_, m & (s < -.36), C[1]); f.fill(s_, m & (s < -.88), C[2])
+    f.fill(s_, m & _poly([(.52, 1.1), (.60, -.2), (.67, -.2), (.63, 1.1)])(u, v), C[1]); f.fill(s_, m & _poly([(.74, -1.1), (.80, .1), (.85, .1), (.83, -1.1)])(u, v), C[1])
+    # 어깨 덧댐은 바깥쪽에 비스듬히 얹힌 작은 조각이다
+    q = el - sh; q /= np.linalg.norm(q) + 1e-6; o = np.array([-q[1], q[0]]); o = o if o @ (.9 if far else -.9, -.6) > 0 else -o; A, B = ((f.gx - sh[0]) * w[0] + (f.gy - sh[1]) * w[1] for w in (q, o))
+    f.fill(s_, m & (A < 5.2) & (B < 1.6), C[1]); f.fill(s_, m & (A < 3.6 + B * .5) & (B > -1.3), T[0]); t = A - B * .3; f.fill(s_, m & (t > 5.2) & (t < 6.4), T[0]); f.fill(s_, m & (t > 5.2) & (t < 6.4) & (B < -1.6), T[1])
     f.line(s_, ink=(31, 21, 46)); a[s_[..., 3] > 0] = s_[s_[..., 3] > 0]
     # 걷은 단
-    k = f.layer(); q = [e - n * 5.2 + d * -.6, e + n * 5.2 + d * -.6, wr + n * 4.7 + d * 1.2, wr - n * 4.7 + d * 1.2]; m = f.poly(k, q, T[0]); lo = (f.gx - e[0]) * 0 + (f.gy - e[1]) > 1.6 + abs(d[0]) * 1.5; f.fill(k, m & lo & (abs(d[0]) > .5), T[1]); f.line(k); a[k[..., 3] > 0] = k[k[..., 3] > 0]
+    k = f.layer(); q = [e - n * 4.7 + d * -.6, e + n * 4.7 + d * -.6, wr + n * 4.3 + d * 1.2, wr - n * 4.3 + d * 1.2]; m = f.poly(k, q, T[0]); lo = (f.gx - e[0]) * 0 + (f.gy - e[1]) > 1.6 + abs(d[0]) * 1.5; f.fill(k, m & lo & (abs(d[0]) > .5), T[1]); f.line(k); a[k[..., 3] > 0] = k[k[..., 3] > 0]
     return a, wr + d * 5
 
 # ── 원본에서 떼어 둔 머리와 몸통 ──
@@ -150,7 +153,7 @@ class Body:
         k = np.tan(np.radians(lean)); n = min(len(DROP), int(round(abs(k) * 6.5))); at = lambda y: np.array([int(round((58 - y) * k)), n if y < 42 else n // 2]); tw = g('twist')
         def hand(s):
             if s in rest: f.stamp(f.a, self.armN if s == 'N' else self.armF, dx + at(33)[0], dy + br + at(33)[1] + g('ay')); q = np.array([13., 56.] if s == 'N' else [37., 56.]); return q + off + at(33) + (0, br)
-            sh = (np.array([16.4 + tw, 33.6]) if s == 'N' else np.array([33. - tw, 34.])) + at(33) + off + (0, br); el = sh + D(g('s' + s)) * 10; wr = el + D(g('s' + s) + g('e' + s)) * 9; a, h = arm(f, sh, el, wr, pal, far=s == 'F'); f.over(a); return h
+            sh = (np.array([17. + tw, 32.]) if s == 'N' else np.array([32.2 - tw, 32.6])) + at(33) + off + (max(0, min(g('s' + s), 90)) * (.026 if s == 'N' else 0), br); el = sh + D(g('s' + s)) * 11.6; wr = el + D(g('s' + s) + g('e' + s)) * 8.6; a, h = arm(f, sh, el, wr, pal, far=s == 'F'); f.over(a); return h
         if not g('farFront'): pts['far'] = hand('F')
         if 'legs' in rest: f.stamp(f.a, self.legs, dx, dy)
         else:

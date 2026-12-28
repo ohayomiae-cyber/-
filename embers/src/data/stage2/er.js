@@ -1,6 +1,6 @@
 // ① 지상 응급실. 다친 동료를 업고 들어와 침대에 눕히고, 처치실까지 직접 민다. 싸움은 없다
 import { F, T, BAND, bay, corridor, dark, inBed, patients } from './common.js';
-import { addHeart, along, cutPath, goldBody, goldHead, goldTube, lengthOf, smooth } from '../../game/hospital.js';
+import { GOLD, addHeart, along, cutPath, goldBody, goldHead, goldTube, lengthOf, smooth } from '../../game/hospital.js';
 import { drawChar, drawProp, propSize } from '../../core/assets.js';
 import { sfx } from '../../core/audio.js';
 
@@ -12,10 +12,16 @@ const lamps = [[6, 8, 1], [15, 8, 1], [25, 8, 1], [36, 8, 1], [43, 8, 1], [59, 8
 const bedOf = s => s.actors.find(a => a.mate), room = { theme: 'ward', skin: 'x', amb: 'ward', floor: F, rows: p.rows, band: BAND, aura: '#2a4a48', pool: '#4f7a6a' };
 /** 동료의 침대 위에 겹쳐 그리는 것: 발치에 올려 온 용접면, 손목을 감은 금빛 뱀, 침대 앞의 보조 의자 */
 function fore(ctx, cam, s) {
-  const b = bedOf(s); if (!b) return; if (s.mask === 'bed') drawProp(ctx, 'maskHang', b.x - 31 - cam.x, b.y - 36 - cam.y);
+  const b = bedOf(s); if (!b) return; if (s.mask === 'bed') drawProp(ctx, 'maskHang', b.x - 22 - cam.x, b.y - 31 - cam.y);
   if (s.stool) drawProp(ctx, s.mask === 'stool' ? 'stoolMask' : 'stool', STOOL - cam.x, F * T - propSize('stool')[1] - cam.y);
-  const g = s.gold; if (g) { if (g.k < 1) { const L = lengthOf(g.pts), d = L * g.k, body = cutPath(g.pts, d), [x, y] = along(g.pts, d), [u, v] = along(g.pts, Math.max(0, d - 8)); goldBody(ctx, cam, body, 3); goldHead(ctx, cam, x, y, [x - u, y - v], 's'); } else { if (g.tail > 0) goldBody(ctx, cam, cutPath([...g.pts].reverse(), lengthOf(g.pts) * g.tail), 3); const lying = b.anim === 'mTap' || b.anim === 'mOpen', x = HAND + (lying ? 1 : 7), y = b.y - (lying ? 22 : 28); if (b.anim !== 'm') goldBody(ctx, cam, [[x - 5, y], [x + 1, y + 2], [x + 5, y], [x + 1, y + 4], [x - 5, y + 4]], 2); } }
+  const g = s.gold; if (g) { if (g.k < 1) { const L = lengthOf(g.pts), d = L * g.k, body = cutPath(g.pts, d), [x, y] = along(g.pts, d), [u, v] = along(g.pts, Math.max(0, d - 8)); goldBody(ctx, cam, body, 3); goldHead(ctx, cam, x, y, [x - u, y - v], 's'); } else if (g.tail > 0) goldBody(ctx, cam, cutPath([...g.pts].reverse(), lengthOf(g.pts) * g.tail), 3); }
   if (b.anim === 'mTap') drawChar(ctx, 'sickbed', 'arm', Math.max(0, b.frame), b.x - cam.x, b.y - cam.y, 1);
+  if (g?.k >= 1 && b.anim !== 'm') cuff(ctx, b.x - cam.x, b.y - cam.y, b.anim === 'mTap' || b.anim === 'mOpen');
+}
+/** 소매 끝에 두 바퀴 감긴 가는 금빛 뱀. 침대의 기준점에서 센 도트 자리 */
+function cuff(ctx, x, y, lying) {
+  const ring = (dx, dy, n, k) => { for (let i = 0; i < n; i++) { const e = i === 0 || i === n - 1, o = dx + Math.round(i * k); ctx.fillStyle = GOLD[0]; ctx.dots(x, y, o - 1, dy + i, 4, 1); if (!e) { ctx.fillStyle = GOLD[i < 3 ? 3 : i < n - 3 ? 2 : 1]; ctx.dots(x, y, o, dy + i, 2, 1); } } };
+  if (lying) { ring(8, -39, 11, .3); ring(4, -37, 11, .3); } else { ring(14, -48, 11, -.2); ring(10, -47, 10, -.2); }
 }
 const tube = s => [[BED * T + 20, F * T - 26], [BED * T + 20, F * T - 4], [W * T, F * T - 4]], tube2 = [[51 * T, F * T - 26], [51 * T, F * T - 8], [W * T, F * T - 8]];
 function mid(ctx, cam, s) { if (s.tubeK > 0) { const m = s.hearts[0]; goldTube(ctx, cam, tube(s), m.ph, s.tubeK); goldTube(ctx, cam, tube2, m.ph, s.tubeK); } }

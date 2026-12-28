@@ -176,6 +176,6 @@ export class Player {
     for (const g of this.ghosts) drawChar(ctx, 'hero', g.a[0], g.a[1], g.x - cam.x, g.y - cam.y, g.f, { sheet: '_ghost', alpha: g.l * 2.2 });
     if (this.inv > 0 && !this.dead && this.hurtT <= 0 && this.dashT <= 0 && this.snake.state === 'idle' && Math.floor(this.t * 22) % 2 && this.inv < P.hurtInv - .2 && this.inv > .2) return;
     const turn = this.anim[0] === 'flip' ? Math.floor((1 - this.flip / .3) * 4) % 4 : 0;
-    drawChar(ctx, this.duo ? 'duo' : 'hero', this.anim[0], this.anim[1], this.cx - cam.x, this.foot - cam.y, this.face, { turn, sheet: this.hurtT > .17 && !this.duo ? '_white' : '' });
+    drawChar(ctx, /^(aid|carry|lift)/.test(this.anim[0]) ? 'duo' : 'hero', this.anim[0], this.anim[1], this.cx - cam.x, this.foot - cam.y, this.face, { turn, sheet: this.hurtT > .17 && !this.duo ? '_white' : '' });
   }
 }

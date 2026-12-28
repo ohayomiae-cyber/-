@@ -21,9 +21,9 @@ def outway(k):
     return c
 def panel(k):
     """셔터 표시반. 0 모두 닫힘, 1 통로만 열림, 2 모두 열림"""
-    c = D(136, 64); c.box(0, 0, 136, 64, S_[2]); c.r(1, 1, 134, 1, S_[4]); c.r(4, 4, 128, 15, '#13211f'); c.tx('셔터 표시반', 68, 5, CR[2], 'Galmuri9')
+    c = D(148, 64); c.box(0, 0, 148, 64, S_[2]); c.r(1, 1, 146, 1, S_[4]); c.r(4, 4, 140, 15, '#13211f'); c.tx('셔터 표시반', 74, 5, CR[2], 'Galmuri9')
     for i, (n, on) in enumerate((('1번 출구', k > 1), ('2번 출구', k > 1), ('환승 통로', k > 0), ('개찰구', k > 1))):
-        x, y = 5 + i % 2 * 64, 22 + i // 2 * 20; c.box(x, y, 62, 17, S_[1]); c.r(x + 3, y + 5, 7, 7, OUT); c.r(x + 4, y + 6, 5, 5, GR[2] if on else R_[2]); c.r(x + 4, y + 6, 2, 2, GR[3] if on else R_[3]); c.tx(n, x + 13, y + 5, CR[2], 'Galmuri7', False)
+        x, y = 5 + i % 2 * 70, 22 + i // 2 * 20; c.box(x, y, 68, 17, S_[1]); c.r(x + 3, y + 5, 7, 7, OUT); c.r(x + 4, y + 6, 5, 5, GR[2] if on else R_[2]); c.r(x + 4, y + 6, 2, 2, GR[3] if on else R_[3]); c.tx(n, x + 13, y + 5, CR[2], 'Galmuri7', False)
     return c
 def radio(on):
     c = D(30, 9); c.box(0, 1, 17, 8, S_[1]); c.r(1, 2, 15, 1, S_[3]); c.r(17, 3, 12, 3, OUT); c.r(17, 4, 11, 1, S_[3]); [c.r(x, 4, 1, 3, OUT) for x in (3, 5, 7)]; c.r(11, 4, 3, 3, GR[3] if on else R_[1]); return c

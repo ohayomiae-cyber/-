@@ -65,7 +65,7 @@ export default {
   uses: [{ x: LEVER, y: F, r: 1.7, label: '비상 개방 레버를 당긴다', when: s => s.flags.climb && !s.flags.lever1, act: s => s.run(pulled(s)) }],
   setup(s) {
     s.setDoors(s.prop('dl'), s.prop('dr')); s.hooks.push({ kind: 'lever', x: LEVER * T, y: 13.4 * T, on: () => (s.flags.final && !s.flags.pulled) || (s.flags.climb && !s.flags.lever1), onHook: () => { if (s.flags.final) s.flags.pulled = 1; else s.run(pulled(s)); } });
-    if (s.flags.clear) { s.player.place(30 * T, F * T); s.player.face = 1; s.prop('lever').n = 'lever1'; s.openDoors(true); for (const q of s.props) if (q.gate) q.n = 'turn1'; return; }
+    if (s.flags.clear) { s.player.place(30 * T, F * T); s.player.face = 1; s.prop('lever').n = 'lever1'; s.prop('office').n = 'office1'; s.openDoors(true); for (const q of s.props) if (q.gate) q.n = 'turn1'; return; }
     if (s.flags.met) { for (const k of ['final', 'pulled']) delete s.flags[k]; s.player.place(16 * T, F * T); s.player.face = 1; for (const k of ['L', 'R']) s.shut(k, true); } else { for (const k of ['scene', 'climb', 'lever1']) delete s.flags[k]; s.player.face = -1; s.up = s.addActor('mate', 50, F, { face: -1 }); stairY(s, s.up); s.up.walk(24 * T, 88); }
   },
   *enter(s) {

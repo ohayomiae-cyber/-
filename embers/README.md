@@ -7,8 +7,8 @@
 
 지금 들어 있는 것:
 
-- **제1스테이지 〈이번 역은 종점입니다〉**: 폐쇄 승강장 → 환승 통로 → 전원이 내려간 선로 → 유치선의 폐객차 → 개찰구로 올라가는 계단 → 옛 중앙 개찰구, 보스 야누스
-- **제2스테이지 〈사망 시각 미상〉**: 중앙재생병원 응급실 → 야간 병동 → 수술 준비동 → 지하 설비층 → 지하 집중치료실, 보스 아스클레피오스 → 온 길을 되짚어 응급실로. 1스테이지를 마치고 대기실에서 동료의 사물함을 열면 병원에서 전화가 오고, 승강기에 병원이 생깁니다
+- **제1스테이지 〈이번 역은 종점입니다〉**: 폐쇄 승강장에서 함께 점검하던 동료가 다쳐 대합실에 남습니다 → 환승 통로 → 전원이 내려간 선로 → 유치선의 폐객차 → 개찰구로 올라가는 계단 → 옛 중앙 개찰구, 보스 야누스 → 왔던 길을 되짚어 대합실로 돌아가 동료를 업고 나옵니다
+- **제2스테이지 〈사망 시각 미상〉**: 중앙재생병원 응급실 → 야간 병동 → 수술 준비동 → 지하 설비층 → 지하 집중치료실, 보스 아스클레피오스 → 온 길을 되짚어 응급실로. 1스테이지를 마치면 클리어 화면과 대기실의 승강기에서 갈 수 있습니다
 
 ## 실행
 
@@ -45,7 +45,7 @@ python3 -m http.server 8000     # http://localhost:8000
 |---|---|
 | `src/game/tuning.js` | 속도, 점프, 케우스, 공격, 몹과 보스 능력치. **손맛은 여기서 조절** |
 | `src/data/story/` | 오프닝 네 장면, 대기실(로비), 승강기 |
-| `src/data/stage1/` | 방 여섯 개와 감시 카메라 기록 장면. 지도, 소품, 몹, 안내문, **대사와 연출 대본**. 계단(`stairs`) 맨 위층 왼쪽 통로가 개찰구(`gates`) 오른쪽 출구 계단의 꼭대기로 이어지고, 기록(`record`)은 개찰구와 같은 지도를 쓴다 |
+| `src/data/stage1/` | 방 일곱 개와 감시 카메라 기록 장면. 동료가 기다리는 대합실은 `hall`, 야누스를 쓰러뜨린 뒤 같은 방을 거꾸로 걷는 길은 `back`. 지도, 소품, 몹, 안내문, **대사와 연출 대본**. 계단(`stairs`) 맨 위층 왼쪽 통로가 개찰구(`gates`) 오른쪽 출구 계단의 꼭대기로 이어지고, 기록(`record`)은 개찰구와 같은 지도를 쓴다 |
 | `src/data/stage2/` | 병원. `er`(돌아온 뒤는 `erBack`) `ward` `prep` `plant`(`plantBack`) `icu`, 함께 쓰는 병실과 복도는 `common.js` |
 | `src/data/plan.js` | 글자 지도를 짜는 도우미와 글자 뜻 |
 | `src/game/player.js`, `snake.js` | 주인공과 케우스 |
@@ -72,9 +72,10 @@ python3 -m http.server 8000     # http://localhost:8000
 연출은 `function*` 로 씁니다. `yield 1.5` 는 1.5초 기다리기, `yield () => 조건` 은 참이 될 때까지 기다리기입니다.
 
 ```js
-const m = s.addActor('mate', 26.9, 17, { face: -1 });   // 동료를 세우고 (칸 단위)
+const m = s.addActor('mate', 26.9, 17, { face: -1 });   // 인물을 세우고 (칸 단위)
 yield m.walk(24 * 16, 62);                              // 걸어올 때까지 기다린 다음 (px)
 yield* s.say(m, '아직도 야간이냐? 난 먼저 들어간다.');    // 말풍선
+s.radio(['r', '아직 닫혀 있어.'], ['h', '알았어.']);          // 조작을 멈추지 않는 무전. r 다친 동료, h 주인공
 ```
 
 ## 화면과 도트
@@ -93,7 +94,7 @@ tools/art/src/hero/run_0.png … run_7.png      # 투명 배경, 오른쪽을 �
 tools/art/src/janus/snip_0.png …
 ```
 
-- 이름: `hero`(주인공) `mate`(동료) `chief`(정비반장) `master`(사고 당일의 역장) `shade`(그림자) `soul`(승객) `gateman`(개찰원) `signal`(신호수) `janus`(보스) `janus2`(보스 2페이즈) `asclepius`(보스) `sickbed`(침대에 누운 동료와 환자) `bed`(이송침대) `stitch`(봉합기) `drip`(수액걸이) `viper`(배관뱀)
+- 이름: `hero`(주인공) `mate`(죽은 동료) `pal`(다친 동료) `duo`(주인공이 다친 동료를 부축하거나 업은 한 장) `chief`(정비반장) `master`(사고 당일의 역장) `shade`(그림자) `soul`(승객) `gateman`(개찰원) `signal`(신호수) `janus`(보스) `janus2`(보스 2페이즈) `asclepius`(보스) `sickbed`(침대에 누운 동료와 환자) `bed`(이송침대) `stitch`(봉합기) `drip`(수액걸이) `viper`(배관뱀)
 - 발 위치는 그림 맨 아래 가운데로 봅니다. 다르면 같은 폴더의 `meta.json` 에 적습니다. 형식은 `build.py` 맨 위에 있습니다.
 - 시작 화면은 `tools/art/src/title.png` 를 바꾸고 `build.py title` 을 돌리면 됩니다. 로고와 글자의 자리는 `title.py` 에 있습니다.
 - 사람은 주인공과 같은 축척(머리 13칸 안팎, 다리가 키의 절반)으로 그립니다. 다른 비율이 섞이면 혼자 짜리몽땅해 보입니다.
@@ -102,7 +103,7 @@ tools/art/src/janus/snip_0.png …
 
 ## 그림 다시 만들기
 
-주인공은 `tools/art/people.py`, 동료, 반장, 승객, 역장은 `folk.py`(어깨 너비와 기울기는 `slope`, `NECK`), 몹은 `mobs.py`(신호수는 사람 몸을 쓰므로 `folk.Folk` 를 상속), 보스는 `janus.py` 와 `asclepius.py`(원본 도트는 `src/asclepius/`), 병원 기구는 `instruments.py`, 배경과 소품은 `metro.py`(역) `lobby.py`(대기실) `deep.py`(선로와 계단) `hospital.py`(병원), 컷씬의 확대 그림은 `story.py`, 시작 화면은 `title.py` 에 있습니다. 원본 도트는 `tools/art/src/` 에 있습니다.
+주인공은 `tools/art/people.py`, 죽은 동료, 반장, 승객, 역장은 `folk.py`(어깨 너비와 기울기는 `slope`, `NECK`), 다친 동료와 두 사람이 함께 나오는 그림은 `pal.py`, 몹은 `mobs.py`(신호수는 사람 몸을 쓰므로 `folk.Folk` 를 상속), 보스는 `janus.py` 와 `asclepius.py`(원본 도트는 `src/asclepius/`), 병원 기구는 `instruments.py`, 배경과 소품은 `metro.py`(역) `waiting.py`(대합실) `lobby.py`(대기실) `deep.py`(선로와 계단) `hospital.py`(병원), 컷씬의 확대 그림은 `story.py`, 시작 화면은 `title.py` 에 있습니다. 원본 도트는 `tools/art/src/` 에 있습니다.
 
 ```
 pip install pillow numpy

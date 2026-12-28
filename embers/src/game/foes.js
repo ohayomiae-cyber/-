@@ -30,7 +30,7 @@ export class Foe {
   arrive(stage, delay = 0) { this.spawning = SIGN + delay; this.barT = this.flash = 0; if (abs(this.cx - stage.player.cx) < 330 && stage.t - (stage.signT ?? -1) > .1) { stage.signT = stage.t; sfx('arrive'); } return this; }
   appear(stage) { this.set(this.st); this.vy = 0; stage.fx.smoke(this.cx, this.cy, 18, { R: ['#3d0f16', '#7c1a1e', '#c5341f'], G: ['#604c2a', '#a8803c', '#f0c45e'] }[this.hue]); stage.fx.sparks(this.cx, this.cy, { R: '#ff6a44', G: '#f0c45e' }[this.hue] || '#a99be0', 12, 170); if (abs(this.cx - stage.player.cx) < 330) sfx('appear'); }
   waiting(dt, stage) { if (this.spawning <= 0) return false; this.spawning -= dt; if (this.spawning <= 0) { this.spawning = 0; this.appear(stage); } return true; }
-  drawSign(ctx, cam) { drawSign(ctx, cam, this.cx, this.foot, 1 - this.spawning / SIGN, this.t, this.shape(), this.hue); }
+  drawSign(ctx, cam) { drawSign(ctx, cam, this.cx, this.foot, 1 - this.spawning / SIGN, this.t, this.shape(), this.hue, this.c.tall); }
   // 케우스가 물 수 있는가 / 어디를 무는가 / 물렸을 때: 'zip' 이면 주인공이 끌려가 강타한다
   canHook() { return this.alive && !this.spawning; }
   hookAt() { return { x: this.cx, y: this.cy }; }

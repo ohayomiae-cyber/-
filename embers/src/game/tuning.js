@@ -44,3 +44,7 @@ export const STITCH = { w: 44, h: 40, hp: 48, sight: 130, rail: 84, slide: 150, 
 export const DRIP = { w: 18, h: 74, hp: 34, walk: 34, sight: 270, seek: 330, gap: 44, feed: 2, wind: .42, reach: 48, cool: 1.5, dmg: 9, drop: 7 };
 export const VIPER = { w: 8, h: 8, hp: 30, sight: 210, step: .24, peek: .42, reach: 92, taut: 1.15, pulled: 1.7, cool: .9, dmg: 11, drop: 6 };
 export const ASCLEPIUS = { hp: 560, knots: 4, fang: 13, taut: 1.45, expose: 2.1 };
+// 3스테이지
+export const CROW = { w: 26, h: 26, hp: 26, tall: 50, sight: 250, warn: .62, dive: 400, tired: 1.4, fly: 200, cool: 1.1, dmg: 11, drop: 5 };
+export const CYMBAL = { w: 30, h: 76, hp: 74, tall: 92, walk: 36, sight: 300, near: 66, wind: .56, lock: 1.75, turn: .55, cool: .7, dmg: 16, drop: 9 };
+export const PUPPET = { w: 24, h: 66, hp: 46, tall: 80, sight: 340, reach: 430, cast: .42, hold: .95, snap: .13, rest: 1.15, dmg: 12, drop: 8 };

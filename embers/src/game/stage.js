@@ -10,6 +10,7 @@ import { Actor } from './actor.js';
 import { Train } from './train.js';
 import { drawEyes } from './janus.js';
 import { drawHusks, runWrecks } from './instruments.js';
+import './strings.js';
 import { beatHearts, drawHearts, drawPipe } from './hospital.js';
 import { view, U } from '../core/view.js';
 import { Pen } from '../core/pen.js';
@@ -167,7 +168,7 @@ export class Stage {
     for (const s of Object.values(this.shutters)) if (on(s.x * T - 10, 36)) this.drawShutter(ctx, cam, s);
     if (hint) this.drawHints(ctx.g, cam); for (const a of this.actors) if (!a.behind && !a.front) { a.draw(ctx, cam); if (a.sheet === 'janus' && a.alpha > .9 && a.to === null) drawEyes(ctx, cam, a.x, a.y, a.face, a.anim, Math.max(0, a.frame), a.eye || 0); }
     this.def.fore?.(ctx, cam, this); if (this.husks.length) drawHusks(ctx, cam, this); for (const w of this.wrecks) if (on(w.x - 50, 100)) w.draw(ctx, cam);
-    for (const f of this.foes) if (on(f.cx - 90, 180)) f.spawning > 0 ? f.drawSign(ctx, cam) : f.draw(ctx, cam); for (const q of this.shots) if (on(q.cx - 60, 120)) q.draw(ctx, cam); this.boss?.draw(ctx, cam);
+    for (const f of this.foes) if (on(f.cx - (f.line ? 500 : 90), f.line ? 1000 : 180)) f.spawning > 0 ? f.drawSign(ctx, cam) : f.draw(ctx, cam, this); for (const q of this.shots) if (on(q.cx - 60, 120)) q.draw(ctx, cam); this.boss?.draw(ctx, cam);
     this.player.snake.draw(ctx, cam, this.t); if (!this.player.hide) this.player.draw(ctx, cam); for (const a of this.actors) if (a.front) a.draw(ctx, cam); for (const r of this.trains) r.draw(ctx, cam); this.fx.draw(ctx, cam);
 
     ctx.globalCompositeOperation = 'lighter';                      // 빛

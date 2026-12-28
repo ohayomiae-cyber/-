@@ -75,7 +75,7 @@ class crow(Mob):
         elif w == 'dive': i = g('i', 0); flying(s, (0, -22), -36, -52 - i * 5, -40 - i * 5, 'dark', 'gold', 1)
         elif w == 'fly': i = g('i', 0); n = (-64, -30, 14, 48, 30, -20)[i]; f = (-84, -52, -10, 30, 12, -44)[i]; flying(s, (0, -24 + (0, 1, 3, 2, -1, -2)[i]), 4, n, f, 'dark', 'gold')
         elif w == 'land': i = g('i', 0); wing(s, (4, -24), [-40, -14][i], 'gold'); crowlegs(s); crowbody(s, 0, 0); crowhead(s, (12, -31), 1); wing(s, (-3, -23), [-24, 6][i], 'dark')
-        elif w == 'tired': i = g('i', 0); crowlegs(s); wing(s, (2, -20), 66, 'far', 2); crowbody(s, 3 + i, 0); crowhead(s, (13, -25 + i), 1); wing(s, (-4, -18 + i), 52, 'dark', 1)
+        elif w == 'tired': i = g('i', 0); crowlegs(s); wing(s, (3, -22), 20 + i, 'far', 1); crowbody(s, 3 + i, 0); crowhead(s, (13, -25 + i), 1); wing(s, (-3, -20 + i), 7 + i * 2, 'dark', 1)
         elif w == 'hurt': wing(s, (4, -26), -10, 'gold', flip=True); crowbody(s, -3, 0); crowhead(s, (4, -36), 1, eye='ffffff'); wing(s, (-6, -24), 18, 'dark')
         return s.a, {}
     @staticmethod

@@ -62,7 +62,7 @@ export const serpent = {
   lamps: [[16, 3, 1], [30, 3, .5], [46, 3, 0]],
   *enter(s) {
     const h = s.player; h.face = 1; s.focus = h; s.bars = 1; s.snap(); s.fade = 1; s.fadeTo = 0; h.auto = { x: 35 * T, v: 64 }; yield 1;
-    yield* s.say(null, '그 뒤로는 혼자 선로에 내려갔다.', 1.5); yield () => !h.auto; sfx('wrong'); yield .5; s.focus = { x: 38 * T, foot: F * T }; yield .8; yield* s.say(h, '…전원은 내려가 있는데.', 1.2); h.auto = { x: 38.2 * T, v: 56 }; yield () => !h.auto; yield .3; h.pose = ['use', 0]; yield .3; h.pose = ['use', 1]; yield .3;
+    yield* s.say(null, '그 무렵, 혼자 선로에 내려간 밤이 있었다.', 1.6); yield () => !h.auto; sfx('wrong'); yield .5; s.focus = { x: 38 * T, foot: F * T }; yield .8; yield* s.say(h, '…전원은 내려가 있는데.', 1.2); h.auto = { x: 38.2 * T, v: 56 }; yield () => !h.auto; yield .3; h.pose = ['use', 0]; yield .3; h.pose = ['use', 1]; yield .3;
     s.photo = { n: 'staff0', t: 0 }; sfx('ui'); yield .8; yield* s.say(null, '처음 보는 물건이었다.', 1.4); yield .2; s.photo.n = 'staff1'; sfx('tap'); yield .5; yield* s.say(null, '그런데 손은, 어디를 눌러야 풀리는지 알고 있었다.', 1.8); yield .3;
     s.photo.n = 'staff2'; sfx('lever'); sfx('clink'); s.shake(5); yield .9; s.photo.n = 'staff3'; sfx('snake'); yield .9; s.photo.n = 'staff4'; sfx('snake'); yield .8; s.photo.n = 'staff5'; sfx('dash'); s.shake(3); yield .45; s.photo.n = 'staff6'; sfx('clink'); yield .8;
     yield* s.say(null, '헤르메스의 지팡이. 그 안에 묶여 있던 쇠로 된 뱀, 케우스가 팔에 감겼다.', 2); s.photo = null; s.prop('staff').glow = null; h.pose = null; yield .5; yield* s.say(h, '…풀렸다. 배운 적도 없는데.', 1.3); yield .3;

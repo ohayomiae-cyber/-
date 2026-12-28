@@ -1,4 +1,4 @@
-// 점검 승강기를 타고 내려가는 동안, 관제실과의 무전으로 스테이지 직전의 상황을 듣는다
+// 점검 승강기를 타고 내려가는 동안, 관제실과의 무전으로 스테이지 직전의 상황을 듣는다. 같은 조의 동료도 함께 탄다
 import { TILE as T } from '../../game/tuning.js';
 import { Plan } from '../plan.js';
 import { sfx } from '../../core/audio.js';
@@ -7,12 +7,12 @@ import { view, U } from '../../core/view.js';
 
 const F = 17, W = 40, CX = 20 * T, p = new Plan(W, 21).box(0, F, W - 1, 20, '#');
 export default {
-  id: 'lift', theme: 'tunnel', calm: true, amb: 'metro', floor: F, rows: p.rows, start: [20, F], band: 99, next: 'start', aura: '#5a3a1c',
+  id: 'lift', theme: 'tunnel', calm: true, amb: 'metro', floor: F, rows: p.rows, start: [18.7, F], band: 99, next: 'start', aura: '#5a3a1c',
   *enter(s) {
-    const h = s.player, r = { get cx() { return h.cx + 14; }, get foot() { return h.foot; }, get top() { return h.foot - 62; }, radio: true }; h.face = 1; s.depth = 0; s.v = 120; s.focus = { x: CX, foot: F * T }; s.bars = 1; s.snap(); s.fade = 1; s.fadeTo = 0; sfx('lift'); yield 1; sfx('static'); yield .4;
+    const h = s.player, r = { get cx() { return h.cx + 14; }, get foot() { return h.foot; }, get top() { return h.foot - 62; }, radio: true }; h.face = 1; const m = s.addActor('pal', 21.6, F, { face: -1 }); s.depth = 0; s.v = 120; s.focus = { x: CX, foot: F * T }; s.bars = 1; s.snap(); s.fade = 1; s.fadeTo = 0; sfx('lift'); yield 1; sfx('static'); yield .4;
     yield* s.say(r, '관제실입니다. 종점역 4번 승강장, 문 열림 표시가 방금 또 켜졌습니다.', 1.6); yield* s.say(h, '거기 전원은?', .9); yield* s.say(r, '차단되어 있습니다. 사고로 폐쇄된 뒤로 열차도 사람도 들어간 기록이 없습니다.', 1.9);
-    yield .3; sfx('train'); s.shake(2); yield .9; yield* s.say(h, '…방금 열차 소리 났는데.', 1.2); sfx('static'); yield .5; yield* s.say(r, '그럴 리가 없습니다. 오늘 운행은… 끝…', .8); sfx('static'); s.dim = 1; yield .7; s.dim = 0; yield .3; s.dim = 1; yield .25; s.dim = 0; yield .5;
-    yield* s.say(h, '관제실?', .9); yield .5; s.v = 26; sfx('lift'); yield .9; s.v = 0; s.shake(3); sfx('shutter'); yield .6; s.fadeTo = 1; yield .7; s.leave('start'); yield 9;
+    yield .3; sfx('train'); s.shake(2); yield .9; m.face = 1; m.pose('look', 0); yield* s.say(h, '…방금 열차 소리 났는데.', 1.2); m.face = -1; m.pose('idle'); yield* s.say(m, '나도 들었어.', 1); sfx('static'); yield .5; yield* s.say(r, '그럴 리가 없습니다. 오늘 운행은… 끝…', .8); sfx('static'); s.dim = 1; yield .7; s.dim = 0; yield .3; s.dim = 1; yield .25; s.dim = 0; yield .5;
+    yield* s.say(h, '관제실?', .9); m.pose('up', 0); yield .5; s.v = 26; sfx('lift'); yield .9; s.v = 0; s.shake(3); sfx('shutter'); yield .6; s.fadeTo = 1; yield .7; s.leave('start'); yield 9;
   },
   tick(s, dt) { s.sp = (s.sp ?? 0) + (s.v - (s.sp ?? 0)) * Math.min(1, dt * 2); s.depth = (s.depth || 0) + s.sp * dt; if (Math.random() < dt * s.sp / 60) s.fx.sparks(CX + (Math.random() < .5 ? -62 : 62), 8 * T, '#ffd9a0', 2, 80); },
   under(ctx, cam, s) {

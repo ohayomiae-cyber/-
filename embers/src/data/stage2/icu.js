@@ -21,7 +21,7 @@ function begin(s) { s.flags.met = 1; s.bounds = [ARENA.x0, ARENA.x1]; s.boss = n
 function* down(s) {                                                    // 마지막 관이 끊어진 뒤에도 그는 자기 힘으로 몇 번 더 기운을 불어넣는다
   const h = s.player, m = man(s), b = bed(s), who = MAN(m); s.msg = s.aside = null; h.vx = 0; s.flags.over = 1; for (const q of s.hearts) if (q.id !== 'mine') q.mute = 1; m.pose('strain', 0); yield 1.2; s.boss = null; s.focus = { x: C * T, foot: F * T }; h.auto = { x: (h.cx < C * T ? 29.6 : 44.4) * T, v: 80 }; yield () => !h.auto; h.face = Math.sign(C * T - h.cx) || 1;
   for (const [a, w, v] of [[.42, .7, 1], [.42, .9, .85], [.5, 1.2, .7], [.6, 1.7, .5], [.7, 2.3, .3]]) { m.pose('press', 1); sfx('breathOut', v); b.pose('old', v > .4 ? 1 : 0); s.glowK = v; yield a; m.pose('press', 0); b.pose('old', 0); s.glowK = 0; yield w; }
-  s.hearts.find(q => q.id === 'mOld').flat = 1; b.pose('old', 0); m.pose('rest', -1, 1.6); yield 3.4;                        // 한참 지나서야 손을 내린다
+  s.hearts.find(q => q.id === 'mOld').flat = 1; b.pose('finger', 0); yield 2.6; s.focus = { x: C * T, foot: F * T + 6 }; yield 1.4; b.pose('old', 0); m.pose('rest', -1, 1.6); yield 3;                        // 이불 밖의 손은 다시 움직이지 않는다. 한참 지나서야 자기 손을 내린다
   m.pose('clock', 0); yield .8; s.focus = { x: C * T, foot: 15.4 * T }; yield 2.2; yield* s.say(who, '사망 시각….', 1.5); yield 1; yield* s.say(who, '오전 네 시 십칠 분.', 2.2); yield .8; s.focus = { x: C * T, foot: F * T }; m.pose('close', -1, 1.2); yield 2.6;
   s.flags.pulse = 63; s.showPulse = 1; Object.assign(mineOf(s), { bpm: 63, base: 63, vary: 6, mute: 0, vol: .7, x: undefined }); h.pose = ['use', 0]; yield 3.4; h.pose = null; s.showPulse = 0; s.focus = null; s.bounds = null; s.open('L'); s.saved = true; ambience('ward');
 }

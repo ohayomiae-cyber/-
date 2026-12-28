@@ -148,6 +148,6 @@ class sickbed:
     def anims():
         A = {}
         for w in ('old', 'p1', 'p2', 'p3', 'm'): A[w] = [dict(who=w, br=0), dict(who=w, br=1)]
-        A['none'] = [dict(who='none')]; A['finger'] = [dict(hand=0), dict(hand=1), dict(hand=0)]; A['mTap'] = [dict(who='m', tap=0), dict(who='m', tap=1), dict(who='m', tap=2)]; A['arm'] = [dict(who='m', tap=i, only=1) for i in (0, 1, 2)]; A['mOpen'] = [dict(who='m', eye='open')]
+        A['none'] = [dict(who='none')]; A['finger'] = [dict(hand=0), dict(hand=1), dict(hand=0)]; A['mTap'] = [dict(who='m', tap=0), dict(who='m', tap=1), dict(who='m', tap=2)]; A['arm'] = [dict(who='m', tap=i, only=1) for i in (0, 1, 2)]; A['mOpen'] = [dict(who='m', eye='open', tap=2)]
         A['mUp'] = [dict(who='none', up='a', br=0), dict(who='none', up='a', br=1)] * 4 + [dict(who='none', up='b')]; A['mTalk'] = [dict(who='none', up='t'), dict(who='none', up='a')]; A['mGrin'] = [dict(who='none', up='g')]; A['mStop'] = [dict(who='none', up='s')]
         return A

@@ -248,7 +248,7 @@ class chief(Folk):
     @staticmethod
     def anims():
         b = dict(aN=(14, 76), aF=(6, 14)); A = dict(idle=[dict(b, br=int(i % 6 > 2), face=int(i == 9)) for i in range(12)])
-        A['talk'] = [dict(b, face=2, aF=(26, 60)), dict(b, aF=(30, 66)), dict(b, face=2, aF=(28, 56), head=(0, 1)), dict(b, aF=(24, 62))]; A['point'] = [dict(b, aF=(48, 50), hF='point'), dict(b, aF=(80, 8), hF='point', lean=2)]; A['sip'] = [dict(b, aN=(30, 104), head=(0, 0)), dict(b, aN=(36, 118), face=1, head=(-1, 0))]; A['phone'] = [dict(b, aN=(34, 154), mug=0, tel=1), dict(b, aN=(34, 154), mug=0, tel=1, face=2)]; return A
+        A['talk'] = [dict(b, face=2, aF=(26, 60)), dict(b, aF=(30, 66)), dict(b, face=2, aF=(28, 56), head=(0, 1)), dict(b, aF=(24, 62))]; A['walk'] = [dict(p, aN=(12, 78), face=0) for p in walk()]; A['point'] = [dict(b, aF=(48, 50), hF='point'), dict(b, aF=(80, 8), hF='point', lean=2)]; A['sip'] = [dict(b, aN=(30, 104), head=(0, 0)), dict(b, aN=(36, 118), face=1, head=(-1, 0))]; A['phone'] = [dict(b, aN=(34, 154), mug=0, tel=1), dict(b, aN=(34, 154), mug=0, tel=1, face=2)]; return A
 
 # ── 사고 당일의 역장: 아직 평범한 사람이다. 모자, 금단추 외투, 완장은 야누스가 된 뒤에도 그대로 남는다 ──
 MASTER = ['....cccccccc....', '..ccCCCCccccccc.', '..cCCccccccGGccc', '..ccccccccGGGGcc', '...bbbbbbbbGGbb.', '...vvvvvvvvvvvvv', '...hhtsfffffff..', '...hhtsfhhffhh..', '...hsdsfweffwe..', '....sssffffFff..', '....sssfffFFff..', '.....ssffffff...', '.....sssffmmf...', '.....ssssfff....', '......ssssf.....', '.......sss......']

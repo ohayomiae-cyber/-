@@ -18,7 +18,7 @@ const STAGES = [stage1, stage2], ROOMS = Object.assign({}, story, ...STAGES.map(
 const stageOf = room => STAGES.findIndex(s => room in s.rooms);
 const KEEP = ['sfx', 'amb', 'shake', 'best', 'best2', 'run', 'seen', 'cleared', 'unplug', 'call', 'used'];         // 저장하는 값
 const save = {
-  // run: 하던 스테이지, seen: 오프닝을 봤는가, cleared: 마친 스테이지, unplug: 동료의 충전기를 뽑았는가, call: 병원에서 온 전화를 받았는가, used: 한 번 해 본 조작
+  // run: 하던 스테이지, seen: 오프닝을 봤는가, cleared: 마친 스테이지, unplug: 죽은 동료의 충전기를 뽑았는가, call: 다친 동료를 병원에 데려가라는 말을 들었는가, used: 한 번 해 본 조작
   ...DEFAULTS, best: 0, best2: 0, run: null, seen: 0, cleared: 0, unplug: 0, call: 0, used: {},
   load() { try { const o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('fallen-olympus') || '{}'); if (o.sound === false) o.sfx = o.amb = 0; for (const k of KEEP) if (k in o) this[k] = o[k]; if (this.run && !ROOMS[this.run.room]) this.run = null; if (this.best || this.run) this.seen = 1; if (this.best) this.cleared ||= 1; } catch { } },
   store() { try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(KEEP.map(k => [k, this[k]])))); } catch { } },
@@ -69,7 +69,7 @@ const game = {
     if (cut && !s.cutscene && s.flags.intro && !s.flags.carded) { s.flags.carded = 1; this.cardT = 0; } if (s.ask) { const q = s.ask; s.ask = null; this.asking(q); return; }
     s.card = !s.cutscene && this.cardT < 3.4; if (s.saved) { s.saved === true && !s.def.calm ? this.record() : save.store(); s.saved = false; } if (s.exit && !this.next) this.go(() => this.play(s.exit), false);
     if (s.player.dead && s.dead <= 0) this.go(() => this.play(s.keep));
-    if (s.done) { this.scene = 'clear'; this.t = 0; save.run = null; save.cleared = Math.max(save.cleared, this.no + 1); const k = BEST[this.no]; this.best = !save[k] || s.time < save[k]; if (this.best) save[k] = s.time; save.store(); this.menu = new Menu([['대기실로', 'lobby'], ['다시 하기', 'start' + (this.no + 1)], ['타이틀로', 'title']].map(([label, room]) => ({ label, act: () => this.go(() => this.play({ room })) }))); }
+    if (s.done) { this.scene = 'clear'; this.t = 0; save.run = null; save.cleared = Math.max(save.cleared, this.no + 1); const k = BEST[this.no]; this.best = !save[k] || s.time < save[k]; if (this.best) save[k] = s.time; save.store(); this.menu = new Menu([...(this.no === 0 ? [['중앙재생병원으로', 'start2']] : []), ['대기실로', 'lobby'], ['다시 하기', 'start' + (this.no + 1)], ['타이틀로', 'title']].map(([label, room]) => ({ label, act: () => this.go(() => this.play({ room })) }))); }
   },
 
   draw() {

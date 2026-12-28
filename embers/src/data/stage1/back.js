@@ -11,7 +11,7 @@ import stairs from './stairs.js';
 const calm = (rows, cut = []) => rows.map((r, y) => [...r].map((c, x) => { const q = cut.find(([a, y0, y1]) => a === x && y >= y0 && y <= y1); return q ? q[3] : c === '^' ? '~' : c; }).join(''));
 /**
  * d: 지나온 방, o.start: 들어오는 자리, o.face: 들어올 때 보는 쪽, o.out(h): 다음 방으로 나갔는가, o.to: 다음 방, o.mark: 나가는 곳
- * o.souls: 집에 가는 승객 [x, 줄, 가는 곳, 겉모습], o.lines: 무전기에 대고 하는 말 [[x 를 지나면, 글]], o.cut: 새로 열린 문, o.ready(s): 방의 겉모습
+ * o.souls: 집에 가는 승객 [x, 줄, 가는 곳, 겉모습], o.lines: 무전기에 대고 하는 말 [[x 를 지나면, 글]], o.cut: 새로 열린 문, o.down: 내려가기만 하는 방, o.ready(s): 방의 겉모습
  */
 const back = (d, o) => ({
   ...d, id: d.id + 'Back', rows: calm(d.rows, o.cut), start: o.start, foes: [], squads: [], arenas: [], trains: [], shutters: [], rings: [], cps: [], hints: [], uses: o.uses || [], enter: undefined,
@@ -19,6 +19,7 @@ const back = (d, o) => ({
   setup(s) { s.player.face = o.face ?? -1; s.fadeTo = 0; s.ct = 2.4; for (const [i, [x, row, to, k]] of o.souls.entries()) { const a = s.addActor('soul', x, row, { walkAnim: 'walk' + k, anim: 'stand' + k, alpha: .9, steps: i * 3 }); a.walk(to * T, 38 + i % 3 * 5); a.soul = 1; } o.ready?.(s); },
   tick(s, dt) {
     const h = s.player; for (const a of s.actors) if (a.soul && a.to === null) a.alphaTo = 0; if (s.cutscene) return;
+    if (o.down && h.ground && !h.onRamp) s.map.ramps = s.map.ramps.filter(r => h.foot < Math.max(r.y0, r.y1) - 2);                        // 다 내려온 계단은 돌아서도 다시 오르지 않고 앞으로 지나간다
     if ((s.ct -= dt) < 0) { s.ct = 5.5; sfx('call', .5); } for (const [i, [at, line]] of (o.lines || []).entries()) if (at(h)) s.once(d.id + 'B' + i, () => s.radio(['h', line, 2.2]));            // 가는 내내 호출한다. 대답은 없다
     if (o.out(h)) s.leave(o.to);
   },
@@ -26,7 +27,7 @@ const back = (d, o) => ({
 const left = x => h => h.cx < x * T;
 
 export const stairsBack = back(stairs, {
-  start: [3, 15], face: 1, to: 'depotBack', out: h => h.cx < 2 * T && h.foot > 44 * T, mark: [2.4, 40.4], near: h => h.foot > 43 * T,
+  down: true, start: [3, 15], face: 1, to: 'depotBack', out: h => h.cx < 2 * T && h.foot > 44 * T, mark: [2.4, 40.4], near: h => h.foot > 43 * T,
   souls: [[24, 15, 2, 1], [33, 15, 2, 3], [50, 25, 22, 0], [30, 35, 40, 2], [36, 45, 20, 4], [48, 45, 30, 1]], lines: [[h => h.foot > 24 * T, '레버 하나로 다 올라갔다니까. 네 말이 맞았어.']],
   ready(s) { for (const k of ['A', 'B']) s.prop('t' + k).n = 'term1'; s.flags.boot = 1; },
 });
@@ -35,7 +36,7 @@ export const depotBack = back(depot, {
   souls: [[126, 17, 114, 0], [84, 17, 98, 3], [70, 17, 62, 2], [24, 17, 11, 4]], lines: [[left(108), '…듣고 있다며.']], ready(s) { s.prop('door').n = 'cardoor1'; },
 });
 export const trackBack = back(track, {
-  start: [149.6, 17], to: 'passageBack', out: left(1.6), mark: [2.4, 12.6], souls: [[118, 17, 72, 1], [96, 17, 72, 4], [54, 17, 10, 0], [40, 17, 10, 2], [32, 17, 10, 3]], lines: [[left(116), '승강장 거의 다 왔어. 조금만 기다려.']],
+  start: [149.6, 17], to: 'passageBack', out: left(1.6), mark: [2.4, 12.6], souls: [[118, 17, 72, 1], [96, 17, 72, 4], [54, 17, 10, 0], [40, 17, 10, 2], [32, 17, 10, 3]], lines: [[left(116), '선로까지 왔어. 조금만 기다려.']],
 });
 export const passageBack = back(passage, {
   start: [149.6, 17], to: 'platformBack', out: left(3), mark: [2.8, 12.4], souls: [[140, 17, 119, 2], [98, 17, 72, 0], [92, 17, 72, 3], [60, 17, 50, 1], [44, 17, 6, 4], [36, 17, 6, 0]], lines: [[left(104), '환승 통로야. 표시등 바뀌는 거 보이지.']],

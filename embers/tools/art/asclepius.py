@@ -2,7 +2,9 @@
 원본의 픽셀을 몸 · 뱀 · 침대 · 빛으로 나눠 그대로 쓰고, 원본에 없는 순간(고개를 드는 얼굴, 내린 손, 다른 환자의 머리)만 같은 색으로 한 칸씩 찍는다.
 그림을 돌리거나 늘리지 않는다. 숨쉬기는 줄 하나를 접었다 펴는 것으로 만든다. 좌표는 원본 그림 안의 (열, 행)."""
 import numpy as np
-from draw import load, ring
+from draw import Frame, load, ring
+from folk import INK, SK as SK_HAND, hand as PALHAND, limb
+from pal import OV, pal
 from pix import rgb
 
 REF = load('asclepius/ref'); hh, ww = REF.shape[:2]; gy, gx = np.mgrid[:hh, :ww]; FOOT = (53, 91)
@@ -114,7 +116,7 @@ PILLOW = ['.LLLLLLLLLLLLL..', 'LLLLLLLLLLLLLLL.', 'tLLLLLLLLLLLLLLt', '.ttLLLLLL
 def strip_head(a):
     b = a.copy(); b[(gx >= 80) & (gy < 59)] = 0; m = (gy >= 59) & (gy <= 61) & (gx >= 81) & (gx <= 91) & isc('tngh', b); b[m] = (*C['b'], 255); return b
 EMPTY = strip_head(BED)
-HAIRS = dict(p1=('#8c8a96', '#5a5a68', '#3a3a48'), p2=('#6e5048', '#463034', '#2a1e28'), p3=('#d8d4d0', '#a8a4aa', '#74707c'), m=('#60504e', '#3e3036', '#2a1e2a'))
+HAIRS = dict(p1=('#8c8a96', '#5a5a68', '#3a3a48'), p2=('#6e5048', '#463034', '#2a1e28'), p3=('#d8d4d0', '#a8a4aa', '#74707c'), m=('#e2ac6c', '#b27a4a', '#764c3a'))
 def chest(a, on):
     """가슴이 한 칸 올라온다"""
     if not on: return a
@@ -130,29 +132,22 @@ class sickbed:
         if who != 'old': a = grid(a, PILLOW, 84, 56, {'L': rgb('#c9ccd4'), 't': rgb('#8d93a5')})
         a = chest(a, br); rows = None
         if who not in ('old', 'none') and not up: rows, p = lying(HAIRS[who], eye=e, mouth=mo); h = grid(np.zeros_like(a), rows, 80, 50, p); on = a[..., 3] > 0; paint(a, ring(h[..., 3] > 0) & ~on, 'i'); a = over(a, h)
-        if up:                                                                       # 등받이를 세우고 기대앉은 동료
-            back = {'k': C['i'], 'L': rgb('#c9ccd4'), 't': rgb('#8d93a5'), 'n': C['n']}; a[(gx >= 78) & (gy < 59)] = 0
-            for j in range(26): x = 90 + j // 3; grid(a, ['kLLLLLtnk'], x - 4, 59 - j, back)
-            grid(a, ['kkkkkkk'], 95, 33, back)
-            vp = {'W': (218, 210, 196), 'O': (226, 112, 48), 'o': (168, 70, 46), 'Y': (224, 230, 122), 'J': (88, 100, 114), 'j': (58, 64, 84), 'k': (24, 16, 32), 'L': (118, 132, 140), 'F': SK['F'], 's': SK['s']}
-            grid(a, ['.......kkkkkkk.......', '.....kkOOYYOOOkk.....', '...kkJkOOOYYOOOkk....', '..kLJJkOOOYYOOOOJk...', '.kLJJJkOOOOYYOOOJJk..', '.kLJJjkOOOOYYOOOJJk..', 'kLJJJjkOOOOYYOOokJJk.', 'kLJJjkYYYYYYYYYokJJk.', 'kLJJjkYYYYYYYYYokJjk.', 'kLJJjkoOOOOYYOOokJjk.', '.kLJJjkOOOOYYOOokJjk.', '.kLJJjkOOOOYYOOokJjk.', '..kLJJjkOOOYYOOokJjk.', '...kLJJjkOOYYOOokJjk.', '....kWWWkOOYYOOokWWk.', '....kFFFskkkkkkkkFFk.', '.....kFFsk.......kkk.'], 73, 40, vp)
-            f = SITH[up]; grid(a, f, 79, 25 + (1 if br else 0), {**p0(), 'k': (24, 16, 32)})
+        if up:                                                                       # 등받이를 세우고 기대앉은 동료. 서 있을 때와 같은 몸이다
+            back = {'k': C['i'], 'L': rgb('#c9ccd4'), 't': rgb('#8d93a5'), 'n': C['n']}; quilt = cut((gy >= 54) & (gx < 82), EMPTY); a[(gx >= 78) & (gy < 59)] = 0
+            for j in range(32): x = 91 + j // 4; grid(a, ['kLLLLLLtnk'], x - 4, 59 - j, back)
+            grid(a, ['kkkkkkkk'], 95, 27, back)
+            q = dict(a=dict(face=0, br=br), b=dict(face=1), t=dict(face=2, aN=(26, 74)), g=dict(face=3), s=dict(face=5, head=(0, 1)))[up]; m = pal.draw({**dict(legs=0, apron=0, mask=0, bare=1, lean=-7, aN=(20, 52), aF=(22, 58)), **q})[0][:, ::-1]; m[pal.OY - 34:] = 0
+            y0, x0 = 57 - (pal.OY - 41), 85 - (pal.W - 1 - pal.OX); ys, xs = np.nonzero(m[..., 3]); ok = (ys + y0 >= 0) & (ys + y0 < hh) & (xs + x0 < ww); a[ys[ok] + y0, xs[ok] + x0] = m[ys[ok], xs[ok]]; a = over(a, quilt)
         if o.get('only'): a[:] = 0
-        if tap is not None:                                                            # 이불 밖으로 나온 팔. 손가락이 옆 의자를 두드린다
-            vp = {'J': (88, 100, 114), 'j': (58, 64, 84), 'L': (118, 132, 140), 'k': (24, 16, 32), 'F': SK['F'], 'f': SK['f'], 's': SK['s'], 'W': (218, 210, 196)}
-            arm = ['...kkkkk..', '..kLLJJJk.', '.kLLJJjk..', '.kLJJjk...', 'kLJJjk....', 'kLJjk.....', 'kLJjk.....', 'kWWWk.....', 'kFFfk.....']; grid(a, arm, 70, 50, vp)
-            grid(a, [['kFFFfk....', 'kFFFfsk...', '.kFfkfk...', '..kFkfk...', '...k.k....'], ['kFFFfkkk..', 'kFFFffffk.', '.kFfkkkk..', '..kFk.....', '...k......'], ['kFFFfk....', 'kFFFfsk...', '.kFfkfk...', '..kFkfk...', '...k.k....']][tap], 70, 59, vp)
+        if tap is not None:                                                            # 이불 밖으로 나와 침대 옆으로 늘어진 팔. 손가락이 옆 의자를 두드린다
+            f = Frame(ww, hh, *FOOT, 0, 0); wr = [(0, -30), (-1, -31), (1, -29)][tap]; hd = [(-.94, .34), (-.98, -.2), (-.5, .87)][tap]; e = np.array(wr, float); limb(f, [(27, -35), (11, -33.4), e], [(0, 3.6), (.3, 4.4), (.6, 4.5), (1, 4)], OV, folds=((.5, 1.1, .58, -.4, .05),), light=(-.3, -.95), bend=4)
+            PALHAND(SK_HAND, 'flat' if tap < 2 else 'rest', .82)(f, e, np.array(hd), False); f.rim(INK); a = over(a, f.a)
         if hand is not None: grid(a, [['.kkkkk..', 'kkkkkkt.', 'tkkkktt.', 'xktktkx.', '.x.x.x..'], ['.kkkkk..', 'kkkkkkt.', 'tkkkkkkk', 'xktkxxx.', '.x.x....']][hand], 65, 59, C)
         out = np.zeros((104, 124, 4), np.uint8); out[95 - FOOT[1]:95 - FOOT[1] + hh, 60 - FOOT[0]:60 - FOOT[0] + ww] = a; return out, {}
     @staticmethod
     def anims():
         A = {}
         for w in ('old', 'p1', 'p2', 'p3', 'm'): A[w] = [dict(who=w, br=0), dict(who=w, br=1)]
-        A['none'] = [dict(who='none')]; A['finger'] = [dict(hand=0), dict(hand=1), dict(hand=0)]; A['mTap'] = [dict(who='m', tap=0), dict(who='m', tap=1)]; A['arm'] = [dict(who='m', tap=0, only=1), dict(who='m', tap=1, only=1)]; A['mOpen'] = [dict(who='m', eye='open')]
-        A['mUp'] = [dict(who='none', up='a', br=0), dict(who='none', up='a', br=1)]; A['mTalk'] = [dict(who='none', up='t'), dict(who='none', up='a')]; A['mGrin'] = [dict(who='none', up='g')]; A['mStop'] = [dict(who='none', up='s')]
+        A['none'] = [dict(who='none')]; A['finger'] = [dict(hand=0), dict(hand=1), dict(hand=0)]; A['mTap'] = [dict(who='m', tap=0), dict(who='m', tap=1), dict(who='m', tap=2)]; A['arm'] = [dict(who='m', tap=i, only=1) for i in (0, 1, 2)]; A['mOpen'] = [dict(who='m', eye='open')]
+        A['mUp'] = [dict(who='none', up='a', br=0), dict(who='none', up='a', br=1)] * 4 + [dict(who='none', up='b')]; A['mTalk'] = [dict(who='none', up='t'), dict(who='none', up='a')]; A['mGrin'] = [dict(who='none', up='g')]; A['mStop'] = [dict(who='none', up='s')]
         return A
-def p0():
-    p = {k: v for k, v in SK.items()}; p.update(H=rgb('#60504e'), h=rgb('#3e3036'), o=rgb('#2a1e2a'), w=(240, 236, 222), e=(36, 26, 40), b=(62, 42, 48), M=(150, 72, 68), W=(248, 244, 232)); return p
-# 기대앉은 얼굴: 안전모를 벗은 동료가 왼쪽(주인공)을 본다
-_S = ['...kkkkkkk....', '..khhhhhhhkk..', '.khhHHhhhhhhk.', '.khHHhhhhhhhhk', 'khhhhhhhhhhhhk', 'khfhhhhhhhhhhk', 'kfffhfhfhhhhhk', 'kbbffbbffshhhk', 'kewffewffsshhk', 'kffffffffsFshk', 'kfFfffffsssdk.', '.kfffffffssk..']
-SITH = dict(a=[*_S, '.kfMMMffssk...', '..kffffssk....', '...kkkddsk....', '.....kssk.....'], t=[*_S, '.kfMMMMfssk...', '..kfMMfssk....', '...kkkddsk....', '.....kssk.....'], g=[*_S[:8], 'kkkffkkffsshhk', *_S[9:], '.kMWWWWMssk...', '..kfMMfssk....', '...kkkddsk....', '.....kssk.....'], s=[*_S, '.kffffffssk...', '..kffffssk....', '...kkkddsk....', '.....kssk.....'])

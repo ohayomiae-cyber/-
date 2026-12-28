@@ -51,6 +51,11 @@ def walk(lean=2, arm=1):
 
 class hero(Person):
     @staticmethod
+    def after(f, pts, o):
+        """찌그러진 용접면을 두 손에 들었거나(mask) 무릎에 얹었다(lap). 앞쪽 팔은 그 위에 온다"""
+        if 'mask' not in o: return
+        from hospital import MASK; from PIL import Image; m = np.array(Image.fromarray(MASK.a)) if hasattr(MASK, 'a') else MASK; g = Frame(W, H, OX, OY); hero.body().draw(g, {**BASE, **o, 'onlyN': 1}); x, y = o['mask']; x += OX; y += OY; h, w = m.shape[:2]; on = m[..., 3] > 0; f.a[y:y + h, x:x + w][on] = m[on]; a = g.a[..., 3] > 0; a[:, :OX + 2] = False; f.a[a] = g.a[a]
+    @staticmethod
     def anims():
         A = {}; A['idle'] = stand(6); A['run'] = run(); A['walk'] = walk()
         A['jump'] = [dict(air=1, dy=-2, lean=8, tN=50, kN=78, tF=-16, kF=20, sN=-46, eN=40, sF=62, eF=60, hair=3), dict(air=1, dy=-3, lean=6, tN=56, kN=92, tF=2, kF=48, sN=-34, eN=44, sF=44, eF=60, hair=1)]
@@ -77,5 +82,7 @@ class hero(Person):
         A['pull'] = [dict(lean=4, twist=2, sN=116, eN=16, sF=112, eF=26, tN=14, kN=12, tF=-16, kF=6), dict(lean=18, twist=3, sN=54, eN=28, sF=48, eF=34, tN=42, kN=48, tF=-26, kF=12, sway=-1)]
         A['push'] = [dict(d, lean=d.get('lean', 0) + 11, twist=1, sN=44, eN=22, sF=50, eF=18) for d in walk()]; A['lean'] = [dict(lean=11, twist=1, sN=44, eN=22, sF=50, eF=18, tN=16, kN=14, tF=-14, kF=6)]          # 침대를 밀고 간다 / 밀다 멈춘 자세
         sit = lambda **k: dict(dict(lean=5, tN=86, kN=88, tF=80, kF=80, sN=12, eN=46, sF=18, eF=42), **k); A['sit'] = [sit(), sit(lean=6, nod=1), sit(lean=6, nod=1), sit()]; A['sitdown'] = [dict(lean=16, tN=46, kN=62, tF=36, kF=56, sN=10, eN=30, sF=20, eF=30), sit(lean=10, nod=1)]
+        A['hold'] = [dict(rest='legs', sN=12, eN=64, sF=20, eF=62, nod=3, breath=b, mask=(5, -53)) for b in (0, 0, 0, 1, 1, 1)]; A['holdLow'] = [dict(lean=16, tN=40, kN=52, tF=-8, kF=40, sN=40, eN=20, sF=48, eF=12, nod=3, mask=(20, -50))]
+        lap = lambda **k: dict(sit(sN=16, eN=50, sF=26, eF=44, mask=(8, -53)), **k); A['lap'] = [lap(nod=2), lap(lean=6, nod=3), lap(lean=6, nod=3), lap(nod=2)]
         A['drag'] = [dict(lean=-7, twist=1, sN=46, eN=16, sF=52, eF=16, tN=24, kN=22, tF=-12, kF=14), dict(lean=-5, twist=1, sN=44, eN=18, sF=50, eF=18, tN=8, kN=16, tF=6, kF=26)]
         return A

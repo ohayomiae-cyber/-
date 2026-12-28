@@ -26,6 +26,7 @@ export class TileArt {
       else if (c === 'C') p('carroof'); else if (c === 'c') p('carfloor'); else if (c === 'E') p('carend');
       else if (c === '=') p(m.at(x - 1, y) !== '=' ? 'mplatL' : m.at(x + 1, y) !== '=' ? 'mplatR' : 'mplatM');
       else if (c === '^') this.spikes.push([x, y]);
+      else if (c === '~') { g.fillStyle = '#12211f'; g.fillRect(X, Y, T, T); g.fillStyle = '#1a302f'; g.fillRect(X, Y + 5, T, T - 5); g.fillStyle = '#3d615c'; g.fillRect(X, Y + 5, T, 1); if (rnd(x, y, 3)) { g.fillStyle = '#29474a'; g.fillRect(X + rnd(x, y, 7), Y + 9, 6, 1); } }                  // 전류가 끊긴 물
       else if (c === '#') {
         let d = 4; for (let r = 1; r < 4 && d === 4; r++) for (let j = -r; j <= r && d === 4; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r && !wall(x + i, y + j) && x + i >= 0 && x + i < m.w) { d = r; break; }
         if (d >= 4) { g.fillStyle = '#090d10'; g.fillRect(X, Y, T, T); } else p(d === 3 ? 'mdeep' + rnd(x, y, 3) : 'mfill' + rnd(x, y, 5));

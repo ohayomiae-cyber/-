@@ -1,6 +1,6 @@
 import { PLAYER as P, SNAKE, ATTACKS, TILE } from './tuning.js';
 import { input } from '../core/input.js';
-import { anchor, drawChar } from '../core/assets.js';
+import { anchor, drawChar, frames } from '../core/assets.js';
 import { U } from '../core/view.js';
 import { sfx } from '../core/audio.js';
 import { Snake } from './snake.js';
@@ -14,6 +14,7 @@ export class Player {
   coyote = 0; wallT = 0; wallSide = 0; buffer = 0; lock = 0; inv = 0; hurtT = 0; dashT = 0; dashCd = 0; dashDir = 1; drop = 0; land = 0; flip = 0; run = 0; still = 0; deadT = 0;
   atk = null; atkBuf = 0; comboT = 0; combo = 'atk1'; ghosts = []; t = 0; anim = ['idle', 0]; safe = null;
   snake = new Snake(this);
+  duo = null;                       // 'aid' 다친 동료를 부축하는 중, 'carry' 업고 가는 중. 두 사람을 한 장으로 그린다
   auto = null; pose = null;          // 연출용: 걸어갈 곳 {x, v}, 고정할 자세 [동작, 프레임]
 
   constructor(x, y) { this.place(x, y); }
@@ -29,7 +30,7 @@ export class Player {
     this.hpLag = toward(this.hpLag, this.hp, dt * 40);
     if (this.dead) { this.deadT += dt; this.vx = toward(this.vx, 0, 500 * dt); this.vy += P.gravity * dt; const r = map.move(this, this.vx * dt, this.vy * dt); if (r.down) this.vy = 0; this.finish(dt); return; }
 
-    const ctl = this.hurtT <= 0 && !stage.cutscene, push = ctl && stage.pace, mx = push ? Math.max(0, input.x) : ctl ? input.x : this.autoMove(); this.pushing = !!push || !!this.auto?.push;
+    const ctl = this.hurtT <= 0 && !stage.cutscene, push = ctl && stage.pace, mx = push ? this.duo ? input.x : Math.max(0, input.x) : ctl ? input.x : this.autoMove(); this.pushing = !this.duo && (!!push || !!this.auto?.push);
     if (push) this.buffer = this.atkBuf = 0; else if (ctl) {
       if (input.pressed.jump) this.buffer = P.buffer;
       if (input.pressed.attack) this.atkBuf = .22;
@@ -159,7 +160,7 @@ export class Player {
     this.anim = this.pickAnim(dt);
   }
   pickAnim(dt) {
-    const c = this.snake; if (this.pose) return this.pose; if (this.dead) return ['down', this.deadT > .25 && this.ground ? 1 : 0]; if (this.hurtT > 0) return ['hurt', 0]; if (this.atk) return [this.atk.name, this.atk.f];
+    const c = this.snake; if (this.pose) return this.pose; if (this.duo) { const go = Math.abs(this.vx) > 6; if (go) this.run += dt * Math.abs(this.vx) / 8.5; return go ? [this.duo + 'Walk', Math.floor(this.run) % 8] : [this.duo, Math.floor(this.t * 5) % frames('duo', this.duo)]; } if (this.dead) return ['down', this.deadT > .25 && this.ground ? 1 : 0]; if (this.hurtT > 0) return ['hurt', 0]; if (this.atk) return [this.atk.name, this.atk.f];
     if (c.state === 'zip') return ['dash', 1]; if (this.dashT > 0) return ['dash', this.dashT > .07 ? 0 : 1]; if (c.state === 'fly' && this.ground) return ['throw', 0];
     if (c.state === 'hold' && !this.ground) { const d = this.vx * this.face; return ['swing', d > 90 ? 2 : d < -90 ? 0 : 1]; }
     if (this.wall) return ['wall', 0]; if (!this.ground) { if (this.flip > 0) return ['flip', 0]; return this.vy < -70 ? ['jump', 0] : this.vy < 60 ? ['jump', 1] : ['fall', Math.floor(this.t * 9) % 2]; }
@@ -168,13 +169,13 @@ export class Player {
     if (Math.abs(this.vx) > 24) { this.run += dt * (4 + Math.abs(this.vx) / P.run * 10); return ['run', Math.floor(this.run) % 8]; }
     if (this.land > 0) return ['land', this.land > .06 ? 0 : 1]; return ['idle', Math.floor(this.t * 7) % 6];
   }
-  point(k) { const p = anchor('hero', this.anim[0], this.anim[1], k) || [8, -36]; return { x: this.cx + p[0] * this.face, y: this.foot + p[1] }; }
+  point(k) { const p = !this.duo && anchor('hero', this.anim[0], this.anim[1], k) || [8, -36]; return { x: this.cx + p[0] * this.face, y: this.foot + p[1] }; }
   hand() { return this.point('near'); }
 
   draw(ctx, cam) {
     for (const g of this.ghosts) drawChar(ctx, 'hero', g.a[0], g.a[1], g.x - cam.x, g.y - cam.y, g.f, { sheet: '_ghost', alpha: g.l * 2.2 });
     if (this.inv > 0 && !this.dead && this.hurtT <= 0 && this.dashT <= 0 && this.snake.state === 'idle' && Math.floor(this.t * 22) % 2 && this.inv < P.hurtInv - .2 && this.inv > .2) return;
     const turn = this.anim[0] === 'flip' ? Math.floor((1 - this.flip / .3) * 4) % 4 : 0;
-    drawChar(ctx, 'hero', this.anim[0], this.anim[1], this.cx - cam.x, this.foot - cam.y, this.face, { turn, sheet: this.hurtT > .17 ? '_white' : '' });
+    drawChar(ctx, this.duo ? 'duo' : 'hero', this.anim[0], this.anim[1], this.cx - cam.x, this.foot - cam.y, this.face, { turn, sheet: this.hurtT > .17 && !this.duo ? '_white' : '' });
   }
 }

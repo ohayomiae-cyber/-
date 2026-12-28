@@ -23,7 +23,7 @@ const abs = Math.abs, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), LIT = '#
 export class Stage {
   kills = 0; time = 0; deaths = 0;
   foes = []; shots = []; hooks = []; squads = []; actors = []; lights = []; props = []; shutters = {}; boss = null; doors = null;
-  hold = 0; quake = 0; hurtFx = 0; fade = 1; fadeTo = 0; cutscene = false; bars = 0; manual = false; t = 0; done = false; exit = null; dead = 0; arena = null; bounds = null; debug = false; shakeOn = true; split = null; focus = null; talk = null; cast = null; photo = null; orders = null; near = null; script = null; aside = null; ask = null; trains = []; wrecks = []; husks = []; hearts = []; pace = null;          // wrecks: 다시 일어날 수 있는 기구, hearts: 심전도, pace: 침대를 미는 동안의 속도
+  hold = 0; quake = 0; hurtFx = 0; fade = 1; fadeTo = 0; cutscene = false; bars = 0; manual = false; t = 0; done = false; exit = null; dead = 0; arena = null; bounds = null; debug = false; shakeOn = true; split = null; focus = null; talk = null; cast = null; photo = null; orders = null; near = null; script = null; aside = null; ask = null; trains = []; wrecks = []; husks = []; hearts = []; pace = null; wire = [];          // wire: 아직 하지 않은 무전 [[누가, 글, 머무는 시간]], wrecks: 다시 일어날 수 있는 기구, hearts: 심전도, pace: 침대를 미는 동안의 속도
 
   /** keep: 부활하거나 방을 옮길 때 이어받는 값, env: 저장된 값 { used: 한 번 해 본 조작, … } */
   constructor(def, keep = {}, env = {}) {
@@ -72,6 +72,11 @@ export class Stage {
   *announce(s, hold = 3) { this.cast = { s, t: 0 }; yield hold; if (this.cast?.s === s) this.cast = null; }
   /** 주인공의 혼잣말. 조작을 멈추지 않는다 */
   mutter(s, hold = 2.2) { this.aside = { who: this.player, s, t: 0, end: s.length * .06, hold }; }
+  /** 대합실에 남은 동료와의 무전. 조작을 멈추지 않고 한 마디씩 이어진다. 'r' 무전기 너머, 'h' 주인공, 그 밖에는 말하는 사람 */
+  radio(...lines) { this.wire.push(...lines); }
+  /** 무전 말풍선이 나오는 자리: 주인공의 어깨에 달린 무전기 */
+  get ear() { const p = this.player; return this._ear ??= { get cx() { return p.cx + 14; }, get foot() { return p.foot; }, get top() { return p.foot - 62; }, radio: true }; }
+  runWire() { if (!this.wire.length || this.aside || this.cutscene || this.player.dead || this.done) return; const [w, s, hold = 1.5] = this.wire.shift(); if (w === 'r') sfx('radio'); this.aside = { who: w === 'r' ? this.ear : w === 'h' ? this.player : w, s, t: 0, end: s.length * .06, hold }; }
   /** 잠깐 뜨는 알림 */
   say2(s, t = 3.2) { this.msg = { s, t }; }
   once(k, f) { if (!this.flags['_' + k]) { this.flags['_' + k] = 1; f(); } }
@@ -97,7 +102,7 @@ export class Stage {
   update(dt) {
     this.t += dt; this.fade += (this.fadeTo - this.fade) * Math.min(1, dt * 7); this.quake = Math.max(0, this.quake - dt * 16); this.hurtFx = Math.max(0, this.hurtFx - dt); this.back.update(dt); this.bars += ((this.cutscene && !this.manual ? 1 : 0) - this.bars) * Math.min(1, dt * 7);
     if (this.hold > 0) { this.hold -= dt; return; }
-    const p = this.player; if (!this.done && !this.cutscene && !this.def.calm) this.time += dt; if (this.aside && ((this.aside.t += dt) > this.aside.end + this.aside.hold || this.cutscene || p.dead)) this.aside = null; this.learn(dt, p); if (this.dead > 0) this.dead -= dt; if (this.talk) this.talk.t += dt; if (this.cast) this.cast.t += dt; if (this.photo) this.photo.t += dt; if (this.orders) this.orders.t += dt;
+    const p = this.player; if (!this.done && !this.cutscene && !this.def.calm) this.time += dt; if (this.aside && ((this.aside.t += dt) > this.aside.end + this.aside.hold || this.cutscene || p.dead)) this.aside = null; this.runWire(); this.learn(dt, p); if (this.dead > 0) this.dead -= dt; if (this.talk) this.talk.t += dt; if (this.cast) this.cast.t += dt; if (this.photo) this.photo.t += dt; if (this.orders) this.orders.t += dt;
     this.runScript(dt); p.update(dt, this); p.snake.preview = p.snake.state === 'idle' && !p.dead && !this.cutscene ? p.snake.find(this) : null;
     for (const q of this.squads) q.update(dt, this); for (const f of this.foes) if (f.alive && abs(f.cx - p.cx) < 620) f.update(dt, this); this.foes = this.foes.filter(f => f.alive); for (const q of this.shots) q.update(dt, this); this.shots = this.shots.filter(q => q.alive); this.boss?.update(dt, this); for (const r of this.trains) r.update(dt, this); if (this.wrecks.length) runWrecks(this, dt); if (this.hearts.length) beatHearts(this, dt); if (this.flags.pulse) this.pulseV = (this.pulseV ?? this.flags.pulse) + clamp(this.flags.pulse - (this.pulseV ?? this.flags.pulse), -dt * 5, dt * 5);
     for (const a of this.actors) a.update(dt); this.actors = this.actors.filter(a => !a.gone);
@@ -194,7 +199,7 @@ export class Stage {
   }
   drawHints(ctx, cam) {
     // 가장 가까운 안내 하나만, 다른 글이 떠 있지 않을 때 보여 준다
-    const p = this.player; let best = null, al = 0; if (p.dead || this.title || this.msg) return;
+    const p = this.player; let best = null, al = 0; if (p.dead || p.duo || this.title || this.msg || this.card) return;
     for (const h of this.def.hints || []) { if (h.when && !h.when(this) || h.f && abs(p.foot - h.f * T) > 60) continue; if (h.use && this.used[h.use] && !(this.t - this.usedAt[h.use] < 1.2)) continue; const v = (h.far || 1.9) - abs(p.cx - h.x * T) / 105; if (v > al) { al = v; best = h; } } if (best) { const h = best, x = h.x * T; al = Math.min(1, al); this.keycap(ctx, h.kb ? this.keyName(h) : '', h.label, (x - cam.x) * U, Math.max(58, Math.round((h.y * T - cam.y) * U)), al); }
   }
   /** 다음에 갈 곳 위에 떠 있는 불씨. def.mark(stage) 가 자리를 돌려준다 */

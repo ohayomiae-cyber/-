@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 from pix import Canvas, U
 OUT = os.path.abspath(os.path.join(HERE, '..', '..', 'assets'))
-CAST = dict(hero='people', mate='folk', shade='mobs', soul='folk', gateman='mobs', signal='mobs', janus='janus', janus2='janus', chief='folk', master='folk', asclepius='asclepius', sickbed='asclepius', bed='instruments', stitch='instruments', drip='instruments', viper='instruments')
+CAST = dict(hero='people', mate='folk', pal='pal', duo='pal', shade='mobs', soul='folk', gateman='mobs', signal='mobs', janus='janus', janus2='janus', chief='folk', master='folk', asclepius='asclepius', sickbed='asclepius', bed='instruments', stitch='instruments', drip='instruments', viper='instruments')
 
 def _mod(name): return getattr(__import__(CAST[name]), name)
 def _frame(a): return _mod(a[0]).draw(a[1])
@@ -73,8 +73,8 @@ def main():
         s[s[..., 3] == 0] = 0; Image.fromarray(s).save(f'{OUT}/title.png', optimize=True); at['title'] = {**pos, **meta}; print('title')
     if go('tiles'): import tiles, metro, lobby, hospital; tiles.TILES += metro.TILES + lobby.TILES + hospital.TILES; c, names = tiles.build(); c.save(f'{OUT}/tiles.png'); at['tiles'] = names
     if go('props'):
-        import props as P, metro, lobby, deep, story, hospital
-        items = dict(aircon=P.aircon(), hud=P.hud(), **P.bossbar(), **metro.items(), **lobby.items(), **deep.items(), **story.items(), **hospital.items()); pos, H = pack([(c.W, c.H) for c in items.values()], 1026); s = Canvas(1026 / U, H / U); at['props'] = {}
+        import props as P, metro, lobby, deep, story, hospital, waiting
+        items = dict(aircon=P.aircon(), hud=P.hud(), **P.bossbar(), **metro.items(), **lobby.items(), **deep.items(), **story.items(), **hospital.items(), **waiting.items()); pos, H = pack([(c.W, c.H) for c in items.values()], 1026); s = Canvas(1026 / U, H / U); at['props'] = {}
         for (n, c), (x, y) in zip(items.items(), pos): s.a[y:y + c.H, x:x + c.W] = c.a; at['props'][n] = [x, y, c.W, c.H]
         s.save(f'{OUT}/props.png')
         fx = dict(slash1=P.slash(120, -50, 34, 62, .74), slash2=P.slash(-55, 130, 34, 63, .8), slash3=P.slash(165, -62, 38, 74, .8), slashAir=P.slash(140, -120, 34, 60, .88), spark=P.spark(), dust=P.dust(), mote=P.mote(), signR=P.sign('R'), signV=P.sign('V', 52, 20, 22, 7), signG=P.sign('G'), beamG=P.beam('G'), beamR=P.beam('R'), beamV=P.beam('V', 38), flare=P.flare(), burst=P.burst(), burn=P.burn(), mark=P.mark())

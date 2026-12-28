@@ -12,7 +12,7 @@ function* first(s) {
   const h = s.player, tr = s.trains[0]; h.vx = 0; s.flags.seenTrain = 1; tr.lamp(s, 1); sfx('rail'); s.shake(1.4); yield .7; h.face = 1; yield* s.say(h, '…전원은 내려가 있는데.', 1); sfx('horn'); s.focus = { x: 25 * T, foot: F * T };
   h.auto = { x: 21 * T, v: 162 }; yield () => !h.auto; h.face = 1; tr.st = 'pass'; tr.x = tr.x1; tr.hit = true; tr.ride = 0; tr.slow = .9; sfx('pass'); tr.rider = () => ['mate', 'look', 0]; let near = false;
   yield () => { const X = tr.x + 226, d = X - h.cx; tr.slow = d < 260 && d > -70 ? .16 : .9; if (!near && d < 60) { near = true; sfx('wrong'); } return tr.st === 'wait'; };          // 동료가 선 창문이 앞을 지날 때만 느려진다
-  tr.rider = null; tr.slow = 1; tr.t = 0; yield .5; yield* s.say(h, '방금, 창문에….', 1.1); s.focus = null; s.flags.train1 = 1;
+  tr.rider = null; tr.slow = 1; tr.t = 0; yield .5; yield* s.say(h, '방금, 창문에….', 1.1); s.focus = null; s.flags.train1 = 1; s.radio(['r', '방금 뭐 지나갔냐? 여기 바닥이 다 울렸어.', 1.7], ['h', '막차. 사람들이 타고 있어.', 1.4], ['r', '…얼른 열고 와.', 1.6]);
 }
 export default {
   id: 'track', theme: 'tunnel', floor: F, rows: p.rows, start: [3, F], band: 99, rail: [[6, 121], [135, W]], niches: NICHE,

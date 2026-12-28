@@ -13,7 +13,7 @@ function* relight(s) {                                            // 끊어진 �
   const h = s.player; s.msg = null; h.snake.link = null; h.vx = 0; s.flags.lit = 1; sfx('spark'); for (const k of ['A', 'B']) s.prop('t' + k).n = 'term1'; for (let i = 0; i < 9; i++) s.fx.sparks((123.4 + i * 2.2) * T, 13.8 * T, i % 2 ? '#7fe8d6' : '#eafff6', 5); s.shake(2.5); yield .7;
   for (const l of s.lights.filter(l => l.g === 'end').sort((a, b) => a.x - b.x)) { l.on = 1; sfx('lamp'); yield .28; }
   const m = s.addActor('mate', 130.1, 15.3, { behind: true, fixed: true, alpha: 0, alphaTo: 0, face: -1 }); s.focus = { x: 133 * T, foot: F * T }; for (let k = 0; k <= 1.001; k += .05) { s.glassK = k; yield .05; } yield .5; m.alphaTo = 1; yield 1; m.face = Math.sign(h.cx - m.x) || 1; h.face = -m.face; m.pose('look', 0); yield 1.6;       // 이쪽을 본다. 이번에는 같은 말을 하지 않는다
-  m.face = 1; m.pose('point', 0); yield .15; m.pose('point', 1); yield 1.5; yield* s.say(h, '…저쪽 계단으로 오라고?', 1.2); h.face = 1; m.alphaTo = 0; yield .7; s.open('end'); yield .6;
+  m.face = 1; m.pose('point', 0); yield .15; m.pose('point', 1); yield 1.5; yield* s.say(h, '…저쪽 계단으로 오라고?', 1.2); h.face = 1; m.alphaTo = 0; yield .7; s.open('end'); yield .6; s.radio(['r', '어, 열렸다. 방금 표시등 바뀌었어.', 1.6], ['h', '여기서도 보여. 들어간다.', 1.6]);
 }
 const term = (s, k, x) => ({ kind: 'term', k, x: x * T, y: 13.8 * T, on: () => !s.flags.lit && s.player.snake.link?.k !== k, onHook(st, sn) { sfx('spark'); st.fx.sparks(x * T, 13.8 * T, '#7fe8d6', 14); if (sn.link) st.run(relight(st)); else { sn.link = this; st.prop('t' + k).n = 'term1'; st.mutter('물었다. 반대쪽 단자까지 끌고 가면 이어지겠다.', 3); } } });
 
@@ -27,6 +27,6 @@ export default {
   foes: [['g', 98, F, -1]], arenas: [{ x0: 48, x1: 67, floor: F, L: 'a0', R: 'a1', waves: [[['g', 60, F, 1]], [['g', 51], ['g', 64]]] }], rings: [[109, 7], [114, 7]], cps: [[9, F], [69, F], [103, F]],
   hints: [{ x: 11, y: 9, label: '케우스를 휘두른다. 세 번까지 이어진다', kb: '좌클릭 / X', pad: 'X', touch: '공격', use: 'attack' }, { x: 106, y: 9, label: '고리에 케우스를 건다. 놓으면 날아간다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 2.2, use: 'hook' }, { x: 121.6, y: 10, label: '단자에 케우스를 물린다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 2.2, when: s => !s.flags.lit && !s.player.snake.link }],
   setup(s) { s.hooks.push(term(s, 'A', 123.35), term(s, 'B', 145.25)); if (s.flags.lit) { s.glassK = 1; s.light('end', 1); s.open('end'); } },
-  *enter(s) { s.fadeTo = 0; },
-  tick(s) { if (!s.cutscene && s.player.cx > 150.4 * T) s.leave('track'); },
+  *enter(s) { s.fadeTo = 0; s.once('radio0', () => s.radio(['r', '점검문 열렸네. 그 통로 끝이 선로야.', 1.8])); },
+  tick(s) { if (!s.cutscene && !s.flags.lit && s.player.cx > 116 * T) s.once('radio1', () => s.radio(['r', '그쪽 셔터는 여기서도 보여. 아직 닫혀 있어.', 2], ['h', '비상등이 나갔어. 회로부터 이어 볼게.', 2])); if (!s.cutscene && s.player.cx > 150.4 * T) s.leave('track'); },
 };

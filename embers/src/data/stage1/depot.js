@@ -23,7 +23,8 @@ export default {
   hints: [{ x: 16.6, y: 7.8, label: '', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 2.4, when: s => s.foes.some(f => f.ax && f.cx < 24 * T && f.st === 'out') }, { x: 46, y: 6, label: '고리를 이어 타고 건넌다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 2.2, use: 'hook' }],
   uses: [{ x: 141, y: F, r: 2.4, label: '유리창을 본다', when: s => !s.flags.note, act: s => { if (s.foes.some(f => f.lamp !== undefined && f.cx > 113 * T)) { sfx('deny'); return s.mutter('저 개찰원부터 떼어 내야겠는데.'); } s.run(note(s)); } }, { x: 145.9, y: F, r: 1.5, label: '객차에서 내린다', when: s => s.flags.note, act: s => s.leave('stairs') }, { x: 145.9, y: F, r: 1.2, label: '객차 문을 연다', when: s => !s.flags.note, act: s => { sfx('deny'); s.say2('꿈쩍도 하지 않습니다'); } }],
   setup(s) { const d = s.foes.find(f => f.ax); if (d) d.demo = true; if (s.flags.note) s.prop('door').n = 'cardoor1'; },
-  *enter(s) { s.fadeTo = 0; },
+  *enter(s) { s.fadeTo = 0; s.once('radio0', () => s.radio(['h', '유치선까지 왔어. 다리는.', 1.4], ['r', '…괜찮아.', 1.6])); },
+  tick(s) { if (!s.cutscene && s.player.cx > 60 * T) s.once('radio1', () => s.radio(['h', '자는 거 아니지.', 1.3], ['r', '…응. 듣고 있어.', 1.8])); },
   under(ctx, cam) {                                               // 객차 아래의 대차
     for (const [a, b] of [[9, 44], [59, 100], [113, 147]]) { const y = 18 * T - cam.y; ctx.fillStyle = '#0c1114'; ctx.fillRect(a * T - cam.x, y, (b - a + 1) * T, 5); for (const x of [a + 3, a + 7, b - 8, b - 4]) { const X = x * T - cam.x; if (X < -40 || X > 660) continue; ctx.fillStyle = '#1b2329'; ctx.fillRect(X - 6, y + 3, 28, 9); ctx.fillStyle = '#414e5a'; ctx.fillRect(X, y + 5, 14, 11); ctx.fillStyle = '#161b22'; ctx.fillRect(X + 4, y + 8, 6, 5); } }
   },

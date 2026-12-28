@@ -174,7 +174,7 @@ class Body:
         def hand(s):
             if s in rest: f.stamp(f.a, self.armN if s == 'N' else self.armF, dx + at(33)[0], dy + br + at(33)[1] + g('ay')); q = np.array([13., 56.] if s == 'N' else [37., 56.]); return q + off + at(33) + (0, br)
             sh = (np.array([17. + tw, 32.]) if s == 'N' else np.array([32.2 - tw, 32.6])) + at(33) + off + (max(0, min(g('s' + s), 90)) * (.026 if s == 'N' else 0), br); el = sh + D(g('s' + s)) * 11.6; wr = el + D(g('s' + s) + g('e' + s)) * 8.6; return arm(f, sh, el, wr, pal, far=s == 'F')
-        if not g('farFront'): pts['far'] = hand('F')
+        if not g('farFront') and not g('hideF'): pts['far'] = hand('F')
         if 'legs' in rest: f.stamp(f.a, self.legs, dx, dy)
         else:
             for i, s in enumerate('NF' if g('cross') else 'FN'):
@@ -184,6 +184,7 @@ class Body:
         else: j = self.coat(f, lean, dx, dy, g('sway'), br, rest)
         hx, hy = j[26][0] + g('hx'), j[26][1] - 26 + g('hy'); hw = g('hair'); nod = g('nod'); f.stamp(f.a, self.head, hx, hy, lambda y: int(round(-hw * max(0, 13 - y) / 13 + nod * (24 - y) / 24))); pts['head'] = np.array([hx + 28 + nod * .2, hy + 20])
         if g('farFront'): pts['far'] = hand('F')
+        if g('onlyN'): f.a[:] = 0; f.raw[:] = f.dim[:] = False
         if not g('hideN'): pts['near'] = hand('N')
         f.rim()
         return {k: [round(float(v[0] - FX), 1), round(float(v[1] - FY), 1)] for k, v in pts.items()}

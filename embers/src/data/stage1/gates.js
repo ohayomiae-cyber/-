@@ -52,7 +52,8 @@ function* leave(s) {
 }
 function* ending(s) {
   const h = s.player; h.auto = { x: 30 * T, v: 80 }; yield () => !h.auto; h.face = -1; const m = s.addActor('mate', 13, F, { alpha: 0 }); yield m.walk(28.4 * T, 74); yield* tap(s, m, '난 먼저 들어간다.'); h.face = 1; for (let i = 0; i < 6; i++) { m.pose('bye', i ? 1 + i % 2 : 0); yield i ? .17 : .1; } m.pose('idle'); yield .2; s.focus = { get x() { return m.x; }, foot: F * T }; yield m.walk(61 * T, 80); m.alphaTo = 0; yield .8;
-  s.focus = h; h.face = -1; yield 1.6; s.focus = { x: 9 * T, foot: F * T }; yield 3.4; s.focus = h; yield 2; s.fadeTo = 1; yield .7; s.leave('platform', { after: 1 }); yield 9;
+  s.focus = h; h.face = -1; yield .9; s.focus = { x: 9 * T, foot: F * T }; yield 2.6; s.focus = h; yield .8; yield* s.say(h, '문 다 열렸어. 들려?', 1.2); sfx('call'); yield 1.5; sfx('call'); yield 1.9; yield* s.say(h, '…대답 좀 해.', 1.2); h.face = 1; s.flags.clear = 1; s.bounds = null; s.saved = true;
+  s.wire = [['h', '대합실로 돌아가자. 왔던 길로 가는 게 제일 빨라.', 2.4]];
 }
 export default {
   id: 'gates', theme: 'hall', floor: F, rows: p.rows, start: [71.6, TOP], band: 99, shutters: GATES,
@@ -64,13 +65,17 @@ export default {
   uses: [{ x: LEVER, y: F, r: 1.7, label: '비상 개방 레버를 당긴다', when: s => s.flags.climb && !s.flags.lever1, act: s => s.run(pulled(s)) }],
   setup(s) {
     s.setDoors(s.prop('dl'), s.prop('dr')); s.hooks.push({ kind: 'lever', x: LEVER * T, y: 13.4 * T, on: () => (s.flags.final && !s.flags.pulled) || (s.flags.climb && !s.flags.lever1), onHook: () => { if (s.flags.final) s.flags.pulled = 1; else s.run(pulled(s)); } });
+    if (s.flags.clear) { s.player.place(30 * T, F * T); s.player.face = 1; s.prop('lever').n = 'lever1'; s.openDoors(true); for (const q of s.props) if (q.gate) q.n = 'turn1'; return; }
     if (s.flags.met) { for (const k of ['final', 'pulled']) delete s.flags[k]; s.player.place(16 * T, F * T); s.player.face = 1; for (const k of ['L', 'R']) s.shut(k, true); } else { for (const k of ['scene', 'climb', 'lever1']) delete s.flags[k]; s.player.face = -1; s.up = s.addActor('mate', 50, F, { face: -1 }); stairY(s, s.up); s.up.walk(24 * T, 88); }
   },
   *enter(s) {
-    s.fadeTo = 0; if (s.flags.met) { yield .6; s.title = { t: 0, zone: '마지막 역장', name: '야누스' }; begin(s, 37); return; }
-    const h = s.player; h.auto = { x: 65 * T, v: 96 }; yield () => !h.auto; yield .3; yield* s.say(h, '영상에 나온 그 계단이다. 이 아래가 중앙 개찰구야.', 1.6);
+    s.fadeTo = 0; if (s.flags.clear) return; if (s.flags.met) { yield .6; s.title = { t: 0, zone: '마지막 역장', name: '야누스' }; begin(s, 37); return; }
+    const h = s.player; h.auto = { x: 65 * T, v: 96 }; yield () => !h.auto; yield .3; yield* s.say(h, '영상에 나온 그 계단이다. 이 아래가 중앙 개찰구야.', 1.6); yield* s.say(h, '도착했어. 레버 당길 테니까 표시반 좀 봐 줘.', 1.4); yield .3;
+    sfx('call'); yield 1.5; sfx('call'); yield 1.7; yield* s.say(h, '…야?', 1); sfx('call'); yield 1.8;                    // 대답 없이 호출음만 울린다
   },
+  mark: s => s.flags.clear ? [71.4, 5.4] : null,
   tick(s, dt) {
+    if (s.flags.clear) { if (s.cutscene) return; const h = s.player; if (h.cx < 11 * T) { h.x = 11 * T - h.w / 2; h.vx = 0; s.once('left', () => s.mutter('나가는 건 데리고 나서다. 대합실은 반대쪽이야.')); } if (h.cx > 72.4 * T && h.foot < (TOP + 1) * T) s.leave('stairsBack'); return; }
     if (s.flags.final && !s.flags.pulled && !s.cutscene) { s.finalT += dt; const g = s.prop('lever').glow; if (g) g[4] = .7 + Math.sin(s.t * 5) * .3; }
     if (s.flags.scene && s.flags.climb && !s.flags.lever1 && !s.cutscene) { s.ct = (s.ct || 0) + dt; if (s.ct > .62) { s.ct = 0; for (const a of [s.up, s.down2]) { a.walk(a.x - 9.6, 44); if (a === s.up && a.x < 2 * T) a.x = 9.4 * T; if (a === s.down2 && a.x < 51.4 * T) a.x = 58.4 * T; stairY(s, a); } } }       // 끝나지 않는 계단
     if (!s.cutscene && !s.flags.scene && !s.flags.met && s.player.cx < 46.6 * T) s.run(trap(s));

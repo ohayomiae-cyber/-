@@ -242,11 +242,13 @@ class chief(Folk):
         wr, d = c.arm(f, P(-13, -55.6), q['aN'], CJ, hand(SK, q['hN'], .92), rad=(4.5, 5.4, 4.8))
         if q.get('mug', 1):
             m = wr + d * 6 + V(1.4, -1); w = lambda *Q: [tuple(m + V(*p)) for p in Q]; shape(f, w((-5, -6), (4.4, -6), (4, 4.4), (-4.6, 4.4)), (MUG[0], MUG[2]), (MUG[1], *w((2, -7), (6, -7), (6, 6), (2, 6))), ((96, 58, 44), *w((-4, -6), (4, -6), (4, -4.6), (-4, -4.6))), ((206, 78, 66), *w((-6, -1.4), (2, -1.4), (2, .6), (-6, .6)))); shape(f, w((-7.6, -4), (-5, -4), (-5, -2.8), (-6.4, -2.8), (-6.4, .8), (-5, .8), (-5, 2), (-7.6, 2)), (MUG[1], INK))
+        if q.get('tel'):                                            # 귀에 댄 수화기
+            m = wr + d * 4 + V(-1, -3); w = lambda *Q: [tuple(m + V(*p)) for p in Q]; shape(f, w((-2.4, -8), (1.6, -9), (3.4, -6), (1.4, -4), (1.4, 5), (4.2, 7.4), (2.4, 10.4), (-2, 9.4)), ((58, 62, 72), INK), ((104, 110, 122), *w((-3, -9), (0, -9), (-.6, 9), (-3, 9))))
         f.rim(INK); return f.a, {}
     @staticmethod
     def anims():
         b = dict(aN=(14, 76), aF=(6, 14)); A = dict(idle=[dict(b, br=int(i % 6 > 2), face=int(i == 9)) for i in range(12)])
-        A['talk'] = [dict(b, face=2, aF=(26, 60)), dict(b, aF=(30, 66)), dict(b, face=2, aF=(28, 56), head=(0, 1)), dict(b, aF=(24, 62))]; A['point'] = [dict(b, aF=(48, 50), hF='point'), dict(b, aF=(80, 8), hF='point', lean=2)]; A['sip'] = [dict(b, aN=(30, 104), head=(0, 0)), dict(b, aN=(36, 118), face=1, head=(-1, 0))]; return A
+        A['talk'] = [dict(b, face=2, aF=(26, 60)), dict(b, aF=(30, 66)), dict(b, face=2, aF=(28, 56), head=(0, 1)), dict(b, aF=(24, 62))]; A['point'] = [dict(b, aF=(48, 50), hF='point'), dict(b, aF=(80, 8), hF='point', lean=2)]; A['sip'] = [dict(b, aN=(30, 104), head=(0, 0)), dict(b, aN=(36, 118), face=1, head=(-1, 0))]; A['phone'] = [dict(b, aN=(34, 154), mug=0, tel=1), dict(b, aN=(34, 154), mug=0, tel=1, face=2)]; return A
 
 # ── 사고 당일의 역장: 아직 평범한 사람이다. 모자, 금단추 외투, 완장은 야누스가 된 뒤에도 그대로 남는다 ──
 MASTER = ['....cccccccc....', '..ccCCCCccccccc.', '..cCCccccccGGccc', '..ccccccccGGGGcc', '...bbbbbbbbGGbb.', '...vvvvvvvvvvvvv', '...hhtsfffffff..', '...hhtsfhhffhh..', '...hsdsfweffwe..', '....sssffffFff..', '....sssfffFFff..', '.....ssffffff...', '.....sssffmmf...', '.....ssssfff....', '......ssssf.....', '.......sss......']

@@ -38,3 +38,9 @@ export const STRAP = { reach: 13, warn: .3, lash: .09, out: 1.2, cool: .9, hp: 1
 export const JANUS = { w: 30, h: 78, hp: 620, dmg: 15, crowd: 13, fist: 14, leap: 14, stuck: 1.15, land: .66, daze: 2.7, bite: 2.4 };      // bite: 케우스에 물린 뒤 다시 물 수 있을 때까지
 export const TRAIN = { every: 5.2, warn: 1.9, speed: 820, dmg: 22, foe: 40, niche: 24 };       // 선로를 지나가는 막차
 export const SIGN = 1;                  // 몹이 나오기 전에 나올 자리를 알려 주는 시간
+// 2스테이지
+export const GURNEY = { w: 56, h: 23, hp: 52, shell: .45, roll: 24, sight: 236, snap: .82, dash: 345, reach: 620, dmg: 14, open: 2.3, drop: 7 };      // shell: 바퀴로 서 있을 때 피해가 들어가는 비율
+export const STITCH = { w: 44, h: 40, hp: 48, sight: 130, rail: 84, slide: 150, track: .55, aim: .95, grip: 1.7, hold: .7, cool: 1.1, lift: 24.7, dmg: 11, drop: 7 };
+export const DRIP = { w: 18, h: 74, hp: 34, walk: 34, sight: 270, seek: 330, gap: 44, feed: 2, wind: .42, reach: 48, cool: 1.5, dmg: 9, drop: 7 };
+export const VIPER = { w: 8, h: 8, hp: 30, sight: 210, step: .24, peek: .42, reach: 92, taut: 1.15, pulled: 1.7, cool: .9, dmg: 11, drop: 6 };
+export const ASCLEPIUS = { hp: 560, knots: 4, fang: 13, taut: 1.45, expose: 2.1 };

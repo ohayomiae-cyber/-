@@ -11,12 +11,12 @@ export const LAMP = { red: '#ff5a3c', green: '#39f0a0' };
 /** 몹이 나오기 전에 뜨는 표시. k 0..1: 도장이 펴지고 → 빛기둥 속에서 발끝부터 모습이 차오르고 → 하얗게 번쩍이며 터진다.
  *  who = [그림, 동작, 장면, 방향], hue: R(개찰원) | V(그림자) */
 export function drawSign(ctx, cam, x, foot, k, t, who, hue, tall = 74) {
-  if (k <= 0) return; const X = x - cam.x, Y = foot - cam.y, late = k > .93, [sheet, a, f, face] = who, c = hue === 'R' ? '#ff5a3c' : '#8f7fe0';
+  if (k <= 0) return; const X = x - cam.x, Y = foot - cam.y, late = k > .93, [sheet, a, f, face] = who, c = hue === 'R' ? '#ff5a3c' : hue === 'G' ? '#f0b040' : '#8f7fe0';
   drawFx(ctx, 'sign' + hue, late ? 7 : k < .16 ? Math.floor(k / .054) : 3 + Math.floor(t * 12) % 4, X, Y);
   if (k > .1) drawFx(ctx, 'beam' + hue, late ? 6 : k < .22 ? Math.floor((k - .1) / .06) : 2 + Math.floor(t * 16) % 4, X, Y + 4 - 56 / U);
   const up = Math.max(0, Math.min(1, (k - .24) / .5)); if (up > 0) {
     const h = Math.round(tall * up * U) / U; ctx.save(); ctx.beginPath(); ctx.rect(X - 60, Y - h, 120, h + 6); ctx.clip(); drawChar(ctx, sheet, a, f, X, Y, face, { sheet: k > .9 ? '_white' : '_sign' }); ctx.restore();
-    if (up < 1) { const w = hue === 'R' ? 21 : 15; ctx.fillStyle = hue === 'R' ? '#ffe1b0' : '#f0eaff'; ctx.dots(X, Y - h, 4 - w, 0, w * 2 - 8, 1); ctx.fillStyle = c; ctx.dots(X, Y - h, -w, 1, w * 2, 1); }
+    if (up < 1) { const w = hue === 'V' ? 15 : 21; ctx.fillStyle = hue === 'V' ? '#f0eaff' : '#ffe1b0'; ctx.dots(X, Y - h, 4 - w, 0, w * 2 - 8, 1); ctx.fillStyle = c; ctx.dots(X, Y - h, -w, 1, w * 2, 1); }
   }
   ctx.globalCompositeOperation = 'lighter'; glow(ctx, X, Y - 4, 46, c, .25 + .45 * k); if (late) glow(ctx, X, Y - 30, 60, c, .8); ctx.globalCompositeOperation = 'source-over';
 }
@@ -28,7 +28,7 @@ export class Foe {
   set(s) { this.st = s; this.stT = 0; }
   /** 표시를 먼저 띄우고 SIGN 초 뒤에 나온다. delay: 여럿일 때 차례로 */
   arrive(stage, delay = 0) { this.spawning = SIGN + delay; this.barT = this.flash = 0; if (abs(this.cx - stage.player.cx) < 330 && stage.t - (stage.signT ?? -1) > .1) { stage.signT = stage.t; sfx('arrive'); } return this; }
-  appear(stage) { this.set(this.st); this.vy = 0; stage.fx.smoke(this.cx, this.cy, 18, this.hue === 'R' ? ['#3d0f16', '#7c1a1e', '#c5341f'] : undefined); stage.fx.sparks(this.cx, this.cy, this.hue === 'R' ? '#ff6a44' : '#a99be0', 12, 170); if (abs(this.cx - stage.player.cx) < 330) sfx('appear'); }
+  appear(stage) { this.set(this.st); this.vy = 0; stage.fx.smoke(this.cx, this.cy, 18, { R: ['#3d0f16', '#7c1a1e', '#c5341f'], G: ['#604c2a', '#a8803c', '#f0c45e'] }[this.hue]); stage.fx.sparks(this.cx, this.cy, { R: '#ff6a44', G: '#f0c45e' }[this.hue] || '#a99be0', 12, 170); if (abs(this.cx - stage.player.cx) < 330) sfx('appear'); }
   waiting(dt, stage) { if (this.spawning <= 0) return false; this.spawning -= dt; if (this.spawning <= 0) { this.spawning = 0; this.appear(stage); } return true; }
   drawSign(ctx, cam) { drawSign(ctx, cam, this.cx, this.foot, 1 - this.spawning / SIGN, this.t, this.shape(), this.hue); }
   // 케우스가 물 수 있는가 / 어디를 무는가 / 물렸을 때: 'zip' 이면 주인공이 끌려가 강타한다

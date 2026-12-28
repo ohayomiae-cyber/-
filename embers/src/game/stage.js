@@ -9,6 +9,8 @@ import { FOES, Squad, drawStrap } from './foes.js';
 import { Actor } from './actor.js';
 import { Train } from './train.js';
 import { drawEyes } from './janus.js';
+import { drawHusks, runWrecks } from './instruments.js';
+import { beatHearts, drawHearts, drawPipe } from './hospital.js';
 import { view, U } from '../core/view.js';
 import { Pen } from '../core/pen.js';
 import { frames, propSize, drawProp, glow, text, textWidth } from '../core/assets.js';
@@ -21,7 +23,7 @@ const abs = Math.abs, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), LIT = '#
 export class Stage {
   kills = 0; time = 0; deaths = 0;
   foes = []; shots = []; hooks = []; squads = []; actors = []; lights = []; props = []; shutters = {}; boss = null; doors = null;
-  hold = 0; quake = 0; hurtFx = 0; fade = 1; fadeTo = 0; cutscene = false; bars = 0; manual = false; t = 0; done = false; exit = null; dead = 0; arena = null; bounds = null; debug = false; shakeOn = true; split = null; focus = null; talk = null; cast = null; photo = null; orders = null; near = null; script = null; aside = null; ask = null; trains = [];
+  hold = 0; quake = 0; hurtFx = 0; fade = 1; fadeTo = 0; cutscene = false; bars = 0; manual = false; t = 0; done = false; exit = null; dead = 0; arena = null; bounds = null; debug = false; shakeOn = true; split = null; focus = null; talk = null; cast = null; photo = null; orders = null; near = null; script = null; aside = null; ask = null; trains = []; wrecks = []; husks = []; hearts = []; pace = null;          // wrecks: 다시 일어날 수 있는 기구, hearts: 심전도, pace: 침대를 미는 동안의 속도
 
   /** keep: 부활하거나 방을 옮길 때 이어받는 값, env: 저장된 값 { used: 한 번 해 본 조작, … } */
   constructor(def, keep = {}, env = {}) {
@@ -36,7 +38,7 @@ export class Stage {
     for (const [k, x, row, face] of def.foes || []) { const f = new FOES[k](x * T, row * T, this); if (face) f.face = face; this.foes.push(f); }
     for (const q of def.squads || []) this.squads.push(new Squad(this, q));
     for (const d of def.trains || []) this.trains.push(new Train(this, d));
-    this.uses = def.uses || []; def.setup?.(this);
+    this.pipes = (def.pipes || []).map(q => ({ pts: q.pts.map(a => a.map(v => v * T)), joints: q.joints.map(([a, b, ...d]) => [a * T, b * T, ...d]) })); this.uses = def.uses || []; def.setup?.(this);
     this.cam = { x: 0, y: 0, y0: 0 }; this.cx = this.cy = 0; this.look = 0; this.snap(); if (def.enter) this.run(def.enter(this));
   }
   get keep() { return { room: this.def.id, cp: this.cp, cleared: [...this.cleared], flags: { ...this.flags }, kills: this.kills, time: this.time, deaths: this.deaths }; }
@@ -87,7 +89,7 @@ export class Stage {
   touchSpike(p) { for (let j = Math.floor(p.y / T); j <= Math.floor((p.foot - .01) / T); j++) for (let i = Math.floor(p.x / T); i <= Math.floor((p.x + p.w - .01) / T); i++) if (this.map.at(i, j) === '^' && p.foot > j * T + 7) return true; return false; }
   strike(box, a, pl) {
     let hit = '', all = this.boss?.alive && !this.boss.hidden ? [...this.foes, this.boss] : this.foes;
-    for (const f of all) if (f.alive && !f.spawning && !a.hit.has(f) && this.overlap(box, f)) { a.hit.add(f); const r = f.hurt(a.d.dmg, pl.face * a.d.kb, a.d.heavy ? -150 : -50, { heavy: a.d.heavy, stage: this, from: pl.cx }); if (r === 'hit') { hit = 'hit'; this.fx.spark((f.cx + pl.cx + pl.face * 24) / 2, clamp(pl.cy, f.y + 8, f.foot - 8)); this.fx.sparks(f.cx, clamp(pl.cy, f.y + 8, f.foot - 8), '#7fe8d6', 7); } else hit ||= 'block'; }
+    for (const f of all) if (f.alive && !f.spawning && !a.hit.has(f) && this.overlap(box, f)) { a.hit.add(f); const r = f.hurt(a.d.dmg, pl.face * a.d.kb, a.d.heavy ? -150 : -50, { heavy: a.d.heavy, stage: this, from: pl.cx }); if (r === 'hit') { hit = 'hit'; this.fx.spark((f.cx + pl.cx + pl.face * 24) / 2, clamp(pl.cy, f.y + 8, f.foot - 8)); this.fx.sparks(f.cx, clamp(pl.cy, f.y + 8, f.foot - 8), '#7fe8d6', 7); } else if (r) hit ||= 'block'; else a.hit.delete(f); }
     for (const q of this.shots) if (!a.hit.has(q) && this.overlap(box, q) && q.parry(this, pl)) { a.hit.add(q); hit ||= 'hit'; }
     return hit;
   }
@@ -97,7 +99,7 @@ export class Stage {
     if (this.hold > 0) { this.hold -= dt; return; }
     const p = this.player; if (!this.done && !this.cutscene && !this.def.calm) this.time += dt; if (this.aside && ((this.aside.t += dt) > this.aside.end + this.aside.hold || this.cutscene || p.dead)) this.aside = null; this.learn(dt, p); if (this.dead > 0) this.dead -= dt; if (this.talk) this.talk.t += dt; if (this.cast) this.cast.t += dt; if (this.photo) this.photo.t += dt; if (this.orders) this.orders.t += dt;
     this.runScript(dt); p.update(dt, this); p.snake.preview = p.snake.state === 'idle' && !p.dead && !this.cutscene ? p.snake.find(this) : null;
-    for (const q of this.squads) q.update(dt, this); for (const f of this.foes) if (f.alive && abs(f.cx - p.cx) < 620) f.update(dt, this); this.foes = this.foes.filter(f => f.alive); for (const q of this.shots) q.update(dt, this); this.shots = this.shots.filter(q => q.alive); this.boss?.update(dt, this); for (const r of this.trains) r.update(dt, this);
+    for (const q of this.squads) q.update(dt, this); for (const f of this.foes) if (f.alive && abs(f.cx - p.cx) < 620) f.update(dt, this); this.foes = this.foes.filter(f => f.alive); for (const q of this.shots) q.update(dt, this); this.shots = this.shots.filter(q => q.alive); this.boss?.update(dt, this); for (const r of this.trains) r.update(dt, this); if (this.wrecks.length) runWrecks(this, dt); if (this.hearts.length) beatHearts(this, dt); if (this.flags.pulse) this.pulseV = (this.pulseV ?? this.flags.pulse) + clamp(this.flags.pulse - (this.pulseV ?? this.flags.pulse), -dt * 5, dt * 5);
     for (const a of this.actors) a.update(dt); this.actors = this.actors.filter(a => !a.gone);
     this.fx.update(dt); for (const r of this.hooks) if (r.hit) r.hit = Math.max(0, r.hit - dt * 2); for (const s of Object.values(this.shutters)) s.k += clamp((s.open ? 0 : 1) - s.k, -dt * 2.2, dt * 5);
     for (const l of this.lights) { l.k += (l.on - l.k) * Math.min(1, dt * 14); if (l.on && l.on < 1 && Math.random() < dt * 3) l.k = .1; }
@@ -152,14 +154,15 @@ export class Stage {
   world(ctx, cam) {
     const W = view.ww, on = (x, w) => x + w > cam.x && x < cam.x + W, hint = !this.cutscene; this.back.draw(ctx, cam); for (const a of this.actors) if (a.behind) a.draw(ctx, cam); if (this.def.glass) this.drawGlass(ctx, cam, this.def.glass);
     const put = far => { for (const p of this.props) if (!p.hide && !p.far === !far && on(p.x, propSize(p.n)[0])) drawProp(ctx, p.n, p.x - cam.x, p.y - cam.y, p.flip); };
-    put(true); this.art.draw(ctx, cam, W, this.t); this.def.under?.(ctx, cam, this); put(false);
+    put(true); this.art.draw(ctx, cam, W, this.t); for (const q of this.pipes) drawPipe(ctx, cam, q.pts, q.joints); this.def.under?.(ctx, cam, this); put(false); if (this.hearts.length) drawHearts(ctx, cam, this); this.def.mid?.(ctx, cam, this);
     for (const [x, row, n, gap] of this.def.straps || []) for (let i = 0; i < n; i++) { const X = (x + i * gap) * T; if (on(X - 10, 20)) drawStrap(ctx, X - cam.x, row * T - cam.y, 26, Math.sin(this.t * 1.4 + X) * 1.5); }
     for (const l of this.lights) if (on(l.x - 26, 52)) drawProp(ctx, l.k > .5 ? 'fluor1' : 'fluor0', l.x - 26 - cam.x, l.y - cam.y);
     for (const c of this.cps) if (on(c.x - 12, 24)) drawProp(ctx, c.lit ? 'em1' : 'em0', c.x - 12 - cam.x, c.y - 35 - cam.y);
     for (const r of this.hooks) if (r.kind === 'ring' && on(r.x - 12, 24)) { const x = r.x - cam.x, y = r.y - cam.y; ctx.fillStyle = '#28313b'; let j = Math.floor(r.y / T) - 1; while (j > 0 && !this.map.solid(Math.floor(r.x / T), j)) j--; ctx.fillRect(x - 1, (j + 1) * T - cam.y, 2, y - 14 - ((j + 1) * T - cam.y)); drawProp(ctx, 'ring', x - 11, y - 16 + Math.sin(this.t * 2 + r.x)); }
     for (const s of Object.values(this.shutters)) if (on(s.x * T - 10, 36)) this.drawShutter(ctx, cam, s);
     if (hint) this.drawHints(ctx.g, cam); for (const a of this.actors) if (!a.behind && !a.front) { a.draw(ctx, cam); if (a.sheet === 'janus' && a.alpha > .9 && a.to === null) drawEyes(ctx, cam, a.x, a.y, a.face, a.anim, Math.max(0, a.frame), a.eye || 0); }
-    for (const f of this.foes) if (on(f.cx - 70, 140)) f.spawning > 0 ? f.drawSign(ctx, cam) : f.draw(ctx, cam); for (const q of this.shots) if (on(q.cx - 60, 120)) q.draw(ctx, cam); this.boss?.draw(ctx, cam);
+    this.def.fore?.(ctx, cam, this); if (this.husks.length) drawHusks(ctx, cam, this); for (const w of this.wrecks) if (on(w.x - 50, 100)) w.draw(ctx, cam);
+    for (const f of this.foes) if (on(f.cx - 90, 180)) f.spawning > 0 ? f.drawSign(ctx, cam) : f.draw(ctx, cam); for (const q of this.shots) if (on(q.cx - 60, 120)) q.draw(ctx, cam); this.boss?.draw(ctx, cam);
     this.player.snake.draw(ctx, cam, this.t); if (!this.player.hide) this.player.draw(ctx, cam); for (const a of this.actors) if (a.front) a.draw(ctx, cam); for (const r of this.trains) r.draw(ctx, cam); this.fx.draw(ctx, cam);
 
     ctx.globalCompositeOperation = 'lighter';                      // 빛

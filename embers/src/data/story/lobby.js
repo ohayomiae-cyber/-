@@ -32,21 +32,29 @@ const TALKS = {
     [['c', '팔에 그건 또 뭐냐. 뱀이냐?'], ['h', '케우스. 선로에서 주웠어. 손에 익어서.'], ['c', '이름도 있냐. 별걸 다 주워 온다. 물리지나 마라.']],
     [['c', '조심해서 다녀와라. 첫차 전까지다.']]],
   back: [[['c', '올라왔냐. 관제실에서 연락 왔다. 종점역 문 열림 표시, 꺼졌단다.'], ['h', '…다들 들어갔어.'], ['c', '누가?'], ['h', '승객들.']], [['c', '들어가서 좀 자라. 얼굴이 안 보여도 피곤해 보인다.']]],
+  call: [[['c', '여긴 내가 보고 있을 테니 가 봐라. 중앙재생병원, 승강기 타면 금방이다.']]],
+  home: [[['c', '병원에서 전화 왔다. 자다가 코까지 곤단다.'], ['h', '…자기 박자로?'], ['c', '뭔 소리냐. 시끄러워서 옆 병실에서 항의가 들어온다더라.']], [['c', '이번엔 충전기 안 뽑는다. 퇴원하면 바로 쓰게 꽂아 둬야지.']]],
 };
 function* talk(s) {
-  const h = s.player, c = chief(s), k = s.env.cleared ? 'back' : s.flags.read || s.env.run ? 'after' : 'before', list = TALKS[k], n = s.flags['t_' + k] || 0; h.face = Math.sign(c.x - h.cx) || 1; c.face = -h.face; c.pose('idle');
+  const h = s.player, c = chief(s), k = s.env.cleared > 1 ? 'home' : s.env.call ? 'call' : s.env.cleared ? 'back' : s.flags.read || s.env.run ? 'after' : 'before', list = TALKS[k], n = s.flags['t_' + k] || 0; h.face = Math.sign(c.x - h.cx) || 1; c.face = -h.face; c.pose('idle');
   for (const [w, line] of list[Math.min(n, list.length - 1)]) yield* s.say(w === 'c' ? c : h, line, 1.5); s.flags['t_' + k] = n + 1; if (k === 'before') { c.face = -1; c.pose('point', 0); yield .15; c.pose('point', 1); yield 1; c.pose('idle'); }
 }
 /** 동료의 사물함. 다녀오기 전에는 손이 가지 않는다 */
 function* locker(s) {
   const h = s.player, c = chief(s); h.face = Math.sign(24 * T - h.cx) || 1; h.pose = ['use', 0]; yield .3; s.photo = { n: s.env.unplug ? 'charger0' : 'charger1', t: 0 }; sfx('ui'); yield .8;
   if (s.env.unplug) { yield 1.4; s.photo = null; h.pose = null; return; } if (!s.env.cleared) { yield* s.say(h, '충전기가 아직 꽂혀 있다.', 1.2); s.photo = null; h.pose = null; yield .3; yield* s.say(h, '…다음에.', .9); return; }
-  yield* s.say(null, '“야, 내 사물함에 충전기 꽂아 둔 거 좀 빼 줘.”', 1.8); yield .9; s.photo.n = 'charger0'; sfx('clink'); yield 1.6; s.photo = null; h.pose = null; s.env.unplug = 1; s.saved = 'store'; s.prop('lockers').n = 'lockers0'; yield .5; yield* s.say(h, '뺐다.', 1.4); yield .5; s.focus = c; yield .9; yield* s.say(c, '…들어가자. 오늘은 내가 불 끄마.', 1.6); s.focus = null; yield .3;
+  yield* s.say(null, '“야, 내 사물함에 충전기 꽂아 둔 거 좀 빼 줘.”', 1.8); yield .9; s.photo.n = 'charger0'; sfx('clink'); yield 1.6; s.photo = null; h.pose = null; s.env.unplug = 1; s.saved = 'store'; s.prop('lockers').n = 'lockers0'; yield .5; yield* s.say(h, '뺐다.', 1.4); yield .5; s.focus = c; yield .9; yield* s.say(c, '…들어가자. 오늘은 내가 불 끄마.', 1.6); s.focus = null; yield .3; yield* phone(s);
+}
+/** 병원에서 걸려 온 전화. 장례까지 치른 동료가 종점역 출구 계단 위에서 발견되었다 */
+function* phone(s) {
+  const h = s.player, c = chief(s); s.focus = c; for (let i = 0; i < 2; i++) { sfx('phone'); yield 1.35; } c.face = 1; c.pose('phone', 0); sfx('pick'); yield .6; yield* s.say(c, '예, 전기반입니다.', 1.1); yield 1; yield* s.say(c, '…종점역 출구 계단에요? 예. 우리 반 작업복 맞습니다.', 1.6); yield 1.2; c.pose('idle'); sfx('pick'); yield .9; c.face = Math.sign(h.cx - c.x) || 1;
+  yield* s.say(c, '그 녀석이다. 계단 위에 쓰러져 있단다.', 1.5); yield .4; yield* s.say(c, '…숨을 쉰다는데.', 1.8); s.focus = h; h.face = Math.sign(c.x - h.cx) || 1; yield .9; yield* s.say(h, '장례까지 치렀잖아.', 1.5); s.focus = c; yield* s.say(c, '나도 안다. 관도 내가 들었어. 그러니까 가서 네 눈으로 봐라.', 1.8); yield* s.say(c, '당장 숨이 넘어갈 것 같단다. 제일 가까운 데가 중앙재생병원이다.', 1.8); s.env.call = 1; s.saved = 'store'; s.focus = null; yield .3;
 }
 function* ride(s, to) { const h = s.player, l = s.prop('lift'); h.auto = { x: (LIFT + 2.4) * T, v: 80 }; yield () => !h.auto; l.n = 'lift1'; sfx('doors'); l.glow = [39, 60, 70, '#a8842e', .9]; yield .8; h.auto = null; s.fadeTo = 1; sfx('lift'); yield .8; s.leave(to); yield 9; }
 function board(s) {
   const e = s.env, sel = (label, room) => [label, () => s.run(ride(s, room))]; if (!s.flags.read && !e.run && !e.cleared) { sfx('deny'); s.mutter('지시서부터 확인하자. 게시판에 붙어 있을 거다.'); return; }
-  if (e.run) s.ask = { title: '점검 승강기', items: [sel('하던 곳부터', 'resume'), sel('종점역으로 처음부터', 'lift')] }; else if (e.cleared) s.ask = { title: '점검 승강기', items: [sel('종점역으로 다시 내려가기', 'lift')] }; else s.run(ride(s, 'lift'));
+  if (e.cleared && e.unplug && !e.call) { s.run(phone(s)); return; }
+  if (e.run || e.cleared) s.ask = { title: '점검 승강기', items: [...(e.run ? [sel('하던 곳부터', 'resume')] : []), ...(e.call ? [sel('중앙재생병원으로', 'start2')] : []), sel(e.cleared ? '종점역으로 다시 내려가기' : '종점역으로 처음부터', 'lift')] }; else s.run(ride(s, 'lift'));
 }
 export default {
   ...room, id: 'lobby', props: props(), lamps: lights, rings: [[100, 6]], foes: [['d', 86, F]],
@@ -64,9 +72,9 @@ export default {
   *enter(s) {
     const h = s.player, c = chief(s); s.fadeTo = 0; if (s.flags.first) {
       s.env.seen = 1; s.saved = 'store'; h.place(4 * T, F * T); h.face = 1; s.snap(); s.title = { t: 0, zone: '야간 전기반', name: '대기실' }; h.auto = { x: 11 * T, v: 74 }; yield () => !h.auto; yield 1.4; s.focus = { x: 42 * T, foot: F * T }; yield 1.3; yield* s.say(c, '왔냐. 관제실에서 지시서 하나 내려왔다. 읽어 봐라.', 1.6); c.pose('point', 0); yield .15; c.pose('point', 1); yield .9; c.pose('idle'); s.focus = null; yield .6;
-    } else { s.title = { t: 0, zone: '야간 전기반', name: '대기실' }; yield .2; }
+    } else { s.title = { t: 0, zone: '야간 전기반', name: '대기실' }; yield .2; if (s.env.cleared && s.env.unplug && !s.env.call) { s.player.auto = { x: 50 * T, v: 150 }; yield () => !s.player.auto; yield .5; yield* phone(s); } }
   },
-  mark: s => { const e = s.env; if (e.cleared) return e.unplug ? null : [24.2, 11.2]; return s.flags.read || e.run ? [LIFT + 2.4, 9.6] : [40.4, 9]; },
+  mark: s => { const e = s.env; if (e.cleared) return !e.unplug ? [24.2, 11.2] : e.call && e.cleared < 2 ? [LIFT + 2.4, 9.6] : null; return s.flags.read || e.run ? [LIFT + 2.4, 9.6] : [40.4, 9]; },
   tick(s, dt) {
     const c = chief(s), h = s.player; if (!s.cutscene && c) { if (Math.abs(h.cx - c.x) < 90) c.face = Math.sign(h.cx - c.x) || 1; if ((c.sipT -= dt) < 0) { if (c.anim === 'idle') { c.pose('sip', 0); c.sipT = .16; } else if (c.anim === 'sip' && !c.frame) { c.pose('sip', 1); sfx('sip'); c.sipT = 1.1; } else { c.pose('idle'); c.sipT = 5 + Math.random() * 6; } } }
     const f = s.prop('stove'); if (f?.glow) f.glow[4] = .8 + Math.sin(s.t * 9) * .08 + Math.sin(s.t * 23) * .06; if (Math.random() < dt * 2) s.fx.ember(70.4 * T, 15.4 * T);

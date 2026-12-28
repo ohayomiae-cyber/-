@@ -17,7 +17,7 @@ export class TileArt {
   metroPaint(g, x0, n) {
     const m = this.map, o = this.o, conc = c => c === '#', wall = (x, y) => y >= m.h || conc(m.at(x, y)), rnd = pick;
     for (let y = 0; y < m.h; y++) for (let x = Math.max(0, x0); x < Math.min(m.w, x0 + n); x++) {
-      const c = m.at(x, y), X = (x - x0) * T, Y = y * T, p = k => this.put(g, k, X, Y); if (c === '.') continue;
+      const c = m.at(x, y), X = (x - x0) * T, Y = y * T, p = k => this.put(g, k, X, Y); if (c === '.') continue; if (o.skin && (c === ':' || c === '#')) { this.ward(g, c, x, y, p, wall, rnd, X, Y); continue; }
       if (c === ':') { p(y === o.band ? 'wb' + rnd(x, y, 2) : y > o.band + 1 ? 'wl' + rnd(x, y, 2) : 'wt' + rnd(x, y, 4)); if (m.at(x, y - 1) !== ':') { g.fillStyle = 'rgba(6,11,13,.55)'; g.fillRect(X, Y, T, 5); g.fillStyle = 'rgba(6,11,13,.3)'; g.fillRect(X, Y + 5, T, 6); } }
       else if (c === 'v') p('conc' + rnd(x, y, 2));
       else if (c === 'p') p('pl' + (rnd(x, y, 7) < 4 ? 0 : rnd(x, y, 4))); else if (c === 'q') p('pdt'); else if (c === 'Q') p('pd' + (rnd(x, y, 6) ? 0 : 1)); else if (c === 'h') p('hs' + (rnd(x, y, 5) < 3 ? y & 1 : rnd(x, y, 4)));
@@ -34,6 +34,11 @@ export class TileArt {
       }
     }
     for (const r of m.ramps) this.stairs(g, r, x0 * T);
+  }
+  /** 병원의 벽과 바닥. o.skin: 'x' 밝은 병동, 'y' 불 꺼진 집중치료실 */
+  ward(g, c, x, y, p, wall, rnd, X, Y) {
+    const m = this.map, o = this.o, s = o.skin; if (c === ':') { p(s + (y === o.band ? 'b' + (x % 3 ? 0 : 1) : wall(x, y + 1) ? 's' : y > o.band ? 'l' + (rnd(x, y, 6) ? 0 : 1) : 'w' + (x % 4 ? rnd(x, y, 23) ? 0 : 2 : 1))); if (wall(x, y - 1)) { g.fillStyle = 'rgba(6,11,13,.45)'; g.fillRect(X, Y, T, 4); g.fillStyle = 'rgba(6,11,13,.22)'; g.fillRect(X, Y + 4, T, 5); } return; }
+    p('xf' + (rnd(x, y, 5) ? 0 : 1)); if (!wall(x, y - 1) && y > 0) p('xt' + (rnd(x, y, 3) ? x & 1 : 2 + (x & 1))); else if (!wall(x, y + 1)) p('xc'); if (!wall(x - 1, y) && x > 0) p('xL'); if (!wall(x + 1, y) && x < m.w - 1) p('xR');
   }
   /** 계단 옆모습. 도트 단위로 그린다 */
   stairs(pen, r, ox) {

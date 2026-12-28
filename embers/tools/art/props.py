@@ -43,7 +43,7 @@ def dust():
         out.append(c)
     return out
 
-SIGN = dict(R=('#2a0b10', '#7c1a1e', '#c5341f', '#ff6a44', '#ffe1b0'), V=('#161226', '#3b3358', '#6f639c', '#a99be0', '#f0eaff'))
+SIGN = dict(R=('#2a0b10', '#7c1a1e', '#c5341f', '#ff6a44', '#ffe1b0'), V=('#161226', '#3b3358', '#6f639c', '#a99be0', '#f0eaff'), G=('#241a0a', '#604c2a', '#a8803c', '#f0c45e', '#fff3b8'))
 def sign(k, W=76, H=26, rx=33, ry=9.6):
     """나올 자리: 바닥에 찍힌 검표 도장. 0-2 펴짐, 3-6 돌아감(반복), 7 터짐 (도트 단위)"""
     out = []; S = SIGN[k]; g = rx / 33; e = ry / 9.6

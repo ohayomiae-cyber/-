@@ -1,5 +1,6 @@
 import { view } from '../core/view.js';
 import { drawProp, text, textWidth } from '../core/assets.js';
+import { drawEcg } from './hospital.js';
 
 export const clock = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
 
@@ -14,6 +15,7 @@ export function drawHud(ctx, st) {
     for (let i = 0; i < 3; i++) f(p.hp > i * 33 ? low ? '#ffa14a' : '#3fe0cb' : '#1c3a3e', x + 16 + i * 6, y + 21, 3, 3);                 // 가면 속 불빛 세 칸
     const pip = (i, on, c, h) => { f('#04070c', bx + i * 26, y + 29, 22, 7); f(on ? c : '#243440', bx + 1 + i * 26, y + 30, 20, 5); if (on) f(h, bx + 1 + i * 26, y + 30, 20, 1); }; pip(0, p.dashCd <= 0 && p.dashes > 0, '#dca233', '#fff3b8'); pip(1, p.snake.state === 'idle', '#a3b8bd', '#ffffff');
   }
+  if (st.flags.pulse && (st.bars < .5 || st.showPulse) && !st.noPulse) drawPulse(ctx, st, f);
   if (st.boss && (!st.cutscene || !st.boss.alive)) drawBoss(ctx, st, st.boss, f);
   if (st.msg && !st.title && !st.card) {
     const a = Math.min(1, st.msg.t * 2), font = 'Galmuri11B', lines = st.wrap(st.msg.s, W - 44, font), w = Math.max(...lines.map(l => textWidth(l, font))), Y = Math.round(view.h * .2); ctx.globalAlpha = a * .75; f('#04070c', Math.round(W / 2 - w / 2) - 14, Y - 6, w + 28, 9 + lines.length * 17); ctx.globalAlpha = 1;
@@ -29,22 +31,28 @@ export function drawCard(ctx, def, t) {
   text(ctx, def.zone, cx, y - 2, { color: '#e6c559', align: 'center', alpha: a }); text(ctx, def.name, cx, y + 15, { font: 'Galmuri11B', align: 'center', alpha: a, scale: 2 });
 }
 
+const dot = g => ({ set fillStyle(v) { g.fillStyle = v; }, dots: (x, y, dx, dy, w, h) => g.fillRect(x + dx, y + dy, w, h) });          // 화면에 바로 찍는 붓
+/** 동료에게서 떼어 온 휴대용 심박계 */
+function drawPulse(ctx, st, f) {
+  const x = 14, y = 52, v = Math.round(st.pulseV ??= st.flags.pulse || 60), low = v < 40, m = st.hearts.find(h => h.id === 'mine'), k = m?.kick || 0; f('#04070c', x, y, 78, 24); f('#c9c6b0', x + 1, y + 1, 76, 22); f('#efe9d2', x + 1, y + 1, 76, 1); f('#8f8a70', x + 1, y + 21, 76, 2); f('#06120f', x + 4, y + 4, 70, 16);
+  if (m) drawEcg(dot(ctx), x + 6, y + 5, 38, 14, m, low ? '#ff8a5a' : '#3fe08a'); const c = k > .3 ? '#ff6a4a' : '#8a2f22', X = x + 47, Y = y + 9; f(c, X, Y, 2, 3); f(c, X + 3, Y, 2, 3); f(c, X, Y + 1, 5, 2); f(c, X + 1, Y + 3, 3, 1); f(c, X + 2, Y + 4, 1, 1); text(ctx, v, x + 72, y + 6, { font: 'Galmuri11B', color: low ? '#ff9a6a' : '#9ff5c8', outline: '', align: 'right' });
+}
 /** 보스 체력: 한 줄이 한 페이즈다. 청록 줄이 깨지면 밑에 깔려 있던 붉은 줄이 다시 차오른다. 틀은 역장의 집게와 얼굴 */
 const COOL = ['#1d5560', '#37909a', '#a5ece6'], HOT = ['#8f2019', '#e2472b', '#ffb060'], clamp = v => Math.max(0, Math.min(1, v)), ease = v => 1 - (1 - clamp(v)) ** 3;
 function drawBoss(ctx, st, b, f) {
-  const T = st.t - (b.barT ??= st.t), H = 10, W = view.w, two = b.phase === 2, hot = b.look === 'janus2', half = b.max / 2, S = hot ? '2' : '', gone = b.alive ? 0 : b.deadT; if (gone > 1.05) return;
+  const T = st.t - (b.barT ??= st.t), H = 10, W = view.w, two = b.phase === 2, hot = b.hot ?? b.look === 'janus2', sk = b.skin || { key: '', cool: COOL, hot: HOT, low: ['#c5341f', '#ff8a4a', '#ffe19a'], text: '#f2cf6e', textHot: '#ff9a62' }, half = b.max / 2, S = sk.key + (hot ? '2' : ''), gone = b.alive ? 0 : b.deadT; if (gone > 1.05) return;
   const open = ease(T / .45), trem = b.st === 'shift' && !hot ? [-1, 1, 0, 1][Math.floor(st.t * 40) % 4] : b.flash > 0 ? Math.floor(st.t * 50) % 2 ? 1 : -1 : 0, w = Math.min(420, W - 72), hw = Math.round(w / 2 * open), cx = (W >> 1) + trem, X = cx - hw, Y = view.h - 32 + Math.round((1 - open) * 50 + Math.max(0, gone - .45) ** 2 * 260), L = hw * 2;
   drawProp(ctx, 'bossFace' + S, cx - 52, Y - 38);
-  const [edge, brass, shade] = hot ? ['#f6b052', '#e4963e', '#8c4628'] : ['#b08c47', '#a98644', '#6e572e']; f('#12151d', X - 4, Y - 4, L + 8, H + 8); f(brass, X - 3, Y - 3, L + 6, H + 6); f(edge, X - 3, Y - 3, L + 6, 1); f(shade, X - 3, Y + H + 1, L + 6, 2); f('#12151d', X - 1, Y - 1, L + 2, H + 2);
+  const [edge, brass, shade] = sk.parts ? hot ? ['#a8c4b4', '#5f7a74', '#33454a'] : ['#c9a45e', '#8a6a38', '#4a3820'] : hot ? ['#f6b052', '#e4963e', '#8c4628'] : ['#b08c47', '#a98644', '#6e572e']; f('#12151d', X - 4, Y - 4, L + 8, H + 8); f(brass, X - 3, Y - 3, L + 6, H + 6); f(edge, X - 3, Y - 3, L + 6, 1); f(shade, X - 3, Y + H + 1, L + 6, 2); f('#12151d', X - 1, Y - 1, L + 2, H + 2);
   const line = (v, c, x = X) => { const q = Math.round(L * v); f(c[0], x, Y, q, H); f(c[1], x, Y, q, H - 4); f(c[2], x, Y, q, 1); return q; };
-  f(two ? '#1c0c12' : '#3c141c', X, Y, L, H); if (!two) f('#561c24', X, Y, L, 2);                                             // 아직 남은 다음 줄이 밑에 비친다
+  f(sk.parts ? two ? '#0a1c18' : '#123a30' : two ? '#1c0c12' : '#3c141c', X, Y, L, H); if (!two) f(sk.parts ? '#1d5a48' : '#561c24', X, Y, L, 2);                                             // 아직 남은 다음 줄이 밑에 비친다
   const rise = ease((T - .4) / .6), v = two ? hot ? clamp(b.hp / half) * ease((b.broke - .95) / .8) : 0 : clamp((b.hp - half) / half) * rise, lag = two ? clamp(b.hpLag / half) : clamp((b.hpLag - half) / half); if (rise >= 1 && (!two || b.broke > 1.8)) f('#f3ead2', X, Y, Math.round(L * lag), H);
-  const low = two && v < .25 && Math.floor(st.t * 6) % 2, q = line(v, two ? low ? ['#c5341f', '#ff8a4a', '#ffe19a'] : HOT : COOL); if (q > 2) f(two ? '#ffe9b0' : '#eafffb', X + q - 2, Y, 2, H - 3);
-  if (two && !hot && b.broke < .1) f('#ffffff', X, Y, L, H); for (let i = 1; i < 10; i++) f('#12151d', X + Math.round(L * i / 10), Y, 1, 3);
-  if (two) for (let x = 1; x < q - 2; x += 3) { const h = Math.round(Math.abs(Math.sin(x * .37 + st.t * 7) + Math.sin(x * .91 - st.t * 5.3)) * 2.3 - .6); if (h > 0) { f('#e2472b', X + x, Y - h, 3, h); if (h > 2) f('#ffb060', X + x + 1, Y - h + 2, 1, h - 2); } }       // 붉은 줄은 타오른다
+  const low = two && v < .25 && Math.floor(st.t * 6) % 2, q = line(v, two ? low ? sk.low : sk.hot : sk.cool); if (q > 2) f(two ? '#ffe9b0' : '#eafffb', X + q - 2, Y, 2, H - 3);
+  if (two && !hot && b.broke < .1) f('#ffffff', X, Y, L, H); for (let i = 1; i < 10; i++) f('#12151d', X + Math.round(L * i / 10), Y, 1, 3); if (two && sk.parts) { for (let i = 1; i < sk.parts; i++) f('#12151d', X + Math.round(L * i / sk.parts) - 1, Y - 1, 3, H + 2); let u = 0; for (let x = 1; x < q - 1; x++) { const w = ((x / 74 - st.t * 1.1) % 1 + 1) % 1, h = w < .06 ? Math.round(w / .06 * 9) : w < .12 ? Math.round((1 - (w - .06) / .06) * 9) : w > .3 && w < .42 ? 2 : 0; f('#9ff5c8', X + x, Y - 1 - Math.max(h, u), 1, Math.abs(h - u) + 1); u = h; } }          // 둘째 줄은 병동 넷의 박동이다
+  else if (two) for (let x = 1; x < q - 2; x += 3) { const h = Math.round(Math.abs(Math.sin(x * .37 + st.t * 7) + Math.sin(x * .91 - st.t * 5.3)) * 2.3 - .6); if (h > 0) { f('#e2472b', X + x, Y - h, 3, h); if (h > 2) f('#ffb060', X + x + 1, Y - h + 2, 1, h - 2); } }       // 붉은 줄은 타오른다
   drawProp(ctx, 'bossJaw' + S, X - 16, Y - 11); drawProp(ctx, 'bossJaw' + S, X + L - 15, Y - 11, true);
   const shard = (t, c) => { for (let i = 0; i < 44; i++) { const r = i * 61 % 44 / 44, k = i * 29 % 44 / 44, z = 2 + i % 4, y = Y + 2 + i % 7 - (50 + k * 120) * t + 420 * t * t; if (t < .5 + r * .5) f(c[i % 3], X + Math.round(L * (i + .5) / 44 + (r - .5) * 130 * t), Math.round(y), z + 1, z); } };
-  if (two && b.broke < 1) shard(b.broke, COOL); if (gone) shard(gone, HOT);
-  if (open < 1 || gone) return; const n = textWidth(b.name, 'Galmuri11B') / 2; text(ctx, b.name, cx, Y + H + 3, { font: 'Galmuri11B', align: 'center', color: hot ? '#ff9a62' : '#f2cf6e' });
-  for (const [s, on, c] of [[-1, !two, COOL], [1, 1, HOT]]) { const x = Math.round(cx + s * (n + 13)), y = Y + H + 11; for (let i = -4; i <= 4; i++) f('#12151d', x - 4 + Math.abs(i), y + i, 9 - Math.abs(i) * 2, 1); for (let i = -3; i <= 3; i++) f(on ? i < 0 ? c[2] : c[1] : '#39414a', x - 3 + Math.abs(i), y + i, 7 - Math.abs(i) * 2, 1); }      // 남은 줄
+  if (two && b.broke < 1) shard(b.broke, sk.cool); if (gone) shard(gone, sk.hot);
+  if (open < 1 || gone) return; const n = textWidth(b.name, 'Galmuri11B') / 2; text(ctx, b.name, cx, Y + H + 3, { font: 'Galmuri11B', align: 'center', color: hot ? sk.textHot : sk.text });
+  for (const [s, on, c] of [[-1, !two, sk.cool], [1, 1, sk.hot]]) { const x = Math.round(cx + s * (n + 13)), y = Y + H + 11; for (let i = -4; i <= 4; i++) f('#12151d', x - 4 + Math.abs(i), y + i, 9 - Math.abs(i) * 2, 1); for (let i = -3; i <= 3; i++) f(on ? i < 0 ? c[2] : c[1] : '#39414a', x - 3 + Math.abs(i), y + i, 7 - Math.abs(i) * 2, 1); }      // 남은 줄
 }

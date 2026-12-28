@@ -1,7 +1,7 @@
 // 효과음은 파일 없이 전부 합성한다.
 let ac = null, master = null, noiseBuf = null, air = null, hum = null, place = 'rain';
 export const audio = { sfx: .8, amb: .7 };        // 0..1. 설정 메뉴가 바꾼다
-let bed = null;
+let bed = null, V = 1, P = 1, wind = null;          // V, P: 지금 내는 소리의 크기와 높이 배율
 
 export function unlockAudio() {
   if (ac) { ac.resume?.(); return; }
@@ -11,20 +11,22 @@ export function unlockAudio() {
     const comp = ac.createDynamicsCompressor(); master.connect(comp).connect(ac.destination);
     noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const rain = ac.createBufferSource(); rain.buffer = noiseBuf; rain.loop = true;
-    air = ac.createBiquadFilter(); air.type = 'bandpass'; air.Q.value = .4; const g = ac.createGain(); g.gain.value = .05; rain.connect(air).connect(g).connect(bed); rain.start();
+    air = ac.createBiquadFilter(); air.type = 'bandpass'; air.Q.value = .4; const g = wind = ac.createGain(); g.gain.value = .05; rain.connect(air).connect(g).connect(bed); rain.start();
     const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 60; const lf = ac.createBiquadFilter(); lf.type = 'lowpass'; lf.frequency.value = 170; hum = ac.createGain(); hum.gain.value = 0; o.connect(lf).connect(hum).connect(bed); o.start(); ambience(place);
   } catch { ac = null; }
 }
-/** 배경 소리: rain(빗소리) | metro(변압기 울림과 터널 바람) | room(난로가 있는 대기실) */
-export function ambience(p) { place = p; if (!ac) return; const t = ac.currentTime; air.frequency.setTargetAtTime({ rain: 1900, room: 420 }[p] || 260, t, .4); hum.gain.setTargetAtTime({ rain: 0, room: .018 }[p] ?? .05, t, .6); }
+/** 배경 소리: rain(빗소리) | metro(변압기 울림과 터널 바람) | room(난로가 있는 대기실) | ward(병원 환기구) | none(아무 소리도 없음) */
+export function ambience(p) { place = p; if (!ac) return; const t = ac.currentTime; air.frequency.setTargetAtTime({ rain: 1900, room: 420, ward: 620 }[p] || 260, t, .4); wind.gain.setTargetAtTime({ none: 0, ward: .022 }[p] ?? .05, t, .8); hum.gain.setTargetAtTime({ rain: 0, room: .018, ward: .014, none: 0 }[p] ?? .05, t, .6); }
 export function setVolume(sfx, amb) { audio.sfx = sfx; audio.amb = amb; if (master) { master.gain.setTargetAtTime(sfx * .62, ac.currentTime, .02); bed.gain.setTargetAtTime(amb * .72, ac.currentTime, .05); } }
 
 export const quiet = () => !ac;
 function tone(type, f0, f1, dur, vol, delay = 0) {
+  f0 *= P; f1 *= P; vol = Math.max(.001, vol * V);
   const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur); o.connect(g).connect(master); o.start(t); o.stop(t + dur + .02);
 }
 function noise(type, f0, f1, q, dur, vol, delay = 0) {
+  vol = Math.max(.001, vol * V);
   const t = ac.currentTime + delay, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur); s.connect(f).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + dur + .02);
 }
@@ -80,7 +82,36 @@ const SFX = {
   seal: () => { tone('sawtooth', 70, 140, .7, .18); tone('sawtooth', 105, 210, .7, .1); noise('lowpass', 200, 900, .5, .7, .3); },
   open: () => { tone('triangle', 330, 660, .3, .14); tone('triangle', 495, 990, .4, .12, .12); },
   thunder: () => { noise('lowpass', 900, 40, .4, 1.9, .55, .25); noise('lowpass', 240, 50, .5, 2.4, .5, .5); },
+  // 2스테이지
+  beep: () => { tone('sine', 988, 986, .11, .13); tone('triangle', 1976, 1970, .05, .02); },
+  flat: () => { tone('sine', 988, 988, 3.4, .11); tone('sine', 990, 990, 3.4, .06); },
+  wheels: () => { for (let i = 0; i < 4; i++) { noise('bandpass', 1800, 900, 3, .06, .4, i * .035); tone('triangle', 520 - i * 40, 300, .06, .12, i * .035); } tone('triangle', 180, 90, .12, .24, .17); },
+  squeak: () => { tone('sine', 1720, 1980, .16, .05); tone('sine', 1500, 1700, .1, .03, .2); },
+  roll: () => { noise('lowpass', 420, 260, .8, .16, .14); tone('triangle', 240, 200, .05, .03); },
+  bed: () => { noise('lowpass', 320, 900, .7, .7, .55); for (let i = 0; i < 9; i++) noise('bandpass', 900, 500, 3, .04, .26, i * .06); },
+  crash: () => { noise('lowpass', 1800, 90, .6, .4, .8); for (let i = 0; i < 6; i++) tone('triangle', 500 + Math.random() * 1700, 260, .18, .1, i * .03); tone('square', 110, 45, .22, .2); },
+  servo: () => { tone('sawtooth', 210, 420, .22, .06); tone('square', 640, 900, .16, .025); },
+  drop: () => { noise('bandpass', 600, 2600, .9, .14, .35); },
+  clamp: () => { tone('square', 1500, 500, .05, .14); noise('highpass', 2600, 1200, 1, .09, .4); tone('triangle', 160, 60, .16, .3, .02); },
+  needle: () => { tone('triangle', 2100, 2900, .07, .14); noise('bandpass', 2400, 3200, 3, .08, .16); },
+  drip: () => { tone('sine', 620, 940, .07, .1); },
+  hiss2: () => { noise('highpass', 3600, 5600, .8, .36, .16); },
+  snap: () => { tone('sawtooth', 900, 120, .18, .2); noise('highpass', 2000, 4600, 1, .14, .42); tone('triangle', 1900, 500, .12, .16); },
+  seam: () => { tone('sine', 659, 661, .22, .14); tone('triangle', 1318, 1320, .12, .05); },
+  rattle: () => { for (let i = 0; i < 9; i++) noise('highpass', 3800, 4600, 2, .025, .24, i * .034); tone('sine', 880, 990, .3, .1); },
+  bite: () => { noise('bandpass', 900, 3000, .8, .14, .5); tone('sawtooth', 160, 420, .1, .1); },
+  sweep: () => { noise('lowpass', 300, 1400, .7, .55, .6); tone('sawtooth', 70, 160, .5, .1); },
+  valve: () => { for (let i = 0; i < 5; i++) { noise('bandpass', 700, 420, 5, .09, .4, i * .16); tone('sawtooth', 300 + i * 20, 240, .08, .05, i * .16); } },
+  weld: () => { for (let i = 0; i < 7; i++) noise('highpass', 2600 + Math.random() * 2200, 4200, .8, .06, .34, i * .045); tone('sawtooth', 120, 116, .32, .05); },
+  steam: () => { noise('highpass', 2600, 2200, .5, .6, .16); },
+  gauge: () => { tone('triangle', 420, 860, .6, .08); noise('lowpass', 200, 900, .6, .9, .3); },
+  breathIn: () => { noise('bandpass', 520, 1250, 1.3, .8, .3); },
+  breathOut: () => { noise('bandpass', 980, 360, 1.1, 1.1, .22); },
+  gasp: () => { noise('bandpass', 700, 2000, 1.4, .3, .4); },
+  phone: () => { for (let i = 0; i < 14; i++) tone('square', i % 2 ? 1320 : 1060, i % 2 ? 1320 : 1060, .05, .06, i * .052); },
+  pick: () => { noise('lowpass', 900, 260, .8, .07, .4); tone('triangle', 700, 520, .05, .08, .05); },
+  knock: () => { noise('lowpass', 1300, 240, .9, .05, .55); tone('triangle', 640, 360, .06, .2); },
   ui: () => { tone('triangle', 620, 760, .05, .12); },
   start: () => { noise('lowpass', 1600, 60, .5, 1, .7); tone('sawtooth', 110, 55, .8, .16); tone('triangle', 660, 220, .5, .1); },
 };
-export function sfx(name) { if (ac && audio.sfx > 0 && ac.state === 'running') SFX[name]?.(); }
+export function sfx(name, vol = 1, pitch = 1) { if (!ac || audio.sfx <= 0 || ac.state !== 'running' || vol < .02) return; V = vol; P = pitch; SFX[name]?.(); V = P = 1; }

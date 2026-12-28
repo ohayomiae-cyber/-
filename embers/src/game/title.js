@@ -35,7 +35,7 @@ export class Title {
     const cx = p.tall ? p.cx : p.x + 174;
     if (!this.open) { if (this.t > .9) { const m = input.device === 'touch' || !input.used && matchMedia('(pointer: coarse)').matches ? 'tap' : 'any', q = this.t % 1.7; put(m, cx - (A[m][2] >> 1), p.tall ? p.cy + 14 : p.y + 235, q < 1.1 ? 1 : q < 1.2 || q > 1.6 ? .55 : .2); } return; }
     if (menu.title) return; const y = p.tall ? p.cy : p.y + 206, a = Math.min(1, this.open * 3); if (a < .15) return; ctx.globalAlpha = 1; menu.draw(ctx, cx, y + Math.round((1 - a) * 8), this.t, 'center');
-    if (best) text(ctx, '제1스테이지 최고 기록 ' + clock(best), cx, y + menu.height + 6, { font: 'Galmuri9', color: '#8fa9a6', align: 'center' });
+    best.forEach((v, i) => { if (v) text(ctx, `제${i + 1}스테이지 최고 기록 ${clock(v)}`, cx, y + menu.height + 6 + i * 13, { font: 'Galmuri9', color: '#8fa9a6', align: 'center' }); });
   }
   drawFade(ctx) { wipe(ctx, this.fade); }
 }

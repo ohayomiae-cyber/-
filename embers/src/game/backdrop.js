@@ -11,7 +11,7 @@ const LAYERS = [
 ];
 
 /** 지하 배경. hz: 그림 속 바닥선 */
-const METRO = { platform: { im: 'm_plat', hz: 324, k: .5 }, tunnel: { im: 'm_tunnel', hz: 333, k: .4 }, hall: { im: 'm_hall', hz: 339, k: .45 }, lobby: { im: 'm_tunnel', hz: 333, k: .25 } };
+const METRO = { platform: { im: 'm_plat', hz: 324, k: .5 }, tunnel: { im: 'm_tunnel', hz: 333, k: .4 }, hall: { im: 'm_hall', hz: 339, k: .45 }, lobby: { im: 'm_tunnel', hz: 333, k: .25 }, ward: { im: 'm_ward', hz: 440, k: .2 }, plant: { im: 'm_plant', hz: 430, k: .4 } };
 export class Metro {
   constructor(theme, floor) { this.d = METRO[theme]; this.floor = floor; } update() { }
   draw({ g }, cam) {

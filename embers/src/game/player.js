@@ -29,8 +29,8 @@ export class Player {
     this.hpLag = toward(this.hpLag, this.hp, dt * 40);
     if (this.dead) { this.deadT += dt; this.vx = toward(this.vx, 0, 500 * dt); this.vy += P.gravity * dt; const r = map.move(this, this.vx * dt, this.vy * dt); if (r.down) this.vy = 0; this.finish(dt); return; }
 
-    const ctl = this.hurtT <= 0 && !stage.cutscene, mx = ctl ? input.x : this.autoMove();
-    if (ctl) {
+    const ctl = this.hurtT <= 0 && !stage.cutscene, push = ctl && stage.pace, mx = push ? Math.max(0, input.x) : ctl ? input.x : this.autoMove(); this.pushing = !!push || !!this.auto?.push;
+    if (push) this.buffer = this.atkBuf = 0; else if (ctl) {
       if (input.pressed.jump) this.buffer = P.buffer;
       if (input.pressed.attack) this.atkBuf = .22;
       if (input.pressed.hook && ch.state !== 'zip') { if (this.dashT > 0) this.dashT = 0; ch.fire(stage); }
@@ -78,7 +78,7 @@ export class Player {
       else if (this.airJumps > 0) { this.airJumps--; this.jump(-P.doubleJump); this.flip = .3; sfx('jump2'); stage.fx.ring(this.cx, this.foot); }
     }
     // 가속
-    const slow = this.atk && this.ground, max = slow ? 26 : this.auto ? this.auto.v : P.run;
+    const slow = this.atk && this.ground, max = slow ? 26 : this.auto ? this.auto.v : stage.pace || P.run;
     if (slow && !stage.map.solidPx(this.cx + this.face * 9, this.foot + 2) && !stage.onPlatform(this)) this.vx = 0;      // 베면서 낭떠러지로 밀려나지 않게
     if (swing && !this.ground) {
       this.vx += mx * SNAKE.swingAccel * dt * (this.cy > ch.tip.y ? 1 : .2);
@@ -162,6 +162,7 @@ export class Player {
     if (c.state === 'zip') return ['dash', 1]; if (this.dashT > 0) return ['dash', this.dashT > .07 ? 0 : 1]; if (c.state === 'fly' && this.ground) return ['throw', 0];
     if (c.state === 'hold' && !this.ground) { const d = this.vx * this.face; return ['swing', d > 90 ? 2 : d < -90 ? 0 : 1]; }
     if (this.wall) return ['wall', 0]; if (!this.ground) { if (this.flip > 0) return ['flip', 0]; return this.vy < -70 ? ['jump', 0] : this.vy < 60 ? ['jump', 1] : ['fall', Math.floor(this.t * 9) % 2]; }
+    if (this.pushing) { if (Math.abs(this.vx) < 6) return ['lean', 0]; this.run += dt * Math.abs(this.vx) / 8.5; return ['push', Math.floor(this.run) % 8]; }          // 침대를 민다
     if (Math.abs(this.vx) > 24 && (Math.abs(this.vx) < 100 && this.auto)) { this.run += dt * Math.abs(this.vx) / 8.5; return ['walk', Math.floor(this.run) % 8]; }
     if (Math.abs(this.vx) > 24) { this.run += dt * (4 + Math.abs(this.vx) / P.run * 10); return ['run', Math.floor(this.run) % 8]; }
     if (this.land > 0) return ['land', this.land > .06 ? 0 : 1]; return ['idle', Math.floor(this.t * 7) % 6];

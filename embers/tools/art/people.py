@@ -75,4 +75,7 @@ class hero(Person):
         far = lambda s, e, **k: dict(rest='Nlegs', sF=s, eF=e, **k); A['wave'] = [far(80, 40), far(136, 26), far(138, 44), far(132, 10)]                         # 손을 들어 인사
         A['use'] = [far(56, 34, nod=1), far(64, 26, nod=2)]
         A['pull'] = [dict(lean=4, twist=2, sN=116, eN=16, sF=112, eF=26, tN=14, kN=12, tF=-16, kF=6), dict(lean=18, twist=3, sN=54, eN=28, sF=48, eF=34, tN=42, kN=48, tF=-26, kF=12, sway=-1)]
+        A['push'] = [dict(d, lean=d.get('lean', 0) + 11, twist=1, sN=44, eN=22, sF=50, eF=18) for d in walk()]; A['lean'] = [dict(lean=11, twist=1, sN=44, eN=22, sF=50, eF=18, tN=16, kN=14, tF=-14, kF=6)]          # 침대를 밀고 간다 / 밀다 멈춘 자세
+        sit = lambda **k: dict(dict(lean=5, tN=86, kN=88, tF=80, kF=80, sN=12, eN=46, sF=18, eF=42), **k); A['sit'] = [sit(), sit(lean=6, nod=1), sit(lean=6, nod=1), sit()]; A['sitdown'] = [dict(lean=16, tN=46, kN=62, tF=36, kF=56, sN=10, eN=30, sF=20, eF=30), sit(lean=10, nod=1)]
+        A['drag'] = [dict(lean=-7, twist=1, sN=46, eN=16, sF=52, eF=16, tN=24, kN=22, tF=-12, kF=14), dict(lean=-5, twist=1, sN=44, eN=18, sF=50, eF=18, tN=8, kN=16, tF=6, kF=26)]
         return A

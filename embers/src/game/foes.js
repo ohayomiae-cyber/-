@@ -1,6 +1,6 @@
 // 1스테이지의 몹. 새 몹은 Foe 를 상속해 think() 와 draw() 만 채우면 됩니다.
 import { SHADE, GATEMAN, STRAP, SIGN, TILE as T } from './tuning.js';
-import { anchor, drawChar, drawFx, glow } from '../core/assets.js';
+import { anchor, drawChar, drawFx, drawProp, glow } from '../core/assets.js';
 import { U } from '../core/view.js';
 import { sfx } from '../core/audio.js';
 
@@ -45,7 +45,7 @@ export class Foe {
   }
   /** 돌려주는 값: 'hit' | 'block' */
   hurt(n, kx, ky, { heavy = false, stage, from = 0 }) {
-    if (this.blocks(from)) { sfx('deny'); stage.fx.sparks(this.cx + this.face * 16, this.cy - 4, '#ffd9a0', 8); this.vx = kx * .3; return 'block'; }
+    if (this.blocks(from)) { sfx('deny'); stage.fx.sparks(this.cx + this.face * 16, this.cy - 4, '#ffd9a0', 8); this.vx = kx * .3; this.tell = .7; return 'block'; }
     this.hp -= n; this.flash = .09; this.barT = 2.5; stage.fx.pop(this.cx, this.y, n, heavy ? '#7fe8d6' : '#eafff6'); sfx('hit'); this.onHurt(kx, ky, heavy); if (this.hp <= 0) this.die(stage, sign(kx)); return 'hit';
   }
   blocks() { return false; } onHurt() { }
@@ -64,7 +64,7 @@ export class Squad {
   near(p) { return p.cx > this.x0 - 90 && p.cx < this.x1 + 90 && abs(p.foot - this.y) < 150; }
   update(dt, stage) {
     const p = stage.player; this.t += dt;
-    for (const m of this.m) if (!m.alive && (m.back -= dt) <= 0 && this.st === 'stand' && abs(m.home - p.cx) > 34) { m.revive(); m.arrive(stage); stage.foes.push(m); stage.once('back', () => stage.say2('승객들이 원래 줄로 돌아왔습니다')); }
+    for (const m of this.m) if (!m.alive && (m.back -= dt) <= 0 && this.st === 'stand' && abs(m.home - p.cx) > 34) { m.revive(); m.arrive(stage); stage.foes.push(m); stage.once('back', () => stage.mutter('…다시 섰다. 아까 그 자리에, 그대로.')); }
     if (this.st === 'stand') { if (this.t > SHADE.stand && this.near(p) && !stage.cutscene && this.m.some(m => m.alive)) { this.st = 'chime'; this.t = 0; this.dir = this.fix || sign(p.cx - this.home) || 1; sfx('chime'); } }
     else if (this.st === 'chime') { if (this.t > SHADE.chime) { this.st = 'run'; this.t = 0; for (const m of this.m) m.go = m.alive && !m.spawning ? 1 : 0; sfx('crowd'); } }
     else if (!this.m.some(m => m.alive && m.go)) { this.st = 'stand'; this.t = 0; }
@@ -100,11 +100,11 @@ export class Gateman extends Foe {
   hue = 'R'; shape() { return ['gateman', 'guard', 1, this.face]; }
   get lamp() { return this.st === 'wind' || this.st === 'hit' ? 'green' : this.st === 'stuck' || this.st === 'stun' ? '' : 'red'; }
   blocks(from) { return this.lamp === 'red' && this.st !== 'hurt' && sign(from - this.cx) === this.face; }
-  onHook(stage) { if (this.blocks(stage.player.cx)) { sfx('deny'); stage.fx.sparks(this.cx + this.face * 18, this.cy, '#ffd9a0', 8); stage.once('bar', () => stage.say2('빨간불일 때는 앞이 막힙니다. 등 뒤를 노려야 합니다')); return 'back'; } this.set('stun'); this.vx = 0; return 'zip'; }
+  onHook(stage) { if (this.blocks(stage.player.cx)) { sfx('deny'); stage.fx.sparks(this.cx + this.face * 18, this.cy, '#ffd9a0', 8); this.tell = .7; return 'back'; } this.set('stun'); this.vx = 0; return 'zip'; }
   onHurt(kx, ky, heavy) { if (this.st === 'wind' || this.st === 'hit') { this.vx = kx * .2; return; } if (this.st === 'stuck') { this.vx = kx * .3; return; } this.set('hurt'); this.vx = kx; this.vy = Math.min(this.vy, ky * .6); }
   edge(stage, s) { return this.ground && stage.map.floor(this.cx + s * 16, this.foot - 4) > this.foot + 20; }
   think(dt, stage, p) {
-    const c = this.c, dx = p.cx - this.cx, dist = abs(dx), lvl = abs(p.foot - this.foot) < 90;
+    this.tell = Math.max(0, (this.tell || 0) - dt); const c = this.c, dx = p.cx - this.cx, dist = abs(dx), lvl = abs(p.foot - this.foot) < 90;
     if (this.st === 'stun') { this.vx = 0; if (this.stT > .8) this.set('guard'); return; }
     if (this.st === 'hurt') { this.vx *= 1 - 6 * dt; if (this.stT > .28) this.set('guard'); return; }
     if (this.st === 'wind') { this.vx *= 1 - 9 * dt; if (this.stT > c.green) { this.set('hit'); this.vx = this.edge(stage, this.face) ? 0 : this.face * 170; this.done = false; sfx('heavy'); } return; }
@@ -125,7 +125,9 @@ export class Gateman extends Foe {
     const s = this.st, t = this.stT; if (s === 'hurt' || s === 'stun') return ['hurt', 0]; if (s === 'wind') return ['wind', t < .1 ? 0 : t < .36 ? 1 : 2]; if (s === 'hit') return ['swing', t < .05 ? 0 : 1]; if (s === 'stuck') return ['stuck', t < .7 ? 0 : t < .95 ? 1 : 2];
     if (s === 'guard') return abs(this.vx) > 8 ? ['walk', this.t * 5] : ['guard', this.stT < .1 ? 0 : 1 + this.t * 2 % 2]; return ['walk', this.t * 4 % 8];
   }
-  draw(ctx, cam) { const [a, f] = this.pose(); drawChar(ctx, 'gateman', a, f, this.cx - cam.x, this.foot - cam.y, this.face, { sheet: this.flash > 0 ? '_white' : '' }); drawLamp(ctx, cam, this, 'gateman', a, f); }
+  draw(ctx, cam) { const [a, f] = this.pose(); drawChar(ctx, 'gateman', a, f, this.cx - cam.x, this.foot - cam.y, this.face, { sheet: this.flash > 0 ? '_white' : '' }); drawLamp(ctx, cam, this, 'gateman', a, f);
+    if (this.tell > 0) { const x = this.cx - this.face * 15 - cam.x, y = this.cy - cam.y, k = Math.min(1, this.tell * 3); ctx.globalCompositeOperation = 'lighter'; glow(ctx, x, y, 26, '#2fc9b4', k); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = k; for (let i = 0; i < 3; i++) { const o = 8 + i * 6 - (this.t * 26) % 6; ctx.fillStyle = i ? '#2fc9b4' : '#d8fff6'; for (let j = -4; j <= 4; j++) ctx.dots(x - this.face * (o + abs(j) * .8), y, -1, j * 2, 3, 2); } ctx.globalAlpha = 1; }          // 막아 낸 순간 비어 있는 등이 번쩍인다
+  }
 }
 export function drawLamp(ctx, cam, f, sheet, a, fr) {
   if (!f.lamp || !f.alive) return; const q = anchor(sheet, a, fr, 'lamp'); if (!q) return; const x = f.cx + q[0] * f.face - cam.x, y = f.foot + q[1] - cam.y, c = LAMP[f.lamp];
@@ -143,7 +145,7 @@ export class Strap extends Foe {
   blocks() { return false; }
   update(dt, stage) {
     this.t += dt; this.stT += dt; this.flash = Math.max(0, this.flash - dt); this.barT = Math.max(0, this.barT - dt); const p = stage.player, c = this.c, full = this.floor - this.top - 4; this.show = Math.max(0, Math.min(1, 1.9 - abs(p.cx - this.ax) / 74));
-    if (this.st === 'idle') { this.len = 26; if (!stage.cutscene && !p.dead && abs(p.cx - this.ax) < c.reach && abs(p.foot - this.floor) < 40) { this.set('warn'); sfx('strap'); } }
+    if (this.st === 'idle') { this.len = 26; if (this.demo && !stage.cutscene && abs(p.cx - this.ax) < 118) { this.demo = false; this.set('warn'); sfx('strap'); } else if (!stage.cutscene && !p.dead && abs(p.cx - this.ax) < c.reach && abs(p.foot - this.floor) < 40) { this.set('warn'); sfx('strap'); } }
     else if (this.st === 'warn') { this.len = 26 - Math.min(6, this.stT * 30); if (this.stT > c.warn) { this.set('lash'); this.done = false; } }
     else if (this.st === 'lash') { this.len = 26 + (full - 26) * Math.min(1, this.stT / c.lash); if (!this.done && stage.overlap({ x: this.ax - 13, y: this.top, w: 26, h: this.len }, p) && p.damage(c.dmg, sign(p.cx - this.ax) || 1, stage)) this.done = true; if (this.stT > c.lash) { this.set('out'); stage.shake(3); sfx('lash'); stage.fx.dust(this.ax, this.floor); } }
     else if (this.st === 'out') { this.len = full; if (this.stT > c.out) this.set('in'); }
@@ -166,4 +168,12 @@ export function drawStrap(ctx, x, y, len, sway = 0, hot = 0, white = false) {
   ctx.fillStyle = '#0a1014'; ctx.dots(x, y, end - 6, n - 1, 12, 5); c('#414e5a', [x, y, end - 5, n, 10, 3]); c('#657682', [x, y, end - 5, n, 10, 1]);
 }
 
-export const FOES = { g: Gateman, s: Strap };
+// ───────── 연습용 허수아비 ─────────
+export class Dummy extends Foe {
+  constructor(x, y) { super(x, y, { w: 22, h: 50, hp: 1e9, drop: 0 }); this.wob = 0; this.face = -1; }
+  hurt(n, kx, ky, { heavy = false, stage }) { this.flash = .08; this.wob = 1; this.push = sign(kx); stage.fx.pop(this.cx, this.y, n, heavy ? '#7fe8d6' : '#eafff6'); sfx('hit'); return 'hit'; }
+  onHook() { this.wob = 1; return 'zip'; } bar() { }
+  update(dt) { this.t += dt; this.wob = Math.max(0, this.wob - dt * 1.7); this.flash = Math.max(0, this.flash - dt); }
+  draw(ctx, cam) { const o = Math.round(Math.sin(this.t * 26) * this.wob * 4) * (this.push || 1); drawProp(ctx, 'dummy', this.cx - 20 + o / U - cam.x, this.foot - 66 - cam.y); if (this.flash > 0) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, this.cx - cam.x, this.cy - cam.y, 34, '#ffe9c2', .8); ctx.globalCompositeOperation = 'source-over'; } }
+}
+export const FOES = { g: Gateman, s: Strap, d: Dummy };

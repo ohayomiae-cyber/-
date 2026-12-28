@@ -1,6 +1,9 @@
 // 제1스테이지 〈이번 역은 종점입니다〉
 import platform from './platform.js';
 import passage from './passage.js';
+import track from './track.js';
 import depot from './depot.js';
+import stairs from './stairs.js';
+import record from './record.js';
 import gates from './gates.js';
-export default { zone: '제1스테이지', name: '이번 역은 종점입니다', first: 'platform', rooms: { platform, passage, depot, gates } };
+export default { zone: '제1스테이지', name: '이번 역은 종점입니다', first: 'platform', rooms: { platform, passage, track, depot, stairs, record, gates } };

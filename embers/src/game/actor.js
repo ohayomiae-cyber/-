@@ -17,8 +17,8 @@ export class Actor {
     if (this.to !== null) { const d = this.to - this.x, s = this.v * dt, k = STRIDE[this.sheet]; this.steps += s / (this.stride || k[this.gait] || k); if (Math.abs(d) <= s) { this.x = this.to; this.to = null; } else this.x += Math.sign(d) * s; if (!this.fixed) this.y = this.stage.map.floor(this.x, this.y - 12); }
   }
   draw(ctx, cam) {
-    if (this.alpha <= .02) return; const w = this.to !== null || this.hold, k = this.stage.talk, talk = this.anim === 'idle' && this.sheet === 'mate' && k?.who === this && k.t < k.end, a = w ? this.gait : talk ? 'talk' : this.anim;
-    drawChar(ctx, this.sheet, a, w ? this.steps : talk ? k.t * 9 % this.count(a) : this.frame >= 0 ? this.frame : this.t * this.fps % this.count(a), this.x - cam.x, this.y - cam.y, this.face, { alpha: this.alpha });
+    if (this.alpha <= .02) return; const w = this.to !== null || this.hold, k = this.stage.talk, talk = this.anim === 'idle' && (this.sheet === 'mate' || this.sheet === 'chief') && k?.who === this && k.t < k.end, a = w ? this.gait : talk ? 'talk' : this.anim;
+    drawChar(ctx, this.sheet, a, w ? this.steps : talk ? k.t * (this.sheet === 'chief' ? 6 : 9) % this.count(a) : this.frame >= 0 ? this.frame : this.t * this.fps % this.count(a), this.x - cam.x, this.y - cam.y, this.face, { alpha: this.alpha });
   }
   count(a) { return this.stage.frames(this.sheet, a); }
 }

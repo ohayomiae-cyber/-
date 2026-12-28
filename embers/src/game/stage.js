@@ -7,6 +7,7 @@ import { Effects } from './effects.js';
 import { Player } from './player.js';
 import { FOES, Squad, drawStrap } from './foes.js';
 import { Actor } from './actor.js';
+import { Train } from './train.js';
 import { drawEyes } from './janus.js';
 import { view, U } from '../core/view.js';
 import { Pen } from '../core/pen.js';
@@ -19,11 +20,11 @@ const abs = Math.abs, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), LIT = '#
 export class Stage {
   kills = 0; time = 0; deaths = 0;
   foes = []; hooks = []; squads = []; actors = []; lights = []; props = []; shutters = {}; boss = null; doors = null;
-  hold = 0; quake = 0; hurtFx = 0; fade = 1; fadeTo = 0; cutscene = false; bars = 0; manual = false; t = 0; done = false; exit = null; dead = 0; arena = null; bounds = null; debug = false; shakeOn = true; split = null; focus = null; talk = null; cast = null; photo = null; orders = null; near = null; script = null;
+  hold = 0; quake = 0; hurtFx = 0; fade = 1; fadeTo = 0; cutscene = false; bars = 0; manual = false; t = 0; done = false; exit = null; dead = 0; arena = null; bounds = null; debug = false; shakeOn = true; split = null; focus = null; talk = null; cast = null; photo = null; orders = null; near = null; script = null; aside = null; ask = null; trains = [];
 
-  /** keep: 부활하거나 방을 옮길 때 이어받는 값 */
-  constructor(def, keep = {}) {
-    this.def = def; this.map = new TileMap(def.rows, def.ramps); this.flags = { ...keep.flags }; this.cleared = new Set(keep.cleared || []); this.cp = keep.cp ?? -1; for (const k of ['kills', 'time', 'deaths']) this[k] = keep[k] || 0;
+  /** keep: 부활하거나 방을 옮길 때 이어받는 값, env: 저장된 값 { used: 한 번 해 본 조작, … } */
+  constructor(def, keep = {}, env = {}) {
+    this.def = def; this.env = env; this.used = env.used ??= {}; this.usedAt = {}; this.map = new TileMap(def.rows, def.ramps); this.flags = { ...keep.flags }; this.cleared = new Set(keep.cleared || []); this.cp = keep.cp ?? -1; for (const k of ['kills', 'time', 'deaths']) this[k] = keep[k] || 0;
     this.art = new TileArt(this.map, def); this.back = def.theme === 'city' ? new Backdrop() : new Metro(def.theme, def.floor * T); this.fx = new Effects(this);
     this.cps = (def.cps || []).map(([x, y], i) => ({ x: x * T, y: y * T, lit: i <= this.cp, t: 9 }));
     const c = this.cps[this.cp], s = c ? { x: c.x + 18, y: c.y } : { x: def.start[0] * T, y: def.start[1] * T }; this.player = new Player(s.x, s.y); this.player.ground = true;
@@ -33,6 +34,7 @@ export class Stage {
     for (const [id, x, y0, y1, open] of def.shutters || []) { this.shutters[id] = { x, y0, y1, open: true, k: 0, min: open === 'half' ? .5 : .16 }; if (!open) this.shut(id, true); if (open === 'half') for (let y = y0; y < (y0 + y1) >> 1; y++) this.map.set(x, y, 'S'); }
     for (const [k, x, row, face] of def.foes || []) { const f = new FOES[k](x * T, row * T, this); if (face) f.face = face; this.foes.push(f); }
     for (const q of def.squads || []) this.squads.push(new Squad(this, q));
+    for (const d of def.trains || []) this.trains.push(new Train(this, d));
     this.uses = def.uses || []; def.setup?.(this);
     this.cam = { x: 0, y: 0, y0: 0 }; this.cx = this.cy = 0; this.look = 0; this.snap(); if (def.enter) this.run(def.enter(this));
   }
@@ -60,9 +62,13 @@ export class Stage {
     if (r.done) { if (this.script === c) { this.script = null; this.cutscene = false; this.focus = null; this.player.pose = null; this.player.auto = null; } } else if (typeof r.value === 'number') c.wait = r.value; else c.until = r.value;
   }
   /** 말풍선. 누르면 넘어간다. who 가 없으면 화면 아래 자막 */
-  *say(who, s, hold = 1.5) { const k = this.talk = { who, s, t: 0, end: s.length * .06 }; yield () => { if (input.pressed.jump || input.pressed.attack || input.pressed.confirm || input.pressed.use) { if (k.t < k.end) k.t = k.end; else return true; } return k.t > k.end + hold; }; this.talk = null; }
+  *say(who, s, hold = 1.5) { const k = this.talk = { who, s, t: 0, end: s.length * .06 }; yield () => { if (this.skip()) { if (k.t < k.end) k.t = k.end; else return true; } return k.t > k.end + hold; }; this.talk = null; }
+  /** 대본에서 확인이나 공격, 점프를 눌렀는가 */
+  skip() { return input.pressed.jump || input.pressed.attack || input.pressed.confirm || input.pressed.use; }
   /** 역 안내방송 전광판 */
   *announce(s, hold = 3) { this.cast = { s, t: 0 }; yield hold; if (this.cast?.s === s) this.cast = null; }
+  /** 주인공의 혼잣말. 조작을 멈추지 않는다 */
+  mutter(s, hold = 2.2) { this.aside = { who: this.player, s, t: 0, end: s.length * .06, hold }; }
   /** 잠깐 뜨는 알림 */
   say2(s, t = 3.2) { this.msg = { s, t }; }
   once(k, f) { if (!this.flags['_' + k]) { this.flags['_' + k] = 1; f(); } }
@@ -87,9 +93,9 @@ export class Stage {
   update(dt) {
     this.t += dt; this.fade += (this.fadeTo - this.fade) * Math.min(1, dt * 7); this.quake = Math.max(0, this.quake - dt * 16); this.hurtFx = Math.max(0, this.hurtFx - dt); this.back.update(dt); this.bars += ((this.cutscene && !this.manual ? 1 : 0) - this.bars) * Math.min(1, dt * 7);
     if (this.hold > 0) { this.hold -= dt; return; }
-    const p = this.player; if (!this.done && !this.cutscene) this.time += dt; if (this.dead > 0) this.dead -= dt; if (this.talk) this.talk.t += dt; if (this.cast) this.cast.t += dt; if (this.photo) this.photo.t += dt; if (this.orders) this.orders.t += dt;
+    const p = this.player; if (!this.done && !this.cutscene && !this.def.calm) this.time += dt; if (this.aside && ((this.aside.t += dt) > this.aside.end + this.aside.hold || this.cutscene || p.dead)) this.aside = null; this.learn(dt, p); if (this.dead > 0) this.dead -= dt; if (this.talk) this.talk.t += dt; if (this.cast) this.cast.t += dt; if (this.photo) this.photo.t += dt; if (this.orders) this.orders.t += dt;
     this.runScript(dt); p.update(dt, this); p.snake.preview = p.snake.state === 'idle' && !p.dead && !this.cutscene ? p.snake.find(this) : null;
-    for (const q of this.squads) q.update(dt, this); for (const f of this.foes) if (f.alive && abs(f.cx - p.cx) < 620) f.update(dt, this); this.foes = this.foes.filter(f => f.alive); this.boss?.update(dt, this);
+    for (const q of this.squads) q.update(dt, this); for (const f of this.foes) if (f.alive && abs(f.cx - p.cx) < 620) f.update(dt, this); this.foes = this.foes.filter(f => f.alive); this.boss?.update(dt, this); for (const r of this.trains) r.update(dt, this);
     for (const a of this.actors) a.update(dt); this.actors = this.actors.filter(a => !a.gone);
     this.fx.update(dt); for (const r of this.hooks) if (r.hit) r.hit = Math.max(0, r.hit - dt * 2); for (const s of Object.values(this.shutters)) s.k += clamp((s.open ? 0 : 1) - s.k, -dt * 2.2, dt * 5);
     for (const l of this.lights) { l.k += (l.on - l.k) * Math.min(1, dt * 14); if (l.on && l.on < 1 && Math.random() < dt * 3) l.k = .1; }
@@ -100,13 +106,18 @@ export class Stage {
     this.runArena(dt); this.def.tick?.(this, dt); if (!this.manual) this.camera(dt);
   }
 
+  /** 한 번 해 본 조작은 다시 안내하지 않는다 */
+  learn(dt, p) {
+    if (this.cutscene || p.dead) return; const on = (k, v) => { if (v && !this.used[k]) { this.used[k] = 1; this.usedAt[k] = this.t; this.saved ||= 'used'; } }, i = input.pressed;
+    this.moved = (this.moved || 0) + (Math.abs(p.vx) > 90 && p.ground ? dt : 0); on('move', this.moved > .5); on('jump', p.airJumps < 1); on('attack', p.atk?.name === 'atk3'); on('dash', p.dashT > 0); on('hook', p.snake.state === 'hold' && p.snake.t > .25); on('drop', p.drop > 0);
+  }
   /** 셔터가 내려오는 전투 구간 */
   runArena(dt) {
     const p = this.player, a = this.arena;
-    if (!a) { for (const [i, d] of (this.def.arenas || []).entries()) if (!this.cleared.has(i) && p.cx > (d.x0 + 2.2) * T && p.cx < (d.x1 - 1) * T && !p.dead) { this.arena = { i, d, wave: -1, wait: .3 }; this.shut(d.L); this.shut(d.R); this.shake(3); } return; }
+    if (!a) { for (const [i, d] of (this.def.arenas || []).entries()) if (!this.cleared.has(i) && abs(p.foot - d.floor * T) < 70 && p.cx > (d.x0 + 2.2) * T && p.cx < (d.x1 - 1) * T && !p.dead) { this.arena = { i, d, wave: -1, wait: .3 }; this.shut(d.L); this.shut(d.R); this.shake(3); } return; }
     if (a.live?.some(f => f.alive)) return; if ((a.wait -= dt) > 0) return;
     if (++a.wave >= a.d.waves.length) { this.cleared.add(a.i); this.arena = null; this.open(a.d.L); this.open(a.d.R); return; }
-    a.live = a.d.waves[a.wave].map(([k, x, row], i) => { const f = new FOES[k](x * T, (row ?? a.d.floor) * T, this); f.set('guard'); f.face = Math.sign(p.cx - f.cx) || -1; return f.arrive(this, i * .16); }); this.foes.push(...a.live); a.wait = .35;
+    a.live = a.d.waves[a.wave].map(([k, x, row, face], i) => { const f = new FOES[k](x * T, (row ?? a.d.floor) * T, this); f.set('guard'); f.face = face || Math.sign(p.cx - f.cx) || -1; return f.arrive(this, i * .16); }); this.foes.push(...a.live); a.wait = .35;
   }
 
   // ── 카메라 ──
@@ -130,7 +141,7 @@ export class Stage {
     if (this.hurtFx > 0) { ctx.globalAlpha = this.hurtFx * 1.4; ctx.fillStyle = '#7c1a1e'; for (const [x, y, w, h] of [[0, 0, W, 12], [0, H - 12, W, 12], [0, 0, 12, H], [W - 12, 0, 12, H]]) ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; }
     if (this.bars > .02) { const h = Math.round(28 * this.bars); ctx.fillStyle = '#04070c'; ctx.fillRect(0, 0, W, h); ctx.fillRect(0, H - h, W, h); }
     if (this.photo) { const p = propSize(this.photo.n).map(v => v * U), a = Math.min(1, this.photo.t * 4); ctx.globalAlpha = a * .7; ctx.fillStyle = '#04070c'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; drawProp(ctx, this.photo.n, (W - p[0]) / 2, (H - p[1]) / 2 - 20 + (1 - a) * 24); }
-    if (this.cast) this.drawCast(ctx); if (this.talk) this.drawTalk(ctx); if (this.orders) this.drawOrders(ctx);
+    this.def.over?.(ctx, this, W, H); if (this.cast) this.drawCast(ctx); if (this.talk || this.aside && !this.cutscene) this.drawTalk(ctx); if (this.orders) this.drawOrders(ctx);
   }
   world(ctx, cam) {
     const W = view.ww, on = (x, w) => x + w > cam.x && x < cam.x + W, hint = !this.cutscene; this.back.draw(ctx, cam); for (const a of this.actors) if (a.behind) a.draw(ctx, cam); if (this.def.glass) this.drawGlass(ctx, cam, this.def.glass);
@@ -143,18 +154,18 @@ export class Stage {
     for (const s of Object.values(this.shutters)) if (on(s.x * T - 10, 36)) this.drawShutter(ctx, cam, s);
     if (hint) this.drawHints(ctx.g, cam); for (const a of this.actors) if (!a.behind && !a.front) { a.draw(ctx, cam); if (a.sheet === 'janus' && a.alpha > .9 && a.to === null) drawEyes(ctx, cam, a.x, a.y, a.face, a.anim, Math.max(0, a.frame), a.eye || 0); }
     for (const f of this.foes) if (on(f.cx - 70, 140)) f.spawning > 0 ? f.drawSign(ctx, cam) : f.draw(ctx, cam); this.boss?.draw(ctx, cam);
-    this.player.snake.draw(ctx, cam, this.t); if (!this.player.hide) this.player.draw(ctx, cam); for (const a of this.actors) if (a.front) a.draw(ctx, cam); this.fx.draw(ctx, cam);
+    this.player.snake.draw(ctx, cam, this.t); if (!this.player.hide) this.player.draw(ctx, cam); for (const a of this.actors) if (a.front) a.draw(ctx, cam); for (const r of this.trains) r.draw(ctx, cam); this.fx.draw(ctx, cam);
 
     ctx.globalCompositeOperation = 'lighter';                      // 빛
-    for (const l of this.lights) if (l.k > .06 && on(l.x - 110, 220)) { glow(ctx, l.x - cam.x, l.y + 10 - cam.y, 40, LIT, l.k * .55); glow(ctx, l.x - cam.x, l.y + 78 - cam.y, 96, '#41685c', l.k * .75); }
+    for (const l of this.lights) if (l.k > .06 && on(l.x - 110, 220)) { glow(ctx, l.x - cam.x, l.y + 10 - cam.y, 40, LIT, l.k * .55); glow(ctx, l.x - cam.x, l.y + 78 - cam.y, 96, this.def.pool || '#41685c', l.k * .75); }
     for (const c of this.cps) if (c.lit && on(c.x - 60, 120)) glow(ctx, c.x - cam.x, c.y - 28 - cam.y, 46, '#e6c559', .75);
     for (const p of this.props) if (p.glow && !p.hide && on(p.x - 80, propSize(p.n)[0] + 160)) { const [dx, dy, r, c, a = .8] = p.glow; glow(ctx, p.x + dx - cam.x, p.y + dy - cam.y, r, c, a); }
     for (const p of this.props) if (p.gate) glow(ctx, p.x + (p.flip ? 15.5 : 28.5) - cam.x, p.y + 4 - cam.y, p.n === 'turn1' ? 42 : 16, p.n === 'turn1' ? '#27b37f' : '#c4432f', p.n === 'turn1' ? 1 : .5);
     if (this.doors) this.doors.forEach((d, i) => { if (d.p.n === 'exit1') glow(ctx, d.x - cam.x, d.y - 6 - cam.y, 60, '#1f7f80', .7 + Math.sin(this.t * 4 + i) * .15 + (this.boss?.doorGlow[i] || 0) * .5); });
     for (const r of this.hooks) if (r.kind === 'ring' && on(r.x - 40, 80)) glow(ctx, r.x - cam.x, r.y - cam.y, 24, '#b98f2e', .4 + r.hit * .5 + Math.sin(this.t * 3 + r.x) * .1);
-    const p = this.player; if (!p.dead && !p.hide) glow(ctx, p.cx - cam.x, p.cy - 6 - cam.y, 44, '#1c4a4a', .6); ctx.globalCompositeOperation = 'source-over';
+    const p = this.player; if (!p.dead && !p.hide) glow(ctx, p.cx - cam.x, p.cy - 6 - cam.y, 44, this.def.aura || '#1c4a4a', .6); ctx.globalCompositeOperation = 'source-over';
 
-    if (hint) { for (const f of this.foes) f.bar(ctx, cam); if (!p.dead) p.snake.drawAim(ctx, cam, this.t); } this.back.drawFront(ctx, cam); this.fx.drawPops(ctx, cam); if (hint && this.near) this.drawUse(ctx.g, cam); if (this.debug) this.drawDebug(ctx.g, cam);
+    if (hint) { for (const f of this.foes) f.bar(ctx, cam); const v = p.snake.preview; if (!p.dead && (!this.def.calm || v?.thing || v?.foe)) p.snake.drawAim(ctx, cam, this.t, this.boss); } this.back.drawFront(ctx, cam); this.fx.drawPops(ctx, cam); if (hint && this.near) this.drawUse(ctx.g, cam); else if (hint) this.drawMark(ctx, cam); if (this.debug) this.drawDebug(ctx.g, cam);
   }
   drawFade(ctx) { if (this.fade < .02) return; const n = 20, w = view.w, h = view.h; ctx.fillStyle = '#05090f'; const k = this.fade * 1.25; for (let y = 0; y < h; y += n) for (let x = 0; x < w; x += n) { const s = Math.round(n * clamp(k * 1.6 - (x / w) * .6, 0, 1)); if (s > 0) ctx.fillRect(x + (n - s >> 1), y + (n - s >> 1), s, s); } }
 
@@ -169,22 +180,27 @@ export class Stage {
   }
   keyName(h) { return h[input.device === 'touch' ? 'touch' : input.device === 'pad' ? 'pad' : 'kb']; }
   keycap(ctx, key, label, cx, Y, al = 1) {
-    const kw = key ? textWidth(key, 'Galmuri11B') + 12 : 0, lines = this.wrap(label, view.w - kw - 34, 'Galmuri11'), lw = Math.max(...lines.map(l => textWidth(l, 'Galmuri11'))), X = clamp(Math.round(cx - (kw + 6 + lw) / 2), 6, Math.max(6, view.w - kw - lw - 14)); ctx.globalAlpha = al * .78; ctx.fillStyle = '#05090f'; ctx.fillRect(X - 5, Y - 5, kw + lw + (kw ? 17 : 10), 11 + lines.length * 17); ctx.globalAlpha = al;
+    const kw = key ? textWidth(key, 'Galmuri11B') + 12 : 0, lines = this.wrap(label, view.w - kw - 34, 'Galmuri11'), lw = label ? Math.max(...lines.map(l => textWidth(l, 'Galmuri11'))) : -6, X = clamp(Math.round(cx - (kw + 6 + lw) / 2), 6, Math.max(6, view.w - kw - lw - 14)); ctx.globalAlpha = al * .78; ctx.fillStyle = '#05090f'; ctx.fillRect(X - 5, Y - 5, kw + lw + (kw ? 17 : 10), 11 + lines.length * 17); ctx.globalAlpha = al;
     if (kw) { ctx.fillStyle = '#04070c'; ctx.fillRect(X - 1, Y - 1, kw + 2, 20); ctx.fillStyle = '#e4e7df'; ctx.fillRect(X, Y, kw, 15); ctx.fillStyle = '#8a94a3'; ctx.fillRect(X, Y + 15, kw, 3); ctx.globalAlpha = 1; text(ctx, key, X + 6, Y, { font: 'Galmuri11B', color: '#17222c', outline: '', alpha: al }); } ctx.globalAlpha = 1; lines.forEach((l, i) => text(ctx, l, X + (kw ? kw + 7 : 0), Y + 1 + i * 17, { alpha: al }));
   }
   drawHints(ctx, cam) {
     // 가장 가까운 안내 하나만, 다른 글이 떠 있지 않을 때 보여 준다
     const p = this.player; let best = null, al = 0; if (p.dead || this.title || this.msg) return;
-    for (const h of this.def.hints || []) { if (h.when && !h.when(this)) continue; const v = (h.far || 1.9) - abs(p.cx - h.x * T) / 105; if (v > al) { al = v; best = h; } } if (best) { const h = best, x = h.x * T; al = Math.min(1, al); this.keycap(ctx, h.kb ? this.keyName(h) : '', h.label, (x - cam.x) * U, Math.max(58, Math.round((h.y * T - cam.y) * U)), al); }
+    for (const h of this.def.hints || []) { if (h.when && !h.when(this) || h.f && abs(p.foot - h.f * T) > 60) continue; if (h.use && this.used[h.use] && !(this.t - this.usedAt[h.use] < 1.2)) continue; const v = (h.far || 1.9) - abs(p.cx - h.x * T) / 105; if (v > al) { al = v; best = h; } } if (best) { const h = best, x = h.x * T; al = Math.min(1, al); this.keycap(ctx, h.kb ? this.keyName(h) : '', h.label, (x - cam.x) * U, Math.max(58, Math.round((h.y * T - cam.y) * U)), al); }
+  }
+  /** 다음에 갈 곳 위에 떠 있는 불씨. def.mark(stage) 가 자리를 돌려준다 */
+  drawMark(ctx, cam) {
+    const m = this.def.mark?.(this); if (!m) return; const x = m[0] * T - cam.x, y = m[1] * T - cam.y + Math.round(Math.sin(this.t * 4) * 2); ctx.globalCompositeOperation = 'lighter'; glow(ctx, x, y - 5, 26, '#c8641e', .9); ctx.globalCompositeOperation = 'source-over';
+    for (const [c, r] of [['#04070c', 8], ['#f2622a', 6], ['#ffb84a', 4], ['#ffe9a8', 2]]) { ctx.fillStyle = c; for (let i = -r; i <= r; i++) { const w = r - Math.abs(i); ctx.dots(x, y, -w, i - 10, w * 2 + 1, 1); } } ctx.fillStyle = '#04070c'; for (let i = 0; i < 6; i++) ctx.dots(x, y, i - 6, i + 1, 13 - i * 2, 1); ctx.fillStyle = '#ffb84a'; for (let i = 0; i < 4; i++) ctx.dots(x, y, i - 4, i + 1, 9 - i * 2, 1);
   }
   drawUse(ctx, cam) { const u = this.near; this.keycap(ctx, this.keyName({ kb: 'E', pad: 'Y', touch: '조사' }), u.label, (u.x * T - cam.x) * U, Math.round(((u.y - 5.6) * T - cam.y) * U + Math.sin(this.t * 4))); }
 
   wrap(s, w, font) { const out = []; for (const para of s.split('\n')) { let line = ''; for (const word of para.split(' ')) { const n = line ? line + ' ' + word : word; if (line && textWidth(n, font) > w) { out.push(line); line = word; } else line = n; } out.push(line); } return out; }
   drawTalk(ctx) {
-    const k = this.talk, lines = this.wrap(k.s, Math.min(330, view.w - 44), 'Galmuri11'), w = Math.max(...lines.map(l => textWidth(l, 'Galmuri11'))) + 20, h = lines.length * 17 + 11; let left = Math.floor(k.t / .06), who = k.who, x, y;
-    if (who) { const sx = (who.cx - this.cam.x) * U; x = clamp(Math.round(sx - w / 2), 8, view.w - w - 8); y = Math.max(26, Math.round(((who.top ?? who.foot - 66) - this.cam.y) * U) - h - 10); ctx.fillStyle = '#04070c'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); const tx = clamp(Math.round(sx), x + 10, x + w - 12); for (let i = 0; i < 7; i++) ctx.fillRect(tx - 5 + i, y + h + i, 9 - i, 1); ctx.fillStyle = '#e4e7df'; ctx.fillRect(x, y, w, h); for (let i = 0; i < 5; i++) ctx.fillRect(tx - 4 + i, y + h + i, 7 - i, 1); }
+    const k = this.talk || this.aside, lines = this.wrap(k.s, Math.min(330, view.w - 44), 'Galmuri11'), w = Math.max(...lines.map(l => textWidth(l, 'Galmuri11'))) + 20, h = lines.length * 17 + 11; let left = Math.floor(k.t / .06), who = k.who, x, y;
+    if (who) { const sx = (who.cx - this.cam.x) * U; x = clamp(Math.round(sx - w / 2), 8, view.w - w - 8); y = Math.max(26, Math.round(((who.top ?? who.foot - 66) - this.cam.y) * U) - h - 10); ctx.fillStyle = '#04070c'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); const tx = clamp(Math.round(sx), x + 10, x + w - 12); for (let i = 0; i < 7; i++) ctx.fillRect(tx - 5 + i, y + h + i, 9 - i, 1); ctx.fillStyle = who.radio ? '#13302b' : '#e4e7df'; ctx.fillRect(x, y, w, h); for (let i = 0; i < 5; i++) ctx.fillRect(tx - 4 + i, y + h + i, 7 - i, 1); if (who.radio) { ctx.fillStyle = '#2f7a62'; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); } }
     else { x = Math.round((view.w - w) / 2); y = view.h - h - 28; ctx.globalAlpha = .82; ctx.fillStyle = '#04070c'; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; }
-    lines.forEach((l, i) => { text(ctx, l.slice(0, Math.max(0, left)), x + 10, y + 5 + i * 17, who ? { color: '#17222c', outline: '' } : {}); left -= l.length; });
+    lines.forEach((l, i) => { text(ctx, l.slice(0, Math.max(0, left)), x + 10, y + 5 + i * 17, who?.radio ? { color: '#9ff5c8', outline: '#0a1c18' } : who ? { color: '#17222c', outline: '' } : {}); left -= l.length; });
   }
   drawCast(ctx) { const c = this.cast, w = textWidth(c.s, 'Galmuri11B') + 34, a = Math.min(1, c.t * 5), x = Math.round((view.w - w) / 2), y = Math.round(34 - (1 - a) * 30), n = Math.floor(c.t * 22); ctx.fillStyle = '#04070c'; ctx.fillRect(x - 2, y - 2, w + 4, 30); ctx.fillStyle = '#28313b'; ctx.fillRect(x - 1, y - 1, w + 2, 28); ctx.fillStyle = '#0c0f0c'; ctx.fillRect(x + 1, y + 1, w - 2, 24); text(ctx, c.s.slice(0, n), x + 17, y + 5, { font: 'Galmuri11B', color: '#ffb84a', outline: '#3a2410' }); }
   drawOrders(ctx) { const o = this.orders; ctx.globalAlpha = 1; ctx.fillStyle = '#04070c'; ctx.fillRect(0, 0, view.w, view.h); let left = Math.floor(o.t * 20), y = Math.round(view.h * .34); for (const [i, l] of o.lines.entries()) { const w = this.wrap(l, view.w - 60, 'Galmuri11'); for (const s of w) { text(ctx, s.slice(0, Math.max(0, left)), Math.max(24, Math.round(view.w / 2 - 130)), y, { font: i ? 'Galmuri11' : 'Galmuri11B', color: i ? '#8fd8b8' : '#39f0a0' }); left -= s.length; y += 20; } y += i ? 0 : 6; } }

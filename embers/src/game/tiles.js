@@ -20,6 +20,7 @@ export class TileArt {
       const c = m.at(x, y), X = (x - x0) * T, Y = y * T, p = k => this.put(g, k, X, Y); if (c === '.') continue;
       if (c === ':') { p(y === o.band ? 'wb' + rnd(x, y, 2) : y > o.band + 1 ? 'wl' + rnd(x, y, 2) : 'wt' + rnd(x, y, 4)); if (m.at(x, y - 1) !== ':') { g.fillStyle = 'rgba(6,11,13,.55)'; g.fillRect(X, Y, T, 5); g.fillStyle = 'rgba(6,11,13,.3)'; g.fillRect(X, Y + 5, T, 6); } }
       else if (c === 'v') p('conc' + rnd(x, y, 2));
+      else if (c === 'p') p('pl' + (rnd(x, y, 7) < 4 ? 0 : rnd(x, y, 4))); else if (c === 'q') p('pdt'); else if (c === 'Q') p('pd' + (rnd(x, y, 6) ? 0 : 1)); else if (c === 'h') p('hs' + (rnd(x, y, 5) < 3 ? y & 1 : rnd(x, y, 4)));
       else if (c === 'k') { p('carb' + rnd(x, y, 2)); if (rnd(x, y, 5) === 0 && !(rnd(x, y, 2))) { g.fillStyle = '#2f3732'; g.fillRect(X + 3, Y + 9, 9, 1); } }
       else if (c === 'K') { p('carw'); g.fillStyle = '#5c6a5e'; if (m.at(x - 1, y) !== 'K') g.fillRect(X, Y, 2, T); if (m.at(x + 1, y) !== 'K') g.fillRect(X + 14, Y, 2, T); if (m.at(x, y - 1) !== 'K') g.fillRect(X, Y, T, 2); if (m.at(x, y + 1) !== 'K') { g.fillStyle = '#7d8c78'; g.fillRect(X, Y + 13, T, 3); } }
       else if (c === 'C') p('carroof'); else if (c === 'c') p('carfloor'); else if (c === 'E') p('carend');
@@ -28,7 +29,7 @@ export class TileArt {
       else if (c === '#') {
         let d = 4; for (let r = 1; r < 4 && d === 4; r++) for (let j = -r; j <= r && d === 4; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r && !wall(x + i, y + j) && x + i >= 0 && x + i < m.w) { d = r; break; }
         if (d >= 4) { g.fillStyle = '#090d10'; g.fillRect(X, Y, T, T); } else p(d === 3 ? 'mdeep' + rnd(x, y, 3) : 'mfill' + rnd(x, y, 5));
-        if (!wall(x, y - 1) && y > 0) p((o.tact?.some(([a, b]) => x >= a && x < b) ? 'mtact' : 'mtop') + rnd(x, y, 4));
+        if (!wall(x, y - 1) && y > 0) p(o.rail?.some(([a, b]) => x >= a && x < b) ? 'mrail' + rnd(x, y, 4) : (o.tact?.some(([a, b]) => x >= a && x < b) ? 'mtact' : 'mtop') + rnd(x, y, 4));
         if (!wall(x - 1, y) && x > 0) p('mL'); if (!wall(x + 1, y) && x < m.w - 1) p('mR'); if (!wall(x, y + 1)) p('mB');
       }
     }

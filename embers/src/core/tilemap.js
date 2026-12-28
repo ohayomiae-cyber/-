@@ -8,7 +8,7 @@ export class TileMap {
   constructor(rows, ramps = []) { this.rows = rows.map(r => [...r]); this.ramps = ramps; this.h = rows.length; this.w = rows[0].length; this.pw = this.w * TILE; this.ph = this.h * TILE; }
   at(x, y) { if (x < 0 || x >= this.w) return '#'; if (y < 0 || y >= this.h) return '.'; return this.rows[y][x]; }
   set(x, y, c) { this.rows[y][x] = c; }
-  rampY(x, y, up = 6) { for (const r of this.ramps) if (x >= r.x0 && x <= r.x1) { const v = r.y0 + (r.y1 - r.y0) * (x - r.x0) / (r.x1 - r.x0); if (y <= v + up) return v; } return null; }
+  rampY(x, y, up = 6) { let best = null; for (const r of this.ramps) if (x >= r.x0 && x <= r.x1) { const v = r.y0 + (r.y1 - r.y0) * (x - r.x0) / (r.x1 - r.x0); if (y <= v + up && (best === null || v < best)) best = v; } return best; }
   /** (x, y) 아래의 바닥 높이 */
   floor(x, y) { const r = this.rampY(x, y, 20); let j = Math.floor(y / TILE), i = Math.floor(x / TILE); while (j < this.h && !this.solid(i, j) && this.at(i, j) !== '=') j++; return r !== null ? Math.min(r, j * TILE) : j * TILE; }
   solid(x, y) { return SOLID.has(this.at(x, y)); }

@@ -10,7 +10,7 @@ const p = new Plan(W, H).box(0, 0, W - 1, 1, '#').box(0, 19, W - 1, H - 1, '#').
   .car(113, 147, R, F, { holes: [[116, 117]] }).box(115, 14, 118, 14, '=').box(137, 12, 144, 13, 'K').box(134, 12, 136, 13, 'k');
 
 function* note(s) {                                               // 한쪽만 먼지가 닦인 좌석, 그 앞 유리창의 손글씨
-  const h = s.player; h.face = 1; h.pose = ['use', 0]; yield .5; s.photo = { n: 'writing', t: 0 }; sfx('ui'); yield 1.4; yield* s.say(null, '동료의 글씨다. 여기까지 온 게 이번이 처음이 아니다.', 2.2); s.photo = null; h.pose = null; yield .3; s.flags.note = 1; s.prop('door').n = 'cardoor1'; sfx('doors'); yield .4;
+  const h = s.player; h.face = 1; h.pose = ['use', 0]; yield .5; s.photo = { n: 'writing', t: 0 }; sfx('ui'); yield 1.4; yield* s.say(null, '동료의 글씨다. 매일 밤, 여기까지는 혼자 왔던 거다.', 2.2); s.photo = null; h.pose = null; yield .3; s.flags.note = 1; s.prop('door').n = 'cardoor1'; sfx('doors'); yield .4;
 }
 export default {
   id: 'depot', theme: 'tunnel', floor: F, rows: p.rows, start: [3, F], band: 99, tact: [[0, 9]],
@@ -20,9 +20,9 @@ export default {
   straps: [[12, 11, 2, 2], [19, 11, 2, 2], [25.4, 11, 2, 2.2], [33, 11, 3, 2], [62, 11, 9, 4], [120, 11, 1, 1], [124, 11, 1, 1], [130, 11, 3, 2], [138, 11, 3, 2]],
   foes: [['s', 16.6, F], ['s', 23, F], ['s', 30.6, F], ['g', 35, F, -1], ['g', 74, R, -1], ['g', 92, R, -1], ['s', 122, F], ['s', 126, F], ['s', 128.4, F], ['g', 133, F, -1]],
   rings: [[48, 4], [54, 4], [104, 4], [109, 4]], cps: [[38, F], [61, R], [119.4, F]],
-  hints: [{ x: 13, y: 5.8, label: '손잡이 아래의 사람 그림자는 밟으면 안 됩니다', far: 2 }, { x: 20, y: 7.8, label: '늘어진 고리를 낚아채 뽑습니다', kb: '우클릭 / V', pad: 'RB', touch: '쇠뱀', far: 1.6 }, { x: 46, y: 6, label: '고리를 이어 타고 건넙니다', kb: '우클릭 / V', pad: 'RB', touch: '쇠뱀', far: 2.2 }],
-  uses: [{ x: 141, y: F, r: 2.4, label: '유리창을 봅니다', when: s => !s.flags.note, act: s => { if (s.foes.some(f => f.lamp !== undefined && f.cx > 113 * T)) { sfx('deny'); return s.say2('개찰원부터 떼어 내야 합니다'); } s.run(note(s)); } }, { x: 145.9, y: F, r: 1.5, label: '객차에서 내립니다', when: s => s.flags.note, act: s => s.leave('gates') }, { x: 145.9, y: F, r: 1.2, label: '객차 문입니다', when: s => !s.flags.note, act: s => { sfx('deny'); s.say2('꿈쩍도 하지 않습니다'); } }],
-  setup(s) { if (s.flags.note) s.prop('door').n = 'cardoor1'; },
+  hints: [{ x: 16.6, y: 7.8, label: '', kb: '우클릭 / V', pad: 'RB', touch: '쇠뱀', far: 2.4, when: s => s.foes.some(f => f.ax && f.cx < 24 * T && f.st === 'out') }, { x: 46, y: 6, label: '고리를 이어 타고 건넙니다', kb: '우클릭 / V', pad: 'RB', touch: '쇠뱀', far: 2.2, use: 'hook' }],
+  uses: [{ x: 141, y: F, r: 2.4, label: '유리창을 봅니다', when: s => !s.flags.note, act: s => { if (s.foes.some(f => f.lamp !== undefined && f.cx > 113 * T)) { sfx('deny'); return s.mutter('저 개찰원부터 떼어 내야겠는데.'); } s.run(note(s)); } }, { x: 145.9, y: F, r: 1.5, label: '객차에서 내립니다', when: s => s.flags.note, act: s => s.leave('stairs') }, { x: 145.9, y: F, r: 1.2, label: '객차 문입니다', when: s => !s.flags.note, act: s => { sfx('deny'); s.say2('꿈쩍도 하지 않습니다'); } }],
+  setup(s) { const d = s.foes.find(f => f.ax); if (d) d.demo = true; if (s.flags.note) s.prop('door').n = 'cardoor1'; },
   *enter(s) { s.fadeTo = 0; },
   under(ctx, cam) {                                               // 객차 아래의 대차
     for (const [a, b] of [[9, 44], [59, 100], [113, 147]]) { const y = 18 * T - cam.y; ctx.fillStyle = '#0c1114'; ctx.fillRect(a * T - cam.x, y, (b - a + 1) * T, 5); for (const x of [a + 3, a + 7, b - 8, b - 4]) { const X = x * T - cam.x; if (X < -40 || X > 660) continue; ctx.fillStyle = '#1b2329'; ctx.fillRect(X - 6, y + 3, 28, 9); ctx.fillStyle = '#414e5a'; ctx.fillRect(X, y + 5, 14, 11); ctx.fillStyle = '#161b22'; ctx.fillRect(X + 4, y + 8, 6, 5); } }

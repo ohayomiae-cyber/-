@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 from pix import Canvas, U
 OUT = os.path.abspath(os.path.join(HERE, '..', '..', 'assets'))
-CAST = dict(hero='people', mate='folk', shade='mobs', soul='folk', gateman='mobs', janus='janus', janus2='janus')
+CAST = dict(hero='people', mate='folk', shade='mobs', soul='folk', gateman='mobs', janus='janus', janus2='janus', chief='folk')
 
 def _mod(name): return getattr(__import__(CAST[name]), name)
 def _frame(a): return _mod(a[0]).draw(a[1])
@@ -64,10 +64,10 @@ def main():
         if go('city'): import city; fs += [('mid', city.mid), ('near', city.near), ('fore', city.fore)]
         if go('metro'): import metro; fs += list(metro.BACK.items())
         for n, c in zip([f[0] for f in fs], pool.map(_call, [f[1] for f in fs])): c.save(f'{OUT}/{n}.png'); print(n)
-    if go('tiles'): import tiles, metro; tiles.TILES += metro.TILES; c, names = tiles.build(); c.save(f'{OUT}/tiles.png'); at['tiles'] = names
+    if go('tiles'): import tiles, metro, lobby; tiles.TILES += metro.TILES + lobby.TILES; c, names = tiles.build(); c.save(f'{OUT}/tiles.png'); at['tiles'] = names
     if go('props'):
-        import props as P, metro
-        items = dict(aircon=P.aircon(), logo=P.logo(), hud=P.hud(), **P.bossbar(), **metro.items()); pos, H = pack([(c.W, c.H) for c in items.values()], 768); s = Canvas(768 / U, H / U); at['props'] = {}
+        import props as P, metro, lobby, deep, story
+        items = dict(aircon=P.aircon(), logo=P.logo(), hud=P.hud(), **P.bossbar(), **metro.items(), **lobby.items(), **deep.items(), **story.items()); pos, H = pack([(c.W, c.H) for c in items.values()], 1026); s = Canvas(1026 / U, H / U); at['props'] = {}
         for (n, c), (x, y) in zip(items.items(), pos): s.a[y:y + c.H, x:x + c.W] = c.a; at['props'][n] = [x, y, c.W, c.H]
         s.save(f'{OUT}/props.png')
         fx = dict(slash1=P.slash(120, -50, 34, 62, .74), slash2=P.slash(-55, 130, 34, 63, .8), slash3=P.slash(165, -62, 38, 74, .8), slashAir=P.slash(140, -120, 34, 60, .88), spark=P.spark(), dust=P.dust(), mote=P.mote(), signR=P.sign('R'), signV=P.sign('V', 52, 20, 22, 7), beamR=P.beam('R'), beamV=P.beam('V', 38))

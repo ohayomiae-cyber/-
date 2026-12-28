@@ -210,3 +210,27 @@ class soul(Folk):
             base = dict(kind=k, aN=(-3, 8), aF=(5, 10)); A[f'stand{k}'] = [dict(base, br=int(i % 6 > 2), face=int(i == 9)) for i in range(12)]
             A[f'walk{k}'] = [dict(p, bag=[-4, -2, 0, 3, 4, 2, 0, -3][i]) for i, p in enumerate(walk(lean=[3, 2, 3, 5, 4][k], arm=[.8, .8, 1., .7, .7][k], kind=k))]
         return A
+
+# ── 정비반장: 희끗한 짧은 머리, 이마 위로 올린 돋보기, 콧수염, 남색 작업 점퍼, 한 손에 커피 ──
+CHIEF = ['.....hhhhhhhhh....', '...hhHHHhhhHHhhh..', '..hhHHhhhhhhhhhhh.', '..hHHhhhhhhhhhhhh.', '.hhhhhffffffffhhh.', '.hhhGGGGGfGGGGGff.', '.hhhGLLLGGGLLLGff.', '.hhosGGGffFGGGfff.', '.hhosfbbbffFbbbff.', '.ohsdsffffffFfffs.', '..ossffweffFFwef..', '..ossffffffFFFff..', '..ossfdfffsFFFfd..', '...sssffMMMMMMf...', '...ssssMMmmmmMMf..', '....sssfMffffMf...', '.....ssssfffff....', '......dssssss.....']
+CJ = ((96, 112, 148), (64, 78, 114), (42, 50, 82), (18, 18, 36)); CP = ((108, 98, 92), (80, 70, 72), (54, 46, 56), (28, 20, 32)); MUG = ((232, 226, 210), (178, 170, 170), INK)
+class chief(Folk):
+    L1, L2, HIP = 17., 16.4, -38; CUFF = 1.8
+    @classmethod
+    def draw(c, o):
+        q, f, P = c.setup(o); s = q['sway']; boot = low_shoe((78, 60, 56), (50, 38, 44), (128, 102, 88), (26, 18, 28))
+        c.arm(f, P(12.4, -56.6), q['aF'], CJ, hand(SK, q['hF'], 1.05), rad=(4.4, 5.2, 4.6), far=True); [c.leg(f, q, k, CP, boot, x=5.6, rad=(6.8, 5.8, 5.), far=k == 'F') for k in 'FN']
+        shape(f, [P(-14, -56), P(-10, -60.6), P(-4, -62.6), P(8, -62.6), P(12.6, -60), P(15, -55.6), P(16.4, -45), P(15.6, -33.4), P(-14.8 - s * .4, -33.4), P(-15.2, -45)], (CJ[1], CJ[3]), (CJ[2], P(-18, -64), P(-10, -64), P(-9.4, -46), P(-10.6, -30), P(-20, -30)), (CJ[2], P(13, -60), P(18, -60), P(18, -30), P(13, -30)), (CJ[2], P(-20, -36.8), P(18, -36.8), P(18, -30), P(-20, -30)),
+              ((222, 214, 198), P(1, -64), P(8, -64), P(5.4, -55.4)), (CJ[0], P(-3, -63), P(1, -63), P(5, -54.6), P(1.6, -53)), (CJ[0], P(8, -63), P(11, -62), P(9.6, -54), P(6, -54.6)), (CJ[3], P(5, -55), P(6, -55), P(6.2, -30), P(5.2, -30)), (CJ[2], P(-9, -50), P(1, -50), P(1, -43.6), P(-9, -43.6)), (CJ[0], P(-9, -50), P(1, -50), P(1, -49), P(-9, -49)), ((226, 160, 62), P(-7, -52.4), P(-5.6, -52.4), P(-5.6, -47), P(-7, -47)), ((214, 104, 84), P(8.6, -50), P(13, -50), P(13, -46), P(8.6, -46)))
+        shape(f, [P(-1, -68), P(6.4, -68), P(7, -60), P(-1.4, -60)], (SKIN['s'], INK), (SKIN['d'], P(-3, -70), P(9, -70), P(9, -66), P(-3, -67)))
+        hx, hy = P(-7.6 + q['head'][0], -82 + q["head"][1]); rows = [r.replace('we', 'kk') for r in CHIEF] if q['face'] == 1 else CHIEF
+        if q['face'] == 2: rows = CHIEF[:14] + ['...ssssMMddddMMf..', '....sssfMmmmmMf...', '.....ssssfffff....', '......dssssss.....']
+        grid(f, rows, {**SKIN, **hair((206, 200, 196), (160, 152, 156), (112, 102, 114)), 'G': (72, 62, 74), 'L': (180, 212, 214), 'b': (132, 122, 128), 'M': (190, 182, 180), 'm': (136, 82, 72)}, hx, hy)
+        wr, d = c.arm(f, P(-13, -55.6), q['aN'], CJ, hand(SK, q['hN'], 1.05), rad=(4.5, 5.4, 4.8))
+        if q.get('mug', 1):
+            m = wr + d * 6 + V(1.4, -1); w = lambda *Q: [tuple(m + V(*p)) for p in Q]; shape(f, w((-5, -6), (4.4, -6), (4, 4.4), (-4.6, 4.4)), (MUG[0], MUG[2]), (MUG[1], *w((2, -7), (6, -7), (6, 6), (2, 6))), ((96, 58, 44), *w((-4, -6), (4, -6), (4, -4.6), (-4, -4.6))), ((206, 78, 66), *w((-6, -1.4), (2, -1.4), (2, .6), (-6, .6)))); shape(f, w((-7.6, -4), (-5, -4), (-5, -2.8), (-6.4, -2.8), (-6.4, .8), (-5, .8), (-5, 2), (-7.6, 2)), (MUG[1], INK))
+        return f.a, {}
+    @staticmethod
+    def anims():
+        b = dict(aN=(14, 76), aF=(6, 14)); A = dict(idle=[dict(b, br=int(i % 6 > 2), face=int(i == 9)) for i in range(12)])
+        A['talk'] = [dict(b, face=2, aF=(26, 60)), dict(b, aF=(30, 66)), dict(b, face=2, aF=(28, 56), head=(0, 1)), dict(b, aF=(24, 62))]; A['point'] = [dict(b, aF=(48, 50), hF='point'), dict(b, aF=(80, 8), hF='point', lean=2)]; A['sip'] = [dict(b, aN=(30, 104), head=(0, 0)), dict(b, aN=(36, 118), face=1, head=(-1, 0))]; return A

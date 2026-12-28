@@ -19,7 +19,7 @@ export class Snake {
     const o = this.origin, map = stage.map;
     const points = [
       ...stage.hooks.filter(h => h.on()).map(h => ({ x: h.x, y: h.y, ring: h.kind === 'ring' ? h : null, thing: h })),
-      ...stage.foes.filter(f => f.alive && f.canHook()).map(f => ({ ...f.hookAt(), foe: f })),
+      ...[...stage.foes, stage.boss].filter(f => f?.alive && f.canHook()).map(f => ({ ...f.hookAt(), foe: f })),
     ].filter(t => { const d = Math.hypot(t.x - o.x, t.y - o.y); return d < SNAKE.range && d > 14 && (t.thing?.kind !== 'ring' || t.y < o.y) && map.clear(o.x, o.y, t.x, t.y); });
     const wall = a => { const h = map.ray(o.x, o.y, Math.cos(a), Math.sin(a), SNAKE.range); return h && { x: h.x, y: h.y, ny: h.ny }; };
 
@@ -34,7 +34,7 @@ export class Snake {
     const d = input.dir, f = this.p.face; let want;
     if (Math.abs(d.x) < .3 && Math.abs(d.y) < .3) want = Math.atan2(-.85, f * .6); else if (Math.abs(d.y) < .3) want = Math.atan2(-.55, Math.sign(d.x)); else want = Math.atan2(d.y, d.x);
     let best = null, bs = .95;
-    for (const t of points) { const s = angDiff(Math.atan2(t.y - o.y, t.x - o.x), want) - (t.thing ? .4 : .2) + Math.hypot(t.x - o.x, t.y - o.y) / SNAKE.range * .12; if (s < bs) { bs = s; best = t; } }
+    for (const t of points) { const s = angDiff(Math.atan2(t.y - o.y, t.x - o.x), want) - (t.thing ? .4 : t.foe.guarded ? -.3 : .2) + Math.hypot(t.x - o.x, t.y - o.y) / SNAKE.range * .12; if (s < bs) { bs = s; best = t; } }
     for (let i = -8; i <= 8; i++) { const h = wall(want + i * .1); if (!h || (h.ny < 0 && d.y < .5)) continue; const s = Math.abs(i) * .1 + (h.ny > 0 ? 0 : .12); if (s < bs) { bs = s; best = h; } }
     return best;
   }
@@ -55,7 +55,7 @@ export class Snake {
       this.tip = { x: this.end.x, y: this.end.y };
       if (!this.target) return this.release();
       sfx('clink'); stage.fx.sparks(this.tip.x, this.tip.y, '#dff', 6);
-      if (this.target.foe) { if (this.target.foe.onHook(stage) === 'zip') { p.refresh(); this.state = 'zip'; this.t = 0; stage.shake(1.5); } else this.release(); return; }
+      if (this.target.foe) { if (this.target.foe.onHook(stage, this) === 'zip') { p.refresh(); this.state = 'zip'; this.t = 0; stage.shake(1.5); } else this.release(); return; }
       if (this.target.thing && this.target.thing.kind !== 'ring') { const t = this.target.thing, k = t.onHook(stage, this); if (k === 'door') { this.state = 'door'; this.door = t; this.t = 0; this.far = { x: t.other.x, y: t.other.y, d: 0 }; } else this.release(); return; }
       p.refresh();
       this.state = 'hold'; this.boosted = false; this.len = Math.hypot(this.tip.x - o.x, this.tip.y - o.y);
@@ -72,7 +72,7 @@ export class Snake {
   }
 
   /** 단자에 물린 꼬리: 너무 멀어지면 놓친다 */
-  tether(stage) { if (this.link && Math.hypot(this.link.x - this.p.cx, this.link.y - this.p.cy) > SNAKE.linkRange) { this.link = null; sfx('deny'); stage.say2('쇠뱀이 단자를 놓쳤습니다'); } }
+  tether(stage) { if (this.link && Math.hypot(this.link.x - this.p.cx, this.link.y - this.p.cy) > SNAKE.linkRange) { this.link = null; sfx('deny'); } }
 
   /** 진자 구속. 플레이어가 중력까지 적용한 뒤에 부른다. */
   constrain(dt, stage) {
@@ -100,8 +100,9 @@ export class Snake {
     if (this.state === 'door' && this.far) this.body(ctx, cam, this.door.other, this.far, t => Math.sin(t * 14 - time * 40) * 4 * t, 1);
   }
 
-  drawAim(ctx, cam, time) {
-    const t = this.preview; if (this.state !== 'idle' || !t) return; const x = t.x - cam.x, y = t.y - cam.y, r = t.foe ? 20 : 10 + Math.round(Math.sin(time * 7)); ctx.fillStyle = t.foe ? '#ff8a6a' : t.thing ? '#7fe8d6' : '#dfeae6';
+  drawAim(ctx, cam, time, boss) {
+    const t = this.preview; if (this.state !== 'idle' || !t) return; const x = t.x - cam.x, y = t.y - cam.y, r = t.foe ? 20 : t.thing?.kind === 'door' ? 27 : 10 + Math.round(Math.sin(time * 7)); ctx.fillStyle = t.foe?.guarded ? '#76838a' : t.foe ? '#ff8a6a' : t.thing ? '#7fe8d6' : '#dfeae6';
+    if (t.thing?.kind === 'door') { const q = t.thing.other, ox = q.x - cam.x, oy = q.y - cam.y; const end = Math.min(SNAKE.doorReach, boss ? Math.max(40, (boss.cx - q.x) * q.dir - 16) : 105); for (let d = 14 + time * 60 % 13; d < end; d += 13) { ctx.globalAlpha = d > end - 60 ? 1 : .45; ctx.dots(ox + q.dir * d, oy, -3, -1, 6, 3); } ctx.globalAlpha = 1; for (let i = 0; i < 5; i++) ctx.dots(ox + q.dir * end, oy, q.dir * (i - 6) * 2 - 1, -(5 - i) * 2, 2, (5 - i) * 4); }          // 반대편 문에서 나올 길
     for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { ctx.dots(x, y, a * r - (a > 0 ? 4 : 0), b * r - (b > 0 ? 1 : 0), 5, 2); ctx.dots(x, y, a * r - (a > 0 ? 1 : 0), b * r - (b > 0 ? 4 : 0), 2, 5); } if (!t.foe) ctx.dots(x, y, -1, -1, 2, 2);
   }
 }

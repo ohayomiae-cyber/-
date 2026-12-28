@@ -65,7 +65,8 @@ export class Player {
     this.finish(dt);
   }
 
-  autoMove() { const a = this.auto; if (!a) return 0; const d = a.x - this.cx; if (Math.abs(d) < 3) { this.auto = null; return 0; } return Math.sign(d); }
+  autoMove() { const a = this.auto; if (!a) return 0; const d = a.x - this.cx; a.n = Math.abs(this.cx - a.px) < .01 ? (a.n || 0) + 1 : 0; a.px = this.cx; if (Math.abs(d) < 3 || a.n > 120) { // 무언가에 막혀 1초를 서 있으면 연출이 멈추지 않게 그만 걷는다
+      this.auto = null; return 0; } return Math.sign(d); }
 
   walk(dt, mx, stage) {
     const ch = this.snake, swing = ch.state === 'hold';

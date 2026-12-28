@@ -11,8 +11,13 @@ function disc(r, c) { const k = c + r; let d = discs.get(k); if (!d) { const n =
 export function goldBody(ctx, cam, pts, r = 5, white = false) {
   if (pts.length < 2) return; const g = ctx.g, S = []; let left = 0;
   for (let i = 1; i < pts.length; i++) { const x0 = (pts[i - 1][0] - cam.x) * U, y0 = (pts[i - 1][1] - cam.y) * U, x1 = (pts[i][0] - cam.x) * U, y1 = (pts[i][1] - cam.y) * U, d = hypot(x1 - x0, y1 - y0); for (let k = left; k <= d; k += 2) S.push([Math.round(x0 + (x1 - x0) * k / (d || 1)), Math.round(y0 + (y1 - y0) * k / (d || 1))]); left = (left - d) % 2; if (left < 0) left += 2; }
-  const pass = (q, c, dx = 0, dy = 0, f = null) => { const im = disc(q, white ? '#fff' : c); S.forEach(([x, y], i) => { if (!f || f(i)) g.drawImage(im, x - im.m + dx, y - im.m + dy); }); };
-  pass(r + 1.3, GOLD[0]); pass(r, GOLD[1]); pass(max(1, r - 1.6), GOLD[2], -1, -1); if (r > 2) pass(max(.6, r * .28), GOLD[3], -1, -Math.round(r * .45), i => i % 7 < 3);
+  const pass = (q, c, dx = 0, dy = 0, f = null) => { const im = disc(q, white === true ? '#fff' : c); S.forEach(([x, y], i) => { if (!f || f(i)) g.drawImage(im, x - im.m + dx, y - im.m + dy); }); };
+  pass(r + 1.3, GOLD[0]); if (white === 'dim') { pass(r, '#5e4220'); return; } pass(r, GOLD[1]); pass(max(1, r - 1.6), GOLD[2], -1, -1); if (r > 2) pass(max(.6, r * .28), GOLD[3], -1, -Math.round(r * .45), i => i % 7 < 3);
+}
+/** 세로 관 (x, y)를 아래에서 위로 감아 오른 몸. 뒤로 도는 부분은 관에 가린다. 머리 쪽 끝을 돌려준다 */
+export function goldCoil(ctx, cam, x, y, dir, k, turns = 5.5, pitch = 13, w = 9) {
+  const at = u => [x - dir * Math.cos(u * 6.2832) * w, y - pitch * u + Math.sin(u * 6.2832) * 3], half = from => { const e = min(from + .5, turns * k); return e <= from ? null : Array.from({ length: 9 }, (_, i) => at(from + (e - from) * i / 8)); };
+  for (let u = .5; u < turns; u++) { const q = half(u); if (q) goldBody(ctx, cam, q, 3, 'dim'); } goldTube(ctx, cam, [[x, y - pitch * turns - 8], [x, y + 8]], 0, 0); for (let u = 0; u < turns; u++) { const q = half(u); if (q) goldBody(ctx, cam, q, 4); } return at(turns * k);
 }
 /** 두 점 사이를 늘어지거나 휘며 잇는 길 */
 export const bend = (a, b, amp, n = 14) => { const dx = b[0] - a[0], dy = b[1] - a[1], d = hypot(dx, dy) || 1; return Array.from({ length: n + 1 }, (_, i) => { const t = i / n, w = Math.sin(t * Math.PI) * amp; return [a[0] + dx * t - dy / d * w, a[1] + dy * t + dx / d * w]; }); };

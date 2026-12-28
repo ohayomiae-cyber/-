@@ -1,6 +1,6 @@
 // 2스테이지 보스: 아스클레피오스. 그는 침대 뒤에서 자리를 뜨지 않는다. 싸우는 것은 등 뒤의 금빛 뱀이다
 import { ASCLEPIUS as A, TILE as T } from './tuning.js';
-import { along, bend, cutPath, drawJoint, goldBody, goldHead, goldTube, GOLD, lengthOf, wriggle } from './hospital.js';
+import { along, bend, cutPath, drawJoint, goldBody, goldCoil, goldHead, goldTube, GOLD, lengthOf, wriggle } from './hospital.js';
 import { drawProp, glow } from '../core/assets.js';
 import { U } from '../core/view.js';
 import { sfx } from '../core/audio.js';
@@ -95,7 +95,7 @@ export class Asclepius {
     const white = this.flash > 0, s = this.st; this.J.forEach((j, i) => drawJoint(ctx, cam, j, this.lit[i], s === 'peek' && i === this.i, this.t));
     if (this.cur >= 0 && this.alive) {                                  // 매듭과 거기 감긴 뱀
       const q = this.tubes[this.cur], X = q.x - cam.x, Y = q.knot - cam.y, on = this.expose > 0; if (on) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, X, Y, 44 + Math.sin(this.t * 18) * 5, '#f0c45e', 1); ctx.globalCompositeOperation = 'source-over'; knotArt(ctx, X, Y, 1, this.t); }
-      else { knotArt(ctx, X, Y, 0, this.t); const k = this.coil, pts = []; for (let i = 0; i <= 9 * k; i++) pts.push([q.x + (i % 2 ? 8 : -8) + (this.coilHit ? Math.sin(this.t * 90) * 1.5 : 0), q.knot + 34 - i * 8]); if (pts.length > 1 && ['drain', 'trace', 'peek', 'leg', 'lunge', 'sweep', 'back'].includes(s)) { goldBody(ctx, cam, pts, 4); if (s === 'drain') { const h = pts.at(-1); goldHead(ctx, cam, h[0], h[1], [sign(this.c - q.x), 0], 'b'); } } }
+      else { knotArt(ctx, X, Y, 0, this.t); if (this.coil > 0 && ['drain', 'trace', 'peek', 'leg', 'lunge', 'sweep', 'back'].includes(s)) { const d = sign(this.c - q.x), [hx, hy] = goldCoil(ctx, cam, q.x + (this.coilHit ? Math.sin(this.t * 90) * 1.5 : 0), q.knot + 36, d, this.coil); if (s === 'drain') { goldBody(ctx, cam, [[hx, hy], [hx + d * 6, hy - 3]], 4); goldHead(ctx, cam, hx + d * 8, hy - 3, [d, 0], 'b'); } } }
     }
     if (s === 'leg') { const x = this.c - this.dir * LEG, k = clamp(this.stT / .5, 0, 1); goldBody(ctx, cam, wriggle([x, this.a.y - 28], [x, this.a.y - 28 + 20 * k], 2, 2, this.t * 20, 8), 4); ctx.globalCompositeOperation = 'lighter'; glow(ctx, x - cam.x, this.a.y - 24 + 18 * k - cam.y, 40, '#f0b040', .6 + k * .4); ctx.globalCompositeOperation = 'source-over'; if (k > .6) { ctx.fillStyle = GOLD[3]; for (let i = 0; i < 3; i++) ctx.dots(x + this.dir * (14 + i * 9 + this.t * 40 % 9) - cam.x, this.a.y - 6 - cam.y, -3, -1, 6, 3); goldHead(ctx, cam, x, this.a.y - 9, [this.dir, 0], 'b'); } return; }
     if (s === 'peek') { const o = 3 + Math.min(1, this.stT / .15) * 6; goldHead(ctx, cam, this.head[0] + this.aim[0] * o, this.head[1] + this.aim[1] * o, this.aim, 'b', this.stT > .2); return; }

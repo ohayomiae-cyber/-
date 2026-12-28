@@ -68,11 +68,11 @@ export default {
     { x: 66, y: F, r: 1.6, label: '지팡이를 살펴본다', act: s => s.run((function* () { const h = s.player; h.pose = ['use', 0]; yield .3; yield* s.say(h, '헤르메스의 지팡이. 뱀이 감겨 있던 자국만 남았다.', 1.4); yield* s.say(h, '케우스는 돌아갈 생각이 없는 모양이고.', 1.2); h.pose = null; })()) },
     { x: 70.4, y: F, r: 1.5, label: '불을 쬔다', act: s => s.run((function* () { const h = s.player; h.face = Math.sign(70.4 * T - h.cx) || 1; h.pose = ['use', 0]; for (let i = 0; i < 12; i++) { s.fx.ember(70.4 * T + (Math.random() - .5) * 16, 15 * T); yield .1; } yield* s.say(h, '불 앞에 서면 마음이 놓인다. 예전부터 그랬다.', 1.6); h.pose = null; })()) },
     { x: LIFT + 2.4, y: F, r: 2.2, label: '승강기를 탄다', act: board }],
-  setup(s) { const c = s.addActor('chief', 44.6, F, { face: -1 }), e = s.env; c.sipT = 4; if (e.cleared) s.prop('orders').n = 'orders1'; if (e.unplug) s.prop('lockers').n = 'lockers0'; if (!s.flags.first && (e.run || e.cleared)) { s.player.place((LIFT - 3) * T, F * T); s.player.face = -1; } },
+  setup(s) { const c = s.addActor('chief', 44.6, F, { face: -1 }), e = s.env; c.sipT = 4; if (e.cleared) s.prop('orders').n = 'orders1'; if (e.unplug) s.prop('lockers').n = 'lockers0'; if (!s.flags.first && (e.run || e.cleared)) { s.player.place((e.cleared && e.unplug && !e.call ? 58 : LIFT - 3) * T, F * T); s.player.face = -1; } },
   *enter(s) {
     const h = s.player, c = chief(s); s.fadeTo = 0; if (s.flags.first) {
       s.env.seen = 1; s.saved = 'store'; h.place(4 * T, F * T); h.face = 1; s.snap(); s.title = { t: 0, zone: '야간 전기반', name: '대기실' }; h.auto = { x: 11 * T, v: 74 }; yield () => !h.auto; yield 1.4; s.focus = { x: 42 * T, foot: F * T }; yield 1.3; yield* s.say(c, '왔냐. 관제실에서 지시서 하나 내려왔다. 읽어 봐라.', 1.6); c.pose('point', 0); yield .15; c.pose('point', 1); yield .9; c.pose('idle'); s.focus = null; yield .6;
-    } else { s.title = { t: 0, zone: '야간 전기반', name: '대기실' }; yield .2; if (s.env.cleared && s.env.unplug && !s.env.call) { s.player.auto = { x: 50 * T, v: 150 }; yield () => !s.player.auto; yield .5; yield* phone(s); } }
+    } else { s.title = { t: 0, zone: '야간 전기반', name: '대기실' }; yield .2; if (s.env.cleared && s.env.unplug && !s.env.call) { s.player.auto = { x: 50 * T, v: 88 }; yield () => !s.player.auto; yield .5; yield* phone(s); } }
   },
   mark: s => { const e = s.env; if (e.cleared) return !e.unplug ? [24.2, 11.2] : e.call && e.cleared < 2 ? [LIFT + 2.4, 9.6] : null; return s.flags.read || e.run ? [LIFT + 2.4, 9.6] : [40.4, 9]; },
   tick(s, dt) {

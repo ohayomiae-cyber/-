@@ -226,6 +226,7 @@ class soul(Folk):
             base = dict(kind=k, aN=(-3, 8), aF=(5, 10)); A[f'stand{k}'] = [dict(base, br=int(i % 6 > 2), face=int(i == 9)) for i in range(12)]
             flail = dict(kind=k, lean=-9, aN=(-138, -24), aF=(118, 34), F=(13, 7, 18), N=(-9, 0, -14), head=(-1, 1), sway=4, bag=-9); tuck = dict(kind=k, lean=7, aN=(-64, 30), aF=(84, 46), F=(11, 15, -10), N=(-3, 9, -34), dy=2, head=(1, 2), sway=2, bag=8)
             A[f'fall{k}'] = [dict((flail, tuck)[i % 2], roll=i // 2) for i in range(8)]                              # 계단에서 떨어지며 구른다: 두 자세를 뒤로 90도씩
+            A[f'duck{k}'] = [dict(kind=k, lean=30 + b, dy=13, aN=(-150, -76), aF=(142, 84), F=(12, 0, 0), N=(-8, 0, -20), head=(3, 5), sway=2, face=1, bag=4, br=0) for b in (0, 2)]                              # 머리를 감싸고 몸을 숙인다
             A[f'walk{k}'] = [dict(p, bag=[-4, -2, 0, 3, 4, 2, 0, -3][i]) for i, p in enumerate(walk(lean=[3, 2, 3, 5, 4][k], arm=[.8, .8, 1., .7, .7][k], kind=k))]
         return A
 

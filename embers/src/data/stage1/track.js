@@ -21,13 +21,13 @@ export default {
   lamps: [[3, 3, 1], [16, 3, .5], [29, 3, 0], [42, 3, 1], [54, 3, .4], [65, 3, 1], [82, 3, .5], [95, 3, 1], [110, 3, .4], [120, 3, 1], [139, 3, 1], [147, 3, 1]],
   trains: [{ x0: 9, x1: 60, dir: -1 }, { x0: 71, x1: 117, dir: 1 }],
   squads: [{ x0: 72, x1: 116, row: F, home: 101, dir: -1 }, { x0: 136, x1: 149, row: F, home: 143, delay: 1 }],
-  foes: [['g', 43, F, -1], ['g', 88, F, -1], ['g', 98, 10, -1]], rings: [[125, 7], [131, 7]], cps: [[5, F], [67.6, F], [118.8, F]],
+  foes: [['g', 36, F, -1], ['z', 55, F, -1], ['g', 88, F, -1], ['z', 100, 10, -1]], rings: [[125, 7], [131, 7]], cps: [[5, F], [67.6, F], [118.8, F]],
   hints: [{ x: 121, y: 10, label: '고리에 케우스를 건다. 놓으면 날아간다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 2.2, use: 'hook' }],
   uses: [{ x: 65.8, y: F, r: 1.8, label: '노선도를 본다', act: s => s.run((function* () { const h = s.player; h.face = -1; yield* s.say(h, '종점역. 선로가 여기서 끝난다.', 1.2); yield* s.say(h, '그럼 저 열차는 어디로 가고, 어디서 돌아오는 거지.', 1.5); })()) }],
   *enter(s) { s.fadeTo = 0; },
   tick(s) {
     const h = s.player, a = s.trains[0], b = s.trains[1]; if (!s.flags.train1) a.t = Math.min(a.t, 0); if (s.cutscene) return; if (!s.flags.train1 && h.cx > 13 * T && h.ground) return s.run(first(s));
-    if (b.st === 'pass' && !b.seen) { b.seen = 1; b.n = (b.n || 0) + 1; if (b.n === 2) s.once('same', () => s.mutter('같은 열차다. 창가에 선 사람들까지 똑같아.', 2.4)); } if (b.st === 'wait') b.seen = 0; if (h.cx > 150.6 * T) s.leave('depot');
+    if (b.st === 'pass' && !b.seen) { b.seen = 1; b.n = (b.n || 0) + 1; if (b.n === 2) s.once('same', () => s.mutter('같은 열차다. 창가에 선 사람들까지 똑같아.', 2.4)); } if (b.st === 'wait') b.seen = 0; if (s.shots.some(q => q.t > .1)) s.once('flare', () => s.mutter('저 불씨, 케우스로 쳐서 돌려보낼 수 있겠는데.', 2.4)); if (h.cx > 150.6 * T) s.leave('depot');
   },
   under(ctx, cam) {                                                // 터널 입구: 열차는 이 어둠에서 나와 이 어둠으로 들어간다
     for (const q of PORTAL) { const x = q * T - cam.x, y = 9.6 * T - cam.y, h = F * T - cam.y - y; if (x < -80 || x > 700) continue; const f = (c, X, Y, w, H_) => { ctx.fillStyle = c; ctx.fillRect(X, Y, w, H_); };

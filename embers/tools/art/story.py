@@ -82,14 +82,25 @@ def forearm(c, hx, hy):
     poly(c, [at(26, -15), at(L, -22), at(L, 22), at(26, 15)], OUT); poly(c, [at(27, -14), at(L, -21), at(L, 21), at(27, 14)], SL[2]); poly(c, [at(27, 5), at(L, 8), at(L, 21), at(27, 14)], SL[1]); poly(c, [at(27, -14), at(L, -21), at(L, -15), at(27, -9)], SL[3]); [poly(c, [at(a, -4), at(a + 5, 12), at(a + 2, 13), at(a - 2, -3)], SL[1]) for a in (42, 58)]
     poly(c, [at(16, -14.6), at(31, -16.6), at(31, 16.6), at(16, 14.6)], OUT); poly(c, [at(17, -13.6), at(30, -15.6), at(30, 15.6), at(17, 13.6)], GV[2]); poly(c, [at(17, 4), at(30, 5), at(30, 15.6), at(17, 13.6)], GV[1]); poly(c, [at(17, -13.6), at(30, -15.6), at(30, -11), at(17, -9.6)], GV[4]); poly(c, [at(26, -15), at(28, -15.2), at(28, 15.2), at(26, 15)], GV[1])
 def fingers(c, hx, hy, grip):
-    """장갑 낀 손. grip: 엄지와 검지로 집는다"""
-    X, Y = c.xy(); q = lambda pts: [(hx + a, hy + b) for a, b in pts]
-    palm = q([(-9, -5), (6, -11), (20, -4), (26, 10), (16, 22), (0, 18), (-10, 8)]); poly(c, [(x + (1.2 if x > hx + 5 else -1.2), y + (1.2 if y > hy + 5 else -1.2)) for x, y in palm], OUT); poly(c, palm, GV[2]); poly(c, q([(2, 10), (22, 2), (26, 10), (16, 22), (0, 18)]), GV[1]); poly(c, q([(-6, -4), (6, -10), (17, -4), (8, -3), (-4, 1)]), GV[3])
-    F = [((-4, -2), (-16, -8), (-20, 0) if grip else (-28, -6)), ((-7, 4), (-20, 1), (-22, 9) if grip else (-31, 4)), ((-7, 10), (-18, 9), (-19, 16) if grip else (-27, 13)), ((4, -8), (-2, -20), (-10, -19) if grip else (-5, -28))]
-    for i, (a, b, e) in enumerate([F[2], F[1], F[0], F[3]]):
-        for r, col, o in ((5.6, OUT, 0), (4.5, GV[2], 0), (2, GV[3 + (i == 3)], -1.5)):
-            for (x0, y0), (x1, y1) in ((a, b), (b, e)):
-                for t in np.linspace(0, 1, 14): c.mask(np.hypot(X - hx - x0 - (x1 - x0) * t, Y - hy - y0 - (y1 - y0) * t - o) < r, col)
+    """장갑 낀 손. 손바닥과 손가락은 한 덩어리다: 손가락 사이는 마디부터 어두운 골로만 갈라지고, 검은 외곽선은 손 전체에 한 번만 두른다. grip: 엄지와 검지로 집는다"""
+    X, Y = c.xy(); X = X - hx; Y = Y - hy; ax, ay = 204 - hx, 176 - hy; L = np.hypot(ax, ay); ux, uy = ax / L, ay / L; along = X * ux + Y * uy; across = -X * uy + Y * ux
+    def chain(P, R_, n=22):
+        """굵기가 변하는 마디 줄. (가장자리까지의 거리, 뿌리 0 → 끝 1, 위아래 -1..1)"""
+        best, uu, vv = np.full(X.shape, 99.), np.zeros(X.shape), np.zeros(X.shape); m = len(P) - 1
+        for k in range(m):
+            for t in np.linspace(0, 1, n):
+                x, y, r = P[k][0] + (P[k + 1][0] - P[k][0]) * t, P[k][1] + (P[k + 1][1] - P[k][1]) * t, R_[k] + (R_[k + 1] - R_[k]) * t
+                d = np.hypot(X - x, Y - y) - r; q = d < best; best = np.where(q, d, best); uu = np.where(q, (k + t) / m, uu); vv = np.where(q, (Y - y) / r, vv)
+        return best, uu, vv
+    pd = np.minimum(np.hypot(X - 4, Y - 1) - 12.6, np.hypot(X - 5, Y - 9) - 13.2); w, _, _ = chain([(5, 5), (ux * 24, uy * 24)], (13.6, 12.2)); palm = (np.minimum(pd, w) < 0) & (along < 20); all_ = palm.copy()
+    paint = c.mask; paint(palm, GV[2]); paint(palm & (across > 5.5 + np.clip(along, 0, 20) * .1), GV[1]); paint(palm & (across < -7.4), GV[3])
+    if grip: F = [([(3, 17), (-9, 17), (-10, 23)], (5.6, 4.6, 3.6)), ([(-3, 11), (-17, 9), (-18, 17)], (6., 5., 3.9)), ([(-4, 4), (-19, 0), (-21, 9)], (6.4, 5.2, 4.1)), ([(-2, -3), (-15, -10), (-20, -1)], (6.4, 5.2, 4.1)), ([(8, -4), (1, -19), (-9, -18)], (9., 5.4, 4.2))]
+    else: F = [([(3, 17), (-9, 18), (-19, 20)], (5.6, 4.6, 3.5)), ([(-3, 11), (-17, 9.6), (-28, 13)], (6., 5., 3.8)), ([(-4, 4), (-19, 1), (-32, 4)], (6.4, 5.2, 3.9)), ([(-2, -3), (-16, -8.4), (-29, -6)], (6.4, 5.2, 3.9)), ([(8, -4), (0, -17), (-6, -29)], (9., 5.6, 4.1))]
+    for i, (P, r) in enumerate(F):
+        d, u, v = chain(P, r); on = d < 0; root = .3 if i < 4 else .34; paint((d >= 0) & (d < 1.1) & (u > root) & all_, GV[0]); paint(on & (~all_ | (u > (.14 if i < 4 else .2))), GV[2]); all_ |= on; paint(on & (v > .42) & (u > root), GV[1]); paint(on & (v < -.12) & (v > -.72) & (u > .2) & (u < .94), GV[3])
+        paint(on & (v < -.3) & (v > -.66) & (np.abs(u - .5) < .07), GV[4]); paint(on & (np.abs(u - .74) < .018) & (v > -.5), GV[1])                                    # 마디: 불거진 관절과 끝마디 주름
+    ring = np.zeros_like(all_); [ring.__ior__(np.roll(all_, (j, i), (0, 1))) for j in (-1, 0, 1) for i in (-1, 0, 1)]; ring &= ~all_; wrist = (along > 14) & (np.abs(across) < 13.4); paint(ring & ~wrist, OUT); paint(ring & wrist, GV[1])
+    for a0 in (13.2, 16.4): paint(all_ & (np.abs(along - a0 - across * across * .012) < .42) & (across > -8) & (across < 9), GV[1])                                                  # 손목 주름
 def arm_wrap(c, hx, hy):
     """팔뚝을 휘감은 뱀"""
     ex, ey = 204, 176; dx, dy = ex - hx, ey - hy; L = np.hypot(dx, dy); u = np.array((dx / L, dy / L)); n = np.array((-u[1], u[0])); path = [np.array((hx, hy)) + u * a + n * np.cos((a - 20) / 13 * np.pi) * 18 for a in np.linspace(24, 100, 260)]; fr = [np.sin((a - 20) / 13 * np.pi) > 0 for a in np.linspace(24, 100, 260)]

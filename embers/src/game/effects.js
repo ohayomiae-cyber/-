@@ -22,6 +22,8 @@ export class Effects {
   /** 바닥을 따라 퍼지는 충격파 */
   wave(x, y) { this.waves.push({ x, y, t: 0 }); for (let i = 0; i < 40; i++) this.ember(x + R(-20, 20), y + R(-20, 30)); }
   spark(x, y) { this.s.push({ k: 'spark', x, y, t: 0, fps: 24, n: 4, f: 1 }); }
+  /** 불씨가 터진다 */
+  burst(x, y) { this.s.push({ k: 'burst', x, y: y - 7, t: 0, fps: 17, n: 5, f: 1 }); for (let i = 0; i < 12; i++) this.ember(x + R(-12, 12), y + R(-12, 8)); }
   slash(k, who) { this.s.push({ k, who, f: who.face, t: 0, fps: 26, n: 5, x: 0, y: 0 }); }
   pop(x, y, n, c = '#fff3b8') { this.pops.push({ x: x + R(-5, 5), y, n, c, t: 0 }); }
   /** 쓰러진 것에서 흘러나와 체력을 조금 채워 주는 전류 */

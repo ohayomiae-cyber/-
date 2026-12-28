@@ -32,6 +32,8 @@ export const ATTACKS = {
 
 export const SHADE = { w: 16, h: 44, hp: 16, speed: 240, dmg: 10, stand: 1.7, chime: .95, back: 7, drop: 1 };
 export const GATEMAN = { w: 22, h: 50, hp: 62, walk: 38, sight: 250, near: 92, red: 1.25, green: .5, stuck: 1.15, turn: .5, dmg: 14, drop: 8 };
+export const SIGNAL = { w: 18, h: 52, hp: 46, walk: 40, sight: 300, near: 66, far: 185, wind: .72, load: .46, reach: 58, rest: .8, cool: 1.7, hop: 1.5, dmg: 11, drop: 7 };
+export const FLARE = { g: 900, dmg: 11, back: 26, fire: 1.7, burn: 8 };      // 신호수가 던지는 불씨. back: 되받아쳤을 때 주는 피해, fire: 바닥에 불이 남는 시간
 export const STRAP = { reach: 13, warn: .3, lash: .09, out: 1.2, cool: .9, hp: 18, dmg: 14, drop: 4 };
 export const JANUS = { w: 30, h: 78, hp: 620, dmg: 15, crowd: 13, fist: 14, leap: 14, stuck: 1.15, land: .66, daze: 2.7, bite: 2.4 };      // bite: 케우스에 물린 뒤 다시 물 수 있을 때까지
 export const TRAIN = { every: 5.2, warn: 1.9, speed: 820, dmg: 22, foe: 40, niche: 24 };       // 선로를 지나가는 막차

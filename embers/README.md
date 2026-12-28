@@ -45,7 +45,7 @@ python3 -m http.server 8000     # http://localhost:8000
 | `src/data/stage1/` | 방 여섯 개와 감시 카메라 기록 장면. 지도, 소품, 몹, 안내문, **대사와 연출 대본**. 계단(`stairs`) 맨 위층 왼쪽 통로가 개찰구(`gates`) 오른쪽 출구 계단의 꼭대기로 이어지고, 기록(`record`)은 개찰구와 같은 지도를 쓴다 |
 | `src/data/plan.js` | 글자 지도를 짜는 도우미와 글자 뜻 |
 | `src/game/player.js`, `snake.js` | 주인공과 케우스 |
-| `src/game/foes.js` | 환승객의 그림자, 개찰원, 막차 손잡이. 새 몹은 `Foe` 를 상속하고 `FOES` 에 글자를 등록. 싸우는 도중에 내보낼 때는 `arrive(stage)` 를 부르면 나올 자리가 먼저 표시된다(시간은 `tuning.js` 의 `SIGN`) |
+| `src/game/foes.js` | 환승객의 그림자, 개찰원, 신호수(와 던진 불씨 `Flare`), 막차 손잡이. 새 몹은 `Foe` 를 상속하고 `FOES` 에 글자를 등록. 싸우는 도중에 내보낼 때는 `arrive(stage)` 를 부르면 나올 자리가 먼저 표시된다(시간은 `tuning.js` 의 `SIGN`) |
 | `src/game/janus.js` | 보스 야누스 |
 | `src/game/train.js` | 선로를 지나가는 막차 |
 | `src/game/actor.js` | 연출에 나오는 인물 |
@@ -87,15 +87,16 @@ tools/art/src/hero/run_0.png … run_7.png      # 투명 배경, 오른쪽을 �
 tools/art/src/janus/snip_0.png …
 ```
 
-- 이름: `hero`(주인공) `mate`(동료) `chief`(정비반장) `master`(사고 당일의 역장) `shade`(그림자) `soul`(승객) `gateman`(개찰원) `janus`(보스) `janus2`(보스 2페이즈)
+- 이름: `hero`(주인공) `mate`(동료) `chief`(정비반장) `master`(사고 당일의 역장) `shade`(그림자) `soul`(승객) `gateman`(개찰원) `signal`(신호수) `janus`(보스) `janus2`(보스 2페이즈)
 - 발 위치는 그림 맨 아래 가운데로 봅니다. 다르면 같은 폴더의 `meta.json` 에 적습니다. 형식은 `build.py` 맨 위에 있습니다.
 - 시작 화면은 `tools/art/src/title.png` 를 바꾸고 `build.py title` 을 돌리면 됩니다. 로고와 글자의 자리는 `title.py` 에 있습니다.
 - 사람은 주인공과 같은 축척(머리 13칸 안팎, 다리가 키의 절반)으로 그립니다. 다른 비율이 섞이면 혼자 짜리몽땅해 보입니다.
+- 팔다리는 조각마다 검은 외곽선을 두르지 않습니다. `Frame.put` 으로 몸에 이어 얹고(맞닿는 자리는 밑색을 어둡게 한 그늘), 다 그린 뒤 `Frame.rim` 으로 몸 전체에 한 번만 두릅니다. 조각마다 두르면 관절이 끊겨 보입니다.
 - 확대해서 저장한 그림이나 배경이 붙은 그림은 `tools/art/dots.py` 로 원래 도트 크기로 되돌릴 수 있습니다.
 
 ## 그림 다시 만들기
 
-주인공은 `tools/art/people.py`, 동료, 반장, 승객, 역장은 `folk.py`(어깨 너비와 기울기는 `slope`, `NECK`), 몹은 `mobs.py`, 보스는 `janus.py`, 배경과 소품은 `metro.py`(역) `lobby.py`(대기실) `deep.py`(선로와 계단), 컷씬의 확대 그림은 `story.py`, 시작 화면은 `title.py` 에 있습니다. 원본 도트는 `tools/art/src/` 에 있습니다.
+주인공은 `tools/art/people.py`, 동료, 반장, 승객, 역장은 `folk.py`(어깨 너비와 기울기는 `slope`, `NECK`), 몹은 `mobs.py`(신호수는 사람 몸을 쓰므로 `folk.Folk` 를 상속), 보스는 `janus.py`, 배경과 소품은 `metro.py`(역) `lobby.py`(대기실) `deep.py`(선로와 계단), 컷씬의 확대 그림은 `story.py`, 시작 화면은 `title.py` 에 있습니다. 원본 도트는 `tools/art/src/` 에 있습니다.
 
 ```
 pip install pillow numpy

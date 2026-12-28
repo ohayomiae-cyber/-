@@ -18,7 +18,7 @@ export default {
   props: [['seats', 11, F], ['seats', 20, F], ['seats', 29.5, F], ['seats', 63, F], ['seats', 73, F], ['seats', 83, F], ['seats', 119.6, F], ['seats', 128, F], ['seatsHalf', 136.6, F], ['cardoor0', 143.6, F, { id: 'door' }]],
   lamps: [[4, 10, 1], [14, 11, .5], [28, 11, 1], [38, 11, 1], [66, 11, .3], [92, 11, .3], [122, 11, 1], [132, 11, .5], [141, 11, 1]],
   straps: [[12, 11, 2, 2], [19, 11, 2, 2], [25.4, 11, 2, 2.2], [33, 11, 3, 2], [62, 11, 9, 4], [120, 11, 1, 1], [124, 11, 1, 1], [130, 11, 3, 2], [138, 11, 3, 2]],
-  foes: [['s', 16.6, F], ['s', 23, F], ['s', 30.6, F], ['g', 35, F, -1], ['g', 74, R, -1], ['g', 92, R, -1], ['s', 122, F], ['s', 126, F], ['s', 128.4, F], ['g', 133, F, -1]],
+  foes: [['s', 16.6, F], ['s', 23, F], ['s', 30.6, F], ['g', 35, F, -1], ['g', 72, R, -1], ['z', 94, R, -1], ['s', 122, F], ['s', 126, F], ['s', 128.4, F], ['g', 133, F, -1]],
   rings: [[48, 4], [54, 4], [104, 4], [109, 4]], cps: [[38, F], [61, R], [119.4, F]],
   hints: [{ x: 16.6, y: 7.8, label: '', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 2.4, when: s => s.foes.some(f => f.ax && f.cx < 24 * T && f.st === 'out') }, { x: 46, y: 6, label: '고리를 이어 타고 건넌다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 2.2, use: 'hook' }],
   uses: [{ x: 141, y: F, r: 2.4, label: '유리창을 본다', when: s => !s.flags.note, act: s => { if (s.foes.some(f => f.lamp !== undefined && f.cx > 113 * T)) { sfx('deny'); return s.mutter('저 개찰원부터 떼어 내야겠는데.'); } s.run(note(s)); } }, { x: 145.9, y: F, r: 1.5, label: '객차에서 내린다', when: s => s.flags.note, act: s => s.leave('stairs') }, { x: 145.9, y: F, r: 1.2, label: '객차 문을 연다', when: s => !s.flags.note, act: s => { sfx('deny'); s.say2('꿈쩍도 하지 않습니다'); } }],

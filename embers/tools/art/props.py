@@ -77,6 +77,49 @@ def mote():
         c = Canvas(8, 8); s = [3.0, 2.4, 1.7, 2.4][f]; X, Y = c.xy(3.5, 3.5); d = np.abs(X) + np.abs(Y); c.mask(d <= s + .8, '#1f8f8c'); c.mask(d <= s, '#5fd8c4'); c.mask(d <= s - 1.3, '#eafff6'); out.append(c)
     return out
 
+# ───── 신호수의 불 ───── (도트 단위)
+def _grid(W, H, cx, cy): return np.meshgrid(np.arange(W) - cx + .5, np.arange(H) - cy + .5)
+def flare(W=30, H=30):
+    """던진 불씨: 갈래가 돌아가는 불덩이 4장"""
+    out = []
+    for f in range(4):
+        c = Canvas(W / U, H / U); X, Y = _grid(W, H, W / 2, H / 2); r = np.hypot(X, Y); a = np.arctan2(Y, X); e = 1.1 * np.cos(a * 7 + f * 1.57) + .8 * np.cos(a * 3 - f * 2.1)
+        for q, col in ((10.6, OUT), (9.4, E[2]), (7.8, E[3]), (6., E[4]), (4.2, E[5])): c.mask(r < q + e * min(1, q / 8), col)
+        c.mask(r < 2.4, '#ffffff'); out.append(c)
+    return out
+def burst(W=84, H=70):
+    """불씨가 터진다 5장"""
+    out = []
+    for f in range(5):
+        c = Canvas(W / U, H / U); X, Y = _grid(W, H, W / 2, H - 24); r = np.hypot(X, Y); a = np.arctan2(Y, X)
+        if f < 2:
+            e = [2, 5][f] * np.cos(a * 7 + .6) + [1, 2.6][f] * np.cos(a * 4 - 1)
+            for q, col in (([15, 24][f], E[1]), ([14, 22][f], E[2]), ([12, 18][f], E[3]), ([10, 13][f], E[4]), ([8, 9][f], E[5]), ([6, 5][f], '#ffffff')): c.mask(r < q + e * q / 20, col)
+        else:                                                                # 덩어리로 흩어져 식는다
+            puff = [(np.cos(t) * d, np.sin(t) * d * .86, z) for t, d, z in ((i / 9 * 6.283 + .3, [21, 28, 33][f - 2] + (i * 5 % 4) * 1.6, [7.6, 5.4, 2.6][f - 2] - (i * 7 % 3) * .8) for i in range(9))]
+            for k, col in ((0, E[1]), (1.2, E[2]), (3, E[3]), (4.6, E[4]))[:4 - (f - 2)]:
+                for x, y, z in puff: c.mask(np.hypot(X - x, Y - y) < z - k, col)
+        out.append(c)
+    return out
+def burn(W=60, H=40):
+    """바닥에 남은 불. 0-5 타오름(반복), 6 사그라짐, 7 불티"""
+    out = []; T_ = [(-20, 11, 6.6), (-11, 20, 9), (0, 28, 10.6), (11, 21, 9), (20, 12, 6.6)]
+    for f in range(8):
+        c = Canvas(W / U, H / U); X, Y = _grid(W, H, W / 2, H - 3); k = 1 if f < 6 else [.5, .22][f - 6]
+        def fl(x, h, w, t): u = np.clip(-Y / h, 0, 1.01); bend = np.sin(u * 3.4 + t) * 2.6 * u; return (np.abs(X - x - bend) < w * np.clip(1 - u, 0, 1) ** .72 * (1 - .25 * (u < .12))) & (Y < 1) & (u < 1)
+        hs = [(x, h * k * (1 + .22 * np.sin(f * 2.09 + i * 2.2)), w * (.6 + .4 * k), f * 1.05 + i * 1.7) for i, (x, h, w) in enumerate(T_)]
+        for g, gw, col in ((1, 1, E[1]), (.88, .84, E[2]), (.7, .68, E[3]), (.5, .5, E[4]), (.3, .32, E[5])):
+            for x, h, w, t in hs: c.mask(fl(x, h * g, w * gw, t), col)
+        out.append(c)
+    return out
+def mark(W=62, H=18):
+    """불씨가 떨어질 자리. 고리가 0 → 5 로 조여든다"""
+    out = []
+    for f in range(6):
+        c = Canvas(W / U, H / U); X, Y = _grid(W, H, W / 2, H / 2); band = lambda q, t: ((X / q) ** 2 + (Y / (q * .26)) ** 2 < 1) & ~((X / (q - t)) ** 2 + (Y / ((q - t) * .26)) ** 2 < 1); a = np.arctan2(Y / .26, X) / 6.2832 + .5
+        c.mask(band(20, 3.4), E[1]); c.mask(band(20, 2.2) & ((a * 8 + f * .16) % 1 < .6), E[3]); q = 30 - f * 2.4; c.mask(band(q, 2.4), E[4]); c.mask(np.abs(X) / 6 + np.abs(Y) / 2 < 1, E[2]); c.mask(np.abs(X) / 3.4 + np.abs(Y) / 1.2 < 1, E[5]); out.append(c)
+    return out
+
 # ───── HUD ─────
 def hud():
     """체력 막대: 용접면과 불빛 세 칸 (도트 단위)"""

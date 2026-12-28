@@ -10,28 +10,25 @@ def tidy(m, on):
     """색면 경계에 튄 낱점을 없앤다"""
     for _ in range(3): n = sum(np.roll(m, (j, i), (0, 1)).astype(int) for j in (-1, 0, 1) for i in (-1, 0, 1)) - m; m = on & ((m & (n >= 3)) | (n >= 6))
     return m
-def limb(f, pts, rad, C, folds=(), light=(.55, -.84), bend=4, hi=(.08, .55), far=False, cut=True, cap=False):
-    """소매나 바지통. C = (밝은 면, 바탕, 그늘, 외곽선). folds = 그늘색 주름 (u0, v0, u1, v1, 굵기)"""
-    a = f.layer(); m, u, v, nx, ny = f.tube(pts, rad, bend); s = nx * light[0] + ny * light[1]; H, B, S, K = C; e = V(*pts[-1]); d = e - V(*pts[-2]); d /= np.hypot(*d) + 1e-6
+def limb(f, pts, rad, C, folds=(), light=(.55, -.84), bend=4, hi=(.08, .55), far=False, cut=True, off=None, seam=0., hem=0):
+    """소매나 바지통. C = (밝은 면, 바탕, 그늘, 외곽선). folds = 그늘색 주름 (u0, v0, u1, v1, 굵기). seam = 몸에서 이어져 나오는 구간(u): 여기에는 몸과 가르는 선이 없다"""
+    a = f.layer(); m, u, v, nx, ny = f.tube(pts, rad, bend, off); s = nx * light[0] + ny * light[1]; H, B, S, K = C; e = V(*pts[-1]); d = e - V(*pts[-2]); d /= np.hypot(*d) + 1e-6
     if cut: m &= (f.gx - e[0]) * d[0] + (f.gy - e[1]) * d[1] < .5
     if far: H, B = B, S; S = tuple(int(x * .72) for x in S)
-    f.fill(a, m, B); f.fill(a, tidy(m & (s < -.22), m), S); f.fill(a, tidy(m & (s > .58) & (u > hi[0]) & (u < hi[1]), m), H)
-    if cap: q = V(*pts[0]); f.fill(a, tidy(m & (f.gy - q[1] < -.6) & (f.gx - q[0] > -rad[0][1] * .75) & (u < .3), m), H)                # 어깨에 얹힌 빛
+    f.fill(a, m, B); f.fill(a, tidy(m & (s < -.22) & (u > seam * .8), m), S); f.fill(a, tidy(m & (s > .5) & (u > hi[0]) & (u < hi[1]), m), H)
     for u0, v0, u1, v1, w in folds: t = (v - v0) / (v1 - v0); f.fill(a, m & (t > 0) & (t < 1) & (np.abs(u - u0 - (u1 - u0) * t) < w * (1 - .55 * t)), S)
-    f.line(a, ink=K); f.over(a)
-def shape(f, pts, C, *parts):
-    """면 하나와 그 위의 조각들. 조각은 (색, 꼭짓점...) 이고 바탕 밖으로 나가지 않는다"""
+    f.put(a, u < seam)
+def shape(f, pts, C, *parts, seam=None):
+    """면 하나와 그 위의 조각들. 조각은 (색, 꼭짓점...) 이고 바탕 밖으로 나가지 않는다. seam = 이 y 보다 위에서는 몸과 선 없이 이어진다"""
     a = f.layer(); m = f.poly(a, pts, C[0])
     for col, *q in parts: b = f.poly(f.layer(), q, col); f.fill(a, b & m, col)
-    f.line(a, ink=C[-1]); f.over(a)
-def grid(f, rows, pal, x, y, ink=INK, neck=True):
+    f.put(a, None if seam is None else f.gy < seam)
+def grid(f, rows, pal, x, y):
     a = f.layer(); x, y = int(round(x)) + f.X, int(round(y)) + f.Y
     for j, r in enumerate(rows):
         for i, ch in enumerate(r):
             if ch in pal and 0 <= y + j < f.H and 0 <= x + i < f.W: a[y + j, x + i] = (*pal[ch], 255)
-    if ink: f.line(a, ink=ink)
-    if neck and 0 <= y + len(rows) < f.H: a[y + len(rows)] = 0                  # 목은 몸으로 이어지므로 밑선을 긋지 않는다
-    f.over(a)
+    f.put(a, f.gy > y - f.Y + len(rows))                                         # 목은 몸으로 이어지므로 밑선을 긋지 않는다
 def ik(a, b, l1, l2, side=-1):
     a, b = V(*a), V(*b); d = b - a; L = max(1e-3, min(np.hypot(*d), l1 + l2 - .01)); d = d / (np.hypot(*d) + 1e-6); h = (l1 * l1 - l2 * l2 + L * L) / (2 * L); return a + d * h + V(-d[1], d[0]) * side * np.sqrt(max(0, l1 * l1 - h * h))
 def axes(deg): t = np.radians(deg); return V(np.cos(t), -np.sin(t)), V(np.sin(t), np.cos(t))
@@ -53,45 +50,51 @@ def blink(rows): return [r.replace('we', 'kk') for r in rows]
 MATE_TALK = [*MATE[:14], '.....sstgfmmmg...', '.....sssgfddg....', *MATE[16:]]
 MATE_SMILE = [*blink(MATE[:14]), '.....sstmwwwmg...', '.....sssgmmmg....', *MATE[16:]]
 
-BASE = dict(F=(7, 0, 0), N=(-7.5, 0, 0), dy=0, lean=0, aN=(-6, 12), aF=(8, 10), br=0, head=(0, 0), face=0, sway=0, hN='rest', hF='rest', kind=0, over=0)
+BASE = dict(F=(7, 0, 0), N=(-7.5, 0, 0), dy=0, lean=0, aN=(-9, 19), aF=(6, 14), br=0, head=(0, 0), face=0, sway=0, hN='rest', hF='rest', kind=0, over=0, tw=0)
 STEP = 10.                                                                     # 디딘 발이 한 장에 물러나는 도트
 _W = [(18, 0, 16), (9, 0, 2), (0, 0, 0), (-9, 0, -4), (-18, 0, -30), (-13, 6, -46), (2, 7, -20), (14, 4, 10)]
 THIN = .83                                                                     # 옷과 팔다리의 굵기. 아래 좌표들은 이 값이 곱해져 그려진다
 _Y = ((-90, -96.4), (-61, -67.4), (-38, -44), (-31, -36.6), (-20, -24.4), (0, 0))
 def tall(y): return float(np.interp(y, *zip(*_Y)))                             # 허리 아래가 키의 절반이 되도록 옷의 높이를 옮긴다
 def slope(x, y):
-    """어깨는 목에서 바깥으로 비스듬히 내려가고, 허리보다 넓지 않다. 돌려주는 값: 옮긴 x, 내려간 높이"""
-    o = max(0., abs(x) - NECK); return np.copysign(min(abs(x), NECK) + o * np.interp(y, (-58, -48, -34), (.6, .76, .92)), x), o * np.interp(y, (-56, -46), (.3, 0))
+    """어깨는 목에서 바깥으로 완만하게 내려간다. 돌려주는 값: 옮긴 x, 내려간 높이"""
+    o = max(0., abs(x) - NECK); return np.copysign(min(abs(x), NECK) + o * np.interp(y, (-58, -48, -34), (.8, .87, .95)), x), o * np.interp(y, (-56, -46), (.1, 0))
 NECK = 5.5
 def walk(lean=3, arm=1., step=STEP, **k):
     k_ = step / 9.; out = []
     for i in range(8):
         w = lambda j: (_W[j % 8][0] * k_, *_W[j % 8][1:]); c = np.cos(i * np.pi / 4)
-        out.append(dict(N=w(i), F=w(i + 4), dy=[2.4, .8, -.6, .4][i % 4], lean=lean, aN=(-2 - 24 * c * arm, 16 - 6 * c), aF=(2 + 24 * c * arm, 16 + 6 * c), sway=[2, 1, 0, 1][i % 4], bob=[0, 1, 1, 0][i % 4], ph=i, **k))
+        out.append(dict(N=w(i), F=w(i + 4), dy=[2.4, .8, -.6, .4][i % 4], lean=lean, aN=(-4 - 24 * c * arm, 18 - 11 * c), aF=(2 + 24 * c * arm, 18 + 11 * c), tw=1.1 * c * arm, sway=[2, 1, 0, 1][i % 4], bob=[0, 1, 1, 0][i % 4], ph=i, **k))
     return out
 _J = [(16, 0, 8), (2, 0, 0), (-12, 0, -14), (-26, 1, -52), (-27, 13, -70), (-10, 17, -56), (12, 13, -20), (22, 5, 10)]
 def jog():
     out = []
     for i in range(8):
-        c = np.cos((i - .5) * np.pi / 4); out.append(dict(N=_J[i], F=_J[(i + 4) % 8], dy=[-1, 2, 0, -4][i % 4], lean=11, aN=(-6 - 38 * c, 74 - 8 * c), aF=(6 + 38 * c, 74 + 8 * c), sway=[4, 2, 3, 6][i % 4], ph=i, head=(1, 0)))
+        c = np.cos((i - .5) * np.pi / 4); out.append(dict(N=_J[i], F=_J[(i + 4) % 8], dy=[-1, 2, 0, -4][i % 4], lean=11, aN=(-6 - 38 * c, 74 - 8 * c), aF=(6 + 38 * c, 74 + 8 * c), tw=1.4 * c, sway=[4, 2, 3, 6][i % 4], ph=i, head=(1, 0)))
     return out
 
 class Folk:
     W, H, OX, OY = 150, 124, 66, 112; HIP = -43; CUFF = 3.4; L1, L2 = 19.8, 18.8; THIN = THIN
     @classmethod
-    def setup(c, o): q = {**BASE, **o}; f = Frame(c.W, c.H, c.OX, c.OY, 0, 0); g = np.tan(np.radians(q['lean'])); Y = q.get('hip', c.HIP) - c.HIP; P = lambda x, y: ((lambda a, b: (a * c.THIN + max(0, -tall(y) - 43) * g, tall(y) + b + Y + q['dy'] + (q['br'] if y < -47 else 0)))(*slope(x, y))); return q, f, P
+    def setup(c, o): q = {**BASE, **o}; f = Frame(c.W, c.H, c.OX, c.OY, 0, 0); g = np.tan(np.radians(q['lean'])); Y = q.get('hip', c.HIP) - c.HIP; P = lambda x, y: ((lambda a, b: (a * c.THIN + np.sign(x) * min(1., abs(x) / 9.) * q['tw'] * np.interp(y, (-56, -42), (1, 0)) + max(0, -tall(y) - 43) * g, tall(y) + b + Y + q['dy'] + (q['br'] if y < -47 else 0)))(*slope(x, y))); return q, f, P
+    @classmethod
+    def legs(c, f, q, C, boot, x=5, rad=(6.2, 5.4, 4.6), cut=None):
+        """두 다리는 한 골반에서 갈라져 나온다"""
+        hy = q.get('hip', c.HIP) + q['dy']; x_ = x * c.THIN; r = rad[0] * c.THIN; c.leg(f, q, 'F', C, boot, x, rad, True, cut); shape(f, [(-x_ - r + 1.4, hy - 4), (x_ + r - .6, hy - 4), (x_ + r - .4, hy + 1), (2.4, hy + 5.4), (-.6, hy + 5.4), (-x_ - r + 1, hy + 1)], (C[1], C[3]), seam=hy + 2); c.leg(f, q, 'N', C, boot, x, rad, False, cut)
     @classmethod
     def leg(c, f, q, s, C, boot, x=5, rad=(6.2, 5.4, 4.6), far=False, cut=None):
-        """다리 하나. boot(f, w, far) 가 신발을 그린다. w = 발목 기준 좌표"""
+        """다리 하나: 허벅지는 앞이, 종아리는 뒤가 부르고 무릎과 발목이 가장 가늘다. boot(f, w, far) 가 신발을 그린다. w = 발목 기준 좌표"""
         fx, lift, deg = q[s]; rad = [r * c.THIN for r in rad]; x *= c.THIN; ex, ey = axes(deg); an = V(fx, -lift - max(ey[1] * b + ex[1] * a for a, b in ((-4.5, 5), (9, 5), (9, 2.6)))); hip = V(x if s == 'F' else -x + 1, q.get('hip', c.HIP) + q['dy']); kn = ik(hip, an, q.get('l1', c.L1), q.get('l2', c.L2))
-        w = lambda *P: [tuple(an + ex * a * .9 + ey * b) for a, b in P]; boot(f, w, far)
-        sh_ = an - kn; sh_ /= np.hypot(*sh_) + 1e-6; limb(f, [hip, kn, an - sh_ * (c.CUFF if cut is None else cut)], [(0, rad[0]), (.5, rad[1]), (.86, rad[2]), (1, rad[2] - .5)], C, folds=((.42, 1.1, .5, -.5, .035), (.56, -1.1, .62, .5, .035), (.86, 1.1, .9, -.7, .03)), hi=(.12, .4), far=far); return an
+        w = lambda *P: [tuple(an + ex * a * .9 + ey * b) for a, b in P]; tuck = getattr(boot, 'tuck', 0); tuck or boot(f, w, far)
+        sh_ = an - kn; sh_ /= np.hypot(*sh_) + 1e-6; limb(f, [hip, kn, an - sh_ * (c.CUFF if cut is None else cut)], [(0, rad[0]), (.24, rad[0] * .98), (.48, rad[1] * .88), (.56, rad[1] * .86), (.7, rad[1] * .96), (.92, rad[2] * .86), (1, rad[2] * .94)], C, off=[(0, 0), (.24, .7), (.5, .3), (.68, -.8), (.9, 0), (1, 0)], folds=((.46, 1.1, .53, -.5, .03), (.56, -1.1, .62, .5, .03), (.88, 1.1, .92, -.7, .028)), hi=(.1, .46), far=far, seam=.2); tuck and boot(f, w, far); return an
     @staticmethod
-    def arm(f, sh, a, C, hand, rad=(4.4, 4.6, 4.), l=(13.8, 12.), far=False, cuff=None, cl=2., folds=((.34, 1.1, .46, -.5, .05), (.56, -1.1, .62, .4, .04)), light=(.45, -.9)):
-        s, e = a; rad = [r * THIN for r in rad]; el = V(*sh) + D(s) * l[0]; d = D(s + e); wr = el + d * l[1]; hand(f, wr, d, far)
-        limb(f, [sh, el, wr], [(0, rad[0] * .5), (.09, rad[0] * .74), (.2, rad[0] * .92), (.5, rad[1] * .96), (1, rad[2])], C, folds=folds, light=light, far=far, cap=not far)
+    def arm(f, sh, a, C, hand, rad=(4.4, 4.6, 4.), l=(13.8, 12.), far=False, cuff=None, cl=2., folds=((.6, 1.1, .68, -.4, .045), (.7, -1.1, .76, .3, .035)), light=(.45, -.9), root=4.5):
+        """팔 하나: 목 옆에서 시작한 소매가 어깨를 돌아 내려오고, 팔꿈치에서 가늘어졌다가 아래팔에서 다시 불룩해져 손목으로 좁아진다. 팔을 들면 어깨도 따라 올라간다"""
+        s, e = a; rad = [r * THIN for r in rad]; up = np.clip((abs(s) - 40) / 80, 0, 1); side = 1 if far else -1; sh = V(*sh) + (-side * up * 1.2, -up * 2.6); el = sh + D(s) * l[0]; d = D(s + e); wr = el + d * l[1]; hand(f, wr, d, far)
+        g = V(-side * root, -.9 + up * 1.4); L = root + l[0] + l[1]; u0 = root / L; u1 = (root + l[0]) / L
+        limb(f, [sh + g, sh, el, wr], [(0, rad[0] * .84), (u0, rad[0] * (1 + .1 * up)), (u0 + .2, rad[0] * .95), (u1 - .03, rad[1] * .84), (u1 + .14, rad[1] * .93), (1, rad[2] * .86)], C, folds=folds, light=light, far=far, bend=4.6, hi=(.04, .5), seam=u0 + 4.2 / L)
         if cuff:
-            n = V(-d[1], d[0]); r = rad[2] + .5; shape(f, [tuple(wr + n * r - d * cl), tuple(wr - n * r - d * cl), tuple(wr - n * r + d * 1.4), tuple(wr + n * r + d * 1.4)], (cuff[1] if far else cuff[0], C[3]))
+            n = V(-d[1], d[0]); r = rad[2] * .86 + .6; shape(f, [tuple(wr + n * r - d * cl), tuple(wr - n * r - d * cl), tuple(wr - n * r + d * 1.4), tuple(wr + n * r + d * 1.4)], (cuff[1] if far else cuff[0], C[3]))
         return wr, d
 def hand(G, kind='rest', z=1.08):
     """손. G = (밝은 면, 바탕, 그늘, 외곽선)"""
@@ -112,36 +115,37 @@ class mate(Folk):
     @classmethod
     def draw(c, o):
         q, f, P = c.setup(o); s = q['sway']; ph = q.get('ph', 0)
-        far = lambda: c.arm(f, P(12.6, -58), q['aF'], JK, hand(GL, q['hF']), rad=(4.4, 5.4, 5.), far=True, cuff=((200, 104, 48), (150, 66, 46)))
-        far(); c.leg(f, q, 'F', PT, work_boot, x=5.8, rad=(6.8, 5.6, 5.4), far=True); c.leg(f, q, 'N', PT, work_boot, x=5.8, rad=(6.8, 5.6, 5.4))
+        far = lambda: c.arm(f, P(11.8, -59), q['aF'], JK, hand(GL, q['hF']), rad=(4.6, 5.4, 5.), far=True, cuff=((200, 104, 48), (150, 66, 46)))
+        far(); c.legs(f, q, PT, work_boot, x=5.4, rad=(7.2, 6.2, 6.))
         # 조끼 밑으로 나온 작업복 자락
-        shape(f, [P(-14.6, -42), P(13.6, -42), P(14.4 + s * .2, -31.4), P(5, -30.4), P(-15.4 - s * .5, -31.2)], (JK[1], JK[3]), (JK[2], P(-20, -44), P(-8, -44), P(-9 - s * .4, -29), P(-20, -29)), (JK[2], P(3.6, -44), P(5.6, -44), P(5.6, -29), P(3.6, -29)), (JK[0], P(8, -36), P(12, -36), P(12, -34), P(8, -34)))
-        # 조끼
-        shape(f, [P(-13.6, -58), P(-9, -62.6), P(-4, -65), P(8, -65), P(12.4, -62.4), P(14.6, -58), P(14.4, -48), P(13.4, -36), P(-14.4 - s * .2, -36), P(-15, -48)], (VS, VK),
-              (VD, P(-18, -66), P(-10.4, -66), P(-9.6, -52), P(-10.4, -34), P(-20, -34)), (VD, P(-9, -40.6), P(1, -39.2), P(-4, -37.4)), (VD, P(12.4, -64), P(18, -64), P(18, -34), P(11.6, -34)), (VH, P(6.4, -56), P(8.8, -56), P(8.8, -50), P(6.4, -50)),
-              (RS, P(-20, -48), P(-9.8, -48), P(-9.8, -44), P(-20, -44)), (RF, P(-9.8, -48), P(12, -48), P(12, -44), P(-9.8, -44)), (RS, P(12, -48), P(20, -48), P(20, -44), P(12, -44)), (RF, P(-8.4, -66), P(-5.2, -66), P(-5.2, -48), P(-8.4, -48)), (RF, P(9.4, -66), P(12, -64), P(12, -48), P(9.4, -48)), (VK, P(4.6, -60), P(5.6, -60), P(5.6, -34), P(4.6, -34)))
+        shape(f, [P(-13, -42), P(12.4, -42), P(13.6 + s * .2, -31.4), P(5, -30.4), P(-14 - s * .4, -31.2)], (JK[1], JK[3]), (JK[2], P(-20, -44), P(-8, -44), P(-9 - s * .4, -29), P(-20, -29)), (JK[2], P(3.6, -44), P(5.6, -44), P(5.6, -29), P(3.6, -29)), (JK[0], P(8, -36), P(12, -36), P(12, -34), P(8, -34)))
+        # 조끼: 가슴이 넓고 허리에서 들어간다
+        shape(f, [P(-12, -60), P(-8.4, -63), P(-4, -65), P(8, -65), P(11.4, -63), P(13.6, -58), P(13.8, -50), P(12.6, -42), P(12.6, -36), P(-13.4 - s * .2, -36), P(-13, -42), P(-14, -50), P(-13.6, -56)], (VS, VK),
+              (VD, P(-18, -66), P(-11, -66), P(-10, -52), P(-10, -34), P(-20, -34)), (VD, P(-9, -40.6), P(1, -39.2), P(-4, -37.4)), (VD, P(11.4, -64), P(18, -64), P(18, -34), P(10.6, -34)), (VH, P(6.4, -56), P(8.8, -56), P(8.8, -50), P(6.4, -50)),
+              (RS, P(-20, -48), P(-9.8, -48), P(-9.8, -44), P(-20, -44)), (RF, P(-9.8, -48), P(11, -48), P(11, -44), P(-9.8, -44)), (RS, P(11, -48), P(20, -48), P(20, -44), P(11, -44)), (RF, P(8.8, -66), P(11.2, -64), P(11.2, -48), P(8.8, -48)), (VD, P(4.6, -60), P(5.6, -60), P(5.6, -34), P(4.6, -34)))
         # 허리띠
-        shape(f, [P(-14.4, -38.4), P(13.8, -38.4), P(13.8, -35.2), P(-14.6, -35.2)], (BD, BK), (BR, P(-9, -39), P(12, -39), P(12, -37.2), P(-9, -37.2)), ((222, 178, 84), P(3.4, -39), P(7.4, -39), P(7.4, -34), P(3.4, -34)))
+        shape(f, [P(-13.4, -38.4), P(12.8, -38.4), P(13, -35.2), P(-13.8, -35.2)], (BD, BK), (BR, P(-9, -39), P(12, -39), P(12, -37.2), P(-9, -37.2)), ((222, 178, 84), P(3.4, -39), P(7.4, -39), P(7.4, -34), P(3.4, -34)))
         # 작업복 깃과 목에 건 수건
         shape(f, [P(-2, -66), P(8, -66), P(8.4, -61), P(4.6, -57.4), P(-1, -61)], (JK[2], JK[3]), (SKIN['s'], P(1.6, -67), P(7, -67), P(5, -61.6)))
-        shape(f, [P(-9.4, -64), P(-5, -67), P(-1, -66.6), P(-1.4, -61), P(-2.4, -50.4), P(-7.6, -50), P(-8.4, -58)], TW, (TW[1], P(-12, -68), P(-7, -68), P(-6.4, -58), P(-6.2, -49), P(-12, -49)), ((92, 142, 176), P(-12, -53.4), P(0, -53.8), P(0, -52.6), P(-12, -52.2)))
+        towel = lambda: shape(f, [P(-9.4, -64), P(-5, -67), P(-1, -66.6), P(-1.4, -61), P(-2.4, -50.4), P(-7.6, -50), P(-8.4, -58)], TW, (TW[1], P(-12, -68), P(-7, -68), P(-6.4, -58), P(-6.2, -49), P(-12, -49)), ((92, 142, 176), P(-12, -53.4), P(0, -53.8), P(0, -52.6), P(-12, -52.2)))
         shape(f, [P(6.8, -66.4), P(10, -65.4), P(12, -62), P(11.4, -52.6), P(7, -52.2), P(6.6, -60)], TW, (TW[1], P(9.8, -68), P(14, -68), P(14, -51), P(10, -51)), ((92, 142, 176), P(5, -56), P(14, -56.2), P(14, -55), P(5, -54.8)))
         F_ = {0: MATE, 1: blink(MATE), 2: MATE_TALK, 3: MATE_SMILE}[q['face']]; hx, hy = V(*P(0, -62)) + (-7.6 + q['head'][0], -20.6 + q['head'][1])
         # 목
         pal = {**SKIN, **hair((96, 80, 78), (62, 48, 54), (42, 30, 42)), 'y': (232, 174, 52), 'Y': (250, 208, 92), 'W': (255, 246, 206), 'o': (176, 112, 42), 'L': (62, 66, 80), 'l': (150, 158, 164), 'b': (92, 62, 58), 't': (70, 58, 62), 'g': (188, 136, 112)}
         pk = lambda: (shape(f, [P(-11.4 - s * .3, -38), P(-2.4 - s * .2, -38), P(-2.8 - s * .4, -27), P(-5, -25.6), P(-10.6 - s * .6, -26)], (BR, BK), (BD, P(-18, -40), P(-8, -40), P(-8.4, -24), P(-20, -24)), (BD, P(-20, -34.6), P(0, -34.6), P(0, -33.4), P(-20, -33.4)), ((222, 178, 84), P(-6, -35), P(-4.6, -35), P(-4.6, -32), P(-6, -32))), shape(f, [P(-9 - s * .2, -43.4), P(-6.8 - s * .2, -43.4), P(-6.8, -37), P(-9, -37)], ((206, 66, 52), BK)), shape(f, [P(-5 - s * .2, -41.6), P(-3.4 - s * .2, -41.6), P(-3.4, -37), P(-5, -37)], ((150, 160, 170), BK)))
         head = lambda: grid(f, F_, pal, hx, hy)
-        pk(); near = lambda: c.arm(f, P(-12.6, -56.8), q['aN'], JK, hand(GL, q['hN']), rad=(4.6, 5.8, 5.2), cuff=((226, 112, 48), (168, 70, 46)))
+        pk(); strap = lambda: shape(f, [P(-14.2, -58.6), P(-12, -61.4), P(-8, -63.6), P(-4, -65), P(-3, -61), P(-5, -52), P(-6, -48.6), P(-9, -49.6), P(-9.6, -55)], (VS, VK), (VD, P(-9.6, -57), P(-7.6, -56), P(-7, -47), P(-12, -47)))
+        near = lambda: (c.arm(f, P(-11.6, -58.2), q['aN'], JK, hand(GL, q['hN']), rad=(4.7, 5.6, 5.2), cuff=((226, 112, 48), (168, 70, 46)), root=2.4), strap(), towel())
         if q['over']: head(); near()
         else: near(); head()
-        return f.a, {}
+        f.rim(INK); return f.a, {}
     @staticmethod
     def anims():
         br = [(0, 0), (0, 0), (0, 0), (1, 0), (1, 0), (1, 0)]; I_ = [dict(br=b, head=(0, 0)) for b, _ in br]; A = dict(idle=[*I_, *I_[:5], dict(br=1, face=1)]); A['talk'] = [dict(face=2, aN=(4, 40)), dict(aN=(6, 48)), dict(face=2, aN=(4, 44), head=(0, 1)), dict(aN=(2, 40))]
         A['walk'] = walk(); A['run'] = jog()
         # 어깨를 툭: 손을 올려 → 얹고 → 한 번 다독인다
         A['tap'] = [dict(lean=3, aF=(58, 62), hF='flat', face=3, F=(9, 0, 0), over=1), dict(lean=8, aF=(84, 16), hF='flat', face=3, F=(11, 0, 0), N=(-8, 0, 0), over=1), dict(lean=7, aF=(94, 8), hF='flat', face=3, F=(11, 0, 0), N=(-8, 0, 0), over=1)]
-        A['point'] = [dict(aF=(44, 62), hF='point', lean=1), dict(aF=(82, 10), hF='point', lean=4, F=(8, 0, 0), head=(1, 0))]; A['look'] = [dict(head=(0, 1), aN=(-3, 10))]
+        A['point'] = [dict(aF=(44, 62), hF='point', lean=1, tw=.6), dict(aF=(74, 15), hF='point', lean=4, F=(8, 0, 0), head=(1, 0), tw=1.4)]; A['look'] = [dict(head=(0, 1), aN=(-3, 10))]
         A['bye'] = [dict(aN=(-128, -34), hN='flat', face=3), dict(aN=(-134, -18), hN='flat', face=3), dict(aN=(-128, -40), hN='flat', face=3)]
         return A
 
@@ -154,8 +158,8 @@ def low_shoe(b, s, h, sole, white=False):
 def tall_boot(b, s, h):
     def f_(f, w, far):
         k = (lambda c: tuple(int(x * .74) for x in c)) if far else (lambda c: c)
-        shape(f, w((-3.6, -8), (3, -8), (3.6, -1), (7.6, 1.4), (8.6, 3), (8.6, 5), (-3.6, 5)), (k(b), INK), (k(s), *w((-6, -9), (-1.2, -9), (-1.2, 5), (-6, 5))), (k(h), *w((3.4, .2), (7, 1.4), (8.2, 2.6), (4, 2))), (INK, *w((-1.2, 3.8), (3.2, 3.8), (3.2, 6), (-1.2, 6))))
-    return f_
+        shape(f, w((-4.2, -8.6), (3, -8.6), (3.8, -1), (7.6, 1.4), (8.6, 3), (8.6, 5), (-3.6, 5)), (k(b), INK), (k(s), *w((-6, -9), (-1.2, -9), (-1.2, 5), (-6, 5))), (k(h), *w((3.4, .2), (7, 1.4), (8.2, 2.6), (4, 2))), (INK, *w((-1.2, 3.8), (3.2, 3.8), (3.2, 6), (-1.2, 6))))
+    f_.tuck = 1; return f_
 SK = (SKIN['F'], SKIN['f'], SKIN['s'], INK); dark = lambda C, k=.74: tuple(tuple(int(x * k) for x in c) for c in C[:3]) + (C[3],)
 SU = ((112, 126, 160), (80, 92, 126), (52, 58, 88), (24, 20, 40)); SP = ((84, 84, 106), (62, 62, 84), (42, 42, 62), (22, 18, 34)); BG = ((166, 108, 68), (128, 80, 56), (86, 52, 48), (36, 20, 30))
 TC = ((232, 200, 156), (204, 164, 120), (158, 114, 92), (58, 34, 42)); TG = ((82, 68, 90), (60, 48, 70), (42, 32, 54), (24, 16, 32)); GB = ((128, 156, 130), (88, 116, 104), (58, 80, 82), (22, 28, 38))
@@ -170,7 +174,7 @@ class soul(Folk):
     def draw(c, o):
         w_ = WHO[o.get('kind', 0)]; q, f, P = c.setup({**{k: v for k, v in w_.items() if k in ('hip', 'l1', 'l2')}, **o}); k = q['kind']; s = q['sway']; pal = {**SKIN, **w_['hair']}; hd = blink(w_['head']) if q['face'] else w_['head']; hx, hy = V(*P(0, -62)) + (-5.2 + q['head'][0], -15.4 - (k in (2, 4)) + q['head'][1]); head = lambda: grid(f, hd, pal, hx, hy)
         arm = lambda S, C, G=SK, rad=(3.9, 4.3, 3.8), l=(13.8, 12), x=(-10.4, 10.2), z=.88, cuff=None, kind='rest', cl=2.: c.arm(f, P(x[S == 'F'], -56.4), q['a' + S], C, hand(G, kind, z), rad=rad, l=l, far=S == 'F', cuff=cuff, cl=cl)
-        legs = lambda C, b, rad, x=5, cut=None: (c.leg(f, q, 'F', C, b, x=x, rad=rad, far=True, cut=cut), c.leg(f, q, 'N', C, b, x=x, rad=rad, cut=cut))
+        legs = lambda C, b, rad, x=5, cut=None: c.legs(f, q, C, b, x, rad, cut)
         neck = lambda: shape(f, [P(-1, -67), P(5.6, -67), P(6.2, -59), P(-1.4, -59)], (SKIN['s'], INK), (SKIN['d'], P(-3, -69), P(8, -69), P(8, -65.4), P(-3, -66)))
         if k == 0:
             arm('F', SU, cuff=((236, 232, 222), (170, 168, 178)), cl=1.2); legs(SP, low_shoe((74, 58, 58), (48, 36, 44), (128, 104, 94), (28, 20, 30)), (5.8, 4.8, 4.3)); neck()
@@ -181,7 +185,7 @@ class soul(Folk):
             shape(f, w((-3, 0), (3.6, 0), (3.6, 3), (-3, 3)), (BG[2], BG[3])); shape(f, w((-8.8, 2.4), (9, 2.4), (9.8, 14), (-9.6, 14)), (BG[1], BG[3]), (BG[0], *w((-9, 2), (10, 2), (10.4, 4.2), (-9, 4.2))), (BG[2], *w((-14, 10.4), (14, 10.4), (14, 18), (-14, 18))), (BG[2], *w((-14, 2), (-7.4, 2), (-7.8, 18), (-14, 18))), ((222, 178, 84), *w((-1, 7.4), (2.4, 7.4), (2.4, 11), (-1, 11))))
             arm('N', SU, cuff=((236, 232, 222), (170, 168, 178)), cl=1.2)
         elif k == 1:
-            arm('F', TC, rad=(3.5, 3.9, 3.7), x=(-8.6, 8.4)); legs(TG, tall_boot((104, 66, 60), (70, 42, 48), (150, 104, 86)), (4.8, 4., 3.4), x=4, cut=4.4); neck()
+            arm('F', TC, rad=(3.5, 3.9, 3.7), x=(-8.6, 8.4)); legs(TG, tall_boot((104, 66, 60), (70, 42, 48), (150, 104, 86)), (5.2, 4.6, 3.6), x=4, cut=2); neck()
             shape(f, [P(-9.4, -56.4), P(-6.8, -59.6), P(-2, -61), P(5.6, -61), P(8.4, -59), P(9.8, -55.6), P(8.8, -46), P(9, -42), P(12.4 + s * .5, -21), P(4.4 + s * .2, -19.6), P(-13 - s * 1.3, -20.4), P(-9.2, -42), P(-8.8, -46)], (TC[1], TC[3]), (TC[2], P(-14, -62), P(-6.4, -62), P(-5, -44), P(-8 - s, -18), P(-20, -18)), (TC[2], P(-1, -40), P(1, -40), P(-2 - s * .6, -18), P(-5 - s * .6, -18)), (TC[2], P(8, -40), P(9, -40), P(11 + s * .4, -18), P(9 + s * .4, -18)), (TC[0], P(5.4, -40), P(7.4, -40), P(9 + s * .3, -20), P(6 + s * .3, -20)),
                   ((240, 234, 226), P(0, -62), P(6.2, -62), P(4, -53)), ((190, 84, 82), P(0, -62), P(6.4, -62), P(5.8, -58), P(1, -58)), (TC[0], P(-3, -62), P(-.2, -62), P(4, -52), P(1, -50.6), P(-4.4, -55)), (TC[0], P(6.4, -62), P(8.6, -61), P(8, -54), P(4.6, -51.4)), (TC[3], P(3.6, -52), P(4.6, -52), P(4.8, -18), P(3.8, -18)),
                   (TC[2], P(-14, -43.4), P(14, -43.4), P(14, -40), P(-14, -40)), ((112, 76, 70), P(1.4, -44), P(5.4, -44), P(5.4, -39.6), P(1.4, -39.6)), ((112, 76, 70), P(0, -49), P(1.4, -49), P(1.4, -47.6), P(0, -47.6)), ((112, 76, 70), P(6.4, -49), P(7.8, -49), P(7.8, -47.6), P(6.4, -47.6)))
@@ -192,10 +196,10 @@ class soul(Folk):
             shape(f, [P(-9, -60), P(-15.4, -59), P(-19.4 - b * .1, -53), P(-20 - b * .15, -38), P(-17, -34.6), P(-8, -34.6)], (PK[1], PK[3]), (PK[0], P(-17, -60), P(-10, -61), P(-10, -55), P(-18.6, -54)), (PK[2], P(-24, -43), P(-6, -43), P(-6, -33), P(-24, -33)), (PK[3], P(-24, -44.4), P(-6, -44.4), P(-6, -43.4), P(-24, -43.4)), (PK[0], P(-17, -41), P(-10, -41), P(-10, -39.6), P(-17, -39.6)))
             legs(JN, low_shoe((226, 222, 214), (170, 166, 176), (250, 248, 240), (206, 78, 66), True), (6., 5.2, 4.7)); neck()
             shape(f, [P(-11.6, -56), P(-8.4, -59.6), P(-3, -61), P(7, -61), P(10, -59.4), P(12, -55.6), P(12, -45), P(12.4 + s * .2, -34), P(-12.6 - s * .5, -34), P(-12.2, -45)], (HD[1], HD[3]), (HD[2], P(-16, -62), P(-8, -62), P(-7, -48), P(-8.4, -32), P(-18, -32)), (HD[2], P(9.8, -60), P(14, -60), P(14, -32), P(10.4, -32)), (HD[2], P(-14, -37), P(14, -37), P(14, -36), P(-14, -36)), (HD[2], P(-3, -46), P(11, -46), P(12, -39), P(-5, -39)), (HD[1], P(-2, -45), P(10, -45), P(11, -40), P(-4, -40)), (HD[0], P(5, -55), P(8.6, -55), P(8.6, -49), P(6, -49)),
-                  ((240, 236, 226), P(1, -62), P(7, -62), P(4.6, -57.6)), (PK[2], P(-9, -62), P(-6, -62), P(-6.6, -44), P(-9.4, -44)), (PK[2], P(8.6, -62), P(10.8, -61), P(11, -46), P(9, -46)))
+                  ((240, 236, 226), P(1, -62), P(7, -62), P(4.6, -57.6)), (PK[2], P(8.6, -62), P(10.8, -61), P(11, -46), P(9, -46)))
             shape(f, [P(-8.6, -60), P(-6.6, -64.4), P(-2, -66), P(1.4, -61), P(4.4, -57), P(7.4, -62), P(9.6, -62), P(9.6, -58), P(5, -54.4), P(-1, -55.6), P(-6.4, -57)], (HD[1], HD[3]), (HD[2], P(-9, -61), P(0, -58.6), P(4.6, -56), P(10, -59), P(10, -53), P(-9, -53)), (HD[0], P(-6, -64.6), P(-2, -66), P(0, -62.4), P(-5, -61.6)))
             for x in (2.6, 6): shape(f, [P(x, -55), P(x + .9, -55), P(x + .9, -48.6), P(x, -48.6)], ((236, 232, 222), HD[2]))
-            head(); arm('N', HD, rad=(4.3, 4.9, 4.3), x=(-11, 10.2))
+            head(); arm('N', HD, rad=(4.3, 4.9, 4.3), x=(-11, 10.2)); X = -7.6 + q['tw'] * .4; shape(f, [P(X - 1.2, -61), P(X + 1.6, -60.4), P(X + 2.4, -54), P(X + 1.6, -48), P(X - 1.2, -48.4), P(X - .4, -54)], (PK[2], PK[3]))
         elif k == 3:
             arm('F', QJ, rad=(4.2, 4.8, 4.2), l=(12.4, 10.6), x=(-10.6, 10.4)); legs(MP, low_shoe((206, 196, 196), (150, 138, 150), (236, 228, 224), (96, 72, 90)), (6.4, 5.8, 5.), cut=2); neck()
             shape(f, [P(-11.6, -55.6), P(-8.6, -59.4), P(-3, -61.4), P(7, -61.4), P(10, -59), P(12.2, -55), P(13.4, -46), P(13.6 + s * .2, -32.4), P(-13.8 - s * .4, -32), P(-13.4, -46)], (QJ[1], QJ[3]), (QJ[2], P(-18, -62), P(-8.4, -62), P(-8, -46), P(-9.4, -30), P(-20, -30)), (QJ[2], P(11, -60), P(16, -60), P(16, -30), P(11.4, -30)), *[(QJ[2], P(-20, y), P(20, y), P(20, y + 1), P(-20, y + 1)) for y in (-53, -46.6, -40, -34.6)], *[(QJ[0], P(-6, y), P(3, y), P(3, y + 1), P(-6, y + 1)) for y in (-51.6, -45.2, -38.6)], *[(QJ[0], P(6.6, y), P(10.6, y), P(10.6, y + 1), P(6.6, y + 1)) for y in (-51.6, -45.2, -38.6)], (QJ[3], P(4.4, -60), P(5.4, -60), P(5.4, -30), P(4.4, -30)))
@@ -211,7 +215,7 @@ class soul(Folk):
             head(); a = q['aN']; h = V(*P(-10.6, -56.4)) + D(a[0]) * 13.8 + D(a[0] + a[1]) * 15.4; dn = V(np.sin(np.radians(a[0] * .6 + 5)), np.cos(np.radians(a[0] * .6 + 5))); n = V(-dn[1], dn[0]); L = min(26., (-1.5 - h[1]) / dn[1]); w = lambda *Q: [tuple(h + dn * x + n * y) for x, y in Q]
             shape(f, w((-9, -1.2), (-9.4, 3), (-7, 4.6), (-5, 3.4), (-6.4, 2.4), (-7.4, 1.4), (-7, -.6), (0, -.9), (0, .9), (-6, .9)), ((166, 112, 74), INK)); shape(f, w((-1, -1.4), (3, -2.8), (L - 5, -1.3), (L, -.5), (L, .5), (L - 5, 1.3), (3, 2.8), (-1, 1.4)), ((62, 70, 104), INK), ((96, 108, 146), *w((0, -3), (L, -1.2), (L, -.4), (0, -1))), ((40, 42, 70), *w((0, .8), (L, .2), (L, 2), (0, 3))))
             arm('N', WB, rad=(4.1, 4.7, 4.1), x=(-10.6, 10.2), cuff=(WG[1], WG[2]))
-        return f.a, {}
+        f.rim(INK); return f.a, {}
     @classmethod
     def anims(c):
         A = {}
@@ -228,17 +232,17 @@ class chief(Folk):
     @classmethod
     def draw(c, o):
         q, f, P = c.setup(o); s = q['sway']; boot = low_shoe((78, 60, 56), (50, 38, 44), (128, 102, 88), (26, 18, 28))
-        c.arm(f, P(12.4, -56.6), q['aF'], CJ, hand(SK, q['hF'], .92), rad=(4.4, 5.2, 4.6), far=True); [c.leg(f, q, k, CP, boot, x=5.6, rad=(6.8, 5.8, 5.), far=k == 'F') for k in 'FN']
+        c.arm(f, P(12.4, -56.6), q['aF'], CJ, hand(SK, q['hF'], .92), rad=(4.4, 5.2, 4.6), far=True); c.legs(f, q, CP, boot, x=5.4, rad=(7., 6.2, 5.4))
         shape(f, [P(-14, -56), P(-10, -60.6), P(-4, -62.6), P(8, -62.6), P(12.6, -60), P(15, -55.6), P(16.4, -45), P(15.6, -33.4), P(-14.8 - s * .4, -33.4), P(-15.2, -45)], (CJ[1], CJ[3]), (CJ[2], P(-18, -64), P(-10, -64), P(-9.4, -46), P(-10.6, -30), P(-20, -30)), (CJ[2], P(13, -60), P(18, -60), P(18, -30), P(13, -30)), (CJ[2], P(-20, -36.8), P(18, -36.8), P(18, -30), P(-20, -30)),
               ((222, 214, 198), P(1, -64), P(8, -64), P(5.4, -55.4)), (CJ[0], P(-3, -63), P(1, -63), P(5, -54.6), P(1.6, -53)), (CJ[0], P(8, -63), P(11, -62), P(9.6, -54), P(6, -54.6)), (CJ[3], P(5, -55), P(6, -55), P(6.2, -30), P(5.2, -30)), (CJ[2], P(-9, -50), P(1, -50), P(1, -43.6), P(-9, -43.6)), (CJ[0], P(-9, -50), P(1, -50), P(1, -49), P(-9, -49)), ((226, 160, 62), P(-7, -52.4), P(-5.6, -52.4), P(-5.6, -47), P(-7, -47)), ((214, 104, 84), P(8.6, -50), P(13, -50), P(13, -46), P(8.6, -46)))
         shape(f, [P(-1, -68), P(6.4, -68), P(7, -60), P(-1.4, -60)], (SKIN['s'], INK), (SKIN['d'], P(-3, -70), P(9, -70), P(9, -66), P(-3, -67)))
-        hx, hy = V(*P(0, -62)) + (-5.8 + q['head'][0], -16.6 + q['head'][1]); rows = [r.replace('we', 'kk') for r in CHIEF] if q['face'] == 1 else CHIEF
+        hx, hy = V(*P(0, -62)) + (-5.8 + q['head'][0], -15.6 + q['head'][1]); rows = [r.replace('we', 'kk') for r in CHIEF] if q['face'] == 1 else CHIEF
         if q['face'] == 2: rows = [*CHIEF[:11], '...ssMMdddMM..', '...sssfmmmff..', *CHIEF[13:]]
         grid(f, rows, {**SKIN, **hair((206, 200, 196), (160, 152, 156), (112, 102, 114)), 'G': (72, 62, 74), 'L': (180, 212, 214), 'b': (132, 122, 128), 'M': (190, 182, 180), 'm': (136, 82, 72)}, hx, hy)
         wr, d = c.arm(f, P(-13, -55.6), q['aN'], CJ, hand(SK, q['hN'], .92), rad=(4.5, 5.4, 4.8))
         if q.get('mug', 1):
             m = wr + d * 6 + V(1.4, -1); w = lambda *Q: [tuple(m + V(*p)) for p in Q]; shape(f, w((-5, -6), (4.4, -6), (4, 4.4), (-4.6, 4.4)), (MUG[0], MUG[2]), (MUG[1], *w((2, -7), (6, -7), (6, 6), (2, 6))), ((96, 58, 44), *w((-4, -6), (4, -6), (4, -4.6), (-4, -4.6))), ((206, 78, 66), *w((-6, -1.4), (2, -1.4), (2, .6), (-6, .6)))); shape(f, w((-7.6, -4), (-5, -4), (-5, -2.8), (-6.4, -2.8), (-6.4, .8), (-5, .8), (-5, 2), (-7.6, 2)), (MUG[1], INK))
-        return f.a, {}
+        f.rim(INK); return f.a, {}
     @staticmethod
     def anims():
         b = dict(aN=(14, 76), aF=(6, 14)); A = dict(idle=[dict(b, br=int(i % 6 > 2), face=int(i == 9)) for i in range(12)])
@@ -253,18 +257,18 @@ class master(Folk):
     @classmethod
     def draw(c, o):
         q, f, P = c.setup(o); s = q['sway']; boot = low_shoe((48, 46, 58), (32, 30, 42), (92, 92, 104), (18, 16, 24)); cuff = (GD, GS)
-        c.arm(f, P(12.4, -57), q['aF'], MC, hand(GL, q['hF'], .92), rad=(4.4, 5., 4.6), far=True, cuff=cuff, cl=.6); [c.leg(f, q, k, MT, boot, x=5.4, rad=(6.2, 5.2, 4.6), far=k == 'F') for k in 'FN']; b = q.get('hem', 0)
+        c.arm(f, P(12.4, -57), q['aF'], MC, hand(GL, q['hF'], .92), rad=(4.4, 5., 4.6), far=True, cuff=cuff, cl=.6); c.legs(f, q, MT, boot, x=5.2, rad=(6.4, 5.6, 5.)); b = q.get('hem', 0)
         shape(f, [P(-13, -57), P(-9.4, -61), P(-4, -62.6), P(7.6, -62.6), P(11.6, -60.4), P(13.8, -56.6), P(13, -46), P(12.4, -40), P(15.4 + s * .5 + b, -21), P(5 + s * .2 + b * .6, -19.6), P(-16 - s * 1.3, -20.4), P(-12.4, -40), P(-13, -46)], (MC[1], MC[3]), (MC[2], P(-20, -64), P(-9.4, -64), P(-8, -44), P(-11 - s, -18), P(-24, -18)), (MC[2], P(11, -62), P(18, -62), P(18, -40), P(20 + s * .4 + b, -18), P(12.4 + s * .4 + b, -18), P(10.4, -40)), (MC[2], P(-3, -40), P(-1, -40), P(-3 - s * .6, -18), P(-6 - s * .6, -18)), (MC[0], P(5.4, -39), P(7.4, -39), P(9 + s * .3 + b, -20), P(6.4 + s * .3 + b, -20)),
               ((236, 232, 222), P(.6, -64), P(7.6, -64), P(5, -55)), ((58, 34, 44), P(3, -62), P(5.6, -62), P(4.6, -54.6)), (MC[0], P(-4, -64), P(.8, -64), P(5, -53.6), P(1, -51.6), P(-4.4, -57)), (MC[0], P(7.6, -64), P(11, -63), P(9.6, -55.4), P(5.6, -52.6)), (GD, P(-4.6, -57.6), P(-3.6, -58), P(1.8, -52.2), P(5.4, -53.6), P(5.4, -52.4), P(1.4, -50.8)), (GD, P(9.4, -56), P(10.4, -56), P(6, -51.6), P(5.2, -52.4)), (MC[3], P(4.6, -53), P(5.6, -53), P(6 + b * .4, -18), P(5 + b * .4, -18)),
               *[(GD, P(x, y), P(x + 1.9, y), P(x + 1.9, y + 1.7), P(x, y + 1.7)) for y in (-49, -44.6, -36) for x in (1, 7.8)], ((34, 32, 44), P(-20, -41.6), P(20, -41.6), P(20, -38.4), P(-20, -38.4)), (GD, P(4, -41.8), P(7, -41.8), P(7, -38.2), P(4, -38.2)))
         shape(f, [P(-1, -68), P(6.4, -68), P(7, -61), P(-1.4, -61)], (SKIN['s'], INK), (SKIN['d'], P(-3, -70), P(9, -70), P(9, -66), P(-3, -67)))
-        rows = MASTER_TALK if q['face'] == 2 else blink(MASTER) if q['face'] == 1 else MASTER; hx, hy = V(*P(0, -62)) + (-7.4 + q['head'][0], -17.6 + q['head'][1])
+        rows = MASTER_TALK if q['face'] == 2 else blink(MASTER) if q['face'] == 1 else MASTER; hx, hy = V(*P(0, -62)) + (-7.4 + q['head'][0], -16.6 + q['head'][1])
         top = lambda: grid(f, rows, {**SKIN, **hair((128, 122, 124), (96, 88, 94), (66, 60, 70)), 'c': (40, 44, 58), 'C': (72, 80, 96), 'G': (250, 214, 124), 'b': GS, 'v': (20, 20, 30), 't': (66, 60, 70)}, hx, hy)
         sh = V(*P(-12.6, -56.6)); near = lambda: c.arm(f, sh, q['aN'], MC, hand(GL, q['hN'], .92), rad=(4.5, 5.1, 4.7), cuff=cuff, cl=.6)
         def band():                                                          # 완장
-            d = D(q['aN'][0]); n = V(-d[1], d[0]); r = 5.; w = lambda *Q: [tuple(sh + d * a + n * e) for a, e in Q]; shape(f, w((6.4, -r), (11.2, -r), (11.2, r), (6.4, r)), (AB, MC[3]), (AS, *(w((6, -r), (12, -r), (12, -2), (6, -2)) if n[0] > 0 else w((6, r), (12, r), (12, 2), (6, 2)))), ((178, 72, 66), *w((8, -.8), (9.8, -.8), (9.8, 1), (8, 1))))
+            d = D(q['aN'][0]); n = V(-d[1], d[0]); r = 4.4; u = np.clip((abs(q['aN'][0]) - 40) / 80, 0, 1); w = lambda *Q: [tuple(sh + (u * 1.2, -u * 2.6) + d * a + n * e) for a, e in Q]; shape(f, w((6.4, -r), (11.2, -r), (11.2, r), (6.4, r)), (AB, MC[3]), (AS, *(w((6, -r), (12, -r), (12, -2), (6, -2)) if n[0] > 0 else w((6, r), (12, r), (12, 2), (6, 2)))), ((178, 72, 66), *w((8, -.8), (9.8, -.8), (9.8, 1), (8, 1))))
         for go in ((top, near, band) if q['over'] else (near, band, top)): go()
-        return f.a, {}
+        f.rim(INK); return f.a, {}
     @staticmethod
     def anims():
         b = dict(aN=(-4, 10), aF=(6, 12)); A = dict(idle=[dict(b, br=int(i % 6 > 2), face=int(i == 9)) for i in range(12)]); A['talk'] = [dict(b, face=2, aF=(20, 40)), dict(b, aF=(24, 48)), dict(b, face=2, aF=(22, 42), head=(0, 1)), dict(b, aF=(18, 40))]

@@ -20,7 +20,7 @@ export class Snake {
     const points = [
       ...stage.hooks.filter(h => h.on()).map(h => ({ x: h.x, y: h.y, ring: h.kind === 'ring' ? h : null, thing: h })),
       ...[...stage.foes, stage.boss].filter(f => f?.alive && f.canHook()).map(f => ({ ...f.hookAt(), foe: f })),
-    ].filter(t => { const d = Math.hypot(t.x - o.x, t.y - o.y); return d < SNAKE.range && d > 14 && (t.thing?.kind !== 'ring' || t.y < o.y) && map.clear(o.x, o.y, t.x, t.y); });
+    ].filter(t => { const d = Math.hypot(t.x - o.x, t.y - o.y); return d < SNAKE.range && d > 14 && (t.thing?.kind !== 'ring' || t.y < o.y) && (t.thing?.thru || map.clear(o.x, o.y, t.x, t.y)); });
     const wall = a => { const h = map.ray(o.x, o.y, Math.cos(a), Math.sin(a), SNAKE.range); return h && { x: h.x, y: h.y, ny: h.ny }; };
 
     if (input.aimMode === 'mouse') {

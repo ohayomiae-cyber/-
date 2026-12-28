@@ -6,13 +6,15 @@ import { U } from '../core/view.js';
 import { sfx } from '../core/audio.js';
 
 const abs = Math.abs, sign = Math.sign, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), LEG = 31;
+// 2페이즈에서 차례로 쓰는 것. cross: 두 마리가 화면을 X 자로 꿰뚫는다, beat: 가슴을 누를 때마다 박동이 바닥으로 퍼진다
+const SEQ = ['cross', 'beat', 'trace', 'cross', 'leg', 'trace'], BEATS = [0, .34, 1.3, 1.64], CHARGE = .7;
 const COOL = ['#5a4526', '#c39446', '#fff3b8'], HOT = ['#14614a', '#3fbf8a', '#e2fff0'];
 /** 병동에서 내려온 관 넷: 천장 → 바닥 → 침대. knot: 매듭의 높이 */
 export const tubesOf = a => { const c = (a.x0 + a.x1) / 2; return [a.x0 + 62, a.x0 + 118, a.x1 - 118, a.x1 - 62].map((x, i) => ({ x, knot: a.y - 96, pts: [[x, 4 * T], [x, a.y - 5 - (i === 0 || i === 3 ? 5 : 0)], [c + (i < 2 ? -LEG + 4 : LEG - 4), a.y - 5 - (i === 0 || i === 3 ? 5 : 0)], [c + (i < 2 ? -LEG + 4 : LEG - 4), a.y - 24]] })); };
 
 export class Asclepius {
   name = '의술의 신, 아스클레피오스'; skin = { key: 'A', cool: COOL, hot: HOT, low: ['#14614a', '#9ff5c8', '#ffffff'], text: '#f2cf6e', textHot: '#9ff5c8', parts: 4 };
-  hp = A.hp; hpLag = A.hp; max = A.hp; phase = 1; alive = true; hot = false; broke = 0; deadT = 0; flash = 0; t = 0; st = 'idle'; stT = 0; cd = 1.1; n = 0; lit = []; head = [0, 0]; aim = [1, 0]; body = null; chain = 0; bit = 0; cur = -1; coil = 0; expose = 0; lastRun = null; did = false; face = 1;
+  hp = A.hp; hpLag = A.hp; max = A.hp; phase = 1; alive = true; hot = false; broke = 0; deadT = 0; flash = 0; t = 0; st = 'idle'; stT = 0; cd = 1.1; n = 0; lit = []; head = [0, 0]; aim = [1, 0]; body = null; chain = 0; bit = 0; cur = -1; coil = 0; expose = 0; lastRun = null; did = false; face = 1; m = 0; duo = null; waves = [];
   w = 8; h = 8; x = 0; y = 0; hidden = true;
   /** arena: {x0, x1, y}, man: 침대 뒤의 사람, bed: 침대. ward: 벽의 병동 등 네 개의 밝기 */
   constructor(arena, stage, man, bed) {
@@ -40,15 +42,16 @@ export class Asclepius {
     q.cut = .001; this.hp = Math.max(0, this.hp - this.max / 2 / A.knots); this.ward[i] = 1.4; this.expose = 0; stage.freeze(.16); stage.shake(7); sfx('snap'); sfx('open'); stage.fx.spark(q.x, q.knot); stage.fx.sparks(q.x, q.knot, GOLD[3], 40, 260); stage.fx.wave(q.x, q.knot); this.recoil(stage); stage.flags.pulse = Math.min(60, (stage.flags.pulse || 40) + 4);
     if (this.hp < 1) { this.hp = 0; this.alive = false; this.hidden = true; this.body = null; stage.freeze(.3); stage.onBossDown(); }
   }
-  recoil(stage) { if (this.head) stage.fx.smoke(this.head[0], this.head[1], 16, GOLD.slice(1, 4)); this.hidden = true; this.body = null; this.cur = -1; this.set('rest'); }
+  recoil(stage) { if (this.duo) for (const q of this.duo) stage.fx.smoke(q.to[0], q.to[1], 14, GOLD.slice(1, 4)); else if (this.head) stage.fx.smoke(this.head[0], this.head[1], 16, GOLD.slice(1, 4)); this.hidden = true; this.body = this.duo = null; this.cur = -1; this.set('rest'); }
 
   update(dt, stage) {
     const p = stage.player; this.tick(dt); this.t += dt; this.stT += dt; this.flash = Math.max(0, this.flash - dt); this.bit = Math.max(0, this.bit - dt); this.coilHit = Math.max(0, (this.coilHit || 0) - dt); this.hpLag += (this.hp - this.hpLag) * Math.min(1, dt * 3); this.lit = this.lit.map(v => Math.max(0, v - dt * 2.4)); for (const q of this.tubes) if (q.cut) q.cut += dt;
     if (!this.alive) { this.deadT += dt; return; } if (this.phase === 2) { this.broke += dt; this.hot = this.broke > .9; } if (p.dead) { this.hidden = true; if (this.st !== 'idle') this.home(); return; } this.think(dt, stage, p);
   }
   /** 뱀이 어깨 위로 돌아온다 */
-  home() { this.set('idle'); this.hidden = true; this.body = null; this.man.pose(this.phase === 1 ? 'idle' : 'strain', -1, this.phase === 1 ? 5 : 11); }
+  home() { this.set('idle'); this.hidden = true; this.body = this.duo = null; this.waves = []; this.man.pose(this.phase === 1 ? 'idle' : 'strain', -1, this.phase === 1 ? 5 : 11); }
   think(dt, stage, p) {
+    if (this.waves.length) this.roll(dt, stage, p);
     const two = this.phase === 2, low = this.hp < this.max * .68; this.expose = two && this.open && this.cur >= 0 && !this.tubes[this.cur].cut ? this.expose + dt : 0;
     switch (this.st) {
       case 'idle': this.face = sign(p.cx - this.c) || 1; if (!two && this.stT > .35 && this.man.anim === 'idle' && this.cd - this.stT < .5) this.man.pose(this.face > 0 ? 'turn' : 'idle', -1, 5); if (this.stT > this.cd) { this.n++; if (two) { this.begin(stage); return; } this.attack(stage, p); } return;
@@ -71,17 +74,38 @@ export class Asclepius {
         if (!this.did && (stage.overlap({ x: x0, y: this.a.y - 11, w: x1 - x0, h: 11 }, p) || stage.overlap({ x: this.head[0] - 14, y: this.a.y - 19, w: 28, h: 19 }, p)) && p.damage(A.fang, this.dir, stage)) this.did = true;
         if ((end - this.head[0]) * this.dir <= 0) { this.head[0] = end; stage.shake(5); sfx('crash', .7); stage.fx.sparks(end, this.a.y - 10, '#ffd9a0', 14, 180); if (this.chain > 0) { this.chain--; this.dir *= -1; this.set('leg'); this.stT = .16; sfx('rattle'); this.body = null; } else this.tighten(); } return;
       }
-      case 'taut': { const s = this.body; this.fit(s.length > 2 ? s.slice(1) : s, 9); if (this.stT > (two ? A.expose : A.taut)) { this.hidden = true; this.set('back'); } return; }
-      case 'back': { const k = this.stT / .24; if (k >= 1) { this.body = null; if (this.again) { this.again = 0; this.trace(stage, p, 3, .15); return; } if (two) { if (this.cur >= 0 && !this.tubes[this.cur].cut) this.begin(stage); else this.home(); } else { this.home(); this.cd = low ? .55 : .85; } } return; }
+      case 'aimX': {                                                   // 두 틈이 함께 빛나고, 꿰뚫을 길이 먼저 반짝인다
+        for (const q of this.duo) this.lit[q.i] = 1; if (this.stT > (this.second ? .72 : .95)) { this.set('cross'); this.did = false; sfx('bite'); sfx('sweep', .8); } return;
+      }
+      case 'cross': {
+        const k = Math.min(1, this.stT / .24); for (const q of this.duo) { q.k = k; if (!this.did && this.pierced(q, p, stage) && p.damage(A.fang, sign(q.to[0] - q.from[0]), stage)) this.did = true; } if (k < 1) return;
+        stage.shake(6); sfx('crash', .6); for (const q of this.duo) { stage.fx.sparks(q.to[0], q.to[1], '#ffd9a0', 14, 190); stage.fx.dust(q.to[0], this.a.y); } if (this.chain > 0) { this.chain--; this.set('back'); this.again = 2; } else this.tighten(); return;
+      }
+      case 'beat': {                                                   // 가슴을 누른다. 쿵, 쿵. 누를 때마다 박동이 바닥의 관을 타고 양쪽으로 달린다
+        const j = this.waves.n, at = CHARGE + BEATS[j]; if (j < BEATS.length && this.stT > at) { this.waves.n++; this.man.pose('press', 1); this.manT = .16; this.bed.pose('old', 1); this.bedT = .16; sfx('thump'); stage.shake(3); for (const d of [-1, 1]) this.waves.push({ x: this.c + d * 6, d, t: 0 }); }
+        if (this.waves.n === BEATS.length && !this.waves.length) { this.man.pose('strain', -1, 11); this.trace(stage, p, 2, .15); } return;
+      }
+      case 'taut': { const s = this.body; if (this.duo) this.fitDuo(p); else this.fit(s.length > 2 ? s.slice(1) : s, 9); if (this.stT > (two ? A.expose : A.taut)) { this.hidden = true; this.set('back'); } return; }
+      case 'back': { const k = this.stT / .24; if (k >= 1) { this.body = this.duo = null; if (this.again === 2) { this.again = 0; this.aimCross(p, true); return; } if (this.again) { this.again = 0; this.trace(stage, p, 3, .15); return; } if (two) { if (this.cur >= 0 && !this.tubes[this.cur].cut) this.begin(stage); else this.home(); } else { this.home(); this.cd = low ? .55 : .85; } } return; }
     }
   }
   tighten() { this.set('taut'); this.hidden = false; if (this.phase === 2) sfx('needle'); }
   /** 다음에 끌어 쓸 관을 고른다 */
   begin(stage) { const i = this.cur >= 0 && !this.tubes[this.cur].cut ? this.cur : this.order.find(i => !this.tubes[i].cut); this.cur = i; this.took = 0; this.coil = 0; this.body = null; this.hidden = true; this.set('drain'); this.man.pose('strain', -1, 13); sfx('breathIn'); stage.flags.drained = 1; }
   attack(stage, p) {
-    this.man.pose(this.phase === 1 ? 'bare' : 'strain', -1, this.phase === 1 ? 5 : 11); const two = this.phase === 2, low = this.hp < this.max * .68, k = two ? this.n + this.tubes.filter(q => q.cut).length * 2 : this.n; if (two) this.n++;
-    this.chain = 0; if (k % 3 === 2) { this.dir = sign(p.cx - this.c) || 1; this.chain = two || low ? 1 : 0; this.set('leg'); this.legSide = -this.dir; sfx('rattle'); return; } this.chain = (two || low) && k % 3 === 0 ? 1 : 0; this.trace(stage, p, 3 + Math.floor(Math.random() * 2), two ? .17 : low ? .19 : .23);
+    this.man.pose(this.phase === 1 ? 'bare' : 'strain', -1, this.phase === 1 ? 5 : 11); const two = this.phase === 2, low = this.hp < this.max * .68, act = two ? SEQ[this.m++ % SEQ.length] : '', k = two ? act === 'leg' ? 2 : 0 : this.n; this.chain = 0;
+    if (act === 'cross') { this.chain = this.tubes.filter(q => q.cut).length > 1 ? 1 : 0; this.aimCross(p, false); return; } if (act === 'beat') { this.waves = Object.assign([], { n: 0 }); this.man.pose('press', 0); this.set('beat'); sfx('breathIn'); return; }
+    if (k % 3 === 2) { this.dir = sign(p.cx - this.c) || 1; this.chain = two || low ? 1 : 0; this.set('leg'); this.legSide = -this.dir; sfx('rattle'); return; } this.chain = (two || low) && k % 3 === 0 ? 1 : 0; this.trace(stage, p, 3 + Math.floor(Math.random() * 2), two ? .17 : low ? .19 : .23);
   }
+  /** 두 마리가 지나갈 길을 정한다. 처음에는 천장 양 끝에서 반대편 바닥까지, 이어지는 두 번째는 주인공이 선 자리에서 엇갈린다 */
+  aimCross(p, second) {
+    const J = this.J, N = J.length, y1 = this.a.y - 8, px = clamp(p.cx, this.a.x0 + 40, this.a.x1 - 40), near = d => { let b = 0, bd = 1e9; for (let i = 1; i < N - 1; i++) { const g = (px - J[i][0]) * d, e = abs(g - 120) + (g < 24 ? 400 : 0); if (e < bd) { bd = e; b = i; } } return b; }; this.second = second;
+    this.duo = [1, -1].map(d => { const i = second ? near(d) : d > 0 ? 2 : N - 3, from = J[i].slice(0, 2); let to = [d > 0 ? this.a.x1 - 24 : this.a.x0 + 24, y1]; if (second) { const v = [px - from[0], y1 - 20 - from[1]], k = (y1 - from[1]) / v[1]; to = [clamp(from[0] + v[0] * k, this.a.x0 + 8, this.a.x1 - 8), y1]; } return { i, from, to, k: 0 }; }); this.body = null; this.set('aimX'); sfx('rattle');
+  }
+  /** 뻗어 나간 데까지의 몸이 주인공을 지났는가 */
+  pierced(q, p, stage) { const [x0, y0] = q.from, dx = q.to[0] - x0, dy = q.to[1] - y0; for (let i = 0; i <= 40; i++) { const k = i / 40; if (k > q.k) break; if (stage.overlap({ x: x0 + dx * k - 7, y: y0 + dy * k - 6, w: 14, h: 12 }, p)) return true; } return false; }
+  /** 팽팽해진 두 몸 가운데 주인공에게 가까운 쪽을 때릴 수 있다 */
+  fitDuo(p) { let b = null; for (const q of this.duo) { const k = clamp((p.cx - q.from[0]) / (q.to[0] - q.from[0] || 1), .04, .96), x = q.from[0] + (q.to[0] - q.from[0]) * k, y = q.from[1] + (q.to[1] - q.from[1]) * k, d = Math.hypot(x - p.cx, y - p.cy); if (!b || d < b.d) b = { d, x, y, q }; } this.x = b.x - 34; this.w = 68; this.y = b.y - 13; this.h = 26; this.head = b.q.to; }
   /** 이음새의 빛이 배관을 따라 달린다. 마지막으로 빛난 틈에서 뱀이 나온다 */
   trace(stage, p, n, gap) {
     const N = this.J.length, M = N >> 1, side = p.cx < this.c ? 0 : 1, pick = [side ? N - 1 : 0, side ? N - 1 : 0, side ? N - 2 : 1]; for (let i = 2; i < N - 2; i++) if (i !== M && abs(this.J[i][0] - p.cx) < 40) pick.push(i, i); let want = pick[Math.floor(Math.random() * pick.length)]; if (want === this.lastRun) want = pick[Math.floor(Math.random() * pick.length)]; this.lastRun = want;
@@ -90,17 +114,37 @@ export class Asclepius {
   /** 문을 자리를 겨눈다: 바닥 가까운 틈은 옆으로, 천장의 틈은 아래로, 가운데 틈은 주인공 쪽으로 */
   lock(p) { const j = this.J[this.i], N = this.J.length; if (this.i === 0 || this.i === N - 1) { this.aim = [this.i ? -1 : 1, 0]; this.reach = 178; } else if (this.i === 1 || this.i === N - 2) { const a = Math.atan2(p.cy + 6 - j[1], p.cx - j[0]); this.aim = [Math.cos(a), Math.sin(a)]; this.reach = Math.min(190, Math.hypot(p.cx - j[0], p.cy - j[1]) + 34); } else { const dx = clamp((p.cx - j[0]) / 150, -.28, .28), l = Math.hypot(dx, 1); this.aim = [dx / l, 1 / l]; this.reach = (this.a.y - 8 - j[1]) * l; } }
 
-  tick(dt) { if (this.bedT > 0 && (this.bedT -= dt) <= 0) this.bed.pose('old', 0); }
+  tick(dt) { if (this.bedT > 0 && (this.bedT -= dt) <= 0) this.bed.pose('old', 0); if (this.manT > 0 && (this.manT -= dt) <= 0 && this.st === 'beat') this.man.pose('press', 0); }
+  /** 바닥을 달리는 박동 */
+  roll(dt, stage, p) { for (const w of this.waves) { w.t += dt; w.x += w.d * 235 * dt; if (Math.random() < dt * 9) stage.fx.dust(w.x - w.d * 34, this.a.y); if (!w.did && w.t > .06 && stage.overlap({ x: w.x - 9, y: this.a.y - 13, w: 18, h: 13 }, p) && p.damage(A.fang - 3, w.d, stage)) w.did = true; } const n = this.waves.n; this.waves = Object.assign(this.waves.filter(w => w.x > this.a.x0 + 6 && w.x < this.a.x1 - 6), { n }); }
   draw(ctx, cam) {
     const white = this.flash > 0, s = this.st; this.J.forEach((j, i) => drawJoint(ctx, cam, j, this.lit[i], s === 'peek' && i === this.i, this.t));
     if (this.cur >= 0 && this.alive) {                                  // 매듭과 거기 감긴 뱀
       const q = this.tubes[this.cur], X = q.x - cam.x, Y = q.knot - cam.y, on = this.expose > 0; if (on) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, X, Y, 44 + Math.sin(this.t * 18) * 5, '#f0c45e', 1); ctx.globalCompositeOperation = 'source-over'; knotArt(ctx, X, Y, 1, this.t); }
-      else { knotArt(ctx, X, Y, 0, this.t); if (this.coil > 0 && ['drain', 'trace', 'peek', 'leg', 'lunge', 'sweep', 'back'].includes(s)) { const d = sign(this.c - q.x), [hx, hy] = goldCoil(ctx, cam, q.x + (this.coilHit ? Math.sin(this.t * 90) * 1.5 : 0), q.knot + 36, d, this.coil); if (s === 'drain') { goldBody(ctx, cam, [[hx, hy], [hx + d * 6, hy - 3]], 4); goldHead(ctx, cam, hx + d * 8, hy - 3, [d, 0], 'b'); } } }
+      else { knotArt(ctx, X, Y, 0, this.t); if (this.coil > 0 && ['drain', 'trace', 'peek', 'leg', 'lunge', 'sweep', 'back', 'aimX', 'cross', 'beat'].includes(s)) { const d = sign(this.c - q.x), [hx, hy] = goldCoil(ctx, cam, q.x + (this.coilHit ? Math.sin(this.t * 90) * 1.5 : 0), q.knot + 36, d, this.coil); if (s === 'drain') { goldBody(ctx, cam, [[hx, hy], [hx + d * 6, hy - 3]], 4); goldHead(ctx, cam, hx + d * 8, hy - 3, [d, 0], 'b'); } } }
     }
+    for (const w of this.waves) hump(ctx, cam, w, this.a.y);
+    if (s === 'beat') { const k = this.waves.n ? 0 : clamp(this.stT / CHARGE, 0, 1); if (k) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, this.c - cam.x, this.a.y - 30 - cam.y, 30 + k * 40, '#f0b040', k); for (const d of [-1, 1]) glow(ctx, this.c + d * (LEG + 20) * k - cam.x, this.a.y - 6 - cam.y, 26, '#f0b040', k * .8); ctx.globalCompositeOperation = 'source-over'; } return; }
+    if (this.duo) { this.drawDuo(ctx, cam, s, white); return; }
     if (s === 'leg') { const x = this.c - this.dir * LEG, k = clamp(this.stT / .5, 0, 1); goldBody(ctx, cam, wriggle([x, this.a.y - 28], [x, this.a.y - 28 + 20 * k], 2, 2, this.t * 20, 8), 4); ctx.globalCompositeOperation = 'lighter'; glow(ctx, x - cam.x, this.a.y - 24 + 18 * k - cam.y, 40, '#f0b040', .6 + k * .4); ctx.globalCompositeOperation = 'source-over'; if (k > .6) { ctx.fillStyle = GOLD[3]; for (let i = 0; i < 3; i++) ctx.dots(x + this.dir * (14 + i * 9 + this.t * 40 % 9) - cam.x, this.a.y - 6 - cam.y, -3, -1, 6, 3); goldHead(ctx, cam, x, this.a.y - 9, [this.dir, 0], 'b'); } return; }
     if (s === 'peek') { const o = 3 + Math.min(1, this.stT / .15) * 6; goldHead(ctx, cam, this.head[0] + this.aim[0] * o, this.head[1] + this.aim[1] * o, this.aim, 'b', this.stT > .2); return; }
     if (this.body) { let pts = this.body; if (s === 'back') { const k = 1 - Math.min(1, this.stT / .24); pts = cutPath(this.body, Math.max(2, lengthOf(this.body) * k)); } else if (s === 'taut') { const e = pts.slice(-2); pts = [...pts.slice(0, -2), ...wriggle(e[0], e[1], .9, 4, this.t * 70, 20)]; } goldBody(ctx, cam, pts, 6, white); const h = pts.at(-1); goldHead(ctx, cam, h[0], h[1], this.aim, 'b', s !== 'back', white); if (s === 'taut' && pts.length > 1 && this.st !== 'sweep') drawJoint(ctx, cam, this.body[0], this.body.length > 2 ? 0 : .5); }
   }
+  drawDuo(ctx, cam, s, white) {
+    for (const q of this.duo) {
+      const [x0, y0] = q.from, dx = q.to[0] - x0, dy = q.to[1] - y0, l = Math.hypot(dx, dy), a = [dx / l, dy / l];
+      if (s === 'aimX') {                                              // 길을 따라 빛 알갱이가 흐르고, 끝에 닿을수록 굵어진다
+        const k = clamp(this.stT / (this.second ? .6 : .8), 0, 1), n = Math.floor(l / 7); for (let i = 1; i < n; i++) { const u = i / n; if (u > k * 1.3) break; const on = (i - Math.floor(this.t * 26)) % 6 === 0; ctx.globalAlpha = on ? 1 : (.34 + k * .4); ctx.fillStyle = on ? GOLD[4] : GOLD[3]; const w = on ? 5 : k > .7 ? 4 : 3; ctx.dots(x0 + dx * u - cam.x, y0 + dy * u - cam.y, -(w >> 1), -(w >> 1), w, w); } ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'lighter'; glow(ctx, x0 - cam.x, y0 - cam.y, 34 + k * 14, '#f0b040', .6 + k * .4); glow(ctx, q.to[0] - cam.x, q.to[1] - cam.y, 30, '#f0b040', k * .7); ctx.globalCompositeOperation = 'source-over'; const o = 4 + k * 6; goldHead(ctx, cam, x0 + a[0] * o, y0 + a[1] * o, [a[0], .2], 'b', this.stT > .4); continue;
+      }
+      const k = s === 'back' ? 1 - Math.min(1, this.stT / .24) : s === 'cross' ? q.k : 1, e = [x0 + dx * k, y0 + dy * k]; if (k < .02) continue; goldBody(ctx, cam, s === 'taut' ? wriggle(q.from, e, .9, 6, this.t * 70, 40) : [q.from, e], 6, white); goldHead(ctx, cam, e[0], e[1], [a[0], .2], 'b', s !== 'back', white); if (s === 'taut') drawJoint(ctx, cam, this.J[q.i], .5);
+    }
+  }
+}
+/** 박동을 타고 바닥을 헤엄쳐 가는 뱀. 머리 뒤로 두 굽이가 솟았다 잠긴다 */
+function hump(ctx, cam, w, y) {
+  const k = Math.min(1, w.t * 7); ctx.globalCompositeOperation = 'lighter'; glow(ctx, w.x - cam.x, y - 6 - cam.y, 34, '#e0a040', .9 * k); ctx.globalCompositeOperation = 'source-over';
+  for (const [o, h, r, v] of [[-31, 5, 3, 9], [-13, 8, 4, 10]]) { const x = w.x + o * w.d, q = h * k * (1 + .15 * Math.sin(w.t * 22 + o)); goldBody(ctx, cam, Array.from({ length: 9 }, (_, i) => { const a = Math.PI * i / 8; return [x - Math.cos(a) * v * w.d, y - 1 - Math.sin(a) * q]; }), r); } goldBody(ctx, cam, [[w.x - 5 * w.d, y - 1], [w.x - 1 * w.d, y - 6 * k], [w.x + 4 * w.d, y - 8 * k]], 4); goldHead(ctx, cam, w.x + 7 * w.d, y - 8 * k, [w.d, 0], 's', true);
 }
 /** 관의 매듭 */
 export function knotArt(ctx, x, y, on, t) {

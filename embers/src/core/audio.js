@@ -103,6 +103,7 @@ const SFX = {
   seam: () => { tone('sine', 659, 661, .22, .14); tone('triangle', 1318, 1320, .12, .05); },
   rattle: () => { for (let i = 0; i < 9; i++) noise('highpass', 3800, 4600, 2, .025, .24, i * .034); tone('sine', 880, 990, .3, .1); },
   bite: () => { noise('bandpass', 900, 3000, .8, .14, .5); tone('sawtooth', 160, 420, .1, .1); },
+  thump: () => { tone('sine', 84, 42, .26, .5); noise('lowpass', 260, 60, .7, .16, .6); tone('triangle', 168, 70, .1, .16); },
   sweep: () => { noise('lowpass', 300, 1400, .7, .55, .6); tone('sawtooth', 70, 160, .5, .1); },
   valve: () => { for (let i = 0; i < 5; i++) { noise('bandpass', 700, 420, 5, .09, .4, i * .16); tone('sawtooth', 300 + i * 20, 240, .08, .05, i * .16); } },
   weld: () => { for (let i = 0; i < 7; i++) noise('highpass', 2600 + Math.random() * 2200, 4200, .8, .06, .34, i * .045); tone('sawtooth', 120, 116, .32, .05); },

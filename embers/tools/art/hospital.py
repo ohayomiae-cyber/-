@@ -233,9 +233,9 @@ def vent():
 def helmet():
     """동료의 노란 안전모와 머리등"""
     c = D(24, 17); c.art(['.......kkkkkkkk.........', '.....kkyYYWWYykkk.......', '....kyYYWYYYyyyykk......', '...kyYYWYYYYyyyyyyk.....', '..kyYYYYYYYyyyykkkk.....', '..kyYYYYYYyyyyykLLLk....', '.kyyYYYyyyyyyyokLWWk....', '.kyyyyyyyyyyyyokLLLk....', '.kooyyyyyyyyooookkkk....', '.kkkkkooooookkkkkkkkkk..', 'koooooooooooooooooooook.', '.kkkkkkkkkkkkkkkkkkkkk..'], 0, 3, dict(k='#181020', y='#e8ae34', Y='#fad05c', W='#fff6ce', o='#b0702a', L='#969ea4')); return c
-def elevator(op):
+def elevator(op, floor='B2'):
     """환자용 승강기"""
-    W, H = 132, 172; c = D(W, H); c.r(0, 0, W, H, OUT); c.r(1, 1, W - 2, 24, S_[2]); c.r(1, 1, W - 2, 2, S_[4]); c.box(44, 6, 44, 14, '#0c0f0c'); c.tx('B2', 66, 8, '#ffb84a'); c.r(5, 26, W - 10, H, '#0a1013' if not op else '#7a7458')
+    W, H = 132, 172; c = D(W, H); c.r(0, 0, W, H, OUT); c.r(1, 1, W - 2, 24, S_[2]); c.r(1, 1, W - 2, 2, S_[4]); c.box(44, 6, 44, 14, '#0c0f0c'); c.tx(floor, 66, 8, '#ffb84a'); c.r(5, 26, W - 10, H, '#0a1013' if not op else '#7a7458')
     if op: c.r(5, 26, W - 10, 8, '#efe6bc'); c.r(5, 90, W - 10, 3, '#a89c70'); c.r(5, H - 12, W - 10, 12, '#4a4838'); [c.r(x, 34, 1, H - 46, '#68624a') for x in (36, 66, 96)]
     for x, w in ((5, 61), (66, 61)) if not op else ((5, 13), (W - 18, 13)): c.r(x, 26, w, H, S_[3]); c.r(x, 26, 2, H, S_[5]); c.r(x + w - 2, 26, 2, H, S_[1]); w > 20 and (c.r(x + 8, 40, w - 16, 1, S_[2]), c.r(x + 8, 130, w - 16, 1, S_[2]))
     return c

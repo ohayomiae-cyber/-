@@ -7,7 +7,7 @@ import { sfx } from '../../core/audio.js';
 const W = 74, BED = 39, HAND = BED * T, SEAT = BED * T - 14, STOOL = SEAT - 12.7, p = corridor(W);
 const props = back => [
   ['erDoor0', 1.2, F, { id: 'door', glow: [56, 10, 60, '#c4432f', .6] }], ['hseats', 9.2, F], ['posterH0', 10, 12.4], ['clockW', 14, 11], ['recep', 17.4, F, { glow: [96, 10, 40, '#2f8f6a', .5] }], ['posterH1', 27, 12.4], ['signTreat', 32, 9.9], ['cabinet', 33.4, F],
-  ['curtain1', 44, F - .4], ['monitor', 41.6, F, { id: 'mMate' }], ...bay('305', 47), ['cabinet', 57, F], ['tray', 60.8, F], ['signWard', 62.6, 9.9], [back ? 'swing1' : 'swing0', 65.2, F, { id: 'exit' }]];
+  ['curtain1', 44, F - .4], ['monitor', 41.6, F, { id: 'mMate' }], ...bay('300', 47), ['cabinet', 57, F], ['tray', 60.8, F], ['signWard', 62.6, 9.9], [back ? 'swing1' : 'swing0', 65.2, F, { id: 'exit' }]];
 const lamps = [[6, 8, 1], [15, 8, 1], [25, 8, 1], [36, 8, 1], [43, 8, 1], [59, 8, 1], [67, 8, 1]];
 const bedOf = s => s.actors.find(a => a.mate), room = { theme: 'ward', skin: 'x', amb: 'ward', floor: F, rows: p.rows, band: BAND, aura: '#2a4a48', pool: '#4f7a6a' };
 /** 동료의 침대 위에 겹쳐 그리는 것: 발치에 올려 온 용접면, 손목을 감은 금빛 뱀, 침대 앞의 보조 의자 */
@@ -43,7 +43,7 @@ function* chat(s) {
 function* stop(s) {                                                    // 농담하던 동료가 말을 멈춘다. 맥박이 건너편 환자와 똑같아진다
   const h = s.player, b = bedOf(s), who = inBed(b), [m, o] = s.hearts; s.flags.stopped = 1; b.pose('mTalk', -1, 8); s.talk = { who, s: '반장한테는 내가 말할게. 계단에서 굴렀다고 하면 그 양반, 또—', t: 0, end: 2.2 }; yield () => s.talk.t > 2.3 || s.skip(); s.talk = null; b.pose('mStop', 0); s.focus = { x: BED * T, foot: F * T };
   yield 1.2; yield* s.say(h, '…또, 뭐.', 1.2); m.bpm = o.bpm = 54; m.vary = o.vary = 0; m.ph = o.ph = .9; m.vol = o.vol = 1; m.gold = o.gold = 1; yield 2.4; s.focus = { x: 51 * T, foot: F * T }; yield 2.6; s.focus = { x: 45 * T, foot: F * T }; yield 1.4; yield* s.say(h, '박자가 똑같아.', 1.4);
-  b.pose('m', -1, 1.1); sfx('breathIn'); for (let k = 0; k <= 1; k += .1) { s.tubeK = k; yield .06; } yield .8; yield* s.say(h, '이 관, 병동 쪽으로 이어져 있어.', 1.4); h.auto = { x: 42.6 * T, v: 80 }; yield () => !h.auto; h.face = -1; h.pose = ['use', 0]; yield .4; sfx('clink'); s.prop('mMate').hide = true; m.off = 1; m.mute = 1; m.id = 'mine'; s.flags.pulse = 54; s.showPulse = 1; yield .8; h.pose = null; yield* s.say(h, '이것 좀 빌린다. 금방 올게.', 1.5);
+  b.pose('m', -1, 1.1); sfx('breathIn'); for (let k = 0; k <= 1; k += .1) { s.tubeK = k; yield .06; } yield .8; yield* s.say(h, '이 관, 병동 쪽으로 이어져 있어.', 1.4); h.auto = { x: 42.6 * T, v: 80 }; yield () => !h.auto; h.face = -1; h.pose = ['use', 0]; yield .4; sfx('clink'); s.prop('mMate').hide = true; m.off = 1; m.mute = 1; m.id = 'mine'; s.flags.pulse = 54; s.showPulse = 1; yield .8; h.pose = null; yield* s.say(h, '왜 이러는지 알아보고 올게. 이것 좀 빌린다.', 1.6);
   s.showPulse = 0; const d = s.prop('exit'); s.focus = { x: 66 * T, foot: F * T }; yield .7; d.n = 'swing1'; sfx('doors'); yield .8; s.focus = null; s.flags.go = 1; s.saved = true;
 }
 export const er = {
@@ -52,7 +52,7 @@ export const er = {
   uses: [{ x: BED - .6, y: F, r: 2.6, h: 6.4, label: '동료와 이야기한다', when: s => s.flags.awake && !s.flags.stopped, act: s => s.run(chat(s)) }],
   mark: s => s.flags.go ? [68, 9.4] : s.flags.awake && !s.flags.stopped && s.freeT > 7 ? [BED + 1, 11] : null,
   setup(s) {
-    const f = s.flags, b = s.addActor('sickbed', BED, F, { fixed: true, mate: 1 }); addHeart(s, 'mMate', { bpm: 46, base: 46, vary: 16, vol: .9 }); patients(s, [['305', 47, 'p1', { bpm: 71, base: 71, vary: 4, vol: .35, gold: 0 }]]); s.stool = 1;
+    const f = s.flags, b = s.addActor('sickbed', BED, F, { fixed: true, mate: 1 }); addHeart(s, 'mMate', { bpm: 46, base: 46, vary: 16, vol: .9 }); patients(s, [['300', 47, 'p1', { bpm: 71, base: 71, vary: 4, vol: .35, gold: 0 }]]); s.stool = 1;
     if (f.go) { b.pose('m', -1, 1.1); s.mask = 'stool'; s.tubeK = 1; for (const m of s.hearts) Object.assign(m, { bpm: 54, ph: 0, vary: 0, gold: 1 }); Object.assign(s.hearts[0], { off: 1, mute: 1, id: 'mine' }); s.prop('mMate').hide = true; s.prop('exit').n = 'swing1'; s.player.place(44 * T, F * T); }
     else if (f.awake) { b.pose('mUp', -1, 1.4); s.mask = 'stool'; delete f.chat; delete f.stopped; s.hearts[0].bpm = 58; s.hearts[0].vary = 0; s.gold = { pts: [[0, 0], [1, 1]], k: 1, tail: 0 }; s.freeT = 0; s.player.place(36 * T, F * T); }
     else { b.pose('none', 0); s.prop('mMate').hide = true; b.x = 15.4 * T; s.player.duo = 'carry'; s.player.place(2.4 * T, F * T); }
@@ -74,9 +74,9 @@ function* last(s) {
   h.x = SEAT - h.w / 2; h.pose = ['sitdown', 0]; yield .22; h.pose = ['sitdown', 1]; sfx('land', .4); yield .3; h.pose = ['lap', 0]; s.sat = 1; yield 3.6; for (; s.dk < 1; s.dk += .008) yield .05; yield 2.6; s.done = true; yield 1e9;
 }
 export const erBack = {
-  ...room, id: 'erBack', start: [66.6, F], props: props(true).map(q => q[1] === 47 ? ['bay305', 47, F, q[3]] : q), lamps,
+  ...room, id: 'erBack', start: [66.6, F], props: props(true).map(q => q[1] === 47 ? ['bay300', 47, F, q[3]] : q), lamps,
   setup(s) {
-    const b = s.addActor('sickbed', BED, F, { fixed: true, mate: 1 }); b.pose('m', -1, 1); s.mask = 'stool'; s.stool = 1; s.dk = 0; s.noPulse = 1; s.player.face = -1; addHeart(s, 'mMate', { bpm: 63, base: 63, vary: 5, vol: .8 }); patients(s, [['305', 47, 'p1', { bpm: 77, base: 77, vary: 6, vol: .5, gold: 0, pitch: .9 }]]);
+    const b = s.addActor('sickbed', BED, F, { fixed: true, mate: 1 }); b.pose('m', -1, 1); s.mask = 'stool'; s.stool = 1; s.dk = 0; s.noPulse = 1; s.player.face = -1; addHeart(s, 'mMate', { bpm: 63, base: 63, vary: 5, vol: .8 }); patients(s, [['300', 47, 'p1', { bpm: 77, base: 77, vary: 6, vol: .5, gold: 0, pitch: .9 }]]);
     for (const [x, bpm, pitch] of [[56, 58, 1.12], [30, 69, .84], [62, 52, 1.06]]) s.hearts.push({ x: x * T, y: 0, bpm, base: bpm, vary: 5, ph: Math.random(), vol: .3, pitch });
   },
   *enter(s) { s.fadeTo = 0; yield .4; },

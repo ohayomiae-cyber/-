@@ -93,7 +93,7 @@ export class Stage {
     for (const a of this.actors) a.update(dt); this.actors = this.actors.filter(a => !a.gone);
     this.fx.update(dt); for (const r of this.hooks) if (r.hit) r.hit = Math.max(0, r.hit - dt * 2); for (const s of Object.values(this.shutters)) s.k += clamp((s.open ? 0 : 1) - s.k, -dt * 2.2, dt * 5);
     for (const l of this.lights) { l.k += (l.on - l.k) * Math.min(1, dt * 14); if (l.on && l.on < 1 && Math.random() < dt * 3) l.k = .1; }
-    this.cps.forEach((c, i) => { c.t += dt; if (!c.lit && !p.dead && abs(p.cx - c.x) < 18 && abs(p.foot - c.y) < 34) { c.lit = true; c.t = 0; this.cp = Math.max(this.cp, i); p.hp = 100; sfx('lamp'); this.fx.sparks(c.x, c.y - 28, '#fff3c4', 22, 170); this.say2('비상등을 켰다', 2); this.saved = true; } });
+    this.cps.forEach((c, i) => { c.t += dt; if (!c.lit && !p.dead && abs(p.cx - c.x) < 18 && abs(p.foot - c.y) < 34) { c.lit = true; c.t = 0; this.cp = Math.max(this.cp, i); p.hp = 100; sfx('lamp'); this.fx.sparks(c.x, c.y - 28, '#fff3c4', 22, 170); this.say2('비상등을 켰습니다', 2); this.saved = true; } });
     this.near = null; if (!this.cutscene && !p.dead) for (const u of this.uses) if (abs(p.cx - u.x * T) < (u.r || 1.6) * T && abs(p.foot - u.y * T) < 40 && (!u.when || u.when(this)) && (!this.near || abs(p.cx - u.x * T) < abs(p.cx - this.near.x * T))) this.near = u;
     if (this.near && input.pressed.use && p.ground) { p.vx = 0; this.near.act(this); this.near = null; }
     if (this.title && (this.title.t += dt) > 3.4) this.title = null; if (this.msg && !this.title && !this.card && (this.msg.t -= dt) <= 0) this.msg = null; if (this.bounds) for (const [a, b] of [this.bounds]) { if (p.x < a) { p.x = a; p.vx = Math.max(0, p.vx); } if (p.x + p.w > b) { p.x = b - p.w; p.vx = Math.min(0, p.vx); } }
@@ -169,8 +169,8 @@ export class Stage {
   }
   keyName(h) { return h[input.device === 'touch' ? 'touch' : input.device === 'pad' ? 'pad' : 'kb']; }
   keycap(ctx, key, label, cx, Y, al = 1) {
-    const kw = key ? textWidth(key, 'Galmuri11B') + 12 : 0, lw = textWidth(label, 'Galmuri11'), X = clamp(Math.round(cx - (kw + 6 + lw) / 2), 6, Math.max(6, view.w - kw - lw - 14)); ctx.globalAlpha = al * .78; ctx.fillStyle = '#05090f'; ctx.fillRect(X - 5, Y - 5, kw + lw + (kw ? 17 : 10), 28); ctx.globalAlpha = al;
-    if (kw) { ctx.fillStyle = '#04070c'; ctx.fillRect(X - 1, Y - 1, kw + 2, 20); ctx.fillStyle = '#e4e7df'; ctx.fillRect(X, Y, kw, 15); ctx.fillStyle = '#8a94a3'; ctx.fillRect(X, Y + 15, kw, 3); ctx.globalAlpha = 1; text(ctx, key, X + 6, Y, { font: 'Galmuri11B', color: '#17222c', outline: '', alpha: al }); } ctx.globalAlpha = 1; text(ctx, label, X + (kw ? kw + 7 : 0), Y + 1, { alpha: al });
+    const kw = key ? textWidth(key, 'Galmuri11B') + 12 : 0, lines = this.wrap(label, view.w - kw - 34, 'Galmuri11'), lw = Math.max(...lines.map(l => textWidth(l, 'Galmuri11'))), X = clamp(Math.round(cx - (kw + 6 + lw) / 2), 6, Math.max(6, view.w - kw - lw - 14)); ctx.globalAlpha = al * .78; ctx.fillStyle = '#05090f'; ctx.fillRect(X - 5, Y - 5, kw + lw + (kw ? 17 : 10), 11 + lines.length * 17); ctx.globalAlpha = al;
+    if (kw) { ctx.fillStyle = '#04070c'; ctx.fillRect(X - 1, Y - 1, kw + 2, 20); ctx.fillStyle = '#e4e7df'; ctx.fillRect(X, Y, kw, 15); ctx.fillStyle = '#8a94a3'; ctx.fillRect(X, Y + 15, kw, 3); ctx.globalAlpha = 1; text(ctx, key, X + 6, Y, { font: 'Galmuri11B', color: '#17222c', outline: '', alpha: al }); } ctx.globalAlpha = 1; lines.forEach((l, i) => text(ctx, l, X + (kw ? kw + 7 : 0), Y + 1 + i * 17, { alpha: al }));
   }
   drawHints(ctx, cam) {
     // 가장 가까운 안내 하나만, 다른 글이 떠 있지 않을 때 보여 준다

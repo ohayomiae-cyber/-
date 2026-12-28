@@ -317,14 +317,9 @@ def entrance():
     for y in (46, 56): c.rect(8, y, 108, 5, Y_[2]); [c.line(8 + i, y + 4, 12 + i, y, OUT) for i in range(0, 106, 9)]; [c.line(9 + i, y + 4, 13 + i, y, OUT) for i in range(0, 104, 9)]
     c.rect(48, 41, 28, 24, CR[2]); c.rect(48, 41, 28, 1, CR[3]); t = text('출입', 'Galmuri9'); c.mask(t, R_[1], 62 - t.shape[1] / 2, 43); t = text('금지', 'Galmuri9'); c.mask(t, R_[1], 62 - t.shape[1] / 2, 54); return c.outline()
 
-def fist():
-    """반대편 문에서 튀어나오는 역장의 주먹 (오른쪽을 향함)"""
-    c = Canvas(46, 26); c.rect(1, 6, 18, 14, '#312c54'); c.rect(1, 6, 18, 2, '#4a4478'); c.rect(1, 17, 18, 3, '#1f1b38'); c.rect(17, 4, 6, 18, Y_[2]); c.rect(17, 4, 6, 2, Y_[3]); c.rect(17, 19, 6, 3, Y_[1]); X, Y = c.xy(32, 13)
-    m = (np.abs(X / 12.0) ** 3 + np.abs(Y / 11.0) ** 3) < 1; c.mask(m, '#cfccc6'); c.mask(m & (Y < -4), '#f6f2e6'); c.mask(m & (Y > 6), '#8b8a92'); [c.rect(33, y, 11, 1, '#6d6a78') for y in (8, 13, 18)]; c.rect(26, 11, 8, 6, '#f6f2e6'); c.rect(26, 17, 9, 1, '#6d6a78'); return c.outline()
-
 def items():
     d = dict(trainLit=train(True, open_=(1,)), trainDark=train(False), relief=relief(), clock=clock(), plate4=board('타는 곳', '4번 승강장', num='4', w=92), plateOld=board('갈아타는 곳', 'TRANSFER', col='#4d3f1a'), plateOut=board('나가는 곳', 'WAY OUT', dead=True), exitR=exitsign(), exitL=exitsign(L=True), exitOff=exitsign(False), door0=door(0), door1=door(1), bench=bench(), pillar=pillar(),
              fluor0=fluor(0), fluor1=fluor(1), poster0=poster(0), poster1=poster(1), poster2=poster(2), turn0=turnstile(0), turn1=turnstile(1), turn2=turnstile(2), office0=office(False), office1=office(True), lever0=lever(0), lever1=lever(1), term0=term(0), term1=term(1), em0=emlamp(0), em1=emlamp(1), shutter=shutter(), shutbox=shutbox(),
-             exit0=exitdoor(0), exit1=exitdoor(1), seats=seats(False), seatsHalf=half_seats(), writing=writing(), hatch=hatch(), ladder=ladder(), ring=hook(), sticker=sticker(), ministick=ministick(), entrance=entrance(), fist=fist(), cardoor0=cardoor(0), cardoor1=cardoor(1))
+             exit0=exitdoor(0), exit1=exitdoor(1), seats=seats(False), seatsHalf=half_seats(), writing=writing(), hatch=hatch(), ladder=ladder(), ring=hook(), sticker=sticker(), ministick=ministick(), entrance=entrance(), cardoor0=cardoor(0), cardoor1=cardoor(1))
     return d
 BACK = dict(m_plat=bg_platform, m_tunnel=bg_tunnel, m_hall=bg_hall)

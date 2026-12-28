@@ -109,3 +109,28 @@ def hud():
     c.mask(f(0), OUT); c.mask(f(1), '#2a2326'); c.mask(f(2), '#453c41'); c.mask(f(2) & (Y < -11), '#5d5559'); c.mask(f(1) & ~f(2) & (Y + X < 0), '#8d8a8c'); c.mask(f(2) & (X > 10), '#332b2f'); c.mask(f(2) & (Y > 12), '#332b2f')
     d(9, 17, 28, 10, OUT); d(10, 18, 26, 8, '#071416'); d(10, 18, 26, 1, '#12343a'); d(9, 28, 28, 1, '#77747a'); [d(14 + i * 6, 34, 4, 1, OUT) for i in range(3)]; [d(14 + i * 6, 37, 4, 1, OUT) for i in range(3)]; [d(x, y, 2, 2, '#a3a0a4') for x, y in ((11, 11), (32, 11), (11, 33), (32, 33))]
     return c
+
+# ───── 보스 체력 막대 ───── 얼굴과 집게는 보스 원본의 픽셀 그대로, 2페이즈에는 보스와 같은 색으로 갈아입는다
+def bossbar():
+    import janus as J
+    def sheet(a): c = Canvas(a.shape[1] / U, a.shape[0] / U); c.a = a; c.W, c.H = a.shape[1], a.shape[0]; return c
+    crop = lambda a: a[np.nonzero(a[..., 3])[0].min():np.nonzero(a[..., 3])[0].max() + 1, np.nonzero(a[..., 3])[1].min():np.nonzero(a[..., 3])[1].max() + 1]
+    def face(hot):
+        """역 시계 앞의 두 얼굴"""
+        W, H = 105, 42; a = np.zeros((H, W, 4), np.uint8); X, Y = np.meshgrid(np.arange(W) - 52, np.arange(H) - 24); d = np.hypot(X, Y); put = lambda m, c: a.__setitem__(m, (*c, 255))
+        dial, tick = ((150, 46, 44), J.K) if hot else ((116, 138, 126), J.K)
+        for q, c in ((0, J.K), (1, J.G)): put((np.abs(X) < 52 - q * 2) & (Y > np.abs(X) * .3 - 2.6 + q) & (Y < 17 - q), c)                 # 막대 위로 내려오는 받침
+        put((np.abs(X) < 49) & (np.abs(Y - np.abs(X) * .3 + 1) < .5), J.L_); put((np.abs(X) < 50) & (Y > 11) & (Y < 16), J.g_); [put((np.abs(X - s * r) < 1.1) & (np.abs(Y - 13) < 1.1), J.K) for s in (-1, 1) for r in (29, 38)]
+        put(d < 22.6, J.K); put(d < 21.6, J.G); put((d < 21.6) & (X + Y > 6), J.g_); put((d < 21.6) & (X + Y < -18), J.L_); put(d < 18.4, J.K); put(d < 17.4, dial); an = np.degrees(np.arctan2(Y, X)) % 30; put((d > 13.4) & (d < 16.4) & (np.minimum(an, 30 - an) * d < 58), tick)
+        h = crop(J.hot_head() if hot else J.HEAD); y, x = 9, 52 - h.shape[1] // 2 - 1; m = h[..., 3] > 0; e = np.pad(m, 1); e = (e | np.roll(e, 1, 0) | np.roll(e, -1, 0) | np.roll(e, 1, 1) | np.roll(e, -1, 1)); v = a[y - 1:y + h.shape[0] + 1, x - 1:x + h.shape[1] + 1]; v[e] = (*J.K, 255); a[y:y + h.shape[0], x:x + h.shape[1]][m] = h[m]
+        if hot:
+            for q in ((62, 6), (63, 7), (62, 8), (64, 9), (65, 10), (69, 30), (70, 31), (71, 30), (22, 33), (23, 34), (24, 34), (25, 35)): a[q[1], q[0]] = (*J.E1, 255)
+        return a
+    def jaw(hot):
+        """막대 끝을 문 집게 (오른쪽을 향함). 막대가 들어갈 자리는 비어 있다"""
+        a = J.REF[21:50, 108:138].copy(); a[a[..., 3] == 0] = 0; a[21:, :4] = 0; a[:12, :2] = 0; return np.pad(a, ((1, 1), (1, 1), (0, 0)))
+    def arm():
+        f = J.JF(); J.limb(f, [(62, 37), (86, 37)], [(0, 6), (.5, 6.6), (1, 6.8)], light=(.42, -.9), th=.02, folds=((.2, .34, .2, -1.1), (.5, .62, 1.1, -.1))); J.claw(f, (85, 36), 0); return crop(f.a)
+    out = {}
+    for k, col in (('', lambda a: a), ('2', J.recolor)): out['bossFace' + k] = sheet(col(face(k))); out['bossJaw' + k] = sheet(col(jaw(k)))
+    out['fist'] = sheet(J.recolor(arm())); return out

@@ -14,9 +14,42 @@ HEAD = cut((gy <= 22) & (gx < 80)); TORSO = cut((gy >= 23) & (gy <= WAIST) & ~AR
 PAD = cut((gx >= 61) & (gx <= 70) & (gy >= 24) & (gy <= 33)); PADB = cut((gx >= 29) & (gx <= 38) & (gy >= 23) & (gy <= 32))      # 견장은 소매 위에 다시 얹는다
 HAND = REF[23:51, 85:137].copy(); HAND[HAND[..., 3] == 0] = 0; SLEEVE = cut(ARM & (gx < 85) | (gy >= 29) & (gy < 42) & (gx >= 67) & (gx < 85))
 V = lambda *a: np.array(a, float)
+
+# ── 2페이즈: 빨간불. 같은 도트에 색만 갈고, 깨진 앞얼굴 · 눈을 뜬 뒷얼굴 · 타들어 간 자리를 덧찍는다 ──
+RED = {K: (22, 12, 22), T: (112, 32, 44), N: (64, 24, 40), G: (228, 150, 62), g_: (140, 70, 40), L_: (246, 176, 82), J: (84, 40, 36), (107, 235, 153): (255, 92, 60), (222, 64, 46): (255, 92, 60), (140, 113, 61): (180, 100, 50), (82, 76, 60): (110, 60, 46)}
+E1, E2, E3, B1, B2 = (255, 206, 112), (255, 126, 54), (198, 54, 40), (238, 222, 190), (176, 150, 130)                                                    # 불씨 세 단계, 뼈처럼 드러난 뒷얼굴
+BACKFACE = (38, 12, ['..bbbbbbb.', '..BBBBBBk.', '..BkkkkBB.', '..kkRRkBB.', '.BBkkkBBB.', 'BBBBBBBBB.', '.kBBbBBBb.', '..kwkwkwk.', '..kkwkwkk.', '..bbkkkbb.', '...bbbbb..', '....bbb...'])
+CRACK = [(51, 13, K), (52, 14, K), (52, 15, E2), (53, 16, K), (53, 17, E2), (54, 17, K), (55, 18, E1), (55, 19, E2), (56, 20, K), (55, 21, E2), (56, 22, K), (57, 23, E3), (58, 18, K), (59, 17, K), (54, 20, K), (47, 4, E3), (48, 4, E2), (49, 3, E1), (50, 3, E2), (51, 2, E3), (48, 5, K), (49, 4, K), (50, 4, K), (46, 5, E2), (45, 6, E3), (45, 7, E2), (44, 8, E3)]
+TEAR = [(43, 36, E3), (44, 37, E2), (44, 38, E1), (45, 39, E1), (45, 40, E2), (46, 41, E2), (46, 42, E3), (43, 38, E3), (46, 39, E3), (52, 46, E3), (53, 47, E2), (54, 47, E1), (55, 48, E2), (56, 48, E3), (54, 48, E2), (60, 36, E3), (61, 37, E2), (62, 38, E1), (63, 38, E2), (64, 39, E3)]
+def dot(src, pts):
+    a = src.copy()
+    for x, y, c in pts: a[y, x] = (*c, 255)
+    return a
+def burn(a, on):
+    """잘려 나간 가장자리에 불씨를 남긴다. on = 원래 천이 있던 자리"""
+    s = a[..., 3] > 0; gone = on & ~s; g = np.zeros_like(s); g[1:] |= gone[:-1]; g[:-1] |= gone[1:]; g[:, 1:] |= gone[:, :-1]; g[:, :-1] |= gone[:, 1:]; e = g & s; y, x = np.indices(s.shape); h = (x * 7 + y * 13) % 5
+    for c, m in ((E2, e & (h < 2)), (E3, e & (h >= 2) & (h < 4)), (E1, e & (h == 4))): a[m] = (*c, 255)
+    return a
+def notch(a, *tris):
+    on = a[..., 3] > 0; y, x = np.indices(on.shape); x = x + .5; y = y + .5
+    for t in tris:
+        d = [(x - p[0]) * (q[1] - p[1]) - (y - p[1]) * (q[0] - p[0]) for p, q in zip(t, t[1:] + t[:1])]; a[np.all([v >= 0 for v in d], 0) | np.all([v <= 0 for v in d], 0)] = 0
+    for _ in range(3): s = np.pad(a[..., 3] > 0, 1); n = sum(np.roll(s, (j, i), (0, 1)).astype(int) for j in (-1, 0, 1) for i in (-1, 0, 1))[1:-1, 1:-1]; a[(n < 4) & (a[..., 3] > 0) & (y > 60)] = 0          # 떨어져 나온 낱점
+    return burn(a, on)
+def hot_head():
+    a = dot(HEAD, CRACK); x0, y0, R = BACKFACE; P = dict(b=B2, B=B1, k=K, R=(222, 64, 46), w=B1)
+    for j, r in enumerate(R):
+        for i, ch in enumerate(r):
+            if ch in P: a[y0 + j, x0 + i] = (*P[ch], 255)
+    return a
+def recolor(a):
+    b = a.copy()
+    for c, d in RED.items(): m = (a[..., :3] == c).all(-1) & (a[..., 3] > 0); b[m, :3] = d
+    return b
 def axes(deg): t = np.radians(deg); return V(np.cos(t), -np.sin(t)), V(np.sin(t), np.cos(t))         # (뻗는 쪽, 그 오른쪽)
 
 class JF(Frame):
+    hot = False
     def __init__(s): super().__init__(janus.W, janus.H, janus.OX, janus.OY, CX, FLOOR)
 
 # ── 원본에서 본뜬 손과 집게. 소매가 닿는 점 (85, 36) 에서 앞으로 뻗은 모양 ──
@@ -77,6 +110,7 @@ def leg(f, hip, knee, ank, deg, lit=True, back=False):
 
 def skirt(f, dx, dy, L=0, R=0, tail=0, short=0, kick=0, wave=0):
     """코트 자락. L, R = 밑단이 옆으로 벌어지는 칸, tail = 뒷자락이 날리는 정도(0 늘어짐, 1 수평), kick = 앞무릎이 미는 칸, wave = 펄럭임의 박자"""
+    under = f.a; f.a = f.layer()
     P = lambda *q: [(x + dx + (L if x < 56 else R) * max(0, (y - 54) / 38) ** 1.2 + (kick if 56 <= x else kick * .3) * max(0, 1 - abs(y - 76) / 24) * (x > 60), y + dy - short * max(0, (y - 54) / 38)) for x, y in q]
     n = 26; c = [V(46 + dx, 56 + dy)]; ang = np.radians(-13 - 72 * tail)
     for i in range(n): a = ang * min(1, .45 + i / 8) + np.sin(i / n * 5.4 - wave) * (.05 + .3 * tail) * (i / n + .25); c.append(c[-1] + V(np.sin(a), np.cos(a)) * (1.5 + .28 * tail))
@@ -86,6 +120,9 @@ def skirt(f, dx, dy, L=0, R=0, tail=0, short=0, kick=0, wave=0):
     f.poly(f.a, P((52, 58), (46, 60), (40, 72), (35, 88), (40, 91), (47, 91), (50, 78)), T); f.poly(f.a, P((61, 48), (68, 48), (74, 63), (77, 76), (80, 89), (70, 91), (67, 76), (62, 62)), T)
     e = P((61, 60), (64, 68), (66, 76), (68, 84), (69.6, 91)); f.poly(f.a, e + [(x + 2.2, y) for x, y in e[::-1]], G); s = P((57, 53), (57, 66), (57, 84)); f.poly(f.a, s + [(x + 3, y) for x, y in s[::-1]], T)
     for x, y, h in ((53, 59, 3), (53, 67, 3), (52, 75, 3), (61, 55, 4)): (X, Y), = P((x, y)); X, Y = round(X), round(Y); f.poly(f.a, [(X, Y), (X + 3, Y), (X + 3, Y + h), (X, Y + h)], G)
+    if f.hot:                                                                  # 타서 찢어진 밑단과 뒷자락
+        o = V(f.X, f.Y); cutout = [[tuple(V(*v) + o) for v in P(*t)] for t in (((36, 95), (42, 95), (40, 81)), ((49, 95), (56, 95), (51, 76)), ((63, 95), (68, 95), (66, 82)), ((73, 95), (79, 95), (75, 80)))]; e = c[-1] + (c[-1] - c[-4]); cutout += [[tuple(v + o) for v in t] for t in ((e + nrm[-1] * 5, e - nrm[-1] * 1, c[-9] + nrm[-9] * 1), (e - nrm[-1] * 7, e - nrm[-1] * 14, c[-7] - nrm[-7] * 6))]; f.a = notch(f.a, *cutout)
+    a, f.a = f.a, under; f.over(a)
 
 BASE = dict(ref=0, bk=0, dy=-12, dx=0, br=0, lean=0, head=(0, 0), flip=0, A=(80, 51, -52, 0), hold=1, over=1, B=None, sB=-1, F=(67, 0, 0), R=(49, 0, 0), hem=(0, 0), tail=.08, short=0, kick=0, wave=0)
 def mix(a, b, t):
@@ -100,10 +137,12 @@ def mix(a, b, t):
 def tween(a, b, *ts): return [mix(a, b, t) for t in ts]
 
 class janus:
-    W, H, OX, OY = 270, 200, 126, 184
-    @staticmethod
-    def draw(o):
-        q = {**BASE, **o}; f = JF(); lunge = q['ref']; dy, dx, br = (0, 0, q['br']) if lunge else (int(round(q['dy'])), int(round(q['dx'])), int(round(q['br']))); k = np.tan(np.radians(q['lean'])); sh = lambda y: int(round((WAIST - y) * k)); pts = {}; A, B = q['A'], q['B']; S = lambda x, y: V(x + dx + sh(y), y + dy + br); hx, hy = (int(round(v)) for v in q['head'])
+    W, H, OX, OY = 270, 200, 126, 184; hot = False; kit = dict(REF=REF, HEAD=HEAD, TORSO=TORSO, LOWER=LOWER)
+    @classmethod
+    def draw(c, o): a, pts = c.paint(o); return (recolor(a) if c.hot else a), pts
+    @classmethod
+    def paint(c, o):
+        REF, HEAD, TORSO, LOWER = c.kit.values(); q = {**BASE, **o}; f = JF(); f.hot = c.hot; lunge = q['ref']; dy, dx, br = (0, 0, q['br']) if lunge else (int(round(q['dy'])), int(round(q['dx'])), int(round(q['br']))); k = np.tan(np.radians(q['lean'])); sh = lambda y: int(round((WAIST - y) * k)); pts = {}; A, B = q['A'], q['B']; S = lambda x, y: V(x + dx + sh(y), y + dy + br); hx, hy = (int(round(v)) for v in q['head'])
         e = lambda x: V(dx + hx + sh(15) + (x if not q['flip'] else 108 - x) + .5, dy + br + hy + 15.5); ends = lambda: {k_: [round(float(v[0] - CX), 1), round(float(v[1] - FLOOR), 1)] for k_, v in pts.items()}; pts['eyeF'], pts['eyeB'] = e(58.5), e(43)
         if lunge == 2: f.stamp(f.a, REF, 0, 0); pts['tip'] = V(131, 37); pts['hand'] = V(30, 47); return f.a, ends()                                                     # 원본 그대로
         if lunge: f.stamp(f.a, LOWER, 0, 0)
@@ -167,7 +206,15 @@ class janus:
         reel = dict(dy=-8, lean=-16, head=(-3, 1), A=(80, 30, 40, 1), B=(18, 40, 160), sB=1, F=(82, 6, 14), R=(40, 0, 0), hem=(-6, 14), tail=.1); z = dict(dy=-6, F=(78, 0, 0), R=(40, 0, 0), hem=(-7, 8), kick=3, sB=-1)
         A['daze'] = [reel, mix(reel, dict(z, lean=-9, A=(82, 52, -72, .7), B=(30, 56, -100)), .6)] + [dict(z, lean=l, head=h, dy=d, A=(82 + l * .15, 52, -78 - l * .5, .6), B=(32 + l * .3, 56, -96 - l), tail=.06 + .02 * i, wave=i) for i, (l, h, d) in enumerate(((-9, (-2, 1), -6), (-4, (0, 2), -5), (3, (2, 2), -5), (-3, (0, 2), -5)))]
         A['hurt'] = [dict(dy=-2, lean=b, head=(1, 3), A=(82, 50, -80, .5), B=(45, 49, 24), sB=-1, F=(80, 0, 0), R=(40, 0, -24), hem=(-8, 12), kick=6, tail=.12, wave=b) for b in (11, 12, 12)]
+        # 2페이즈로 넘어갈 때: 갈라지는 뒷얼굴을 움켜쥐고 떨다가, 몸을 젖히며 터져 나온다
+        grip = dict(bk=1, dy=-2, lean=12, head=(1, 2), A=(84, 50, -78, .3), B=(36, 27, 74), sB=-1, F=(82, 0, 0), R=(38, 0, 0), hem=(-10, 11), tail=.16, kick=7, short=3); A['clutch'] = [mix({**BASE, 'B': (32, 48, -120)}, grip, .5), grip, dict(grip, dy=-1, lean=14, head=(2, 3), B=(37, 28, 72), wave=1), dict(grip, dy=-3, lean=10, head=(0, 2), B=(35, 26, 78), wave=2)]
+        roar = dict(bk=1, dy=-8, lean=-11, head=(-2, 0), A=(87, 27, 32, 1), B=(15, 28, 148), sB=1, F=(82, 0, 0), R=(32, 0, 0), hem=(-18, 17), tail=.95, wave=1, short=4); A['awake'] = [dict(roar, dy=-6, lean=-6, tail=.7, A=(88, 32, 18, .8), B=(16, 33, 164)), roar, dict(roar, wave=2.4, tail=.9, lean=-10), dict(roar, wave=3.8, tail=.97, lean=-12)]
         # 결말: 빈손으로 레버를 쥐고 다른 손으로 승객을 센다
         c = dict(hold=0, A=(83, 22, 38, 0), dy=-12, lean=3, B=(38, 55, -84)); pt = dict(c, B=(46, 42, 14)); A['count'] = [c, pt, dict(pt, B=(44, 45, 2), head=(0, 1)), dict(c, head=(1, 1))]; A['look'] = [dict(c, flip=1, lean=0, head=(0, 0))]
         A['kneel'] = [dict(c, dy=-4, lean=8, head=(1, 2), F=(80, 0, 0), R=(40, 0, -30), hem=(-8, 12), kick=6, tail=.2), dict(dy=9, hold=0, lean=11, head=(2, 4), F=(84, 0, 0), R=(26, 0, -84), hem=(-14, 14), short=15, kick=8, tail=.5, wave=2, A=(84, 46, -58, 0), B=(42, 54, -70)), dict(dy=9, hold=0, lean=13, head=(2, 5), F=(84, 0, 0), R=(26, 0, -84), hem=(-14, 14), short=15, kick=8, tail=.44, wave=3, A=(84, 48, -62, 0), B=(42, 55, -76))]
         return A
+
+class janus2(janus):
+    """빨간불이 켜진 뒤. 동작은 같고 옷과 얼굴만 다르다"""
+    hot = True; _H = hot_head(); _T = dot(TORSO, TEAR); _L = notch(LOWER.copy(), [(8, 80), (15, 80), (13, 66)], [(20, 80), (25, 80), (24, 70)], [(33, 94), (40, 94), (36, 75)], [(53, 91), (59, 90), (55, 76)], [(69, 86), (75, 85), (71, 74)])
+    _R = notch(REF.copy(), [(8, 80), (15, 80), (13, 66)], [(20, 80), (25, 80), (24, 70)], [(33, 94), (40, 94), (36, 75)], [(53, 91), (59, 90), (55, 76)], [(69, 86), (75, 85), (71, 74)]); _h = _H[..., 3] > 0; _R[_h] = _H[_h]; _R = dot(_R, TEAR); kit = dict(REF=_R, HEAD=_H, TORSO=_T, LOWER=_L)

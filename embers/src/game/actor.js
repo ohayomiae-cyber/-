@@ -1,20 +1,24 @@
 // 연출에 나오는 인물 (동료 · 승객 · 역장). 스스로 생각하지 않고 대본이 시키는 대로 움직인다.
 import { drawChar } from '../core/assets.js';
 
+// 그림 한 장에 나아가는 거리(디딘 발이 미끄러지지 않는 값). RUN 보다 빠르면 가볍게 뛴다
+const STRIDE = { mate: { walk: 6, run: 9.33 }, soul: 6.33, janus: 8 }, RUN = { mate: 96 };
+
 export class Actor {
-  t = 0; alpha = 1; alphaTo = 1; to = null; v = 60; anim = 'idle'; frame = -1; fps = 5; behind = false; walkAnim = 'walk'; stride = 8;
+  t = 0; alpha = 1; alphaTo = 1; to = null; v = 60; anim = 'idle'; frame = -1; fps = 5; behind = false; walkAnim = 'walk'; stride = 0; steps = 0; hold = false;       // stride: 0 이면 위의 표, hold: 멈춰도 디딘 자세 그대로
   constructor(stage, sheet, x, y, o = {}) { this.stage = stage; this.sheet = sheet; this.x = x; this.y = y; this.face = 1; Object.assign(this, o); }
-  get cx() { return this.x; } get foot() { return this.y; } get top() { return this.y - (this.sheet === 'janus' ? 100 : 60); }
+  get cx() { return this.x; } get foot() { return this.y; } get top() { return this.y - (this.sheet === 'janus' ? 100 : 66); }
   /** 걸어가기. yield* 로 기다리거나 그냥 불러 두고 다른 일을 할 수 있다 */
   walk(x, v = 78) { this.to = x; this.v = v; this.face = Math.sign(x - this.x) || this.face; return () => this.to === null; }
-  pose(anim, frame = -1, fps = 5) { this.anim = anim; this.frame = frame; this.fps = fps; this.at = this.t; }
+  pose(anim, frame = -1, fps = 5) { this.anim = anim; this.frame = frame; this.fps = fps; this.t = 0; }
+  get gait() { return this.walkAnim === 'walk' && this.v >= (RUN[this.sheet] || 1e9) ? 'run' : this.walkAnim; }
   update(dt) {
     this.t += dt; this.alpha += Math.sign(this.alphaTo - this.alpha) * Math.min(Math.abs(this.alphaTo - this.alpha), dt * 2.4);
-    if (this.to !== null) { const d = this.to - this.x, s = this.v * dt; if (Math.abs(d) <= s) { this.x = this.to; this.to = null; } else this.x += Math.sign(d) * s; if (!this.fixed) this.y = this.stage.map.floor(this.x, this.y - 12); }
+    if (this.to !== null) { const d = this.to - this.x, s = this.v * dt, k = STRIDE[this.sheet]; this.steps += s / (this.stride || k[this.gait] || k); if (Math.abs(d) <= s) { this.x = this.to; this.to = null; } else this.x += Math.sign(d) * s; if (!this.fixed) this.y = this.stage.map.floor(this.x, this.y - 12); }
   }
   draw(ctx, cam) {
-    if (this.alpha <= .02) return; const w = this.to !== null, a = w ? this.walkAnim : this.anim;
-    drawChar(ctx, this.sheet, a, w ? this.t * this.v / this.stride : this.frame >= 0 ? this.frame : (this.t * this.fps) % 32 % this.count(a), this.x - cam.x, this.y - cam.y, this.face, { alpha: this.alpha });
+    if (this.alpha <= .02) return; const w = this.to !== null || this.hold, k = this.stage.talk, talk = this.anim === 'idle' && this.sheet === 'mate' && k?.who === this && k.t < k.end, a = w ? this.gait : talk ? 'talk' : this.anim;
+    drawChar(ctx, this.sheet, a, w ? this.steps : talk ? k.t * 9 % this.count(a) : this.frame >= 0 ? this.frame : this.t * this.fps % this.count(a), this.x - cam.x, this.y - cam.y, this.face, { alpha: this.alpha });
   }
   count(a) { return this.stage.frames(this.sheet, a); }
 }

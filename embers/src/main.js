@@ -59,7 +59,7 @@ const game = {
   draw() {
     const { ctx, w, h } = view, s = this.stage; s.draw(ctx);
     if (this.scene === 'title') this.drawTitle(ctx, w, h);
-    else if (this.scene === 'play') { drawHud(ctx, s); if (!s.cutscene) drawCard(ctx, stage1, this.cardT); if (this.fast > .45) text(ctx, '빨리 감기 >>', w - 14, 7, { font: 'Galmuri9', color: '#8fd8b8', align: 'right' }); else if (s.cutscene && s.bars > .9 && s.t % 60 < 6) text(ctx, '꾹 누르면 빨리 감기', w - 14, 7, { font: 'Galmuri9', color: '#5f7f78', align: 'right' }); if (s.player.dead) text(ctx, '같은 밤이 반복된다', w / 2, h * .34, { font: 'Galmuri11B', color: '#ff8a6a', align: 'center', scale: 2, alpha: Math.min(1, s.player.deadT * 1.5) }); }
+    else if (this.scene === 'play') { drawHud(ctx, s); if (!s.cutscene) drawCard(ctx, stage1, this.cardT); if (this.fast > .45) text(ctx, '빨리 감기 >>', w - 14, 7, { font: 'Galmuri9', color: '#8fd8b8', align: 'right' }); else if (s.cutscene && s.bars > .9 && s.t % 60 < 6) text(ctx, '꾹 누르면 빨리 감습니다', w - 14, 7, { font: 'Galmuri9', color: '#5f7f78', align: 'right' }); if (s.player.dead) text(ctx, '같은 밤이 반복됩니다', w / 2, h * .34, { font: 'Galmuri11B', color: '#ff8a6a', align: 'center', scale: 2, alpha: Math.min(1, s.player.deadT * 1.5) }); }
     else this.drawClear(ctx, w, h);
     if (this.menu?.title) this.drawPanel(ctx, w, h);
     s.drawFade(ctx); present();

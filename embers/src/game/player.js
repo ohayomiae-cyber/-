@@ -5,6 +5,7 @@ import { U } from '../core/view.js';
 import { sfx } from '../core/audio.js';
 import { Snake } from './snake.js';
 
+const LIFT = [-90, -45];
 const toward = (v, to, d) => v < to ? Math.min(to, v + d) : Math.max(to, v - d);
 
 export class Player {
@@ -19,8 +20,8 @@ export class Player {
   place(x, y) { this.x = x - this.w / 2; this.y = y - this.h; this.vx = this.vy = 0; this.safe = { x, y }; this.snake.state = 'idle'; this.snake.link = null; this.onRamp = false; }
   get cx() { return this.x + this.w / 2; }
   get foot() { return this.y + this.h; }
-  airHits = 0;
-  refresh() { this.airHits = 0; this.airJumps = P.airJumps; this.dashes = 1; }
+  airHits = 0; lifts = 0;            // 떠 있는 동안 휘두른 횟수, 맞혀서 떠오른 횟수
+  refresh() { this.airHits = this.lifts = 0; this.airJumps = P.airJumps; this.dashes = 1; }
 
   update(dt, stage) {
     this.t += dt; const map = stage.map, ch = this.snake;
@@ -89,7 +90,7 @@ export class Player {
     if (mx && !this.atk && !swing) this.face = mx;
     // 중력
     let g = P.gravity; if (this.vy > 0) g *= P.fallMul; else if (!input.held.jump && this.cut) g *= P.cutMul; else if (Math.abs(this.vy) < 45 && !swing) g *= .62;
-    if (this.atk && !this.ground && this.vy > 0 && this.airHits < 3) g *= .35;      // 공중 베기는 세 번까지만 몸을 띄워 준다
+    if (this.atk && !this.ground && this.vy > 0 && this.airHits < 2) g *= .55;      // 첫 공중 베기만 살짝 천천히 떨어진다
     this.vy = Math.min(swing ? 900 : P.maxFall, this.vy + g * dt);
     if (this.wall && this.vy > P.wallSlide) { this.vy = P.wallSlide; if (Math.random() < dt * 24) stage.fx.puff(this.cx + this.wall * 6, this.foot - 4); }
   }
@@ -121,7 +122,7 @@ export class Player {
 
   attack(dt, stage) {
     if (this.atkBuf > 0 && !this.dead && this.dashT <= 0 && this.snake.state !== 'zip' && this.hurtT <= 0) {
-      const a = this.atk; if (!a || a.f > a.d.hit) {
+      const a = this.atk; if (!a || a.f > a.d.hit + (a.air ? 1 : 0)) {          // 공중 베기는 끝까지 휘둘러야 다음으로 이어진다
         const name = this.ground ? (this.comboT > 0 && this.combo !== 'air' ? this.combo : 'atk1') : 'air', d = ATTACKS[name];
         if (input.aimMode === 'mouse' && input.held.attack) this.face = Math.sign(input.aim.x / U + stage.cam.x - this.cx) || this.face; else if (input.x && this.snake.state !== 'hold') this.face = input.x;
         this.atk = { name, d, f: 0, t: 0, hit: new Set(), air: !this.ground, live: false }; this.atkBuf = 0;
@@ -129,10 +130,13 @@ export class Player {
     }
     const a = this.atk; if (!a) return; if (a.air && this.ground) { this.atk = null; return; }
     a.t += dt;
-    while (a.t >= a.d.t[a.f]) { a.t -= a.d.t[a.f]; a.f++; if (a.f === a.d.hit) { a.live = true; if (this.ground) this.vx = this.face * a.d.lunge; else { this.airHits++; if (this.vy > 0 && this.airHits < 3) this.vy *= .35; } stage.fx.slash(a.d.fx, this); sfx(a.d.heavy ? 'heavy' : 'slash'); this.combo = a.d.next; this.comboT = .5; } if (a.f >= a.d.t.length) { this.atk = null; return; } }
+    while (a.t >= a.d.t[a.f]) { a.t -= a.d.t[a.f]; a.f++; if (a.f === a.d.hit) { a.live = true; if (this.ground) this.vx = this.face * a.d.lunge; else { this.airHits++; if (this.vy > 0 && this.airHits === 1) this.vy *= .5; } stage.fx.slash(a.d.fx, this); sfx(a.d.heavy ? 'heavy' : 'slash'); this.combo = a.d.next; this.comboT = .5; } if (a.f >= a.d.t.length) { this.atk = null; return; } }
     if (a.live && a.f <= a.d.hit + 1) {
       const [bx, by, bw, bh] = a.d.box, box = { x: this.face > 0 ? this.cx + bx : this.cx - bx - bw, y: this.foot + by, w: bw, h: bh }; this.box = box;
-      const r = stage.strike(box, a, this); if (r) { stage.freeze(a.d.stop); stage.shake(a.d.shake); if (r === 'block' && this.ground) this.vx = -this.face * 150; if (!this.ground && this.snake.state !== 'hold') this.vy = Math.min(this.vy, -70); }
+      const r = stage.strike(box, a, this); if (r) {
+        const air = !this.ground && this.snake.state !== 'hold', lift = air && r === 'hit' ? LIFT[this.lifts] : 0;      // 맞히면 떠오르는 것은 한 번 뛸 때 두 번까지. 막히면 떠오르지 않는다
+        if (lift) { this.lifts++; this.vy = Math.min(this.vy, lift); } stage.freeze(air && !lift ? .02 : a.d.stop); stage.shake(a.d.shake); if (r === 'block' && this.ground) this.vx = -this.face * 150;
+      }
     } else this.box = null;
   }
 

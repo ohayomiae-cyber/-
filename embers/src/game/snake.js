@@ -72,7 +72,7 @@ export class Snake {
   }
 
   /** 단자에 물린 꼬리: 너무 멀어지면 놓친다 */
-  tether(stage) { if (this.link && Math.hypot(this.link.x - this.p.cx, this.link.y - this.p.cy) > SNAKE.linkRange) { this.link = null; sfx('deny'); stage.say2('쇠뱀이 단자를 놓쳤다'); } }
+  tether(stage) { if (this.link && Math.hypot(this.link.x - this.p.cx, this.link.y - this.p.cy) > SNAKE.linkRange) { this.link = null; sfx('deny'); stage.say2('쇠뱀이 단자를 놓쳤습니다'); } }
 
   /** 진자 구속. 플레이어가 중력까지 적용한 뒤에 부른다. */
   constrain(dt, stage) {

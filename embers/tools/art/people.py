@@ -76,21 +76,3 @@ class hero(Person):
         A['use'] = [far(56, 34, nod=1), far(64, 26, nod=2)]
         A['pull'] = [dict(lean=4, twist=2, sN=116, eN=16, sF=112, eF=26, tN=14, kN=12, tF=-16, kF=6), dict(lean=18, twist=3, sN=54, eN=28, sF=48, eF=34, tN=42, kN=48, tF=-26, kF=12, sway=-1)]
         return A
-
-# ── 동료: 같은 작업복, 노란 안전모, 가린 데 없는 얼굴 ──
-MATE = ['......yyyyyyyy......', '....yyyYYYYYYyyy....', '...yyYYYYYYYYYyyy...', '..yyyYYYYYYYYyyyyy..', '..yyyYYyyyyyyyyyyo..', '..yyyyyyyyyyyyyyyo..', '..ooyyyyyyyyyyyyoo..', '..oooooooooooooooooo', '...hhhhhffffffffoo..', '...hhhhsffffffffk...', '...hhhssffkkffkkf...', '...hhfssffkkffkkff..', '....hfsffffffffffff.', '....hsssffffffffff..', '....hsssffffffffff..', '.....sssfffssssff...', '.....ssssfffffff....', '......sssssffff.....', '.......ssssss.......', '.......ssssss.......']
-class mate(Person):
-    pal = {**HERO, 'coat': [(92, 106, 100), (62, 72, 78), (30, 28, 44)], 'trim': [(176, 128, 56), (128, 86, 44)], 'glove': [(196, 150, 118), (222, 178, 142), (120, 80, 70)], 'pants': [(66, 74, 84), (46, 50, 64), (26, 24, 40)]}
-    @classmethod
-    def make(c):
-        src = load('hero'); table = {tuple(a): tuple(b) for k in ('coat', 'trim', 'glove', 'pants') for a, b in zip(HERO[k], c.pal[k])}; table[(72, 77, 101)] = c.pal['coat'][0]; o = src.copy()                                                     # 원본의 주름과 명암은 그대로, 색만 바꾼다
-        for a, b in table.items(): m = (src[..., :3] == a).all(2) & (src[..., 3] > 0); o[m, :3] = b
-        head = np.zeros_like(src); P = dict(y=(176, 128, 56), Y=(226, 180, 86), o=(110, 74, 42), h=(58, 44, 48), f=(216, 168, 132), s=(164, 112, 92), k=(40, 28, 40))
-        for j, r in enumerate(MATE):
-            for i, ch in enumerate(r):
-                if ch in P: head[6 + j, 15 + i] = (*P[ch], 255)
-        f = Frame(50, 94, FX, FY); f.line(head, ink=(23, 14, 32)); return Body(o, c.pal, head)
-    @staticmethod
-    def anims():
-        A = {'idle': stand(4), 'walk': walk(1)}; near = lambda s, e, **k: dict(rest='Flegs', sN=s, eN=e, **k)
-        A['tap'] = [near(44, 56), near(70, 34, lean=3), near(62, 34, lean=4)]; A['point'] = [near(50, 52), near(100, 6)]; A['look'] = [dict(rest='NFlegs', nod=-1, hx=-1)]; return A

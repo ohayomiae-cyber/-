@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 from pix import Canvas, U
 OUT = os.path.abspath(os.path.join(HERE, '..', '..', 'assets'))
-CAST = dict(hero='people', mate='people', shade='mobs', soul='mobs', gateman='mobs', janus='janus')
+CAST = dict(hero='people', mate='folk', shade='mobs', soul='folk', gateman='mobs', janus='janus', janus2='janus')
 
 def _mod(name): return getattr(__import__(CAST[name]), name)
 def _frame(a): return _mod(a[0]).draw(a[1])
@@ -67,7 +67,7 @@ def main():
     if go('tiles'): import tiles, metro; tiles.TILES += metro.TILES; c, names = tiles.build(); c.save(f'{OUT}/tiles.png'); at['tiles'] = names
     if go('props'):
         import props as P, metro
-        items = dict(aircon=P.aircon(), logo=P.logo(), hud=P.hud(), **metro.items()); pos, H = pack([(c.W, c.H) for c in items.values()], 768); s = Canvas(768 / U, H / U); at['props'] = {}
+        items = dict(aircon=P.aircon(), logo=P.logo(), hud=P.hud(), **P.bossbar(), **metro.items()); pos, H = pack([(c.W, c.H) for c in items.values()], 768); s = Canvas(768 / U, H / U); at['props'] = {}
         for (n, c), (x, y) in zip(items.items(), pos): s.a[y:y + c.H, x:x + c.W] = c.a; at['props'][n] = [x, y, c.W, c.H]
         s.save(f'{OUT}/props.png')
         fx = dict(slash1=P.slash(120, -50, 34, 62, .74), slash2=P.slash(-55, 130, 34, 63, .8), slash3=P.slash(165, -62, 38, 74, .8), slashAir=P.slash(140, -120, 34, 60, .88), spark=P.spark(), dust=P.dust(), mote=P.mote(), signR=P.sign('R'), signV=P.sign('V', 52, 20, 22, 7), beamR=P.beam('R'), beamV=P.beam('V', 38))

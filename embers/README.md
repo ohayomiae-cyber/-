@@ -78,13 +78,13 @@ tools/art/src/hero/run_0.png … run_7.png      # 투명 배경, 오른쪽을 �
 tools/art/src/janus/snip_0.png …
 ```
 
-- 이름: `hero`(주인공) `mate`(동료) `shade`(그림자) `soul`(승객) `gateman`(개찰원) `janus`(보스)
+- 이름: `hero`(주인공) `mate`(동료) `shade`(그림자) `soul`(승객) `gateman`(개찰원) `janus`(보스) `janus2`(보스 2페이즈)
 - 발 위치는 그림 맨 아래 가운데로 봅니다. 다르면 같은 폴더의 `meta.json` 에 적습니다. 형식은 `build.py` 맨 위에 있습니다.
 - 확대해서 저장한 그림이나 배경이 붙은 그림은 `tools/art/dots.py` 로 원래 도트 크기로 되돌릴 수 있습니다.
 
 ## 그림 다시 만들기
 
-주인공은 `tools/art/people.py`, 몹은 `mobs.py`, 보스는 `janus.py`, 배경과 소품은 `metro.py` 에 있습니다. 원본 도트는 `tools/art/src/` 에 있습니다.
+주인공은 `tools/art/people.py`, 동료와 승객은 `folk.py`, 몹은 `mobs.py`, 보스는 `janus.py`, 배경과 소품은 `metro.py` 에 있습니다. 원본 도트는 `tools/art/src/` 에 있습니다.
 
 ```
 pip install pillow numpy

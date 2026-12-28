@@ -64,7 +64,7 @@ export class Squad {
   near(p) { return p.cx > this.x0 - 90 && p.cx < this.x1 + 90 && abs(p.foot - this.y) < 150; }
   update(dt, stage) {
     const p = stage.player; this.t += dt;
-    for (const m of this.m) if (!m.alive && (m.back -= dt) <= 0 && this.st === 'stand' && abs(m.home - p.cx) > 34) { m.revive(); m.arrive(stage); stage.foes.push(m); stage.once('back', () => stage.say2('승객들이 원래 줄로 돌아왔다')); }
+    for (const m of this.m) if (!m.alive && (m.back -= dt) <= 0 && this.st === 'stand' && abs(m.home - p.cx) > 34) { m.revive(); m.arrive(stage); stage.foes.push(m); stage.once('back', () => stage.say2('승객들이 원래 줄로 돌아왔습니다')); }
     if (this.st === 'stand') { if (this.t > SHADE.stand && this.near(p) && !stage.cutscene && this.m.some(m => m.alive)) { this.st = 'chime'; this.t = 0; this.dir = this.fix || sign(p.cx - this.home) || 1; sfx('chime'); } }
     else if (this.st === 'chime') { if (this.t > SHADE.chime) { this.st = 'run'; this.t = 0; for (const m of this.m) m.go = m.alive && !m.spawning ? 1 : 0; sfx('crowd'); } }
     else if (!this.m.some(m => m.alive && m.go)) { this.st = 'stand'; this.t = 0; }
@@ -100,7 +100,7 @@ export class Gateman extends Foe {
   hue = 'R'; shape() { return ['gateman', 'guard', 1, this.face]; }
   get lamp() { return this.st === 'wind' || this.st === 'hit' ? 'green' : this.st === 'stuck' || this.st === 'stun' ? '' : 'red'; }
   blocks(from) { return this.lamp === 'red' && this.st !== 'hurt' && sign(from - this.cx) === this.face; }
-  onHook(stage) { if (this.blocks(stage.player.cx)) { sfx('deny'); stage.fx.sparks(this.cx + this.face * 18, this.cy, '#ffd9a0', 8); stage.once('bar', () => stage.say2('빨간불일 때는 앞이 막힌다. 등 뒤를 노린다')); return 'back'; } this.set('stun'); this.vx = 0; return 'zip'; }
+  onHook(stage) { if (this.blocks(stage.player.cx)) { sfx('deny'); stage.fx.sparks(this.cx + this.face * 18, this.cy, '#ffd9a0', 8); stage.once('bar', () => stage.say2('빨간불일 때는 앞이 막힙니다. 등 뒤를 노려야 합니다')); return 'back'; } this.set('stun'); this.vx = 0; return 'zip'; }
   onHurt(kx, ky, heavy) { if (this.st === 'wind' || this.st === 'hit') { this.vx = kx * .2; return; } if (this.st === 'stuck') { this.vx = kx * .3; return; } this.set('hurt'); this.vx = kx; this.vy = Math.min(this.vy, ky * .6); }
   edge(stage, s) { return this.ground && stage.map.floor(this.cx + s * 16, this.foot - 4) > this.foot + 20; }
   think(dt, stage, p) {

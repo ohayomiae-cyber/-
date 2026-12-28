@@ -1,4 +1,4 @@
-// ⑤ 기록 보관실. 이동식 서가를 케우스로 당겨 길을 열고, 지하 1번 침대에서 그날 밤 있었던 일을 읽는다
+// ⑤ 기록 보관실. 이동식 서가를 케우스로 당겨 길을 열고, 지하 1번 침대가 언제부터 그렇게 누워 있었는지를 읽는다
 import { F, T, BAND, corridor, mine, show } from './common.js';
 import { goldTube } from '../../game/hospital.js';
 import { glow } from '../../core/assets.js';
@@ -10,14 +10,14 @@ function mover(s, i, open) {
   const x = MOV[i], q = s.addProp('mover', x, F, { id: 'mv' + i, i, k: open ? 1 : 0, open }); const wall = on => { for (let y = 8; y < F; y++) for (let c = 0; c < 3; c++) s.map.set(x + c, y, on ? 'S' : ':'); }; q.x0 = q.x; if (open) q.x += 3.6 * T; else wall(true);
   s.hooks.push({ kind: 'shelf', thru: true, x: q.x0 + 24, y: q.y + 78, on: () => !q.open, onHook: st => { q.open = true; q.t = 0; sfx('lever'); st.shake(2); st.fx.sparks(q.x0 + 24, q.y + 78, '#ffd9a0', 12); st.flags['mv' + i] = 1; st.later = [.35, () => wall(false)]; } }); return q;
 }
-/** 그날 밤. 종이를 넘기다가 그 장면이 떠오른다 */
+/** 어제의 기록 밑에서 점점 낡은 종이가 나온다. 맨 밑이 처음 숨이 멎은 밤이다 */
 function* dig(s) {
   const h = s.player; h.auto = { x: (DESK + 1.6) * T, v: 80 }; yield () => !h.auto; h.face = 1; h.pose = ['use', 0]; sfx('pick'); yield .5; h.pose = ['idle', 0]; yield* s.say(h, '지하 1번 침대…. 이거다.', 1.2);
-  yield* show(s, 'docRecord', 8); yield* s.say(h, '다음 날 아침이면 호흡기를 떼고 집에 갈 사람이었어.', 1.8); yield* show(s, 'docOrder', 8); yield* s.say(h, '제우스가 환자를 살리지 말라고 했는데, 안 들은 거야.', 1.8);
-  yield* show(s, 'docLog1', 4); sfx('lamp'); s.light('d', 0); yield .5; yield* show(s, 'docLog2', 5);
-  s.photo = { n: 'night0', t: 0 }; s.hush = 1; for (let i = 0; i < 5; i++) { s.photo.n = 'night1'; sfx(i % 2 ? 'breathIn' : 'breathOut', .9); yield .45; s.photo.n = 'night0'; yield .55; }                                                    // 불이 나간 방에서 손으로 숨을 불어넣는다
-  yield* show(s, 'docLog3', 7); s.photo = { n: 'grip0', t: 0 }; yield 3.6; yield* show(s, 'docDeath', 5); yield* s.say(h, '사망 시각이 비어 있어.', 1.5); yield* s.say(h, '병 때문에 떠난 게 아니야. 자기가 받을 벌을 그 사람이 대신 받은 거지.', 2.2); yield* s.say(h, '…그래서 아직도 못 보내고 있는 거고.', 1.8);
-  s.photo = null; s.light('d', 1); sfx('lamp'); yield .8; h.pose = null; yield* s.say(h, '그래도 위에 있는 사람들은 아직 살아 있어. 가서 말해 보자.', 2); s.focus = { x: (EL + 2.7) * T, foot: F * T }; yield .6; s.prop('elev').glow = [44, 50, 70, '#a8842e', .8]; sfx('green'); yield 1; s.focus = null; s.flags.dug = 1; s.saved = true;
+  yield* show(s, 'docRecord', 6); yield* s.say(h, '어제도 변화 없음. 그제도 변화 없음.', 1.5); yield* show(s, 'docRecord2', 4); yield* s.say(h, '몇 년 전 것도 똑같아.', 1.4); yield* show(s, 'docRecord3', 4); yield* s.say(h, '…종이가 다 삭았는데. 대체 언제부터 누워 있던 거야.', 1.9);
+  yield* show(s, 'docLog1', 3); yield* show(s, 'docLog2', 4);
+  s.photo = { n: 'night0', t: 0 }; s.hush = 1; for (let i = 0; i < 5; i++) { s.photo.n = 'night1'; sfx(i % 2 ? 'breathIn' : 'breathOut', .9); yield .45; s.photo.n = 'night0'; yield .55; }                                                    // 등 하나만 켜 두고 손으로 숨을 불어넣는다
+  yield* show(s, 'docLog3', 6); s.photo = { n: 'grip0', t: 0 }; yield 3.6; yield* show(s, 'docDeath', 5); yield* s.say(h, '사망 시각이 비어 있어.', 1.5); yield* s.say(h, '이 사람, 아주 오래전에 이미 떠난 거야.', 1.8); yield* s.say(h, '…그걸 못 받아들이고 여태 붙잡고 있는 거고.', 2);
+  s.photo = null; yield .8; h.pose = null; yield* s.say(h, '그래도 위에 있는 사람들은 아직 살아 있어. 가서 말해 보자.', 2); s.focus = { x: (EL + 2.7) * T, foot: F * T }; yield .6; s.prop('elev').glow = [44, 50, 70, '#a8842e', .8]; sfx('green'); yield 1; s.focus = null; s.flags.dug = 1; s.saved = true;
 }
 export default {
   id: 'archive', theme: 'ward', skin: 'y', amb: 'ward', floor: F, rows: p.rows, band: BAND, aura: '#2a4448', pool: '#46685e', start: [3.4, F],

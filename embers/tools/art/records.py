@@ -32,30 +32,36 @@ def chart(num, at, back):
 def memo():
     """간호사실의 인계 노트"""
     c = paper(330, 214, False, 5); [c.ds(x, 7, 3, OUT) for x in range(20, 320, 22)]; c.tx('야간 인계 사항', 20, 18, IK, 'Galmuri9', False); rule(c, 18, 312, 40, IK)
-    lines(c, ['· 선생님이 환자들을 금빛 관 한 줄로 이으심.', '· 한 사람이 멎으면 나머지가 나눠 주는 방식.', ('· 관을 뽑으면 그 사람은 그대로 멎음. 절대 금지.', RED), '· 지하 1번 침대는 받기만 함.', '· 이유를 여쭤봐도 대답이 없으심.'], 20, 52, 26); c.r(18, 144, 230, 2, RED); [rule(c, 18, 312, 69 + i * 26, PP[2]) for i in range(5)]; c.tx('지하 1번이 누구길래?', 176, 188, BLUE, mid=False); return c
-def order():
-    """제우스의 지시문"""
-    c = paper(320, 214, False, 7); c.r(1, 1, 318, 30, '#22304a'); c.tx('제우스 님 지시 사항', 160, 8, '#f2e6b4', 'Galmuri9'); c.art(['...yy', '..yy.', '.yyyy', '...yy', '..yy.', '.yy..', '.y...'], 22, 12, dict(y='#f2d066'))
-    lines(c, ['받는 곳   중앙재생병원 아스클레피오스', '', '숨이 멎은 환자를 되살리는 일을 금지합니다.', '따르지 않으면 병원의 전기를 끊겠습니다.'], 22, 44, 22); rule(c, 20, 300, 66); rule(c, 20, 300, 142)
-    for r0, r1 in ((19, 21), (15, 16)): Y, X = np.mgrid[:214, :320]; d = np.hypot(X - 268, Y - 178); c.a[(d >= r0) & (d <= r1)] = (*rgb(RED), 255)
-    c.tx('경고', 268, 172, RED); c.tx('환자부터.', 28, 162, BLUE, 'Galmuri9', False); c.ln(26, 184, 104, 181, BLUE); return c
-def record():
-    """지하 1번 침대의 기록"""
-    c = paper(320, 214, True, 9); c.tx('지하 집중치료실 1번 침대', 24, 27, IK, 'Galmuri9', False); rule(c, 22, 298, 49, IK)
-    lines(c, ['수술 잘 끝남.', '스스로 숨 쉬는 연습 중. 많이 좋아짐.', ('내일 아침 8시   호흡기 떼기', BLUE), ('내일 낮   퇴원', BLUE)], 24, 60, 27); [rule(c, 22, 298, 78 + i * 27, PP[2]) for i in range(4)]; c.ds(204, 121, 0, BLUE)
-    c.tx('짐 싸 두셨음. 신나 하심!', 24, 176, '#6a5a3a', mid=False); return c
-def log(k):
-    """그날 밤의 근무 일지. k 줄까지 보인다"""
-    c = paper(336, 214, False, 11); c.tx('근무 일지', 20, 14, IK, 'Galmuri9', False); rule(c, 18, 318, 36, IK); rows_ = [(('04시 00분', RED), '병원 전기 끊김. 1번 침대 호흡기 멈춤.', ''), (('04시 03분', IK), '선생님이 손으로 숨을 불어넣으심.', '교대를 거부하심.'), (('04시 17분', RED), '맥박 없음.', '환자가 손을 잡고 있다고 하심.')]
-    for i, (a, b, d) in enumerate(rows_[:k]): y = 46 + i * 56; c.tx(a[0], 20, y, a[1], mid=False); c.tx(b, 88, y, IK, mid=False); d and c.tx(d, 88, y + 22, IK, mid=False); rule(c, 18, 318, y + 44, PP[2])
+    lines(c, ['· 선생님이 환자들을 금빛 관 한 줄로 이으심.', '· 한 사람이 멎으면 나머지가 나눠 주는 방식.', ('· 관을 뽑으면 그 사람은 그대로 멎음. 절대 금지.', RED), '· 지하 1번 침대는 받기만 함.', '· 우리가 오기 훨씬 전부터 있던 환자라고 함.'], 20, 52, 26); c.r(18, 144, 230, 2, RED); [rule(c, 18, 312, 69 + i * 26, PP[2]) for i in range(5)]; c.tx('지하 1번이 누구길래?', 176, 188, BLUE, mid=False); return c
+def age(c, k, seed=3):
+    """종이를 묵힌다. k = 1 누렇게 바램, 2 가장자리가 삭고 귀퉁이가 떨어져 나감"""
+    r = np.random.default_rng(seed); H, W = c.a.shape[:2]; Y, X = np.mgrid[:H, :W]; e = np.minimum(np.minimum(X, W - 1 - X), np.minimum(Y, H - 1 - Y)) + 0.
+    n = sum(np.sin(X * a + p) * np.cos(Y * b + q) for a, b, p, q in r.random((5, 4)) * (.12, .12, 6, 6)) * 2.4; t = np.array([(1, .955, .84), (.93, .82, .64)][k - 1]); f = np.ones((H, W, 3)) * t
+    for d, m in (((12, .95), (5, .9)), ((26, .92), (13, .84), (6, .74)))[k - 1]: f[e + n < d] *= (m, m * .96, m * .88)
+    for _ in range((2, 5)[k - 1]): x, y, q = r.integers(20, W - 20), r.integers(20, H - 20), r.integers(9, 22); d = np.hypot(X - x, (Y - y) * 1.15) + n; f[(d < q) & (d > q - 2)] *= (.9, .84, .74); f[d < q - 2] *= (.97, .94, .88)
+    c.a[..., :3] = np.clip(c.a[..., :3] * f, 0, 255).astype(np.uint8)
+    if k == 2:                                                                                      # 떨어져 나간 귀퉁이와 좀먹은 자리
+        g = np.zeros((H, W), bool); tri = lambda x, y, w, h: (np.abs(X - x) / w + np.abs(Y - y) / h + n * .035) < 1; [np.logical_or(g, tri(*q), out=g) for q in ((W, 0, 44, 30), (0, H, 30, 40), (W, H * .62, 11, 16), (W * .4, H, 20, 9))]
+        for x, y in zip(r.integers(8, W - 8, 30), r.integers(6, H - 6, 30)): g |= (np.hypot(X - x, Y - y) < 2.2) & (min(x, y, W - x, H - y) < 17)
+        o = np.zeros_like(g); [np.logical_or(o, np.roll(g, d, (0, 1)), out=o) for d in ((0, 1), (0, -1), (1, 0), (-1, 0))]; c.a[o & ~g, :3] = rgb('#5a4028'); c.a[g] = 0
     return c
+def record(k=0):
+    """지하 1번 침대의 경과 기록. k = 0 이번 주, 1 몇 해 전, 2 그보다 훨씬 오래전. 날짜만 다르고 적힌 말은 똑같다"""
+    c = paper(320, 214, k == 0, 9 + k); y = 27 if k == 0 else 20; c.tx('지하 집중치료실 1번 침대   경과 기록', 24, y, IK, 'Galmuri9', False); rule(c, 22, 298, y + 22, IK); day = [(9, 5), (3, 11), (6, 23)][k]
+    for i in range(4): c.tx(f'{day[0]}월 {day[1] + i}일', 26, y + 32 + i * 23, '#6a5a3a', mid=False); c.tx('변화 없음', 118, y + 32 + i * 23, IK, mid=False); rule(c, 22, 298, y + 49 + i * 23, PP[2])
+    c.tx('내일 한 번만 더 해 보자.', 26, y + 130, BLUE, mid=False); c.ln(24, y + 146, 176, y + 144, BLUE); c.tx('아스클레피오스', 214, y + 152, '#6a5a3a', mid=False); return age(c, k, 5 + k) if k else c
+def log(k):
+    """처음 숨이 멎은 밤의 근무 일지. k 줄까지 보인다"""
+    c = paper(336, 214, False, 11); c.tx('근무 일지', 20, 14, IK, 'Galmuri9', False); rule(c, 18, 318, 36, IK); rows_ = [(('04시 02분', RED), '1번 침대 환자, 숨이 멎음.', ''), (('04시 03분', IK), '선생님이 손으로 숨을 불어넣으심.', '교대를 거부하심.'), (('04시 17분', RED), '맥박 없음.', '환자가 아직 손을 쥐고 있다고 하심.')]
+    for i, (a, b, d) in enumerate(rows_[:k]): y = 46 + i * 56; c.tx(a[0], 20, y, a[1], mid=False); c.tx(b, 88, y, IK, mid=False); d and c.tx(d, 88, y + 22, IK, mid=False); rule(c, 18, 318, y + 44, PP[2])
+    return age(c, 2, 8)
 def death():
     """사망 시각만 비어 있는 기록지"""
     c = paper(300, 200, False, 13); c.tx('사 망 기 록', 150, 18, IK, 'Galmuri9'); rule(c, 40, 260, 40, IK); rule(c, 40, 260, 42, IK)
     for y, a, b in ((56, '장소', '지하 집중치료실 1번 침대'), (86, '담당', '아스클레피오스')): c.tx(a, 30, y, '#6a5a3a', mid=False); c.tx(b, 92, y, IK, mid=False); rule(c, 26, 274, y + 20)
     c.fr(24, 118, 252, 46, IK); c.tx('사망 시각', 34, 134, IK, mid=False); [c.r(x, 154, 14, 1, PP[0]) for x in range(112, 262, 20)]
     for x, y in ((150, 146), (152, 147), (151, 149)): c.r(x, y, 2, 2, BLUE)                                          # 펜을 댔다가 뗀 자국
-    c.tx('(빈칸)', 0, -40, IK); return c
+    return age(c, 2, 12)
 
 # ───────── 간호사실 ─────────
 def board(big=False):
@@ -109,75 +115,54 @@ def cage():
     """기록을 꺼내 보는 책상과 스탠드. 서랍 하나가 열려 있다"""
     c = D(132, 84); c.box(0, 30, 132, 8, '#7d5a38'); c.r(1, 31, 130, 2, '#a87c4c'); c.box(6, 38, 44, 46, '#5a3c26'); [(c.box(9, y, 38, 13, '#6e4a30'), c.r(25, y + 5, 7, 2, G_[3])) for y in (41, 68)]; c.box(4, 54, 48, 14, '#7d5a38'); c.r(8, 50, 34, 5, PP[3]); c.r(12, 48, 34, 4, PP[4]); c.r(5, 55, 46, 1, '#a87c4c'); c.r(120, 38, 6, 46, OUT); c.r(121, 38, 4, 46, '#6e4a30')
     c.box(66, 25, 42, 6, PP[3]); c.r(70, 27, 24, 1, IK); c.box(56, 22, 22, 9, '#33518a'); c.r(57, 23, 20, 1, '#567ab0'); c.r(116, 8, 2, 22, S_[3]); c.box(110, 27, 14, 4, S_[2]); c.r(100, 2, 26, 9, OUT); c.r(101, 3, 24, 6, '#2f6a5e'); c.r(101, 8, 24, 3, '#fff3c4'); return c
-def bag():
-    """퇴원 가방. 개어 둔 옷과 신발이 그대로 있다"""
-    c = D(62, 44); c.box(0, 34, 62, 5, S_[4]); [c.r(x, 39, 4, 5, S_[2]) for x in (5, 53)]; c.box(6, 12, 36, 22, '#4f6a8a'); c.r(7, 13, 34, 2, '#7f9ab8'); c.r(7, 24, 34, 1, '#33486a'); c.r(16, 6, 2, 7, OUT); c.r(30, 6, 2, 7, OUT); c.r(16, 5, 16, 2, OUT); c.box(20, 20, 8, 6, G_[3]); c.box(44, 26, 16, 8, '#d6cdc4'); c.r(45, 27, 14, 2, '#f2ece0'); c.r(45, 30, 14, 1, '#a89c8c'); c.box(46, 21, 12, 5, '#a06a5a'); return c
+def stacks():
+    """침대 곁에 허리 높이로 쌓인 경과 기록. 아래로 갈수록 낡은 종이다"""
+    c = D(96, 92); r = np.random.default_rng(6); T_ = [('#5e4a30', '#7a6240'), ('#7d6744', '#9a8258'), ('#a08c62', '#bca97c'), ('#bfae88', '#d8caa6'), ('#d9cda9', '#ebe3c8')]
+    for x, w, top in ((2, 32, 30), (60, 34, 44), (30, 36, 8)):
+        y = 92; n = (92 - top) // 7
+        for i in range(n):
+            h = 7; y -= h; dx = int(r.integers(-2, 3)); a, b = T_[min(4, int(i / n * 5.2))]; c.box(x + dx, y, w, h, a); c.r(x + dx + 1, y + 1, w - 2, 1, b); [c.r(x + dx + 2 + int(q), y + 3 + j * 2, int(r.integers(6, 14)), 1, b) for j, q in enumerate(r.integers(0, w - 16, 2))]
+            if i % 3 == 1: c.r(x + dx + w // 2, y, 2, h, '#6a3a2c')                                       # 묶은 끈
+    c.box(33, 5, 30, 4, PP[4]); c.r(36, 6, 18, 1, IK); c.ln(50, 4, 58, 1, BLUE, 2); return c
 
 # ───────── 그날 밤 ─────────
 def _dim(a, k): b = a.copy(); b[..., :3] = (b[..., :3] * np.array(k)).astype(np.uint8); return b
 def night(k):
-    """불이 나간 집중치료실. 책상등 하나로 비추며 손으로 숨을 불어넣는다. k = 눌렀다 뗐다"""
-    import asclepius as A; W, H = 320, 190; c = D(W, H); c.r(0, 0, W, H, '#0a1118'); c.r(0, 0, W, 20, '#070c11'); [c.r(x, 20, 1, 122, '#0d161e') for x in range(0, W, 40)]; c.r(0, 96, W, 3, '#141f27'); c.r(0, 142, W, 48, '#080d12'); c.r(0, 142, W, 2, '#18242c')
-    c.r(18, 38, 74, 40, '#0f1a24'); c.r(20, 40, 70, 36, '#152432'); c.r(54, 40, 2, 36, '#0a1118'); [c.r(24 + i * 9, 66 - i % 3 * 4, 3, 3, '#0a1118') for i in range(7)]                    # 창밖 도시까지 불이 꺼져 있다
-    from hospital import old_vent, clock_small; c.put(_dim(old_vent().a, (.42, .5, .62)), 226, 52); c.put(_dim(clock_small(4, 3, 15).a, (.5, .58, .7)), 176, 26)
-    c.box(30, 26 + 90, 34, 26, '#141d24'); Y, X = np.mgrid[:H, :W]
-    def cut(a, x, y): c.put(_dim(a, (.74, .74, .86)), x, y)
-    m, _ = A.asclepius.draw(dict(snake=0, hands='press', head='bow', jit=k)); b, _ = A.sickbed.draw(dict(who='old', br=k)); m = m.copy(); g = (m[..., 0] > 150) & (m[..., 1] > 110) & (m[..., 2] < 110); m[g] = (*A.C['b'], 255) if 'b' in A.C else (40, 60, 60, 255); cut(m, 100, 47); cut(b, 100, 47)
-    c.box(38, 104, 20, 12, '#2b3138'); c.r(56, 106, 5, 8, '#fff3c4')                                                               # 침대 옆에 세워 둔 손전등
-    d = (Y - 110) / np.maximum(1, X - 58); beam = (X > 60) & (np.abs(d + .03) < .32); near_ = np.hypot((X - 160) / 1.5, Y - 100)
-    f = np.full((H, W), .8); f[near_ < 96] = 1.05; f[near_ < 62] = 1.2; f[beam & (X < 270)] = 1.45; f[beam & (X < 206)] = 1.75; f[beam & (X < 120)] = 1.5
-    c.a[..., :3] = np.clip(c.a[..., :3] * f[..., None] * np.where(beam[..., None], np.array([1.1, 1.02, .86]), 1), 0, 255).astype(np.uint8); m2 = beam & (c.a[..., :3].sum(-1) < 100); c.a[m2, :3] = (44, 48, 46)
-    c.fr(0, 0, W, H, OUT); c.fr(1, 1, W - 2, H - 2, S_[1]); return c
+    """옛날의 집중치료실, 새벽 네 시. 침대 곁의 등 하나만 켜 두고 손으로 숨을 불어넣는다. k = 눌렀다 뗐다"""
+    import asclepius as A; W, H = 320, 190; c = D(W, H); c.r(0, 0, W, H, '#18262c'); c.r(0, 0, W, 20, '#111c21'); [c.r(x, 20, 1, 122, '#1e2f36') for x in range(0, W, 40)]; c.r(0, 96, W, 3, '#2a3f46'); c.r(0, 142, W, 48, '#141f24'); c.r(0, 142, W, 2, '#33494f')
+    c.r(8, 27, 104, 2, '#5f7672'); [(c.r(x, 29, 9, 106 + (x // 9 % 2) * 2, q), c.r(x, 29, 1, 106, '#223539'), c.r(x + 3, 26, 2, 4, '#7d9490')) for x, q in ((12 + i * 9, ('#34504e', '#2b4445', '#3a5955')[i % 3]) for i in range(11))]      # 침대 곁에 드리운 가림막
+    from hospital import old_vent, clock_small; c.put(_dim(old_vent().a, (.7, .74, .8)), 236, 52); c.put(_dim(clock_small(4, 12, 15).a, (.8, .84, .88)), 186, 24); Y, X = np.mgrid[:H, :W]
+    m, _ = A.asclepius.draw(dict(snake=0, hands='press', head='bow', jit=k)); b, _ = A.sickbed.draw(dict(who='old', br=k)); m = m.copy(); g = (m[..., 0] > 150) & (m[..., 1] > 110) & (m[..., 2] < 110); m[g] = (*A.C['b'], 255) if 'b' in A.C else (40, 60, 60, 255); c.put(m, 112, 47); c.put(b, 112, 47)
+    c.box(40, 116, 38, 26, '#3a4a4a'); c.r(41, 117, 36, 2, '#5f7672'); c.r(43, 128, 32, 1, '#22302f'); c.r(57, 100, 3, 16, OUT); c.box(48, 112, 20, 4, S_[3]); [c.r(51 - i // 2, 88 + i, 15 + i // 2 * 2, 1, '#e9c56c' if i > 8 else '#c99a48') for i in range(12)]; c.r(49, 99, 19, 1, '#fff3c4')      # 탁자 위의 등
+    d = np.hypot((X - 58) / 1.5, Y - 104); f = np.full((H, W, 3), .55); f *= (.86, .96, 1.12)
+    for q, w in ((170, .74), (128, .95), (88, 1.16), (52, 1.36), (26, 1.6)): f[d < q] = np.array([1.08, 1., .84]) * w
+    f[(X > 43) & (X < 73) & (Y > 86) & (Y < 101)] = 1; c.a[..., :3] = np.clip(c.a[..., :3] * f, 0, 255).astype(np.uint8); c.fr(0, 0, W, H, OUT); c.fr(1, 1, W - 2, H - 2, S_[1]); return c
 
-PT = ['#4a3440', '#9a6e66', '#c99c88', '#e4c2aa', '#f2dccb']; DR = ['#3a2430', '#8a5a50', '#b98470', '#d8a78e', '#e8c0a6']            # 환자의 손, 그의 손
-class Hands:
-    """두 손의 확대 그림. 손가락은 굵기가 변하는 관으로, 마디와 손톱은 한 점씩 찍는다"""
-    def __init__(s, W, H): s.c = D(W, H); s.W, s.H = W, H; s.Y, s.X = np.mgrid[:H, :W] + .5
-    def mask(s, pts, rad):
-        m = np.zeros((s.H, s.W), bool); P = np.array(pts, float); R = np.array(rad, float)
-        for (a, b), (r0, r1) in zip(zip(P[:-1], P[1:]), zip(R[:-1], R[1:])):
-            d = b - a; L = d @ d; t = np.clip(((s.X - a[0]) * d[0] + (s.Y - a[1]) * d[1]) / L, 0, 1); m |= np.hypot(s.X - a[0] - t * d[0], s.Y - a[1] - t * d[1]) <= r0 + (r1 - r0) * t
-        return m
-    def poly(s, pts):
-        q = np.zeros((s.H, s.W), bool); p = np.array(pts, float)
-        for i in range(len(p)):
-            (x0, y0), (x1, y1) = p[i], p[(i + 1) % len(p)]
-            if y0 != y1: q ^= ((y0 <= s.Y) != (y1 <= s.Y)) & (s.X < (x1 - x0) * (s.Y - y0) / (y1 - y0) + x0)
-        return q
-    def paint(s, m, P, hi=3, lo=5):
-        """외곽선 → 바탕 → 아래쪽 그늘 → 위쪽 빛"""
-        sh = lambda m, dx, dy: np.roll(np.roll(m, dy, 0), dx, 1); ring = m.copy()
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1)): ring |= sh(m, dx, dy)
-        a = s.c.a; a[ring] = (*rgb(P[0]), 255); a[m] = (*rgb(P[2]), 255); a[m & ~sh(m, -1, -lo)] = (*rgb(P[1]), 255); a[m & ~sh(m, 1, hi)] = (*rgb(P[3]), 255); a[m & ~sh(m, 0, 1)] = (*rgb(P[4]), 255)
+PT = ['#4a3440', '#97706b', '#c4a093', '#dec3b2', '#efdccf']; DR = ['#3a1f28', '#8d5547', '#bd8068', '#dba285', '#efc4a4']            # 환자의 손, 그의 손
 def grip(k):
-    """맞잡은 손. k = 0 그날 밤(환자의 손가락이 그의 손을 쥐고 있다), 1 지금(환자의 손은 펴져 있고, 쥐고 있는 것은 그의 손뿐이다)"""
-    W, H = 340, 190; h = Hands(W, H); c = h.c; dk = ['#101a22', '#16232c', '#1e2f39', '#2a3f49'] if k == 0 else ['#1b2c30', '#28403f', '#365452', '#4a6e68']
-    c.r(0, 0, W, H, dk[0]); c.r(0, 96, W, H, dk[2]); Y, X = np.mgrid[:H, :W]
-    for x0, y0, x1, y1, w in ((0, 120, 110, 104, 5), (60, 176, 200, 150, 6), (190, 178, 330, 128, 5), (230, 116, 340, 104, 4), (0, 158, 60, 168, 5), (120, 190, 260, 172, 4)): c.ln(x0, y0, x1, y1, dk[1], w); c.ln(x0, y0 - w, x1, y1 - w, dk[3], 2)
-    c.r(0, 95, W, 2, dk[3])
-    # 그의 팔과 손바닥: 오른쪽 위에서 내려와 환자의 손을 밑에서 받친다
-    h.paint(h.mask([(350, 34), (268, 74), (232, 92)], [25, 21, 18]), DR, 4, 7); h.paint(h.poly([(248, 74), (252, 104), (226, 124), (178, 128), (160, 118), (170, 98), (206, 80)]), DR, 3, 6)
-    if k == 0: c.ln(300, 46, 262, 70, DR[1], 2)
-    else:                                                                                                                      # 금빛 핏줄이 손등까지 번져 있다
-        for a, b in (((340, 30), (306, 52)), ((306, 52), (290, 52)), ((290, 52), (262, 74)), ((262, 74), (240, 82)), ((306, 52), (298, 66)), ((262, 74), (258, 92))): c.ln(*a, *b, G_[2], 3); c.ln(a[0], a[1] - 1, b[0], b[1] - 1, G_[4], 1)
-    # 환자의 팔과 손등
-    h.paint(h.mask([(-14, 132), (70, 116), (120, 104)], [19, 15.5, 14]), PT, 4, 7); c.a[h.poly([(-1, 100), (34, 104), (40, 140), (-1, 152)])] = (*rgb('#7f9ab0' if k else '#53677a'), 255); c.ln(34, 104, 40, 140, '#b7c9d4' if k else '#7f94a4', 3)                          # 환자복 소매
-    q = h.poly([(80, 97), (94, 94), (99, 126), (85, 129)]); c.a[q] = (*rgb('#e8e3c8'), 255); [c.ln(x, 96, x + 5, 128, '#5a5748', 1) for x in (80, 94)]; c.r(86, 107, 6, 2, IK); c.r(87, 112, 5, 2, IK)                         # 손목띠
-    h.paint(h.poly([(112, 88), (142, 80), (172, 82), (186, 92), (184, 108), (166, 118), (134, 120), (114, 118)]), PT, 4, 6)
-    if k == 0:                                                                                                                 # 손가락 넷이 그의 손을 감아쥐었다
-        for i, (x, y) in enumerate(((176, 112), (184, 104), (190, 96), (190, 87))): h.paint(h.mask([(x - 14, y - 2), (x + 10, y - 6 + i), (x + 25, y + 5), (x + 17, y + 15)], [6.6, 6.6, 6.2, 5.4]), PT, 2, 3); c.ln(x + 12, y - 9 + i, x + 14, y - 4 + i, PT[1], 1)
-    else:                                                                                                                      # 손가락이 펴진 채 힘없이 놓여 있다
-        for i, (x, y, e, f) in enumerate(((166, 113, 200, 140), (176, 108, 216, 132), (182, 100, 226, 118), (182, 90, 224, 103))): h.paint(h.mask([(x - 12, y - 3), (x + 14, y + 4), (e, f)], [6.6, 6.2, 4.6]), PT, 2, 3); c.ln(x + 13, y - 1, x + 11, y + 6, PT[1], 1); c.r(e - 1, f - 2, 4, 3, PT[4])
-    h.paint(h.mask([(124, 90), (146, 76), (168, 73)] if k == 0 else [(124, 92), (146, 82), (166, 84)], [7.4, 6.8, 5.4]), PT, 2, 3)                          # 환자의 엄지
-    # 그의 손가락: 밑에서 넘어와 환자의 손등을 덮는다
-    for i, x in enumerate((128, 142, 156, 170)): h.paint(h.mask([(x + 10, 128 - i), (x + 1, 118 - i), (x + 1, 104 - i * 2), (x + 7, 95 - i * 2)], [7, 7, 6.6, 5.4]), DR, 2, 3); c.ln(x - 4, 112 - i, x + 5, 111 - i, DR[1], 1); c.r(x + 6, 91 - i * 2, 5, 3, DR[4])
-    h.paint(h.mask([(238, 82), (214, 76), (194, 80)], [9.6, 8.6, 6.4]), DR, 3, 4); c.r(190, 76, 6, 4, DR[4]); c.ln(214, 69, 216, 79, DR[1], 1)
-    if k == 0: f = np.hypot((X - 170) / 1.4, Y - 100); [c.a.__setitem__((f > r, slice(0, 3)), (c.a[f > r, :3] * .72).astype(np.uint8)) for r in (62, 88, 112)]
+    """침대 위의 두 손. 환자의 손은 손바닥을 위로 하고 누워 있고, 그의 손이 위에서 가로질러 쥐고 있다.
+    k = 0 그날 밤(환자의 손가락도 그의 손등을 감아쥐었다), 1 지금(환자의 손가락은 펴진 채 놓여 있고, 쥔 것은 그의 손뿐이다)"""
+    from hands import Scene, Hand
+    W, H = 340, 190; c = D(W, H); dk = ['#101a22', '#16232c', '#1e2f39', '#2a3f49'] if k == 0 else ['#1b2c30', '#28403f', '#365452', '#4a6e68']
+    c.r(0, 0, W, H, dk[0]); c.r(0, 58, W, H, dk[2]); Y, X = np.mgrid[:H, :W]; c.r(0, 57, W, 2, dk[3])
+    for x0, y0, x1, y1, w in ((0, 84, 60, 76, 5), (40, 180, 170, 164, 6), (214, 176, 332, 150, 5), (286, 92, 340, 80, 4), (0, 160, 52, 172, 5), (150, 188, 236, 178, 4)): c.ln(x0, y0, x1, y1, dk[1], w); c.ln(x0, y0 - w, x1, y1 - w, dk[3], 2)
+    S = Scene(W, H, (-.4, -.66, .64)); pt, dr = S.material(PT), S.material(DR); q = 8.4
+    o = [(10, 16, 10), (6, 14, 8), (8, 18, 12), (14, 24, 16)] if k else [(66, 74, 34), (64, 78, 36), (62, 80, 38), (60, 78, 40)]
+    p = Hand(S, (88, 116, 0), (1, -.02, 0), (0, .16, -1), q, right=False, bend=o, fan=(6, 1, -4, -10), thumb=((.66, .7, .1), (.84, .5, -.1), (.93, .3, -.2)) if k else ((.62, .66, -.35), (.84, .2, -.5), (.8, -.3, -.5)), nail=(.1, .75, .66), mat=pt, fore=((-1, .1, .02), 14, 2.3, pt))
+    h = Hand(S, (206, 50, 35), (-.42, .9, -.06), (.12, .16, 1), q, right=False, bend=[(30, 74, 46), (32, 78, 46), (36, 80, 46), (42, 78, 46)], fan=(5, 1, -2, -6), thumb=((.6, .74, -.36), (.86, .34, -.34), (.93, -.05, -.4)), nail=(.1, .35, .93), mat=dr, fore=((.56, -.82, .06), 16, 2.6, dr))
+    p.band(2.6, 4.2, .1, S.material(['#8f8468', '#b9ae8e', '#d6cba8', '#efe7cf', '#fbf6e4'])); p.band(8.4, 16, .7, S.material(['#35485a', '#4f667c', '#7189a0', '#94abc0', '#c3d3de']), 1.1)                          # 손목띠와 환자복 소매
+    if k == 0: p.nails('#e8d2c6', PT[1], (0, 1, 2, 3))
+    h.nails('#f2d2b8', DR[1], (4,)); h.creases(DR[1]); a = S.bake(OUT); on = np.isin(S.id, [h.palm, h.fore]); g = D(W, H)
+    if k:                                                                                                                      # 금빛 핏줄이 손등까지 번져 있다
+        for q0, q1 in (((256, -4), (234, 22)), ((234, 22), (222, 27)), ((222, 27), (203, 53)), ((203, 53), (184, 66)), ((203, 53), (198, 80)), ((234, 22), (228, 40)), ((184, 66), (172, 68)), ((198, 80), (188, 94))): g.ln(*q0, *q1, G_[2], 3); g.ln(q0[0], q0[1] - 1, q1[0], q1[1] - 1, G_[4], 1)
+        m = on & (g.a[..., 3] > 0) & (S.T > 0); a[m] = g.a[m]
+    c.put(a, 0, 0); [c.r(x, 108, 5, 2, IK) or c.r(x, 113, 4, 2, IK) for x in (57,)]
+    if k == 0: f = np.hypot((X - 176) / 1.4, Y - 96); [c.a.__setitem__((f > r, slice(0, 3)), (c.a[f > r, :3] * .7).astype(np.uint8)) for r in (74, 98, 122)]
     c.fr(0, 0, W, H, OUT); c.fr(1, 1, W - 2, H - 2, S_[2]); return c
 
 def items():
     import hospital as h
-    o = dict(clip=clip(), chart301=chart('301', '02:40', '02:41'), chart302=chart('302', '23:15', '23:16'), docMemo=memo(), docOrder=order(), docRecord=record(), docLog1=log(1), docLog2=log(2), docLog3=log(3), docDeath=death(), board=board(), boardBig=board(True), station=station(), cork=cork(),
-             shelf0=shelf(1), shelf1=shelf(2), shelf2=shelf(5, 72), mover=mover(), archdesk=cage(), bag=bag(), night0=night(0), night1=night(1), grip0=grip(0), grip1=grip(1), signNurse=dir_sign('간호사실'), signArch=dir_sign('기록 보관실'),
+    o = dict(clip=clip(), chart301=chart('301', '02:40', '02:41'), chart302=chart('302', '23:15', '23:16'), docMemo=memo(), docRecord=record(), docRecord2=record(1), docRecord3=record(2), docLog1=log(1), docLog2=log(2), docLog3=log(3), docDeath=death(), board=board(), boardBig=board(True), station=station(), cork=cork(),
+             shelf0=shelf(1), shelf1=shelf(2), shelf2=shelf(5, 72), mover=mover(), archdesk=cage(), stacks=stacks(), night0=night(0), night1=night(1), grip0=grip(0), grip1=grip(1), signNurse=dir_sign('간호사실'), signArch=dir_sign('기록 보관실'),
              swingN0=swing(0, '간호사실'), swingN1=swing(1, '간호사실'), swingR0=swing(0, '기록 보관실'), swingR1=swing(1, '기록 보관실'), elevU1=h.elevator(1, '3F'), bay300=h.bay(True, '300', 3), swingE1=swing(1, '응급실'), signEr=dir_sign('응급실'))
     return o

@@ -8,7 +8,7 @@ export const PLAYER = {
   gravity: 920, fallMul: 1.12, cutMul: 2.3, maxFall: 440,
   jump: 354, doubleJump: 318, airJumps: 1,
   coyote: .1, buffer: .13,
-  dashSpeed: 430, dashTime: .16, dashCool: .42, dashInv: .24,
+  dashSpeed: 430, dashTime: .16, dashCool: .42, dashInv: .24, dashBrake: .17,       // dashBrake: 돌진이 끝나고 버티며 일어서는 그림의 시간. 조작은 막지 않는다
   wallSlide: 66, wallJumpX: 200, wallJumpY: 318, wallCoyote: .1, wallLock: .13,
   hurtInv: 1.0,
 };

@@ -211,6 +211,9 @@ class janus:
         roar = dict(bk=1, dy=-8, lean=-11, head=(-2, 0), A=(87, 27, 32, 1), B=(15, 28, 148), sB=1, F=(82, 0, 0), R=(32, 0, 0), hem=(-18, 17), tail=.95, wave=1, short=4); A['awake'] = [dict(roar, dy=-6, lean=-6, tail=.7, A=(88, 32, 18, .8), B=(16, 33, 164)), roar, dict(roar, wave=2.4, tail=.9, lean=-10), dict(roar, wave=3.8, tail=.97, lean=-12)]
         # 결말: 빈손으로 레버를 쥐고 다른 손으로 승객을 센다
         c = dict(hold=0, A=(83, 22, 38, 0), dy=-12, lean=3, B=(38, 55, -84)); pt = dict(c, B=(46, 42, 14)); A['count'] = [c, pt, dict(pt, B=(44, 45, 2), head=(0, 1)), dict(c, head=(1, 1))]; A['look'] = [dict(c, flip=1, lean=0, head=(0, 0))]
+        # 사고 당일의 기록: 레버를 끝까지 내린다 / 두 팔을 벌려 부른다
+        dn = dict(c, dy=-3, lean=15, A=(84, 56, -52, 0), B=(24, 46, 200), sB=1, head=(1, 2), F=(80, 0, 0), R=(38, 0, 0), hem=(-9, 9), tail=.3, wave=1, kick=5); A['lever'] = [c, mix(c, dn, .55), dn]
+        ca = dict(hold=0, dy=-12, lean=-3, A=(86, 24, 42, 0), B=(17, 29, 148), sB=1, F=(74, 0, 0), R=(42, 0, 0), hem=(-6, 7), tail=.24, head=(0, -1)); A['call'] = [ca, dict(ca, A=(87, 19, 54, 0), B=(17, 24, 134), lean=-4, tail=.3, wave=2)]
         A['kneel'] = [dict(c, dy=-4, lean=8, head=(1, 2), F=(80, 0, 0), R=(40, 0, -30), hem=(-8, 12), kick=6, tail=.2), dict(dy=9, hold=0, lean=11, head=(2, 4), F=(84, 0, 0), R=(26, 0, -84), hem=(-14, 14), short=15, kick=8, tail=.5, wave=2, A=(84, 46, -58, 0), B=(42, 54, -70)), dict(dy=9, hold=0, lean=13, head=(2, 5), F=(84, 0, 0), R=(26, 0, -84), hem=(-14, 14), short=15, kick=8, tail=.44, wave=3, A=(84, 48, -62, 0), B=(42, 55, -76))]
         return A
 

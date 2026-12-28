@@ -168,6 +168,9 @@ QJ = ((194, 138, 178), (156, 98, 148), (112, 66, 118), (44, 24, 50)); MP = ((128
 WB = ((214, 104, 84), (178, 72, 66), (126, 46, 60), (52, 20, 34)); WG = ((132, 138, 146), (98, 104, 116), (66, 70, 88)); CH = ((168, 152, 124), (134, 116, 98), (96, 80, 78), (40, 28, 36))
 WHO = [dict(head=SUIT, hair=hair((92, 78, 88), (52, 42, 54), (34, 26, 38))), dict(head=BOB, hair=hair((156, 92, 66), (108, 58, 52), (70, 36, 42))), dict(head=KID, hair=hair((86, 82, 108), (46, 42, 62), (30, 26, 42))),
        dict(head=PERM, hair=hair((132, 96, 92), (84, 58, 66), (56, 36, 48)), hip=-39.4, l1=18, l2=17.2), dict(head=CAPM, hair={**hair((190, 186, 186), (150, 146, 152), (102, 96, 108)), 'u': (150, 146, 152), 'b': (84, 92, 100), 'B': (120, 130, 134), 'c': (56, 60, 72)})]
+def tumble(a, c, k):
+    """장면 하나를 뒤로(왼쪽으로) 90도씩 k 번 돌려 바닥에 닿게 놓는다. 픽셀은 그대로다"""
+    y, x = np.nonzero(a[..., 3]); q = np.rot90(a[y.min():y.max() + 1, x.min():x.max() + 1], k); h, w = q.shape[:2]; o = np.zeros_like(a); x0 = c.OX - w // 2; o[c.OY - h:c.OY, x0:x0 + w] = q; return o
 class soul(Folk):
     L1, L2, HIP = 19.8, 18.8, -43; CUFF = 1.6; KINDS = 5
     @classmethod
@@ -215,12 +218,14 @@ class soul(Folk):
             head(); a = q['aN']; h = V(*P(-10.6, -56.4)) + D(a[0]) * 13.8 + D(a[0] + a[1]) * 15.4; dn = V(np.sin(np.radians(a[0] * .6 + 5)), np.cos(np.radians(a[0] * .6 + 5))); n = V(-dn[1], dn[0]); L = min(26., (-1.5 - h[1]) / dn[1]); w = lambda *Q: [tuple(h + dn * x + n * y) for x, y in Q]
             shape(f, w((-9, -1.2), (-9.4, 3), (-7, 4.6), (-5, 3.4), (-6.4, 2.4), (-7.4, 1.4), (-7, -.6), (0, -.9), (0, .9), (-6, .9)), ((166, 112, 74), INK)); shape(f, w((-1, -1.4), (3, -2.8), (L - 5, -1.3), (L, -.5), (L, .5), (L - 5, 1.3), (3, 2.8), (-1, 1.4)), ((62, 70, 104), INK), ((96, 108, 146), *w((0, -3), (L, -1.2), (L, -.4), (0, -1))), ((40, 42, 70), *w((0, .8), (L, .2), (L, 2), (0, 3))))
             arm('N', WB, rad=(4.1, 4.7, 4.1), x=(-10.6, 10.2), cuff=(WG[1], WG[2]))
-        f.rim(INK); return f.a, {}
+        f.rim(INK); return (tumble(f.a, c, o['roll']) if 'roll' in o else f.a), {}
     @classmethod
     def anims(c):
         A = {}
         for k in range(c.KINDS):
             base = dict(kind=k, aN=(-3, 8), aF=(5, 10)); A[f'stand{k}'] = [dict(base, br=int(i % 6 > 2), face=int(i == 9)) for i in range(12)]
+            flail = dict(kind=k, lean=-9, aN=(-138, -24), aF=(118, 34), F=(13, 7, 18), N=(-9, 0, -14), head=(-1, 1), sway=4, bag=-9); tuck = dict(kind=k, lean=7, aN=(-64, 30), aF=(84, 46), F=(11, 15, -10), N=(-3, 9, -34), dy=2, head=(1, 2), sway=2, bag=8)
+            A[f'fall{k}'] = [dict((flail, tuck)[i % 2], roll=i // 2) for i in range(8)]                              # 계단에서 떨어지며 구른다: 두 자세를 뒤로 90도씩
             A[f'walk{k}'] = [dict(p, bag=[-4, -2, 0, 3, 4, 2, 0, -3][i]) for i, p in enumerate(walk(lean=[3, 2, 3, 5, 4][k], arm=[.8, .8, 1., .7, .7][k], kind=k))]
         return A
 
@@ -249,34 +254,3 @@ class chief(Folk):
     def anims():
         b = dict(aN=(14, 76), aF=(6, 14)); A = dict(idle=[dict(b, br=int(i % 6 > 2), face=int(i == 9)) for i in range(12)])
         A['talk'] = [dict(b, face=2, aF=(26, 60)), dict(b, aF=(30, 66)), dict(b, face=2, aF=(28, 56), head=(0, 1)), dict(b, aF=(24, 62))]; A['walk'] = [dict(p, aN=(12, 78), face=0) for p in walk()]; A['point'] = [dict(b, aF=(48, 50), hF='point'), dict(b, aF=(80, 8), hF='point', lean=2)]; A['sip'] = [dict(b, aN=(30, 104), head=(0, 0)), dict(b, aN=(36, 118), face=1, head=(-1, 0))]; A['phone'] = [dict(b, aN=(34, 154), mug=0, tel=1), dict(b, aN=(34, 154), mug=0, tel=1, face=2)]; return A
-
-# ── 사고 당일의 역장: 아직 평범한 사람이다. 모자, 금단추 외투, 완장은 야누스가 된 뒤에도 그대로 남는다 ──
-MASTER = ['....cccccccc....', '..ccCCCCccccccc.', '..cCCccccccGGccc', '..ccccccccGGGGcc', '...bbbbbbbbGGbb.', '...vvvvvvvvvvvvv', '...hhtsfffffff..', '...hhtsfhhffhh..', '...hsdsfweffwe..', '....sssffffFff..', '....sssfffFFff..', '.....ssffffff...', '.....sssffmmf...', '.....ssssfff....', '......ssssf.....', '.......sss......']
-MASTER_TALK = [*MASTER[:11], '.....ssfffmff...', '.....sssfdddf...', '.....ssssmmf....', *MASTER[14:]]
-MC = ((92, 124, 122), (58, 86, 90), (38, 56, 66), (16, 18, 28)); MT = ((58, 60, 76), (40, 42, 56), (28, 28, 40), (14, 14, 24)); GD, GS = (222, 178, 84), (158, 116, 56); AB, AS = (238, 220, 180), (188, 162, 128)
-class master(Folk):
-    THIN = .84; L1, L2, HIP = 20., 19., -43.6; CUFF = 1.8
-    @classmethod
-    def draw(c, o):
-        q, f, P = c.setup(o); s = q['sway']; boot = low_shoe((48, 46, 58), (32, 30, 42), (92, 92, 104), (18, 16, 24)); cuff = (GD, GS)
-        c.arm(f, P(12.4, -57), q['aF'], MC, hand(GL, q['hF'], .92), rad=(4.4, 5., 4.6), far=True, cuff=cuff, cl=.6); c.legs(f, q, MT, boot, x=5.2, rad=(6.4, 5.6, 5.)); b = q.get('hem', 0)
-        shape(f, [P(-13, -57), P(-9.4, -61), P(-4, -62.6), P(7.6, -62.6), P(11.6, -60.4), P(13.8, -56.6), P(13, -46), P(12.4, -40), P(15.4 + s * .5 + b, -21), P(5 + s * .2 + b * .6, -19.6), P(-16 - s * 1.3, -20.4), P(-12.4, -40), P(-13, -46)], (MC[1], MC[3]), (MC[2], P(-20, -64), P(-9.4, -64), P(-8, -44), P(-11 - s, -18), P(-24, -18)), (MC[2], P(11, -62), P(18, -62), P(18, -40), P(20 + s * .4 + b, -18), P(12.4 + s * .4 + b, -18), P(10.4, -40)), (MC[2], P(-3, -40), P(-1, -40), P(-3 - s * .6, -18), P(-6 - s * .6, -18)), (MC[0], P(5.4, -39), P(7.4, -39), P(9 + s * .3 + b, -20), P(6.4 + s * .3 + b, -20)),
-              ((236, 232, 222), P(.6, -64), P(7.6, -64), P(5, -55)), ((58, 34, 44), P(3, -62), P(5.6, -62), P(4.6, -54.6)), (MC[0], P(-4, -64), P(.8, -64), P(5, -53.6), P(1, -51.6), P(-4.4, -57)), (MC[0], P(7.6, -64), P(11, -63), P(9.6, -55.4), P(5.6, -52.6)), (GD, P(-4.6, -57.6), P(-3.6, -58), P(1.8, -52.2), P(5.4, -53.6), P(5.4, -52.4), P(1.4, -50.8)), (GD, P(9.4, -56), P(10.4, -56), P(6, -51.6), P(5.2, -52.4)), (MC[3], P(4.6, -53), P(5.6, -53), P(6 + b * .4, -18), P(5 + b * .4, -18)),
-              *[(GD, P(x, y), P(x + 1.9, y), P(x + 1.9, y + 1.7), P(x, y + 1.7)) for y in (-49, -44.6, -36) for x in (1, 7.8)], ((34, 32, 44), P(-20, -41.6), P(20, -41.6), P(20, -38.4), P(-20, -38.4)), (GD, P(4, -41.8), P(7, -41.8), P(7, -38.2), P(4, -38.2)))
-        shape(f, [P(-1, -68), P(6.4, -68), P(7, -61), P(-1.4, -61)], (SKIN['s'], INK), (SKIN['d'], P(-3, -70), P(9, -70), P(9, -66), P(-3, -67)))
-        rows = MASTER_TALK if q['face'] == 2 else blink(MASTER) if q['face'] == 1 else MASTER; hx, hy = V(*P(0, -62)) + (-7.4 + q['head'][0], -16.6 + q['head'][1])
-        top = lambda: grid(f, rows, {**SKIN, **hair((128, 122, 124), (96, 88, 94), (66, 60, 70)), 'c': (40, 44, 58), 'C': (72, 80, 96), 'G': (250, 214, 124), 'b': GS, 'v': (20, 20, 30), 't': (66, 60, 70)}, hx, hy)
-        sh = V(*P(-12.6, -56.6)); near = lambda: c.arm(f, sh, q['aN'], MC, hand(GL, q['hN'], .92), rad=(4.5, 5.1, 4.7), cuff=cuff, cl=.6)
-        def band():                                                          # 완장
-            d = D(q['aN'][0]); n = V(-d[1], d[0]); r = 4.4; u = np.clip((abs(q['aN'][0]) - 40) / 80, 0, 1); w = lambda *Q: [tuple(sh + (u * 1.2, -u * 2.6) + d * a + n * e) for a, e in Q]; shape(f, w((6.4, -r), (11.2, -r), (11.2, r), (6.4, r)), (AB, MC[3]), (AS, *(w((6, -r), (12, -r), (12, -2), (6, -2)) if n[0] > 0 else w((6, r), (12, r), (12, 2), (6, 2)))), ((178, 72, 66), *w((8, -.8), (9.8, -.8), (9.8, 1), (8, 1))))
-        for go in ((top, near, band) if q['over'] else (near, band, top)): go()
-        f.rim(INK); return f.a, {}
-    @staticmethod
-    def anims():
-        b = dict(aN=(-4, 10), aF=(6, 12)); A = dict(idle=[dict(b, br=int(i % 6 > 2), face=int(i == 9)) for i in range(12)]); A['talk'] = [dict(b, face=2, aF=(20, 40)), dict(b, aF=(24, 48)), dict(b, face=2, aF=(22, 42), head=(0, 1)), dict(b, aF=(18, 40))]
-        A['walk'] = walk(lean=3); A['run'] = [dict(p, hem=[-2, 0, 1, 0][i % 4]) for i, p in enumerate(jog())]
-        # 레버를 잡아 끝까지 내린다 / 두 팔을 크게 흔들어 부른다 / 무릎이 꺾인다
-        A['lever'] = [dict(lean=4, aF=(84, 30), hF='rest', aN=(-14, 20), F=(9, 0, 0)), dict(lean=12, aF=(70, 14), aN=(-22, 30), F=(11, 0, 0), N=(-10, 0, 0)), dict(lean=16, aF=(44, 14), aN=(-28, 34), F=(12, 0, 0), N=(-11, 0, 0))]
-        A['call'] = [dict(face=2, aN=(-152, -14), aF=(140, 24), hN='flat', hF='flat', lean=-1), dict(face=2, aN=(-128, -34), aF=(122, 40), hN='flat', hF='flat', lean=-1, br=1)]
-        A['kneel'] = [dict(hip=-38, lean=8, F=(10, 0, 0), N=(-12, 0, -20), aN=(8, 20), aF=(14, 20), head=(1, 1)), dict(hip=-30, lean=12, F=(14, 0, 0), N=(-17, 0, -46), aN=(14, 24), aF=(24, 24), head=(1, 2)), dict(hip=-25, lean=17, F=(15, 0, 0), N=(-20, 0, -62), aN=(18, 16), aF=(34, 20), head=(2, 3), face=1)]
-        return A

@@ -25,9 +25,9 @@ function* pulled(s) {
   const h = s.player; s.msg = s.aside = null; h.vx = 0; s.flags.lever1 = 1; s.prop('lever').n = 'lever1'; sfx('lever'); s.shake(4); s.fx.sparks(LEVER * T, 14 * T, '#ffd9a0', 12); yield .3; lift(s); yield .3;
   s.split = LS; s.up.to = s.down2.to = null; yield 1.7; s.split = null; yield .6;                                                       // 셔터가 오르고, 두 동료의 발이 동시에 멈춘다
   s.focus = { x: 30 * T, foot: F * T }; yield .6; sfx('chair'); yield 1.4; const o = s.prop('office'); o.n = 'office1'; o.glow = [60, 46, 70, '#8a6a2c', .9]; sfx('lamp'); yield .8;
-  const j = s.addActor('janus', 33.7, F, { alpha: 0, face: 1, eye: 0 }); yield .6; yield j.walk(37 * T, 46); s.focus = { x: 32 * T, foot: F * T }; yield 1;                     // 옆모습만 보이는 평범한 중년 역장
+  const j = s.addActor('janus', 33.7, F, { alpha: 0, face: 1, eye: 0 }); yield .6; yield j.walk(37 * T, 46); s.focus = { x: 32 * T, foot: F * T }; yield 1;                     // 기록에서 본 그 역장. 뒤쪽 얼굴이 먼저 눈을 뜬다
   h.face = 1; sfx('wrong'); for (let k = 0; k <= 1.001; k += .1) { j.eye = k; yield .07; } yield .5; yield* s.say(j, '저 사람 또 왔군.', 1.4); yield* s.say(j, '오늘은 계단까지 갔네.', 1.6);
-  yield* s.say(h, '당신이 그 역장이지. 문 그대로 열어 둬. 집에 보내야 할 사람이야.', 1.7); yield* s.say(j, '문은 한 번 열어 봤네. 전부 한쪽으로 몰려서, 마흔한 명이 죽었어.', 2); yield* s.say(j, '그래서 닫아 둔 걸세. 아무도 안 나가면, 아무도 안 다쳐.', 1.9);
+  yield* s.say(h, '당신이 그 역장이지. 문 그대로 열어 둬. 집에 보내야 할 사람이야.', 1.7); yield* s.say(j, '문은 한 번 열어 봤네. 전부 한쪽으로 몰려서, 계단에서 떨어졌어.', 2); yield* s.say(j, '그래서 닫아 둔 걸세. 아무도 안 나가면, 아무도 안 다쳐.', 1.9);
   yield* s.say(h, '벌써 다 죽은 사람들이야. 당신이 못 가게 붙잡고 있는 거라고.', 1.8); yield* s.say(j, '밤마다 세고 있네. 한 명도 빠지지 않게. …오늘부터는, 자네까지.', 1.9);
   for (const a of [s.up, s.down2]) a.alphaTo = 0; yield .3; s.prop('lever').n = 'lever0'; sfx('lever'); yield .25; slam(s, 'L', 'R'); s.title = { t: 0, zone: '마지막 역장', name: '야누스' }; yield 1.9; j.gone = true; begin(s, 37);
 }
@@ -35,10 +35,10 @@ function begin(s, x) { s.flags.met = 1; s.bounds = [ARENA.x0, ARENA.x1]; s.boss 
 
 function* down(s) {                                               // 레버를 붙들고 승객을 센다. 처음으로 숫자가 맞지 않는다
   const h = s.player, b = s.boss; yield 1.1; const j = s.addActor('janus', b.cx / T, F, { face: b.face, eye: 1 }); s.boss = null; s.openDoors(false); s.gateLamp(0, 0); j.pose('hurt', -1, 3); s.focus = j; yield 1.1; h.auto = { x: 30 * T, v: 120 }; j.pose('idle');
-  yield j.walk((LEVER + 1.7) * T, 58); yield () => !h.auto; h.face = -1; j.face = -1; j.pose('count', 0); s.focus = { x: 26 * T, foot: F * T }; sfx('lever'); yield .3; yield* s.say(j, '안 된다. 세어야 해. 한 명도 빠지면….', 1.2); let n = 36; const q = [];
+  yield j.walk((LEVER + 1.7) * T, 58); yield () => !h.auto; h.face = -1; j.face = -1; j.pose('count', 0); s.focus = { x: 26 * T, foot: F * T }; sfx('lever'); yield .3; yield* s.say(j, '안 된다. 세어야 해. 한 명도 빠지면….', 1.2); let n = 1; const q = [];
   for (let i = 0; i < 6; i++) { const a = s.addActor('soul', 44, F, { alpha: 0, front: true, walkAnim: 'walk' + i % 5, anim: 'stand' + i % 5 }); a.walk(12 * T, 78); q.push(a); yield .62; }
   for (const a of q) { yield () => a.x < j.x + 6; s.fx.pop(j.x - 18, j.y - 104, n++, '#f2cf6e'); sfx('tick'); j.pose('count', 1); yield .12; j.pose('count', 2); }
-  yield 1; s.fx.pop(j.x - 18, j.y - 104, n - 1 + '…?', '#ff8a6a'); sfx('wrong'); yield .5; yield* s.say(j, '마흔하나. …한 명이 모자란데.', 1.3); for (const a of q) a.alphaTo = 0; j.pose('look', 0); yield .6;                 // 레버는 쥔 채 뒤 얼굴로 돌아본다
+  yield 1; s.fx.pop(j.x - 18, j.y - 104, n - 1 + '…?', '#ff8a6a'); sfx('wrong'); yield .5; yield* s.say(j, '…한 명이 모자란데.', 1.3); for (const a of q) a.alphaTo = 0; j.pose('look', 0); yield .6;                 // 레버는 쥔 채 뒤 얼굴로 돌아본다
   const lv = s.prop('lever'); lv.glow = [18, 14, 54, '#e8a040', .9]; const m = s.addActor('mate', 16.4, F, { alpha: 0, face: 1 }); s.finalT = 0; s.focus = { x: 20 * T, foot: F * T }; yield .9; m.pose('point', 0); yield .15; m.pose('point', 1); yield 1.1;                    // 줄에서 빠져나온 동료가 말없이 레버를 가리킨다
   s.flags.final = 1; s.cutscene = false; s.focus = null; s.bounds = [ARENA.x0, ARENA.x1]; h.pose = null; yield () => s.flags.pulled; lv.glow = null; m.pose('look', 0); s.cutscene = true; h.vx = 0; s.msg = null;
   s.prop('lever').n = 'lever1'; sfx('lever'); s.shake(6); s.freeze(.12); s.fx.sparks(LEVER * T, 14 * T, '#7fe8d6', 26, 240); j.pose('kneel', 0); yield .09; j.pose('kneel', 1); yield .22; j.pose('kneel', 2); yield .3; s.focus = { x: 27 * T, foot: F * T }; sfx('doors'); lift(s); s.openDoors(true); s.gateLamp(-1, 1); for (const q of s.props) if (q.gate) q.n = 'turn1'; yield 1.1;

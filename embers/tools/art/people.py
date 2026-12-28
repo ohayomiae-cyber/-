@@ -21,7 +21,7 @@ class Person:
     @classmethod
     def draw(c, o):
         f = Frame(c.W, c.H, c.OX, c.OY)
-        if 'scene' in o: from poses import SCENES; SCENES[o['scene']](f, c.body(), o); f.rim(); return f.a, {}
+        if 'scene' in o: from poses import SCENES; p = SCENES[o['scene']](f, c.body(), o) or {}; f.rim(); return f.a, {k: [round(v[0] - FX, 1), round(v[1] - FY, 1)] for k, v in p.items()}
         pts = c.body().draw(f, {**BASE, **o}); c.after(f, pts, o); return f.a, pts
     @staticmethod
     def after(f, pts, o): pass
@@ -66,7 +66,6 @@ class hero(Person):
         A['fall'] = [dict(air=1, lean=4, tN=44, kN=66, tF=-8, kF=34, sN=-122, eN=-26, sF=118, eF=34, hair=-2, nod=1, sway=-1), dict(air=1, lean=5, tN=36, kN=54, tF=-12, kF=28, sN=-132, eN=-30, sF=126, eF=28, hair=-3, nod=2, sway=-2)]
         A['flip'] = [dict(air=1, dy=4, lean=26, tN=98, kN=118, tF=76, kF=108, sN=44, eN=60, sF=60, eF=60, hair=3, nod=2)]
         A['land'] = [dict(lean=20, tN=66, kN=104, tF=-4, kF=70, sN=-40, eN=30, sF=44, eF=30, nod=-1, hair=-2), dict(lean=11, tN=38, kN=60, tF=-6, kF=36, sN=-22, eN=24, sF=24, eF=26)]
-        A['dash'] = [dict(lean=34, tN=70, kN=74, tF=-54, kF=16, sN=-60, eN=20, sF=62, eF=40, sway=-3, hair=8, nod=-2), dict(lean=36, tN=64, kN=80, tF=-60, kF=12, sN=-68, eN=14, sF=70, eF=34, sway=-4, hair=9, nod=-2)]
         A['wall'] = [dict(air=1, lean=-5, tN=52, kN=88, tF=22, kF=56, sN=-16, eN=30, sF=122, eF=12, hair=-2, nod=1)]
         A['swing'] = [dict(air=1, lean=12 + d * .7, tN=28 + d * 1.3, kN=46, tF=2 + d * 1.5, kF=28, sN=156, eN=8, sF=-34 + d, eF=30, hair=2 + d * .1, sway=-1) for d in (-22, 0, 24)]
         A['throw'] = [dict(lean=12, twist=3, sN=90, eN=0, sF=-36, eF=36, tN=28, kN=26, tF=-28, kF=6, hair=2, sway=-1)]
@@ -84,6 +83,7 @@ class hero(Person):
         # 여기부터는 poses.py 에 통째로 새로 그린 장면이다
         A['down'] = [dict(scene='kneel'), dict(scene='kneel', low=1)]; A['sitdown'] = [dict(scene='lower'), dict(scene='sit', b=1, bow=2)]
         A['sit'] = [dict(scene='sit', b=b) for b in (0, 1, 1, 0)]; A['lap'] = [dict(scene='lap', b=b, bow=w) for b, w in ((0, 3), (1, 4), (1, 4), (0, 3))]
+        A['dash'] = [dict(scene='dash0'), dict(scene='dash1'), dict(scene='dash1', k=1), dict(scene='dash2'), dict(scene='dash3')]; A['zip'] = [dict(scene='zip'), dict(scene='zip', k=1)]
         A['wave'] = [dict(rest='Nlegs', arms=f'wave{k}') for k in range(4)]; A['use'] = [dict(rest='Nlegs', arms='use0', nod=1), dict(rest='Nlegs', arms='use1', nod=2)]
         A['pull'] = [dict(lean=4, arms='pull0', tN=14, kN=12, tF=-16, kF=6), dict(lean=14, arms='pull1', tN=42, kN=48, tF=-26, kF=12, sway=-1)]
         A['push'] = [dict(d, lean=d.get('lean', 0) + 11, arms='push') for d in walk()]; A['lean'] = [dict(lean=11, arms='push', tN=16, kN=14, tF=-14, kF=6)]          # 침대를 밀고 간다 / 밀다 멈춘 자세

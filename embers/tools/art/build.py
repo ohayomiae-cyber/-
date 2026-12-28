@@ -4,16 +4,18 @@
 크기와 장수는 자유. 발 자리는 그림 맨 아래 줄의 가운데이고, 다르면 같은 폴더의 meta.json 에 적는다:
   {"foot": [x, y], "run": {"foot": [x, y], "base": 8, "pts": [{"near": [x, y]}, ...]}}      (도트 단위, 왼쪽 위 기준)"""
 import glob, json, os, re, sys
+for k in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS'): os.environ.setdefault(k, '1')          # 장면마다 프로세스를 나누므로 계산은 한 줄기씩
 from concurrent.futures import ProcessPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import numpy as np
 from PIL import Image
 from pix import Canvas, U
 OUT = os.path.abspath(os.path.join(HERE, '..', '..', 'assets'))
-CAST = dict(hero='people', mate='folk', pal='pal', duo='pal', shade='mobs', soul='folk', gateman='mobs', signal='mobs', janus='janus', janus2='janus', chief='folk', master='folk', asclepius='asclepius', sickbed='asclepius', bed='instruments', stitch='instruments', drip='instruments', viper='instruments')
+CAST = dict(hero='people', mate='folk', pal='pal', duo='pal', shade='mobs', soul='folk', gateman='mobs', signal='mobs', janus='janus', janus2='janus', chief='folk', asclepius='asclepius', sickbed='asclepius', bed='instruments', stitch='instruments', drip='instruments', viper='instruments')
 
 def _mod(name): return getattr(__import__(CAST[name]), name)
 def _frame(a): return _mod(a[0]).draw(a[1])
+def _items(m): return __import__(m).items()
 
 def drawn(name):
     """src/<이름>/ 에 놓인 그림들: 동작 → [(번호, 파일)]"""
@@ -57,6 +59,7 @@ def main():
     want = set(sys.argv[1:]); os.makedirs(OUT, exist_ok=True); p = f'{OUT}/atlas.json'; at = json.load(open(p)) if os.path.exists(p) else {}
     go = lambda n: not want or n in want
     with ProcessPoolExecutor() as pool:
+        kits = {m: pool.submit(_items, m) for m in ('story', 'records', 'hospital', 'metro', 'lobby', 'deep', 'waiting')} if go('props') else {}
         for n in CAST:
             if go(n): at.setdefault('chars', {})[n] = character(n, pool); print(n)
         fs = []
@@ -73,8 +76,8 @@ def main():
         s[s[..., 3] == 0] = 0; Image.fromarray(s).save(f'{OUT}/title.png', optimize=True); at['title'] = {**pos, **meta}; print('title')
     if go('tiles'): import tiles, metro, lobby, hospital; tiles.TILES += metro.TILES + lobby.TILES + hospital.TILES; c, names = tiles.build(); c.save(f'{OUT}/tiles.png'); at['tiles'] = names
     if go('props'):
-        import props as P, metro, lobby, deep, story, hospital, records, waiting
-        items = dict(aircon=P.aircon(), hud=P.hud(), **P.bossbar(), **metro.items(), **lobby.items(), **deep.items(), **story.items(), **hospital.items(), **records.items(), **waiting.items()); pos, H = pack([(c.W, c.H) for c in items.values()], 1026); s = Canvas(1026 / U, H / U); at['props'] = {}
+        import props as P
+        items = dict(aircon=P.aircon(), hud=P.hud(), **P.bossbar(), **{k: c for m in ('metro', 'lobby', 'deep', 'story', 'hospital', 'records', 'waiting') for k, c in kits[m].result().items()}); pos, H = pack([(c.W, c.H) for c in items.values()], 1026); s = Canvas(1026 / U, H / U); at['props'] = {}
         for (n, c), (x, y) in zip(items.items(), pos): s.a[y:y + c.H, x:x + c.W] = c.a; at['props'][n] = [x, y, c.W, c.H]
         s.save(f'{OUT}/props.png')
         fx = dict(slash1=P.slash(120, -50, 34, 62, .74), slash2=P.slash(-55, 130, 34, 63, .8), slash3=P.slash(165, -62, 38, 74, .8), slashAir=P.slash(140, -120, 34, 60, .88), spark=P.spark(), dust=P.dust(), mote=P.mote(), signR=P.sign('R'), signV=P.sign('V', 52, 20, 22, 7), signG=P.sign('G'), beamG=P.beam('G'), beamR=P.beam('R'), beamV=P.beam('V', 38), flare=P.flare(), burst=P.burst(), burn=P.burn(), mark=P.mark())

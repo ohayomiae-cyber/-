@@ -241,7 +241,7 @@ def elevator(op, floor='B2'):
     return c
 def weldshot(k):
     """정비 덮개 안쪽의 확대 그림. 위: 녹슨 오래된 용접 자국, 아래: 방금 남긴 용접 자국. 두 자국은 같은 갈고리 모양으로 끝난다.
-    k = 0 어두움, 1 불빛이 비침, 2~4 엄지가 오래된 자국을 쓸고 지나감, 5 덮개가 닫히는 중"""
+    k = 0 어두움, 1 불빛이 비침, 2~4 검지가 오래된 자국을 따라감, 5 덮개가 닫히는 중"""
     W, H = 380, 220; c = D(W, H); c.r(0, 0, W, H, '#0a0f12'); Y, X = np.mgrid[:H, :W]; old = ['#1a1412', '#33241c', '#4c3426', '#6e4a30', '#8f6238', '#b98350']; new = ['#141c20', '#27343a', '#3e5055', '#5f757a', '#8ea3a4', '#d8e2d8']
     def bead(y0, pal, rust):
         """왼쪽에서 오른쪽으로 이어진 비늘 무늬 용접 자국. 끝에서 아래로 짧게 꺾여 되돌아온다"""
@@ -259,14 +259,10 @@ def weldshot(k):
     if k == 5: c.r(0, 0, 210, H, S_[1]); c.r(204, 0, 6, H, S_[4]); c.r(209, 0, 1, H, OUT); [c.r(24, y, 120, 3, OUT) for y in (60, 74, 88)]; [c.ds(180, y, 5, S_[0]) for y in (24, 196)]
     c.fr(0, 0, W, H, OUT); c.fr(1, 1, W - 2, H - 2, S_[2]); return c
 def thumb(c, x, y):
-    """가죽 장갑을 낀 엄지. 오른쪽 아래에서 뻗어 와 자국 위에 얹힌다"""
-    P = ['#170e20', '#34201d', '#5a3228', '#7b5037', '#9c6b48']; body = [(x + 6 + i * 3.1, y + 6 + i * 3.4, 15 + min(11, i * .5)) for i in range(48)]; tip = [(x, y, 13), (x + 3, y + 3, 14)]
-    for a, b, r in body + tip: c.ds(a, b + 1, r + 2, P[0])
-    for a, b, r in body + tip: c.ds(a, b, r, P[2])
-    for a, b, r in body + tip: c.ds(a - 2, b - 2, r - 4, P[3])
-    for a, b, r in tip + body[:14]: c.ds(a - 3, b - 4, r - 9, P[4])
-    for i in (7, 9, 20, 22): a, b, r = body[i]; c.ln(a - r * .7, b + r * .55, a + r * .55, b - r * .7, P[1], 2)
-    c.ln(x - 6, y + 8, x + 8, y + 11, P[1], 1)
+    """가죽 장갑을 낀 손. 오른쪽 아래에서 뻗어 와 검지 끝으로 자국을 짚는다"""
+    from hands import Scene, Hand; from story import GLV, SLV, POINT, TH_IN
+    S = Scene(380, 220); gl, sl = S.material(GLV), S.material(SLV); k = 8.4; fwd = np.array([-.62, -.78, .06]); fwd /= np.linalg.norm(fwd); tip = np.array([x, y - 7, 20.])
+    h = Hand(S, tip - fwd * 18.5 * k + np.array([-6, -2, 0]), fwd, (-.3, -.24, .92), k, bend=((10, 14, 8), *POINT[1:]), fan=(2, 0, -2, -4), thumb=TH_IN, mat=gl, glove=.16, fore=((.66, .75, 0), 18, 2.8, gl)); h.creases(GLV[1], .3); h.band(3.4, 18, .55, sl, 1.08); h.band(1.6, 3.5, .34, gl, 1.06); a = S.bake(OUT); m = a[..., 3] > 0; c.a[m] = a[m]
 def bossbar():
     """아스클레피오스의 체력 막대 틀: 가운데 붉은 머리와 두 손의 빛, 양 끝은 막대를 문 금빛 뱀 머리. 2 는 두 번째 줄이 시작된 뒤"""
     import asclepius as A, instruments as I; o = {}

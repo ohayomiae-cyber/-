@@ -1,10 +1,10 @@
-// 연출에 나오는 인물 (죽은 동료 mate · 다친 동료 pal · 승객 · 역장). 스스로 생각하지 않고 대본이 시키는 대로 움직인다.
+// 연출에 나오는 인물 (죽은 동료 mate · 다친 동료 pal · 승객 · 야누스). 스스로 생각하지 않고 대본이 시키는 대로 움직인다.
 import { drawChar } from '../core/assets.js';
 
 // 그림 한 장에 나아가는 거리(디딘 발이 미끄러지지 않는 값). RUN 보다 빠르면 가볍게 뛴다
-const STRIDE = { mate: { walk: 6.67, run: 9.33 }, pal: { walk: 6.67, run: 9.33 }, master: { walk: 6.67, run: 9.33 }, chief: 6.67, soul: 6.67, janus: 8 }, RUN = { mate: 96, pal: 96, master: 96 };
+const STRIDE = { mate: { walk: 6.67, run: 9.33 }, pal: { walk: 6.67, run: 9.33 }, chief: 6.67, soul: 6.67, janus: 8 }, RUN = { mate: 96, pal: 96 };
 // 말하는 동안 바꿔 보여 주는 동작: 시트 → { 지금 동작: 말하는 동작 }
-const idle = { idle: 'talk' }, TALK = { mate: idle, chief: idle, master: idle, pal: { ...idle, seat: 'seatTalk', floor: 'floorTalk' } };
+const idle = { idle: 'talk' }, TALK = { mate: idle, chief: idle, pal: { ...idle, seat: 'seatTalk', floor: 'floorTalk' } };
 
 export class Actor {
   t = 0; alpha = 1; alphaTo = 1; to = null; v = 60; anim = 'idle'; frame = -1; fps = 5; behind = false; walkAnim = 'walk'; stride = 0; steps = 0; hold = false;       // stride: 0 이면 위의 표, hold: 멈춰도 디딘 자세 그대로

@@ -23,95 +23,88 @@ def beads(c, P, r, o0=0, back=False):
         k = (i + o0) % 2; a = np.hypot(X - x, Y - y); A, B_, D = (('#8fa3aa', '#dfeae6', '#4d5f69') if k else ('#5f7480', '#93a8ae', '#36444e')); 
         if back: A, B_, D = ('#4d5f69', '#657682', '#2b373f') if k else ('#38464f', '#4d5f69', '#222c33')
         c.mask(a < r, A); c.mask((a < r) & (Y - y > r * .34), D); c.mask((np.hypot(X - x + r * .22, Y - y + r * .42) < r * .42), B_)
-def snake_head(c, x, y, ang, eye, s=1.):
-    """납작한 쇠머리. ang = 보는 방향(도)"""
+def snake_head(c, x, y, ang, eye, s=1., K=('#36444e', '#5f7480', '#8fa3aa', '#dfeae6', '#2fc9b4', '#eafff6')):
+    """납작한 쇠머리. ang = 보는 방향(도). K = 그늘, 턱, 바탕, 빛, 눈, 눈빛"""
     t = np.radians(ang); X, Y = c.xy(); u = ((X - x) * np.cos(t) + (Y - y) * np.sin(t)) / s; v = (-(X - x) * np.sin(t) + (Y - y) * np.cos(t)) / s; f = 1 if np.cos(t) >= -.2 else -1; v = v * f
     top = (u > -10) & (u < 15) & (v < 1.5) & (v > -7.6 + np.clip(u - 4, 0, 20) * .55); jaw = (u > -9) & (u < 12.5) & (v >= 1.5) & (v < 6.4 - np.clip(u - 2, 0, 20) * .4); m = top | jaw
-    g = np.zeros_like(m); [g.__ior__(np.roll(m, (j, i), (0, 1))) for j in (-1, 0, 1) for i in (-1, 0, 1)]; c.mask(g, OUT); c.mask(top, '#8fa3aa'); c.mask(top & (v < -4.4 + np.clip(u - 4, 0, 20) * .5), '#dfeae6'); c.mask(top & (u < -5), '#5f7480'); c.mask(jaw, '#5f7480'); c.mask(jaw & (v > 4.2), '#36444e'); c.mask((np.abs(v - 1.5) < .5) & (u > -1) & (u < 13), OUT)
-    e = np.hypot(u - 3.6, v + 2.2); c.mask(e < 2.3, OUT); c.mask(e < 1.6, '#2fc9b4' if eye else '#1a2a30'); 
-    if eye: c.mask(np.hypot(u - 3, v + 2.8) < .7, '#eafff6')
+    g = np.zeros_like(m); [g.__ior__(np.roll(m, (j, i), (0, 1))) for j in (-1, 0, 1) for i in (-1, 0, 1)]; c.mask(g, OUT); c.mask(top, K[2]); c.mask(top & (v < -4.4 + np.clip(u - 4, 0, 20) * .5), K[3]); c.mask(top & (u < -5), K[1]); c.mask(jaw, K[1]); c.mask(jaw & (v > 4.2), K[0]); c.mask((np.abs(v - 1.5) < .5) & (u > -1) & (u < 13), OUT)
+    e = np.hypot(u - 3.6, v + 2.2); c.mask(e < 2.3, OUT); c.mask(e < 1.6, K[4] if eye else '#1a2a30'); 
+    if eye: c.mask(np.hypot(u - 3, v + 2.8) < .7, K[5])
+GLV = ['#2b1a18', '#5c392b', '#80533a', '#a5714c', '#cb9563']; SLV = ['#1a2036', '#2f3956', '#465576', '#64789a', '#8a9fb9']; STL = ['#141c22', '#3a4954', '#657984', '#98abb0', '#e4eee9']; AUR = ['#3a2812', '#7a5520', '#b0832c', '#d9ab48', '#fff0bc']
+def scales(S, P, r, m, tail=0.):
+    """강철 뱀의 몸. P = 지나는 길(도트). 마디마다 골이 하나씩 진다. tail = 끝으로 갈수록 가늘어지는 만큼"""
+    P = np.array(P, float); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; n = max(2, int(d[-1] / (r * 1.05))); g = S.new()
+    for i, q in enumerate(np.linspace(0, d[-1], n)): p = np.array([np.interp(q, d, P[:, j]) for j in range(3)]); S.ball(p, r * (1 - tail * (1 - i / n) ** 2), S.new(), g, m, 1.)
+def arc(P, n=60):
+    """점들을 지나는 매끄러운 길"""
+    P = np.array(P, float); t = np.arange(len(P)); out = []
+    for q in np.linspace(0, len(P) - 1.001, n):
+        i = int(q); f = q - i; p0, p1, p2, p3 = (P[min(max(j, 0), len(P) - 1)] for j in (i - 1, i, i + 1, i + 2)); out.append(.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f ** 3))
+    return np.array(out)
+# 장면마다의 오른손: (손목 자리, 손끝 쪽, 손등 쪽, 손가락 굽힘, 벌어짐, 엄지). 손가락이 가리키고, 놀라 물러서고, 감긴 채 힘을 푼다
+POINT = ((6, 12, 8), (62, 84, 40), (70, 88, 44), (74, 86, 44)); LOOSE = ((14, 26, 16), (18, 30, 18), (24, 34, 20), (30, 38, 22)); SPREAD = ((2, 12, 8), (0, 10, 8), (4, 14, 10), (8, 18, 12))
+TH_IN = ((.7, .5, -.5), (.84, .1, -.54), (.88, -.2, -.42)); TH_OUT = ((.5, .8, -.3), (.62, .76, -.16), (.7, .7, -.1))
+HD = ((0, 0, -5), (0, 0, -3), (100, -100, -148)); V3 = lambda *a: np.array(a, float)
+HANDS = [((250, 214, 0), (-.62, -.74, .1), (-.2, -.3, .9), LOOSE, (8, 2, -4, -10), TH_OUT), ((250, 151, 20), (-.77, -.63, .02), (-.2, -.36, .9), POINT, (2, 0, -2, -4), TH_IN), ((249, 150, 20), (-.77, -.63, .02), (-.2, -.36, .9), POINT, (2, 0, -2, -4), TH_IN),
+         ((246, 174, 20), (-.74, -.66, .12), (-.2, -.3, .9), SPREAD, (12, 4, -4, -13), TH_OUT), ((246, 174, 20), (-.74, -.66, .12), (-.2, -.3, .9), SPREAD, (12, 4, -4, -13), TH_OUT), ((240, 166, 20), (-.76, -.64, .1), (-.2, -.3, .9), SPREAD, (10, 3, -4, -12), TH_OUT), ((216, 142, 20), (-.77, -.62, .1), (-.2, -.34, .9), SPREAD, (9, 3, -4, -11), TH_OUT), ((198, 128, 20), (-.79, -.6, .1), (-.21, -.37, .89), LOOSE, (8, 2, -4, -10), TH_OUT), ((184, 117, 20), (-.8, -.58, .1), (-.22, -.4, .88), LOOSE, (6, 1, -4, -9), TH_OUT)]
 def staff(f):
-    """지팡이를 집어 든 순간. f: 0 닿기 전 · 1 손을 댐 · 2 자물쇠가 풀림 · 3 눈을 뜸 · 4 고개를 듦 · 5 팔로 옮겨 감 · 6 팔에 감김"""
+    """지팡이를 집어 든 순간. f: 0 닿기 전 · 1 손끝을 댐 · 2 자물쇠가 풀림 · 3 눈을 뜸 · 4 고개를 듦 · 5 팔로 옮겨 감 · 6, 7 팔꿈치 쪽부터 한 바퀴씩 감아 올라옴 · 8 다 감고 손등에 머리를 얹음"""
+    from hands import Scene, Hand
     c = Canvas(W, H); X, Y = c.xy(); c.rect(0, 0, W, H, '#10181b'); [c.rect(0, y, W, 1, '#0b1113') for y in range(8, 84, 15)]; c.rect(0, 0, W, 6, '#0b1113')
     r = np.random.default_rng(4); c.rect(0, 86, W, 40, '#182023'); c.rect(0, 86, W, 1, '#2b3538')                                                                    # 자갈과 침목, 레일
-    for x in range(-10, W, 46): poly(c, [(x + 6, 90), (x + 30, 90), (x + 34, 126), (x, 126)], '#33262480'[:7]); c.line(x + 6, 90, x + 30, 90, '#574239')
+    for x in range(-10, W, 46): poly(c, [(x + 6, 90), (x + 30, 90), (x + 34, 126), (x, 126)], '#332624'); c.line(x + 6, 90, x + 30, 90, '#574239')
     for _ in range(150): x, y = r.integers(0, W * 1.5), r.integers(133, 186); c.dots(x, y, int(r.integers(3, 7)), 3, ['#222c2f', '#2b3538', '#3a464a'][int(r.integers(0, 3))])
     c.rect(0, 100, W, 7, S_[1]); c.rect(0, 100, W, 2, S_[4]); c.rect(0, 100, W, 1, S_[5]); c.rect(0, 107, W, 2, OUT)
     if f >= 2: d = np.hypot((X - 118) / 1.5, Y - 62); [c.mask((d < R_) & (Y < 86), k) for R_, k in ((50, '#13262b'), (34, '#17363b'))]
-    y0 = 62; ph = lambda x: (x - 20) / 30 * np.pi; amp = 13; open_ = ease((f - 1) / 1.)
-    k = [0, 0, 0, 0, .35, .8, 1][f]; keep = 112 - 100 * ease((k - .3) / .7) if f >= 4 else 178                                                       # 앞 뱀이 지팡이에 남은 끝자리
-    xs = np.linspace(26, max(26, keep), 160)
-    def coil(side, front, xs): return [(x, y0 + side * np.sin(ph(x)) * amp) for x in xs], [side * np.cos(ph(x)) > 0 for x in xs]
-    def strands(xs, side, want):
-        P, F = coil(side, 1, xs); run = []
-        for p, q in zip(P, F):
-            if q == want: run.append(p)
-            elif run:
-                if len(run) > 1: beads(c, run, 4.4, back=not want)
-                run = []
-        if len(run) > 1: beads(c, run, 4.4, back=not want)
-    if f < 6: strands(xs, 1, False)
-    if f < 4: strands(xs, -1, False)
-    c.rect(8, y0 - 5.4, 178, 11, OUT); c.rect(8, y0 - 4.4, 178, 9, Y_[1]); c.rect(8, y0 - 4.4, 178, 5, Y_[2]); c.rect(8, y0 - 3.4, 178, 2, Y_[3]); c.rect(8, y0 - 3.4, 178, 1, '#fff3c4'); [c.rect(x, y0 - 4.4, 2, 9, Y_[0]) for x in (14, 20, 168, 174)]
-    X0, Y0 = 194, y0; d = np.hypot(X - X0, Y - Y0); c.mask(d < 11, OUT); c.mask(d < 10, Y_[2]); c.mask((d < 10) & (Y > Y0 + 4), Y_[1]); c.mask(np.hypot(X - X0 + 3, Y - Y0 + 4) < 3.4, '#fff3c4')
+    y0 = 62; c.rect(8, y0 + 36, 180, 2, '#0c1214') if f < 6 else None
     for s in (-1, 1):                                                                 # 날개
         for i in range(4): a = 24 - i * 5; poly(c, [(178 - i * 5, y0 + s * 5), (186 - i * 5, y0 + s * 5), (192 - i * 9 , y0 + s * (12 + a)), (184 - i * 9, y0 + s * (12 + a - 3))], OUT); poly(c, [(179 - i * 5, y0 + s * 5), (185 - i * 5, y0 + s * 5), (190.6 - i * 9, y0 + s * (11 + a)), (185 - i * 9, y0 + s * (11 + a - 3))], ['#efe9cf', '#cfc9ac', '#efe9cf', '#cfc9ac'][i])
-    if f < 6: strands(xs, 1, True)
-    if f < 4: strands(xs, -1, True)
+    # 지팡이와 거기 감긴 뱀: 앞으로 오는 마디와 뒤로 넘어가는 마디가 저절로 가려진다
+    S = Scene(324, 189); au, st = S.material(AUR), S.material(STL); y1 = y0 * 1.5; S.rod([(14, y1, 0), (278, y1, 0)], [6.4, 6.4], S.new(), S.new(), au); [S.rod([(x, y1, 0), (x + 3, y1, 0)], [7.6, 7.6], S.new(), S.new(), au) for x in (22, 32, 248, 258)]; S.ball((292, y1, 0), 15, S.new(), S.new(), au)
+    coil = lambda side, x0, x1: [(x, y1 + side * np.sin((x - 30) / 45 * np.pi) * 19, side * np.cos((x - 30) / 45 * np.pi) * 19) for x in np.linspace(x0, x1, 200)]
+    if f < 6: scales(S, coil(1, 38, [266, 266, 266, 266, 158, 74][f]), 6.4, st, .55)
+    if f < 4: scales(S, coil(-1, 38, 266), 6.4, st, .55)
+    a = S.bake(OUT); m = a[..., 3] > 0; c.a[m] = a[m]
     # 자물쇠: 가운데를 죄고 있는 고리. 풀리면 위아래로 벌어진다
-    g = open_ * 7; L = 104
+    g = 7 if f >= 2 else 0; L = 104
     for s in (-1, 1):
         yy = y0 + s * g; a, b = (yy - 17, yy) if s < 0 else (yy, yy + 17); c.rect(L - 15, a - 1, 30, 19, OUT); c.rect(L - 14, a, 28, 17, S_[2]); c.rect(L - 14, a, 28, 1, S_[5]); c.rect(L - 14, a, 2, 17, S_[4]); c.rect(L + 11, a, 3, 17, S_[1]); c.rect(L - 10, a + 5, 20, 7, S_[1]); c.rect(L - 10, a + 5, 20, 1, S_[0]); [c.rect(L - 12 + i * 23, a + (2 if s < 0 else 13), 2, 2, S_[5]) for i in (0, 1)]
     if f < 2: d = np.hypot(X - L, Y - y0); c.mask(d < 7.6, OUT); c.mask(d < 6.6, Y_[2]); c.mask((d < 6.6) & (Y < y0 - 3), Y_[3]); c.rect(L - 1, y0 - 3, 3, 7, OUT)
-    else: [c.line(L + a * 4, y0 + b * 4, L + a * 13, y0 + b * 11, '#9ff5e6') for a, b in ((-1, -.3), (1, .3), (-.8, .5), (.9, -.5))] if f == 2 else None
-    if f == 2: d = np.hypot(X - L, Y - y0); c.mask(d < 5, '#eafff6'); 
-    # 오른손: 아래에서 올라와 자물쇠에 닿는다
-    hx, hy = [(150, 118), (116, 78), (118, 80), (122, 84), (124, 86), (122, 86), (118, 84)][f]
-    if f == 6: arm_wrap(c, hx, hy)
-    else:
-        forearm(c, hx, hy); fingers(c, hx, hy, f in (1, 2))
-        if f == 3: snake_head(c, 86, y0 - 24, -160, 1)
-        if f < 3: snake_head(c, 88, y0 - 19, 170, 0, .92)
-        if f == 4: P = [(112, y0 + 8)] + [(112 + t * 6 - np.sin(t * 2.2) * 14, y0 + 6 - t * 26) for t in np.linspace(.1, 1.55, 30)]; beads(c, P, 4.6); snake_head(c, P[-1][0] + 7, P[-1][1] - 3, 25, 1)
-        if f == 5: P = [(70, y0 + 4), (88, y0 - 12), (108, y0 - 22), (128, y0 - 12), (142, y0 + 8), (152, y0 + 30), (150, y0 + 44)]; T_ = np.linspace(0, 6, 80); q = np.array(P, float); P = [(np.interp(t, range(7), q[:, 0]) , np.interp(t, range(7), q[:, 1])) for t in T_]; P = smooth(P); beads(c, P, 4.6); snake_head(c, P[-1][0] - 1, P[-1][1] + 3, 100, 1)
+    if f == 2: [c.line(L + a * 4, y0 + b * 4, L + a * 15, y0 + b * 13, '#9ff5e6') for a, b in ((-1, -.3), (-.8, .5), (-.5, -.9), (.3, -1), (-.3, 1))]; d = np.hypot(X - L, Y - y0); c.mask(d < 5, '#eafff6')
+    if f < 4: snake_head(c, 88 if f < 3 else 86, y0 - (19 if f < 3 else 24), 170 if f < 3 else -160, f == 3, .92 if f < 3 else 1)
+    # 오른손, 그리고 손으로 옮겨 오는 뱀
+    S = Scene(324, 189); gl, sl, st = S.material(GLV), S.material(SLV), S.material(STL); at, fwd, up, bend, fan, th = HANDS[f]; k = 5.6; back = (.74, .67, -.02) if f < 6 else (.79, .61, -.04)
+    h = Hand(S, at, fwd, up, k, bend=bend, fan=fan, thumb=th, mat=gl, glove=.16, fore=(back, 26, 2.8, gl)); h.creases(GLV[1]); h.folds(h.band(3.4, 26, .55, sl, 1.08), SLV[1], ((6.4, -1.4, 3.2), (9.6, 2.6, -1.8), (13.4, -2, 3), (17.4, 2.8, -1.6), (21, -1.8, 3.2))); h.band(1.6, 3.5, .34, gl, 1.06); tip = None
+    if f == 4: P = arc([(132, y1 + 10, 40), (142, y1 - 14, 46), (134, y1 - 42, 46), (152, y1 - 62, 46), (174, y1 - 58, 46)]); tip = (P, 20)
+    if f == 5: P = arc([(72, y1 + 6, 30), (112, y1 - 26, 40), (160, y1 - 40, 56), (206, y1 - 16, 66), (240, y1 + 26, 66), (250, y1 + 52, 62)]); tip = (P, 100)
+    if f >= 6:                                                                        # 머리가 팔꿈치 쪽부터 감아 올라오고, 몸통이 지팡이에서 끌려온다
+        d, y, _, r1, L_ = h.arm; z = np.cross(d, y); z = z * np.sign(z[2]); P = []; go = (.3, .7, 1)[f - 6]
+        for t in np.linspace(0, 1, 300): ph = np.pi * (.55 + 2 * 2.6 * t); q = 19.6 - 16 * t; wd = (1.42 + 1.2 + .85 + q * .035) * k; P.append(h.o + d * q * k + y * np.cos(ph) * wd * 1.08 + z * np.sin(ph) * wd * .86)
+        P = P[:max(2, int(300 * go))]; e = P[-1]
+        if f == 8: P += list(arc([e, e - d * 1.6 * k + z * 1.6 * k - y * 1.2 * k, h.w((3.2, -.4, 3.3)), h.w((6., .4, 3.2))], 40))[1:]
+        else: s0 = P[0]; P = list(arc([(70, y1 + 8, 30), (120, y1 - 30, 40), (186, y1 - 34, 60), (244, y1 + 8, 70), s0 + V3(6, -30, 14), s0] if f == 6 else [(196, y1 - 22, 60), (246, y1 + 4, 70), s0 + V3(8, -30, 14), s0], 60))[:-1] + P
+        tip = (np.array(P), None)
+    if tip is not None: scales(S, tip[0], 6.4, st, .4 if f == 8 else 0)
+    a = S.bake(OUT); m = a[..., 3] > 0; c.a[m] = a[m]
+    if tip is not None: x, y = tip[0][-1][:2] / 1.5; snake_head(c, x + [0, 0, 0, 0, 6, -1, *HD[0]][f], y + [0, 0, 0, 0, 0, 4, *HD[1]][f], [0, 0, 0, 0, 12, 100, *HD[2]][f], 1, 1.05)
     c.rect(0, 0, W, 1, OUT); return c
+GOLDS = ['#3a2812', '#8a6326', '#c39446', '#edc566', '#fff3b8']
+def wrist(k):
+    """이불 위에 떨어져 있는 다친 동료의 손. 벽을 타고 온 금빛 뱀이 손목을 감고 문다. k: 0 닿음 · 1 한 바퀴 · 2 두 바퀴 · 3 물었다(손가락이 움찔한다)"""
+    from hands import Scene, Hand
+    w, h_ = 216, 126; c = Canvas(w, h_); X, Y = c.xy(); q = ['#1f2536', '#2c3550', '#414d70', '#5b6990', '#7886ab']; c.rect(0, 0, w, h_, '#141b20'); c.rect(0, 30, w, h_, q[2]); c.rect(0, 30, w, 1.5, q[4])
+    for pts, col in (([(0, 52), (60, 40), (118, 44), (60, 50), (0, 64)], q[1]), ([(20, 96), (96, 84), (150, 90), (90, 94), (26, 106)], q[1]), ([(120, 118), (180, 100), (216, 98), (216, 106), (176, 110), (130, 126)], q[1]), ([(0, 80), (40, 74), (70, 78), (36, 82), (0, 90)], q[3]), ([(130, 40), (190, 36), (216, 40), (190, 42)], q[3]), ([(60, 112), (120, 104), (128, 107), (70, 118)], q[3])): poly(c, pts, col)
+    S = Scene(324, 189, (-.35, -.72, .6)); sk = S.material(['#5a2f2c', '#ab6a55', '#d59a78', '#ecbd98', '#f9dcbc']); gn = S.material(['#20281f', '#3d4a30', '#5a6c40', '#788a52', '#98a868']); gd = S.material(GOLDS); n = 7.4
+    bend = ((16, 30, 18), (20, 34, 20), (24, 38, 22), (30, 42, 24)) if k < 3 else ((26, 44, 26), (32, 50, 28), (36, 54, 30), (42, 56, 30))
+    h = Hand(S, (196, 104, 0), (-1, .16, .02), (-.05, -.42, .9), n, right=False, bend=bend, fan=(6, 1, -3, -9), thumb=((.62, .72, -.3), (.8, .56, -.2), (.88, .46, -.12)), nail=(.1, .3, .95), mat=sk, fore=((1, -.1, 0), 20, 2.5, sk)); h.nails('#f7dcc6', '#c08466'); h.creases('#b97a5e'); g = h.band(9., 20, .7, gn, 1.12); h.folds(g, '#3d4a30', ((10.6, 2.6, -1.6), (13.6, -2.4, 2.4)))
+    d, y, _, r1, L_ = h.arm; z = np.cross(d, y); z = z * np.sign(z[2]); H_ = []
+    for t in np.linspace(0, 1, 200): ph = np.pi * (-.62 + 2 * 1.9 * t); a = 6.6 - 4.4 * t; wd = (1.42 + 1.18 + .5) * n; H_.append(h.o + d * a * n + y * np.cos(ph) * wd * 1.04 + z * np.sin(ph) * wd * .78)
+    go = (.05, .5, .86, .86)[k]; H_ = H_[:max(2, int(200 * go))]; s0 = H_[0]; P = np.array(list(arc([(330, 6, 40), (296, 18, 50), (270, 44, 56), s0 + V3(4, -22, 16), s0], 50))[:-1] + H_); scales(S, P, 4.8, gd); a = S.bake(OUT); m = a[..., 3] > 0; c.a[m] = a[m]
+    x, y_ = P[-1][:2] / 1.5; ang = (150, 78, -128, -150)[k]; snake_head(c, x + (-3, 0, -2, -4)[k], y_ + (2, 3, -2, 0)[k], ang, 1, .74, ('#604c2a', '#a87a34', '#d9ab48', '#fff0bc', '#8e1f1a' if k < 3 else '#ff5a3a', '#ffd0a0'))
+    if k == 3: [c.line(x - 8 + a * 5, y_ - 1 + b * 5, x - 8 + a * 11, y_ - 1 + b * 11, '#fff3b8') for a, b in ((-1, -.2), (-.6, -.8), (-.8, .7), (.1, 1))]
+    c.rect(0, 0, w, 1, OUT); c.frame(0, 0, w, h_, OUT); return c
 def smooth(P, n=9):
     a = np.array(P); k = np.ones(n) / n; b = np.pad(a, ((n // 2, n // 2), (0, 0)), 'edge'); return np.c_[np.convolve(b[:, 0], k, 'valid'), np.convolve(b[:, 1], k, 'valid')]
-def forearm(c, hx, hy):
-    ex, ey = 204, 176; dx, dy = ex - hx, ey - hy; L = np.hypot(dx, dy); u = (dx / L, dy / L); n = (-u[1], u[0]); at = lambda a, b: (hx + u[0] * a + n[0] * b, hy + u[1] * a + n[1] * b)
-    poly(c, [at(26, -15), at(L, -22), at(L, 22), at(26, 15)], OUT); poly(c, [at(27, -14), at(L, -21), at(L, 21), at(27, 14)], SL[2]); poly(c, [at(27, 5), at(L, 8), at(L, 21), at(27, 14)], SL[1]); poly(c, [at(27, -14), at(L, -21), at(L, -15), at(27, -9)], SL[3]); [poly(c, [at(a, -4), at(a + 5, 12), at(a + 2, 13), at(a - 2, -3)], SL[1]) for a in (42, 58)]
-    poly(c, [at(16, -14.6), at(31, -16.6), at(31, 16.6), at(16, 14.6)], OUT); poly(c, [at(17, -13.6), at(30, -15.6), at(30, 15.6), at(17, 13.6)], GV[2]); poly(c, [at(17, 4), at(30, 5), at(30, 15.6), at(17, 13.6)], GV[1]); poly(c, [at(17, -13.6), at(30, -15.6), at(30, -11), at(17, -9.6)], GV[4]); poly(c, [at(26, -15), at(28, -15.2), at(28, 15.2), at(26, 15)], GV[1])
-def fingers(c, hx, hy, grip):
-    """장갑 낀 손. 손바닥과 손가락은 한 덩어리다: 손가락 사이는 마디부터 어두운 골로만 갈라지고, 검은 외곽선은 손 전체에 한 번만 두른다. grip: 엄지와 검지로 집는다"""
-    X, Y = c.xy(); X = X - hx; Y = Y - hy; ax, ay = 204 - hx, 176 - hy; L = np.hypot(ax, ay); ux, uy = ax / L, ay / L; along = X * ux + Y * uy; across = -X * uy + Y * ux
-    def chain(P, R_, n=22):
-        """굵기가 변하는 마디 줄. (가장자리까지의 거리, 뿌리 0 → 끝 1, 위아래 -1..1)"""
-        best, uu, vv = np.full(X.shape, 99.), np.zeros(X.shape), np.zeros(X.shape); m = len(P) - 1
-        for k in range(m):
-            for t in np.linspace(0, 1, n):
-                x, y, r = P[k][0] + (P[k + 1][0] - P[k][0]) * t, P[k][1] + (P[k + 1][1] - P[k][1]) * t, R_[k] + (R_[k + 1] - R_[k]) * t
-                d = np.hypot(X - x, Y - y) - r; q = d < best; best = np.where(q, d, best); uu = np.where(q, (k + t) / m, uu); vv = np.where(q, (Y - y) / r, vv)
-        return best, uu, vv
-    pd = np.minimum(np.hypot(X - 4, Y - 1) - 12.6, np.hypot(X - 5, Y - 9) - 13.2); w, _, _ = chain([(5, 5), (ux * 24, uy * 24)], (13.6, 12.2)); palm = (np.minimum(pd, w) < 0) & (along < 20); all_ = palm.copy()
-    paint = c.mask; paint(palm, GV[2]); paint(palm & (across > 5.5 + np.clip(along, 0, 20) * .1), GV[1]); paint(palm & (across < -7.4), GV[3])
-    if grip: F = [([(3, 17), (-9, 17), (-10, 23)], (5.6, 4.6, 3.6)), ([(-3, 11), (-17, 9), (-18, 17)], (6., 5., 3.9)), ([(-4, 4), (-19, 0), (-21, 9)], (6.4, 5.2, 4.1)), ([(-2, -3), (-15, -10), (-20, -1)], (6.4, 5.2, 4.1)), ([(8, -4), (1, -19), (-9, -18)], (9., 5.4, 4.2))]
-    else: F = [([(3, 17), (-9, 18), (-19, 20)], (5.6, 4.6, 3.5)), ([(-3, 11), (-17, 9.6), (-28, 13)], (6., 5., 3.8)), ([(-4, 4), (-19, 1), (-32, 4)], (6.4, 5.2, 3.9)), ([(-2, -3), (-16, -8.4), (-29, -6)], (6.4, 5.2, 3.9)), ([(8, -4), (0, -17), (-6, -29)], (9., 5.6, 4.1))]
-    for i, (P, r) in enumerate(F):
-        d, u, v = chain(P, r); on = d < 0; root = .3 if i < 4 else .34; paint((d >= 0) & (d < 1.1) & (u > root) & all_, GV[0]); paint(on & (~all_ | (u > (.14 if i < 4 else .2))), GV[2]); all_ |= on; paint(on & (v > .42) & (u > root), GV[1]); paint(on & (v < -.12) & (v > -.72) & (u > .2) & (u < .94), GV[3])
-        paint(on & (v < -.3) & (v > -.66) & (np.abs(u - .5) < .07), GV[4]); paint(on & (np.abs(u - .74) < .018) & (v > -.5), GV[1])                                    # 마디: 불거진 관절과 끝마디 주름
-    ring = np.zeros_like(all_); [ring.__ior__(np.roll(all_, (j, i), (0, 1))) for j in (-1, 0, 1) for i in (-1, 0, 1)]; ring &= ~all_; wrist = (along > 14) & (np.abs(across) < 13.4); paint(ring & ~wrist, OUT); paint(ring & wrist, GV[1])
-    for a0 in (13.2, 16.4): paint(all_ & (np.abs(along - a0 - across * across * .012) < .42) & (across > -8) & (across < 9), GV[1])                                                  # 손목 주름
-def arm_wrap(c, hx, hy):
-    """팔뚝을 휘감은 뱀"""
-    ex, ey = 204, 176; dx, dy = ex - hx, ey - hy; L = np.hypot(dx, dy); u = np.array((dx / L, dy / L)); n = np.array((-u[1], u[0])); path = [np.array((hx, hy)) + u * a + n * np.cos((a - 20) / 13 * np.pi) * 18 for a in np.linspace(24, 100, 260)]; fr = [np.sin((a - 20) / 13 * np.pi) > 0 for a in np.linspace(24, 100, 260)]
-    def part(want):
-        run = []
-        for p, q in list(zip(path, fr)) + [(None, not want)]:
-            if q == want and p is not None: run.append(p)
-            elif len(run) > 1: beads(c, run, 4.6, back=not want); run = []
-            else: run = []
-    part(False); forearm(c, hx, hy); fingers(c, hx, hy, 0); part(True); a, b = path[0], path[0] - u * 6 - n * 10; P = smooth([a + (b - a) * t for t in np.linspace(0, 1, 12)] , 3); beads(c, P, 4.6); snake_head(c, b[0] - 2, b[1] - 3, -150, 1)
-
 def paper():
     """작업 지시서"""
     w, h = 204, 152; c = Canvas(w, h); c.rect(6, 6, w - 12, h - 10, '#0a0e10'); c.rect(4, 3, w - 12, h - 10, CR[3]); c.rect(4, 3, w - 12, 25, R_[2]); c.rect(4, 3, w - 12, 1, R_[3]); t = text('작업 지시서', 'Galmuri11-Bold'); c.mask(t, CR[3], w / 2 - 2 - t.shape[1] / 2, 13); c.rect(4, 28, w - 12, 1, '#8e2a22')
@@ -144,4 +137,4 @@ def charger(plug):
     if not plug: c.rect(x + 13, y - 4, 5, 2, S_[4]); c.rect(x + 13, y + 2, 5, 2, S_[4])
     c.rect(0, 0, w, 1, OUT); c.frame(0, 0, w, h, OUT); return c
 
-def items(): return {**{f'staff{i}': staff(i) for i in range(7)}, 'orderBig': paper(), 'photoBig': photo(), 'charger1': charger(1), 'charger0': charger(0)}
+def items(): return {**{f'staff{i}': staff(i) for i in range(9)}, **{f'wrist{i}': wrist(i) for i in range(4)}, 'orderBig': paper(), 'photoBig': photo(), 'charger1': charger(1), 'charger0': charger(0)}

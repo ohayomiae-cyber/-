@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>폐신</title>
+<meta name="claude:search" content="폐신(廢神)은 타락한 올림포스 신들이 지배하는 현대 도시를 배경으로 한 도트 액션 플랫포머 게임이다. 불씨 검으로 베고, 돌진하고, 프로메테우스의 사슬을 고리와 벽과 적에게 걸어 날아다닌다. 비 오는 청록빛 밤거리에 네온 간판과 거대한 제우스 석상이 보인다. 스컬, 산나비 같은 2D 픽셀 액션 게임.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#05090f">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="screen" tabindex="0" aria-label="폐신 게임 화면"></canvas>
+<div id="boot"><span>불씨를 옮기는 중</span><p><b></b></p></div>
+<div id="touch" hidden>
+  <div class="pad"><i></i></div>
+  <button class="pause" data-act="pause" aria-label="멈춤"></button>
+  <div class="acts">
+    <button class="hook" data-act="hook">사슬</button><button class="dash" data-act="dash">돌진</button>
+    <button class="attack" data-act="attack">베기</button><button class="jump" data-act="jump">점프</button>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

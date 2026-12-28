@@ -105,7 +105,7 @@ tools/art/src/janus/snip_0.png …
 
 ## 그림 다시 만들기
 
-주인공은 `tools/art/people.py`, 죽은 동료, 반장, 승객, 역장은 `folk.py`(어깨 너비와 기울기는 `slope`, `NECK`), 다친 동료와 두 사람이 함께 나오는 그림은 `pal.py`, 몹은 `mobs.py`(신호수는 사람 몸을 쓰므로 `folk.Folk` 를 상속), 보스는 `janus.py` 와 `asclepius.py`(원본 도트는 `src/asclepius/`), 병원 기구는 `instruments.py`, 배경과 소품은 `metro.py`(역) `waiting.py`(대합실) `lobby.py`(대기실) `deep.py`(선로와 계단) `hospital.py`(병원), 컷씬의 확대 그림은 `story.py`, 시작 화면은 `title.py` 에 있습니다. 원본 도트는 `tools/art/src/` 에 있습니다.
+주인공은 `tools/art/people.py`, 죽은 동료, 반장, 승객, 역장은 `folk.py`(어깨 너비와 기울기는 `slope`, `NECK`), 다친 동료와 두 사람이 함께 나오는 그림은 `pal.py`, 몹은 `mobs.py`(신호수는 사람 몸을 쓰므로 `folk.Folk` 를 상속), 보스는 `janus.py` 와 `asclepius.py`(원본 도트는 `src/asclepius/`), 병원 기구는 `instruments.py`, 배경과 소품은 `metro.py`(역) `waiting.py`(대합실) `lobby.py`(대기실) `deep.py`(선로와 계단) `hospital.py`(병원) `records.py`(차트와 문서, 간호사실, 기록 보관실, 그날 밤 그림), 주인공의 손과 앉기 같은 통짜 동작은 `poses.py`, 컷씬의 확대 그림은 `story.py`, 시작 화면은 `title.py` 에 있습니다. 원본 도트는 `tools/art/src/` 에 있습니다.
 
 ```
 pip install pillow numpy

@@ -19,7 +19,10 @@ class Person:
     @classmethod
     def make(c): return Body(load('hero'))
     @classmethod
-    def draw(c, o): f = Frame(c.W, c.H, c.OX, c.OY); pts = c.body().draw(f, {**BASE, **o}); c.after(f, pts, o); return f.a, pts
+    def draw(c, o):
+        f = Frame(c.W, c.H, c.OX, c.OY)
+        if 'scene' in o: from poses import SCENES; SCENES[o['scene']](f, c.body(), o); f.rim(); return f.a, {}
+        pts = c.body().draw(f, {**BASE, **o}); c.after(f, pts, o); return f.a, pts
     @staticmethod
     def after(f, pts, o): pass
 
@@ -52,9 +55,10 @@ def walk(lean=2, arm=1):
 class hero(Person):
     @staticmethod
     def after(f, pts, o):
-        """찌그러진 용접면을 두 손에 들었거나(mask) 무릎에 얹었다(lap). 앞쪽 팔은 그 위에 온다"""
+        """찌그러진 용접면을 두 손에 들었다(mask = 놓이는 자리). 앞쪽 팔이 그 위에 오고, 먼 손은 너머로 손끝만 보인다"""
         if 'mask' not in o: return
-        from hospital import MASK; from PIL import Image; m = np.array(Image.fromarray(MASK.a)) if hasattr(MASK, 'a') else MASK; g = Frame(W, H, OX, OY); hero.body().draw(g, {**BASE, **o, 'onlyN': 1}); x, y = o['mask']; x += OX; y += OY; h, w = m.shape[:2]; on = m[..., 3] > 0; f.a[y:y + h, x:x + w][on] = m[on]; a = g.a[..., 3] > 0; a[:, :OX + 2] = False; f.a[a] = g.a[a]
+        from hospital import MASK; from poses import mitt, TIPS; g = Frame(W, H, OX, OY); hero.body().draw(g, {**BASE, **o, 'onlyN': 1}); x, y = o['mask'][0] + OX, o['mask'][1] + OY + o.get('breath', 0); h, w = MASK.a.shape[:2]; m = MASK.a[..., 3] > 0; f.a[y:y + h, x:x + w][m] = MASK.a[m]
+        t = Frame(W, H, OX, OY); mitt(t, TIPS, x + w - 2 - t.X, y + 8 - t.Y); t.rim(); q = t.a[..., 3] > 0; f.a[q] = t.a[q]; q = g.a[..., 3] > 0; f.a[q] = g.a[q]
     @staticmethod
     def anims():
         A = {}; A['idle'] = stand(6); A['run'] = run(); A['walk'] = walk()
@@ -77,12 +81,12 @@ class hero(Person):
         A['air'] = [a1, mix(a1, a2, .7), a2, mix(a2, dict(air=1, sN=10), .4)]
         A['hurt'] = [dict(lean=-16, tN=30, kN=18, tF=0, kF=30, sN=50, eN=44, sF=62, eF=50, hair=-3, nod=-2, sway=1)]
         A['down'] = [dict(lean=18, tN=80, kN=104, tF=-18, kF=78, sN=20, eN=14, sF=30, eF=14, nod=3), dict(lean=32, tN=86, kN=120, tF=-26, kF=78, sN=30, eN=14, sF=40, eF=10, nod=5, hair=-2)]
-        far = lambda s, e, **k: dict(rest='Nlegs', sF=s, eF=e, **k); A['wave'] = [far(80, 40), far(136, 26), far(138, 44), far(132, 10)]                         # 손을 들어 인사
-        A['use'] = [far(56, 34, nod=1), far(64, 26, nod=2)]
-        A['pull'] = [dict(lean=4, twist=2, sN=116, eN=16, sF=112, eF=26, tN=14, kN=12, tF=-16, kF=6), dict(lean=18, twist=3, sN=54, eN=28, sF=48, eF=34, tN=42, kN=48, tF=-26, kF=12, sway=-1)]
-        A['push'] = [dict(d, lean=d.get('lean', 0) + 11, twist=1, sN=44, eN=22, sF=50, eF=18) for d in walk()]; A['lean'] = [dict(lean=11, twist=1, sN=44, eN=22, sF=50, eF=18, tN=16, kN=14, tF=-14, kF=6)]          # 침대를 밀고 간다 / 밀다 멈춘 자세
-        sit = lambda **k: dict(dict(lean=5, tN=86, kN=88, tF=80, kF=80, sN=12, eN=46, sF=18, eF=42), **k); A['sit'] = [sit(), sit(lean=6, nod=1), sit(lean=6, nod=1), sit()]; A['sitdown'] = [dict(lean=16, tN=46, kN=62, tF=36, kF=56, sN=10, eN=30, sF=20, eF=30), sit(lean=10, nod=1)]
-        A['hold'] = [dict(rest='legs', sN=12, eN=64, sF=20, eF=62, nod=3, breath=b, mask=(5, -53)) for b in (0, 0, 0, 1, 1, 1)]; A['holdLow'] = [dict(lean=16, tN=40, kN=52, tF=-8, kF=40, sN=40, eN=20, sF=48, eF=12, nod=3, mask=(20, -50))]
-        lap = lambda **k: dict(sit(sN=16, eN=50, sF=26, eF=44, mask=(8, -53)), **k); A['lap'] = [lap(nod=2), lap(lean=6, nod=3), lap(lean=6, nod=3), lap(nod=2)]
-        A['drag'] = [dict(lean=-7, twist=1, sN=46, eN=16, sF=52, eF=16, tN=24, kN=22, tF=-12, kF=14), dict(lean=-5, twist=1, sN=44, eN=18, sF=50, eF=18, tN=8, kN=16, tF=6, kF=26)]
+        # 여기부터는 poses.py 에 통째로 새로 그린 장면이다
+        A['down'] = [dict(scene='kneel'), dict(scene='kneel', low=1)]; A['sitdown'] = [dict(scene='lower'), dict(scene='sit', b=1, bow=2)]
+        A['sit'] = [dict(scene='sit', b=b) for b in (0, 1, 1, 0)]; A['lap'] = [dict(scene='lap', b=b, bow=w) for b, w in ((0, 3), (1, 4), (1, 4), (0, 3))]
+        A['wave'] = [dict(rest='Nlegs', arms=f'wave{k}') for k in range(4)]; A['use'] = [dict(rest='Nlegs', arms='use0', nod=1), dict(rest='Nlegs', arms='use1', nod=2)]
+        A['pull'] = [dict(lean=4, arms='pull0', tN=14, kN=12, tF=-16, kF=6), dict(lean=14, arms='pull1', tN=42, kN=48, tF=-26, kF=12, sway=-1)]
+        A['push'] = [dict(d, lean=d.get('lean', 0) + 11, arms='push') for d in walk()]; A['lean'] = [dict(lean=11, arms='push', tN=16, kN=14, tF=-14, kF=6)]          # 침대를 밀고 간다 / 밀다 멈춘 자세
+        A['hold'] = [dict(rest='legs', arms='hold', nod=3, breath=b, mask=(5, -56), tips=1) for b in (0, 0, 0, 1, 1, 1)]; A['holdLow'] = [dict(lean=16, tN=34, kN=44, tF=-10, kF=36, arms='low', nod=3, mask=(19, -42), tips=1)]
+        A['drag'] = [dict(lean=-7, arms='push', tN=24, kN=22, tF=-12, kF=14), dict(lean=-5, arms='push', tN=8, kN=16, tF=6, kF=26)]
         return A

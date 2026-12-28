@@ -99,15 +99,24 @@ def foot(f, a, ank, deg, pal, d):
     m, *_ = f.tube([np.array(ank) - d * 3, np.array(ank) + ey * 2], [(0, 3.1), (1, 3.4)]); f.fill(a, m, B[0]); m2, u, v, nx, ny = f.tube([np.array(ank) - d * 3, np.array(ank) + ey * 2], [(0, 3.1), (1, 3.4)]); f.fill(a, m2 & (nx < -.2), B[1])
     f.poly(a, [q(-4, 1), q(1, -.6), q(4.4, 0), q(8.6, 1.6), q(9.8, 3.6), q(9.8, 6), q(-4, 6)], S[0]); f.poly(a, [q(-4, .6), q(-.4, 0), q(1.6, 4), q(-4, 4)], B[1]); f.poly(a, [q(2.6, .2), q(4.8, .2), q(8.2, 1.4), q(8, 2.4), q(3.2, 1.6)], S[1]); f.poly(a, [q(-4, 4.7), q(9.9, 4.7), q(9.9, 6.1), q(-4, 6.1)], S[2])
 
+# 가죽 장갑: 원본의 늘어뜨린 손을 본으로 두 방향(아래, 앞아래)을 손으로 찍고 나머지는 90도씩 돌려 쓴다(픽셀은 그대로). m 손등과 손가락, T 엄지, k 엄지와 손가락의 골. (열, 행) = 손목이 붙는 자리
+GLOVE = {0: (['..mmmmm..', '..mmmmmT.', '.mmmmmTTT', '.mmmmkTTT', '.mmmmkTTT', '.mmmmmkTT', '.mmmmmmk.', '.mmmkmmm.', '..mmkmm..', '..mmkmm..'], (4, 0)),
+         45: (['..mmmTT...', '.mmmmTTTT.', 'mmmmkTTTT.', 'mmmmmkTTT.', 'mmmmmmkkm.', '.mmmmmmmmm', '..mmmmmmmm', '...mmmkmmm', '....mmmkmm', '.....mmmm.'], (2, 2))}
+def glove(f, wr, d, G):
+    """장갑 낀 손. d = 팔뚝의 방향. 엄지는 늘 팔을 늘어뜨렸을 때 앞을 보는 쪽에 있다"""
+    a = f.layer(); th = np.degrees(np.arctan2(d[0], d[1])); k = int(round(th / 45)) * 45; base = k % 90; turn = (k - base) // 90 % 4; rows_, (cx, cy) = GLOVE[base]; g = np.array([list(r) for r in rows_]); h, w = g.shape
+    for _ in range(turn): cx, cy = cy, w - 1 - cx; g = np.rot90(g); h, w = g.shape
+    x0, y0 = int(np.floor(wr[0] + d[0] * .6)) - cx + f.X, int(np.floor(wr[1] + d[1] * .6)) - cy + f.Y; on = g != '.'; e = np.pad(on, 1)
+    lo = on & (~e[2:, 1:-1] | ~e[1:-1, :-2]); hi = on & ~e[:-2, 1:-1]                              # 아래와 뒤 가장자리는 그늘, 위 가장자리는 빛
+    for y, x in zip(*np.nonzero(on)):
+        if 0 <= y + y0 < f.H and 0 <= x + x0 < f.W: c = g[y, x]; a[y + y0, x + x0] = (*(G[2] if c == 'k' else G[1] if c == 'T' and not (lo[y, x] and not hi[y, x]) else G[2] if lo[y, x] and not hi[y, x] and c == 'm' else G[0]), 255)
+    f.put(a, tone=SEAM)
 SLEEVE = [(0, 2.3), (.12, 2.9), (.24, 3.4), (.42, 3.9), (.66, 4.6), (.88, 4.8), (1, 4.4)]       # 소매 굵기: 원본처럼 어깨가 가장 좁고 팔꿈치 아래가 가장 넉넉하다
 SEAM = (31, 21, 46)
 def arm(f, sh, el, wr, pal=HERO, fist='side', far=False, open_=False):
     """팔 하나: 옷깃 옆에서 이어져 나온 어깨와 비스듬한 덧댐 → 아래로 갈수록 넉넉한 소매 → 걷은 단 → 가죽 장갑. 원본처럼 겨드랑이 아래에서만 몸과 갈라진다"""
     C, T, G = pal['coat'], pal['trim'], pal['glove']; sh, el, wr = (np.array(p, float) for p in (sh, el, wr)); d = wr - el; d /= np.linalg.norm(d) + 1e-6; n = np.array([-d[1], d[0]])
-    # 장갑
-    h = f.layer(); c = wr + d * 4.6; m, u, v, nx, ny = f.tube([wr + d * .4, c + d * .6], [(0, 3.2), (.4, 3.9), (1, 3.9)]); f.fill(h, m, G[0]); s = nx * -.2 - ny * .9; f.fill(h, m & (s > .35), G[1]); f.fill(h, m & (s < -.62), G[2])
-    for k in (-.9, 1.3): q = [c + d * 1.2 + n * k, c + d * 5 + n * k * 1.4, c + d * 5 + n * (k * 1.4 + .95), c + d * 1.2 + n * (k + .95)]; f.fill(h, f.poly(f.layer(), q, G[2]) & m, G[2])
-    f.put(h, tone=SEAM)
+    glove(f, wr, d, G)
     # 소매: 옷깃 옆(root) → 어깨 → 팔꿈치 → 손목
     root = sh + (np.array([-3.8, -2.2]) if far else np.array([4.2, -2.4])); L0 = np.linalg.norm(sh - root); e = wr - d * 2.4; L = L0 + np.linalg.norm(el - sh) + np.linalg.norm(e - el); u0 = L0 / L
     s_ = f.layer(); m, u, v, nx, ny = f.tube([root, sh, el, e], SLEEVE, 5.); s = nx * -.45 - ny * .75; w = np.clip((u - u0) / (1 - u0), 0, 1); f.fill(s_, m, C[0]); f.fill(s_, m & (s < -.36) & (u > u0 + .06), C[1]); f.fill(s_, m & (s < -.88) & (u > u0 + .16), C[2])
@@ -172,6 +181,9 @@ class Body:
         dy = int(round(g('dy') if (g('air') or 'legs' in rest) else 92.6 - max(low) - g('up') + g('dy'))); dx = int(round(g('dx'))); off = np.array([dx, dy]); br = g('breath')
         k = np.tan(np.radians(lean)); n = min(len(DROP), int(round(abs(k) * 6.5))); at = lambda y: np.array([int(round((58 - y) * k)), n if y < 42 else n // 2]); tw = g('twist')
         def hand(s):
+            if g('arms'):                                                             # 새로 그린 팔(poses.py). 어깨 자리만 넘긴다
+                from poses import ARMS; fn = ARMS[p['arms']][s == 'F']
+                if fn: fn(f, off + at(33) + (0, br)); return np.array([37., 40.]) + off
             if s in rest: f.stamp(f.a, self.armN if s == 'N' else self.armF, dx + at(33)[0], dy + br + at(33)[1] + g('ay')); q = np.array([13., 56.] if s == 'N' else [37., 56.]); return q + off + at(33) + (0, br)
             sh = (np.array([17. + tw, 32.]) if s == 'N' else np.array([32.2 - tw, 32.6])) + at(33) + off + (max(0, min(g('s' + s), 90)) * (.026 if s == 'N' else 0), br); el = sh + D(g('s' + s)) * 11.6; wr = el + D(g('s' + s) + g('e' + s)) * 8.6; return arm(f, sh, el, wr, pal, far=s == 'F')
         if not g('farFront') and not g('hideF'): pts['far'] = hand('F')

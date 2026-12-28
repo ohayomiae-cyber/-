@@ -1,5 +1,5 @@
 """의술의 신 아스클레피오스와 침대에 누운 사람들. 원본 그림은 src/asclepius/ref.png.
-원본의 픽셀을 몸 · 뱀 · 침대 · 빛으로 나눠 그대로 쓰고, 원본에 없는 순간(고개를 드는 얼굴, 내린 손, 다른 환자의 머리)만 같은 색으로 한 칸씩 찍는다.
+원본의 픽셀을 몸 · 뱀 · 침대 · 빛으로 나눠 그대로 쓰고, 원본에 없는 순간(떨군 고개, 내린 손, 다른 환자의 머리)만 같은 색으로 한 칸씩 찍는다.
 그림을 돌리거나 늘리지 않는다. 숨쉬기는 줄 하나를 접었다 펴는 것으로 만든다. 좌표는 원본 그림 안의 (열, 행)."""
 import numpy as np
 from draw import Frame, load, ring
@@ -51,10 +51,6 @@ def breathe(a, on, row=36):
     """가슴 위쪽이 한 칸 내려앉는다"""
     if not on: return a
     o = a.copy(); o[1:row + 1] = a[:row]; o[0] = 0; return o
-UPFACE = ['.....qqoqqq......', '...qqqssqqqqo....', '..qqqsssssqqqoo..', '.oqqssqsssssqqoo.', '.oqsssqqssssqqqo.', 'ooqsqqqsqqssqqqoo', 'ooqqoqqqqosqqqooo', '.oqohqqooqhoqqoo.', '.oqofhhPPhhfoqoo.', '.oohPKvPPKvPhooo.', '..ohPPPnPPPPhoo..', '...hPPAnAPPPh....', '...hnPPPPPPnh....', '...hnPAffAPnh....', '....hnPPPPnh.....', '....hhnnnnhh.....', '.....hAAAAh......']
-def head_up(a):
-    """고개를 들어 벽시계를 본다"""
-    a = a.copy(); a[(gy <= 17) & (gx >= 44) & (gx <= 63) & ~((gy == 17) & (isc('cdgaA', a)))] = 0; a[(gy <= 16) & (gx >= 42) & (gx <= 63)] = 0; return grid(grid(a, ['..hhe......eaa..', '.cdgaae..eaaagd.'], 45, 16), UPFACE, 45, 0)
 def bow(a, n=2):
     """고개를 떨군다"""
     m = (gy <= 14) & (gx >= 45) & (gx <= 63) & isc('oqsvhiaeAn', a) | (gy <= 12) & (gx >= 45) & (gx <= 63) & (a[..., 3] > 0); h = cut(m, a); h[isc('v', h)] = (*C['o'], 255); b = a.copy(); b[m & (gy < n + 2)] = 0; return over(b, move(h, 0, n))
@@ -87,8 +83,7 @@ class asclepius:
         elif hands == 'press': a = lower(a, 2 + jit)
         elif jit: m = HANDS & (gy >= 44); h = cut(m, a); a[m & (gx > 40) & (gx < 68)] = (*C['a'], 255); a[m & ((gx <= 40) | (gx >= 68))] = 0; a = over(a, move(h, jit, 0))
         if not eyes: a[isc('v', a) & (gy < 16)] = (*C['o'], 255)
-        if hd == 'up': a = head_up(a)
-        elif hd == 'bow': a = bow(a)
+        if hd == 'bow': a = bow(a)
         elif hd == 'low': a = bow(a, 4)
         a = breathe(a, br)
         if snake == 2: a = turned(a, br)
@@ -97,7 +92,7 @@ class asclepius:
     def anims():
         B = [0, 0, 0, 1, 1, 1]; f = lambda **k: [dict(br=b, **k) for b in B]
         return dict(idle=f(), turn=f(snake=2), bare=f(snake=0), strain=[dict(snake=0, br=b, jit=j, spent=1) for b, j in ((0, 0), (0, 1), (0, 0), (1, -1), (1, 0), (1, 1))], press=[dict(snake=0, hands='press', head='bow', spent=1), dict(snake=0, hands='press', head='bow', spent=1, jit=1)],
-                    rest=f(snake=0, hands='rest', spent=1, head='bow'), clock=[dict(snake=0, hands='rest', spent=1, head='up')], close=f(snake=0, hands='rest', spent=1, head='low'))
+                    rest=f(snake=0, hands='rest', spent=1, head='bow'), clock=f(snake=0, hands='rest', spent=1), close=f(snake=0, hands='rest', spent=1, head='low'))
 TURN = ['..kkkkkk....', '.kmmmmjjkk..', 'kmmmmmjFjmmk', 'kjmmmmjjmmmk', '.kjjjjjjjjk.', '..kkkkkkkk..']
 def turned(a, br):
     """어깨 위의 뱀이 오른쪽(주인공)으로 머리를 돌린다"""

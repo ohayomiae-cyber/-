@@ -71,7 +71,7 @@ export const er = {
 function* last(s) {
   const h = s.player, b = bedOf(s); s.flags.met2 = 1; s.focus = { x: BED * T, foot: F * T }; const w = h.auto = { x: SEAT, v: 62 }; yield () => h.cx < 44.6 * T; b.pose('mTap', 0); for (let i = 0; i < 2; i++) { yield .22; b.frame = 1; yield .12; b.frame = 0; sfx('knock'); yield .16; } b.frame = 2; yield () => h.auto !== w;           // 똑, 똑. 걸음과 같은 박자다
   h.auto = null; h.face = 1; yield 1.1; h.auto = { x: SEAT - 17, v: 50 }; yield () => !h.auto; h.face = 1; yield .4; h.pose = ['use', 0]; yield .3; s.mask = 'hand'; h.pose = ['holdLow', 0]; sfx('clink', .6); yield .5; h.pose = ['hold', 0]; yield 1.5;
-  h.x = SEAT - h.w / 2; h.pose = ['sitdown', 1]; sfx('land', .4); yield .2; h.pose = ['lap', 0]; s.sat = 1; yield 3.6; for (; s.dk < 1; s.dk += .008) yield .05; yield 2.6; s.done = true; yield 1e9;
+  h.x = SEAT - h.w / 2; h.pose = ['sitdown', 0]; yield .22; h.pose = ['sitdown', 1]; sfx('land', .4); yield .3; h.pose = ['lap', 0]; s.sat = 1; yield 3.6; for (; s.dk < 1; s.dk += .008) yield .05; yield 2.6; s.done = true; yield 1e9;
 }
 export const erBack = {
   ...room, id: 'erBack', start: [66.6, F], props: props(true).map(q => q[1] === 47 ? ['bay305', 47, F, q[3]] : q), lamps,

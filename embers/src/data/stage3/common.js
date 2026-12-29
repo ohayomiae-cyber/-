@@ -15,8 +15,6 @@ export function* flyTo(a, x, y, dur = 1.5, lift = 26) {
   while (t < 1) { t = Math.min(1, t + (s.t - was) / dur); was = s.t; const e = t * t * (3 - 2 * t); a.x = x0 + (x - x0) * e; a.y = y0 + (y - y0) * e - Math.sin(t * Math.PI) * lift; if ((q -= .01) < 0) { q = .5; sfx('flap', .5); } yield .008; }
   a.pose('land', 0); yield .1; a.pose('land', 1); yield .13; a.pose('perch', 0);
 }
-/** 활로 나를 겨누고 있는 사람의 발소리 */
-export function footfall(s, a, v = .8) { if (a.to === null) return; const n = Math.floor(a.sheet === 'apollo' ? (a.steps + 3) / 10 : a.steps / 4); if (n !== s.fall) { s.fall = n; sfx('step', v); } }
 export { T, Plan };
 /** 길에 나와 있는 사람들. list: [[시트, 번호, x, 방향]] */
 export function folk(s, list) { s.folk = list.map(([sheet, k, x, face]) => { const a = s.addActor(sheet, x, F, { fixed: true, folk: k, walkAnim: 'walk' + k }); a.face = face; a.pose('stand' + k, -1, 3); a.t = x; return a; }); }

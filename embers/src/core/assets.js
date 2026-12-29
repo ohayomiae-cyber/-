@@ -4,7 +4,7 @@ import { U } from './view.js';
 export const img = {};
 export let atlas = null;
 
-const IMAGES = ['title', 'hero', 'mate', 'pal', 'duo', 'chief', 'shade', 'soul', 'vendor', 'gateman', 'signal', 'janus', 'janus2', 'tiles', 'props', 'fx', 'asclepius', 'sickbed', 'bed', 'stitch', 'drip', 'viper', 'apollo', 'apollo2', 'wings', 'shaft', 'sun', 'crow', 'cymbal', 'puppet', 'hunter', 'stair', 'm_plat', 'm_tunnel', 'm_hall', 'm_ward', 'm_plant', 'sky', 'sky_lit', 'colossus', 'far', 'mid', 'near', 'fore', 'd_sky0', 'd_sky1', 'd_sky2', 'd_sky3', 'd_colossus', 'd_far', 'd_mid', 'd_near', 'd_row', 'd_hall', 'd_seats'];
+const IMAGES = ['title', 'hero', 'mate', 'pal', 'duo', 'chief', 'shade', 'soul', 'vendor', 'gateman', 'signal', 'janus', 'janus2', 'tiles', 'props', 'fx', 'asclepius', 'sickbed', 'bed', 'stitch', 'drip', 'viper', 'apollo', 'apollo2', 'wings', 'shaft', 'sun', 'crow', 'cymbal', 'puppet', 'hunter', 'stair', 'lykeios', 'm_plat', 'm_tunnel', 'm_hall', 'm_ward', 'm_plant', 'sky', 'sky_lit', 'colossus', 'far', 'mid', 'near', 'fore', 'd_sky0', 'd_sky1', 'd_sky2', 'd_sky3', 'd_colossus', 'd_far', 'd_mid', 'd_near', 'd_row', 'd_hall', 'd_seats'];
 const FONTS = [['Galmuri7', 'Galmuri7'], ['Galmuri9', 'Galmuri9'], ['Galmuri11', 'Galmuri11'], ['Galmuri11B', 'Galmuri11-Bold']];
 
 export async function loadAssets(onProgress) {
@@ -15,7 +15,7 @@ export async function loadAssets(onProgress) {
     ...IMAGES.map(image),
     ...FONTS.map(([n, f]) => new FontFace(n, `url(${new URL('fonts/' + f + '.woff2', base)})`).load().then(f => document.fonts.add(f)).catch(() => { }).then(tick)),
   ]);
-  for (const n of ['hero', 'gateman', 'signal', 'janus', 'janus2', 'shade', 'bed', 'stitch', 'drip', 'viper', 'apollo', 'apollo2', 'wings', 'crow', 'cymbal', 'puppet']) img[n + '_white'] = tint(img[n], '#ffffff');
+  for (const n of ['hero', 'gateman', 'signal', 'janus', 'janus2', 'shade', 'bed', 'stitch', 'drip', 'viper', 'apollo', 'apollo2', 'wings', 'crow', 'cymbal', 'puppet', 'lykeios']) img[n + '_white'] = tint(img[n], '#ffffff');
   img.hero_ghost = tint(img.hero, '#1f8f8c'); img.janus_ghost = tint(img.janus, '#4a4478'); img.janus2_ghost = tint(img.janus2, '#a02a2c'); img.gateman_sign = tint(img.gateman, '#8f2419'); img.signal_sign = tint(img.signal, '#8f2419'); img.shade_sign = tint(img.shade, '#5a4f8c'); for (const n of ['bed', 'stitch', 'drip', 'viper', 'crow', 'cymbal', 'puppet']) img[n + '_sign'] = tint(img[n], '#8a6428');
 }
 

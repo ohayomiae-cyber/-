@@ -16,7 +16,7 @@ export function drawHud(ctx, st) {
     const pip = (i, on, c, h) => { f('#04070c', bx + i * 26, y + 29, 22, 7); f(on ? c : '#243440', bx + 1 + i * 26, y + 30, 20, 5); if (on) f(h, bx + 1 + i * 26, y + 30, 20, 1); }; pip(0, p.dashCd <= 0 && p.dashes > 0, '#dca233', '#fff3b8'); pip(1, p.snake.state === 'idle', '#a3b8bd', '#ffffff');
   }
   if (st.flags.pulse && (st.bars < .5 || st.showPulse) && !st.noPulse) drawPulse(ctx, st, f);
-  if (st.boss && (!st.cutscene || !st.boss.alive)) drawBoss(ctx, st, st.boss, f);
+  if (st.boss && (!st.cutscene || !st.boss.alive)) (st.boss.mini ? drawMini : drawBoss)(ctx, st, st.boss, f);
   if (st.msg && !st.title && !st.card) {
     const a = Math.min(1, st.msg.t * 2), font = 'Galmuri11B', lines = st.wrap(st.msg.s, W - 44, font), w = Math.max(...lines.map(l => textWidth(l, font))), Y = Math.round(view.h * .2); ctx.globalAlpha = a * .75; f('#04070c', Math.round(W / 2 - w / 2) - 14, Y - 6, w + 28, 9 + lines.length * 17); ctx.globalAlpha = 1;
     lines.forEach((l, i) => text(ctx, l, W / 2, Y + i * 17, { font, color: '#efe9cf', align: 'center', alpha: a }));
@@ -36,6 +36,15 @@ const dot = g => ({ set fillStyle(v) { g.fillStyle = v; }, dots: (x, y, dx, dy, 
 function drawPulse(ctx, st, f) {
   const x = 14, y = 52, v = Math.round(st.pulseV ??= st.flags.pulse || 60), low = v < 40, m = st.hearts.find(h => h.id === 'mine'), k = m?.kick || 0; f('#04070c', x, y, 78, 24); f('#c9c6b0', x + 1, y + 1, 76, 22); f('#efe9d2', x + 1, y + 1, 76, 1); f('#8f8a70', x + 1, y + 21, 76, 2); f('#06120f', x + 4, y + 4, 70, 16);
   if (m) drawEcg(dot(ctx), x + 6, y + 5, 38, 14, m, low ? '#ff8a5a' : '#3fe08a'); const c = k > .3 ? '#ff6a4a' : '#8a2f22', X = x + 47, Y = y + 9; f(c, X, Y, 2, 3); f(c, X + 3, Y, 2, 3); f(c, X, Y + 1, 5, 2); f(c, X + 1, Y + 3, 3, 1); f(c, X + 2, Y + 4, 1, 1); text(ctx, v, x + 72, y + 6, { font: 'Galmuri11B', color: low ? '#ff9a6a' : '#9ff5c8', outline: '', align: 'right' });
+}
+/** 중간보스의 체력: 한 줄뿐이고, 가운데에 현이 걸려 있다. 절반이 닳으면 현이 다시 그를 끌어올리고 줄이 금빛으로 바뀐다 */
+function drawMini(ctx, st, b, f) {
+  const T = st.t - (b.barT ??= st.t), sk = b.skin, gone = b.alive ? 0 : b.deadT; if (gone > 1.05) return; const open = ease(T / .45), trem = b.st === 'rage' ? [-1, 1, 0, 1][Math.floor(st.t * 40) % 4] : b.flash > 0 ? Math.floor(st.t * 50) % 2 ? 1 : -1 : 0, H = 8, w = Math.min(300, view.w - 150), hw = Math.round(w / 2 * open), cx = (view.w >> 1) + trem, X = cx - hw, L = hw * 2, Y = view.h - 31 + Math.round((1 - open) * 50 + Math.max(0, gone - .45) ** 2 * 260), S = sk.key + (b.hot ? '2' : ''), k = Math.round(T * 60);
+  drawProp(ctx, 'bossFace' + S, cx - 66, Y - 51); f('#0b0a12', X - 3, Y - 3, L + 6, H + 6); f(b.hot ? '#b8691a' : '#4a4570', X - 2, Y - 2, L + 4, H + 4); f(b.hot ? '#f3b011' : '#7a74aa', X - 2, Y - 2, L + 4, 1); f('#0b0a12', X - 1, Y - 1, L + 2, H + 2); f(b.hot ? '#2a1408' : '#15131f', X, Y, L, H);
+  const v = clamp(b.hp / b.max) * ease((T - .4) / .6), c = b.hot ? sk.hot : sk.cool, q = Math.round(L * v); if (T > 1) f('#f3ead2', X, Y, Math.round(L * clamp(b.hpLag / b.max)), H); f(c[0], X, Y, q, H); f(c[1], X, Y, q, H - 3); f(c[2], X, Y, q, 1); if (q > 2) f('#ffffff', X + q - 2, Y, 2, H - 3);
+  if (b.hot) { let u = null; for (let x = 0; x < q; x++) { const h = Math.round(Math.sin(x * .11) * Math.sin(st.t * 52) * (.8 + (b.flash > 0 ? 2 : 0)) * Math.min(1, Math.sin(x / Math.max(1, q) * Math.PI) * 3)); u ??= h; f('#fffbe0', X + x, Y + 3 + Math.min(h, u), 1, Math.abs(h - u) + 1); u = h; } } else { f('#0b0a12', cx - 2, Y - 2, 5, H + 4); f('#d9992b', cx - 1, Y - 1, 3, H + 2); f('#ffd66b', cx, Y - 1, 1, H + 2); }
+  drawProp(ctx, 'bossJaw' + S, X - 25, Y - 12); drawProp(ctx, 'bossJaw' + S, X + L - 12, Y - 12, true); if (gone) for (let i = 0; i < 30; i++) { const r = i * 61 % 30 / 30, y = Y + i % 6 - (50 + i * 29 % 30 * 4) * gone + 420 * gone * gone; if (gone < .5 + r * .5) f(sk.hot[i % 3], X + Math.round(L * (i + .5) / 30 + (r - .5) * 120 * gone), Math.round(y), 3 + i % 3, 2 + i % 3); }
+  if (open < 1 || gone) return; text(ctx, b.name, cx, Y + H + 4, { font: 'Galmuri11B', align: 'center', color: b.hot ? '#ffd66b' : '#c9c6e8' });
 }
 /** 보스 체력: 한 줄이 한 페이즈다. 청록 줄이 깨지면 밑에 깔려 있던 붉은 줄이 다시 차오른다. 틀은 역장의 집게와 얼굴 */
 const COOL = ['#1d5560', '#37909a', '#a5ece6'], HOT = ['#8f2019', '#e2472b', '#ffb060'], clamp = v => Math.max(0, Math.min(1, v)), ease = v => 1 - (1 - clamp(v)) ** 3;

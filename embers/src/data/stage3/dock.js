@@ -23,9 +23,9 @@ function* arrive(s) {
   yield .3; s.slip = 1; yield () => s.slat >= 1; yield .5; h.pose = null; ambience('dock'); yield .7; thud(s, 8 * T, 6 * T); yield .55; thud(s, 12 * T, 6 * T); yield 1.1; yield* s.say(h, '지붕까지는 못 뚫네. …이제 내가 안 보일 거야.', 1.6);
   s.focus = { x: 17.4 * T, foot: FY }; yield .9; sfx('slack', .6); yield .8; s.str = { st: 'taut', k: 1, hum: 1 }; sfx('pluck'); s.fx.sparks(...d.at('tipN'), '#ffd66b', 12, 120); d.wake(); yield 1.35; s.focus = null; s.flags.in = 1; s.saved = true;                                       // 늘어진 현이 손가락에 걸렸다가 팽팽해진다
 }
-/** 방음문을 열면 추격 내내 들리던 소리가 사라진다 */
+/** 무대 뒤로 들어간다. 안쪽은 불이 꺼져 있다 */
 function* open(s) {
-  const h = s.player, d = s.prop('stage'); h.auto = { x: (EX - 1.4) * T, v: 90 }; yield () => !h.auto; h.face = 1; s.focus = { x: EX * T, foot: FY }; h.pose = ['use', 0]; yield .35; h.pose = ['use', 1]; sfx('heavydoor'); yield .75; ambience('none'); d.n = 'dkStage1'; d.glow = [42, 70, 96, '#f0b468', 1]; h.pose = null; yield 2; h.auto = { x: EX * T, v: 90 }; yield () => !h.auto; yield .25; h.hide = true; s.leave('theater'); yield 9;
+  const h = s.player, d = s.prop('stage'); h.auto = { x: (EX - 1.4) * T, v: 90 }; yield () => !h.auto; h.face = 1; s.focus = { x: EX * T, foot: FY }; h.pose = ['use', 0]; yield .35; h.pose = ['use', 1]; sfx('heavydoor'); yield .7; d.n = 'lfDoor1'; h.pose = null; yield .8; h.auto = { x: EX * T, v: 90 }; yield () => !h.auto; yield .2; h.hide = true; s.leave('loft'); yield 9;
 }
 /** 지붕 위의 발소리가 앞질러 간다 */
 function* above(s, x0, y) { for (let i = 0; i < 8; i++) { sfx('roof', .34, 1.5); grit(s, x0 + i * 40, y, 5); yield .3; } }
@@ -34,11 +34,11 @@ export const dock = {
   id: 'dock', theme: 'dawn', skin: 'dock', amb: 'dock', floor: F, rows: p.rows, start: [DX / T, F], air: { sky: 1, layers: [] }, aura: '#4a3a66', pool: '#7a5a5e', fence: true, bare: LOAD.map(([, x, n, r]) => [x, x + n, r]),
   props: [['dkIn', DOOR, F, { id: 'in' }], ['dkWin', 11.6, F - 6.4], ['dkCase', 10.6, F], ['dkShelf', 17.2, F], lamp(8.7, 8.7), lamp(20.2, 8.7),
     ['dkTree', 26.6, F], ['dkWin', 34.4, F - 6.6], ['dkWave', 35.8, F], ['dkCol', 43.4, F], ['dkRack', 49.4, UP], lamp(30, 5.7), lamp(43.4, 5.7), ['dkMoon', 52.8, 9.25],
-    ['dkShelf', 60.4, UP], ['dkSun', 75.4, UP], ['dkCase', 82, UP], lamp(63.4, 6.7), lamp(82, 6.7), ['dkLimbs', 66, 8], ['dkRack', 88.4, F], ['dkCol', 103.4, F], ['dkWin', 95, F - 6.4], lamp(91.4, 6.7), lamp(102.4, 6.7), ['dkRope', 99.8, 11.9], ['dkRope', 28.6, 10.9], ...LOAD.map(([n, x, , , row]) => [n, x, row]), ['dkStage0', EX - 64 / 24, F, { id: 'stage' }], lamp(117.4, 8.7), ['dkCase', 117, F]],
+    ['dkShelf', 60.4, UP], ['dkSun', 75.4, UP], ['dkCase', 82, UP], lamp(63.4, 6.7), lamp(82, 6.7), ['dkLimbs', 66, 8], ['dkRack', 88.4, F], ['dkCol', 103.4, F], ['dkWin', 95, F - 6.4], lamp(91.4, 6.7), lamp(102.4, 6.7), ['dkRope', 99.8, 11.9], ['dkRope', 28.6, 10.9], ...LOAD.map(([n, x, , , row]) => [n, x, row]), ['lfDoor0', EX - 64 / 24, F, { id: 'stage' }], lamp(117.4, 8.7), ['dkCase', 117, F]],
   signs: [['dkSignA', 26.6, 8.6], ['dkSignC', 60.9, 6.8], ['dkSignB', 104.6, 8.6], ['dkHoist', 46.4, 3]],
   cps: [[27.8, F], [61.4, UP], [111, F]], shutters: [['L', 86, 8, UP - 1, true], ['R', 108, 11, F - 1, true]], arenas: [{ x0: 87, x1: 107, floor: F, L: 'L', R: 'R', waves: [[['y', 101, F, -1], ['p', 104.6, F, -1]]] }], rings: [[36, 6], [44, 6]],
   foes: [['p', 17, F, -1], ['p', 41, F, -1], ['p', 54, UP, -1], ['p', 73, 9, -1], ['p', 79.4, UP, -1]],
-  uses: [{ x: EX, y: F, r: 2, h: 8.6, label: '방음문을 연다', when: s => s.cleared.has(0), act: s => s.run(open(s)) }], mark: s => s.cleared.has(0) ? [EX, 8.4] : null,
+  uses: [{ x: EX, y: F, r: 2, h: 8.6, label: '무대 뒤로 들어간다', when: s => s.cleared.has(0), act: s => s.run(open(s)) }], mark: s => s.cleared.has(0) ? [EX, 8.4] : null,
   setup(s) {
     const f = s.flags; if (s.cp >= 0) f.in = 1; for (const q of s.foes) { q.x0 = q.cx; q.sleep(); } s.slat = f.in ? 1 : 0; s.str = null; if (f.in) { s.shots.push(Object.assign(Shaft.at(HIT[0], HIT[1], 11, 1, { bare: true, stay: 1 }), { floor: FY })); s.str = { st: 'taut', k: 1 }; if (s.cp < 0) s.player.place(8.4 * T, FY); const d = doll(s, 17); d.set('idle'); d.cd = 1.2; }
     if (s.cp >= 0) { s.str = null; const q = quiver(s); if (q) q.bare = false; s.foes = s.foes.filter(q => q.cx > s.cps[s.cp].x - 20); }

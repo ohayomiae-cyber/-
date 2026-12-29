@@ -126,6 +126,7 @@ const SFX = {
   hush: () => { noise('highpass', 2600, 6200, .7, .5, .12); },
   wind: () => { for (let i = 0; i < 8; i++) tone('square', 1500 + i * 60, 1100, .02, .06, i * .06); tone('triangle', 240, 420, .5, .08); },
   caw: () => { for (const d of [0, .2]) { tone('sawtooth', 640, 430, .15, .13, d); tone('square', 330, 220, .14, .05, d); noise('bandpass', 1500, 900, 2, .15, .22, d); } },
+  croak: () => { for (const [d, f] of [[0, 300], [.34, 262]]) { tone('sawtooth', f, f * .62, .3, .22, d); tone('square', f * .5, f * .3, .3, .12, d); noise('bandpass', 1300, 520, 1.1, .28, .3, d); } },
   flap: () => { noise('lowpass', 760, 190, .7, .13, .3); },
   swoop: () => { noise('bandpass', 700, 2400, .9, .34, .34); },
   bow: () => { for (let i = 0; i < 5; i++) noise('bandpass', 420 + i * 60, 520 + i * 60, 5, .06, .3, i * .07); tone('sawtooth', 92, 176, .42, .045); },

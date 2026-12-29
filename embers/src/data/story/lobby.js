@@ -39,11 +39,14 @@ const TALKS = {
     [['c', '조심해서 다녀와라. 첫차 전까지다.']]],
   back: [[['c', '뭐 하고 있냐. 승강기 타라. 여긴 내가 보고 있을 테니까.']]],
   home: [[['c', '병원에서 전화 왔다. 자다가 코까지 곤단다.'], ['h', '…자기 박자로?'], ['c', '뭔 소리냐. 시끄러워서 옆 병실에서 항의가 들어온다더라.']], [['c', '그 다리로 내일 출근하겠다는 걸 말려 놨다.'], ['h', '사흘 누워 있으면 오래 버틴 거야.'], ['c', '그러게 말이다. 너도 좀 자라.']]],
+  dawn: [
+    [['c', '상가에서 신고가 들어왔다. 약국 셔터에 화살이 박혀서 올라가질 않는단다.'], ['h', '…내가 뺄게.'], ['c', '그걸 왜 네가 빼.'], ['h', '나 때문에 박힌 거야.']],
+    [['c', '공연장 무대에 까마귀 한 마리가 아침부터 앉아 있단다. 쫓아도 안 간다더라.'], ['h', '그냥 두라고 해.'], ['c', '…그래. 그렇게 전하마.']]],
 };
 const PAL = [[['m', '그 녀석 사물함, 아직 그대로지.'], ['h', '응.'], ['m', '나도 못 열겠더라. …됐다. 일이나 하자.']], [['m', '이 작업대 반은 네 자리다. 좀 치워라.'], ['h', '네가 어질러 놓은 거잖아.'], ['m', '증거 있냐?']], [['m', '지시서 왔더라. 게시판 봐 봐.']]];
 function* lines(s, list, who) { for (const [w, line] of list) yield* s.say(w === 'h' ? s.player : who, line, 1.5); }
 function* talk(s) {
-  const h = s.player, c = chief(s), k = s.env.cleared > 1 ? 'home' : s.env.cleared ? 'back' : s.flags.read || s.env.run ? 'after' : 'before', list = TALKS[k], n = s.flags['t_' + k] || 0; h.face = Math.sign(c.x - h.cx) || 1; c.face = -h.face; c.pose('idle');
+  const h = s.player, c = chief(s), k = s.env.cleared > 2 ? 'dawn' : s.env.cleared > 1 ? 'home' : s.env.cleared ? 'back' : s.flags.read || s.env.run ? 'after' : 'before', list = TALKS[k], n = s.flags['t_' + k] || 0; h.face = Math.sign(c.x - h.cx) || 1; c.face = -h.face; c.pose('idle');
   yield* lines(s, list[Math.min(n, list.length - 1)], c); s.flags['t_' + k] = n + 1; if (k === 'before') { c.face = -1; c.pose('point', 0); yield .15; c.pose('point', 1); yield 1; c.pose('idle'); }
 }
 function* chat(s) { const h = s.player, m = pal(s), n = s.flags.t_pal || 0; h.face = Math.sign(m.x - h.cx) || 1; m.face = -h.face; yield* lines(s, PAL[Math.min(n, PAL.length - 1)], m); s.flags.t_pal = n + 1; }
@@ -59,7 +62,8 @@ function* ride(s, to) {
 }
 function board(s) {
   const e = s.env, sel = (label, room) => [label, () => s.run(ride(s, room))]; if (!s.flags.read && !e.run && !e.cleared) { sfx('deny'); s.mutter('지시서부터 확인하자. 게시판에 붙어 있을 거다.'); return; }
-  if (e.run || e.cleared) s.ask = { title: '점검 승강기', items: [...(e.run ? [sel('하던 곳부터', 'resume')] : []), ...(e.cleared ? [sel(e.cleared > 1 ? '중앙재생병원으로 다시 가기' : '중앙재생병원으로', 'start2')] : []), sel(e.cleared ? '종점역으로 다시 내려가기' : '종점역으로 처음부터', 'lift')] }; else s.run(ride(s, 'lift'));
+  const n = e.cleared || 0, go = [e.run && ['하던 곳부터', 'resume'], n > 1 && [n > 2 ? '야외공연장으로 다시 가기' : '동료가 있는 응급실로', 'start3'], n && [n > 1 ? '중앙재생병원으로 다시 가기' : '중앙재생병원으로', 'start2'], [n ? '종점역으로 다시 내려가기' : '종점역으로 처음부터', 'lift']].filter(Boolean);
+  if (e.run || n) s.ask = { title: '점검 승강기', items: go.map(q => sel(...q)) }; else s.run(ride(s, 'lift'));
 }
 export default {
   ...room, id: 'lobby', props: props(), lamps: lights, rings: [[100, 6]], foes: [['d', 86, F]],
@@ -82,7 +86,7 @@ export default {
       s.env.seen = 1; s.saved = 'store'; h.place(4 * T, F * T); h.face = 1; s.snap(); s.title = { t: 0, zone: '야간 전기반', name: '대기실' }; h.auto = { x: 11 * T, v: 74 }; yield () => !h.auto; yield 1.4; s.focus = { x: 42 * T, foot: F * T }; yield 1.3; yield* s.say(c, '왔냐. 관제실에서 지시서 하나 내려왔다. 읽어 봐라.', 1.6); c.pose('point', 0); yield .15; c.pose('point', 1); yield .9; c.pose('idle'); s.focus = null; yield .6;
     } else { s.title = { t: 0, zone: '야간 전기반', name: '대기실' }; yield .2; if (s.env.cleared === 1 && !s.env.run && !s.env.call) yield* carried(s); }
   },
-  mark: s => { const e = s.env; if (e.cleared) return e.cleared < 2 ? [LIFT + 2.4, 9.6] : e.unplug ? null : [24.2, 11.2]; return s.flags.read || e.run ? [LIFT + 2.4, 9.6] : [40.4, 9]; },
+  mark: s => { const e = s.env; if (e.cleared) return e.cleared < 2 || e.cleared < 3 && e.unplug ? [LIFT + 2.4, 9.6] : e.unplug ? null : [24.2, 11.2]; return s.flags.read || e.run ? [LIFT + 2.4, 9.6] : [40.4, 9]; },
   tick(s, dt) {
     const c = chief(s), h = s.player, m = pal(s); if (s.flags.wait && m && m.x < 90 * T && Math.abs(m.x - s.cam.x - 214) > 260) { m.x = (LIFT - 1.6) * T; m.to = null; m.y = F * T; m.face = -1; }              // 화면 밖으로 나가면 승강기 앞에 먼저 가 있다
     if (!s.cutscene && c && c.to === null) { if (Math.abs(h.cx - c.x) < 90) c.face = Math.sign(h.cx - c.x) || 1; if ((c.sipT -= dt) < 0) { if (c.anim === 'idle') { c.pose('sip', 0); c.sipT = .16; } else if (c.anim === 'sip' && !c.frame) { c.pose('sip', 1); sfx('sip'); c.sipT = 1.1; } else { c.pose('idle'); c.sipT = 5 + Math.random() * 6; } } }

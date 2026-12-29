@@ -21,8 +21,8 @@ export const firstShaft = (o = {}) => Shaft.at(SHUT * T, F * T - 58, -31, 1, { s
 
 function* first(s) {                                                   // 첫 화살. 상인들이 몸을 숙이고, 건너편 옥상에 활을 든 그림자가 내려선다
   const h = s.player, H = s.hunter; s.flags.first = 1; s.flags.intro = 1; h.auto = { x: 32.4 * T, v: 150 }; const to = [SHUT * T, F * T - 58], dx = Math.cos(.541), dy = Math.sin(.541), q = new Shaft(to[0] - dx * 330, to[1] - dy * 330, dx, dy, { speed: 860, harmless: true, goal: to, stay: 1 }); s.shots.push(q); sfx('loose', .8); yield () => q.stuck; s.shake(5); sfx('clang', .8); s.fx.smoke(to[0], to[1], 10, ['#4a5a74', '#6c7a92', '#93a0b4']);
-  s.focus = { x: (SHUT + 2) * T, foot: F * T }; for (const a of s.folk) if (a.x < 60 * T) duck(a); yield () => !h.auto; h.face = -1; yield 1.3; s.focus = { x: 30 * T, foot: 9.6 * T }; yield .55; H.leap(-60, 250); yield () => H.st === 'idle'; yield 1; h.face = 1; yield* s.say(h, '…따라온다. 그래, 병원에서만 떨어져라.', 1.3);
-  s.focus = null; H.on = true; H.cool = .9; H.side = 110; ambience('chase'); s.saved = true;
+  s.focus = { x: (SHUT + 2) * T, foot: F * T }; for (const a of s.folk) if (a.x < 60 * T) duck(a); yield () => !h.auto; h.face = -1; yield 1.3; s.focus = { x: 30 * T, foot: 9.6 * T }; yield .55; H.leap(-60, 250); yield () => H.st === 'idle'; yield 1.1; s.focus = null; h.face = 1; yield .75; yield* s.say(h, '…따라온다. 그래, 병원에서만 떨어져라.', 1.3);
+  H.on = true; H.cool = .9; H.side = 110; ambience('chase'); s.saved = true;
 }
 function* omen(s) {                                                    // 병원 지붕에 앉아 있던 까마귀가 앞질러 가 정류장에 내려앉는다
   const H = s.hunter, c = s.crow; H.on = false; c.gone = false; c.x = s.cam.x - 40; c.y = 7 * T; s.focus = { x: 69 * T, foot: 14.6 * T }; yield* flyTo(c, PERCH[0] * T, PERCH[1] * T, 1.25, 20); c.face = -1; c.pose('back', 0); yield .5; c.pose('look', 0); yield .35; sfx('caw'); s.bright = 1; for (const f of [0, 1, 2, 1, 2, 1]) { c.pose('spread', f); yield .13; } yield .3; s.bright = 0;         // 날개 안쪽의 금빛 깃

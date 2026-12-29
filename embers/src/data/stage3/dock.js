@@ -40,7 +40,7 @@ export const dock = {
   foes: [['p', 17, F, -1], ['p', 41, F, -1], ['p', 54, UP, -1], ['p', 73, 9, -1], ['p', 79.4, UP, -1]],
   uses: [{ x: EX, y: F, r: 2, h: 8.6, label: '방음문을 연다', when: s => s.cleared.has(0), act: s => s.run(open(s)) }], mark: s => s.cleared.has(0) ? [EX, 8.4] : null,
   setup(s) {
-    const f = s.flags; for (const q of s.foes) { q.x0 = q.cx; q.sleep(); } s.slat = f.in ? 1 : 0; s.str = null; if (f.in) { s.shots.push(Object.assign(Shaft.at(HIT[0], HIT[1], 11, 1, { bare: true, stay: 1 }), { floor: FY })); s.str = { st: 'taut', k: 1 }; s.player.place(8.4 * T, FY); const d = doll(s, 17); d.set('idle'); d.cd = 1.2; }
+    const f = s.flags; if (s.cp >= 0) f.in = 1; for (const q of s.foes) { q.x0 = q.cx; q.sleep(); } s.slat = f.in ? 1 : 0; s.str = null; if (f.in) { s.shots.push(Object.assign(Shaft.at(HIT[0], HIT[1], 11, 1, { bare: true, stay: 1 }), { floor: FY })); s.str = { st: 'taut', k: 1 }; if (s.cp < 0) s.player.place(8.4 * T, FY); const d = doll(s, 17); d.set('idle'); d.cd = 1.2; }
     if (s.cp >= 0) { s.str = null; const q = quiver(s); if (q) q.bare = false; s.foes = s.foes.filter(q => q.cx > s.cps[s.cp].x - 20); }
   },
   *enter(s) { if (s.flags.in) { s.fadeTo = 0; yield .2; return; } yield* arrive(s); },

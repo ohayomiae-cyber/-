@@ -12,7 +12,7 @@ const SEQ = ['shot', 'back', 'three', 'shot', 'shot', 'back', 'three', 'back'], 
 export class Apollo {
   name = '태양의 신, 아폴론';
   skin = { key: 'P', cool: ['#7a4a1c', '#d9992b', '#ffe9a8'], hot: ['#8a1f1c', '#e2572f', '#ffc46a'], low: ['#c5341f', '#ff8a4a', '#fff0b0'], text: '#f2cf6e', textHot: '#ffb060', strings: true, frame: [['#d8b468', '#8a6a38', '#4a3820'], ['#ffd66b', '#b0522a', '#5a1f1c']] };
-  hp = A.hp; hpLag = A.hp; max = A.hp; phase = 1; look = 1; alive = true; hot = false; broke = 0; deadT = 0; flash = 0; hum = [0, 0, 0]; st = 'idle'; stT = 0; t = 0; face = -1; step = 0; cd = 1; crowd = 0; hurtSum = 0; bit = 0; m = 0; left = 0; quiver = []; sel = null; tri = null; wingT = 9; w = A.w; h = A.h; lift = 0; hidden = false;
+  hp = A.hp; hpLag = A.hp; max = A.hp; phase = 1; look = 1; alive = true; hot = false; broke = 0; deadT = 0; flash = 0; hum = [0, 0, 0]; st = 'idle'; stT = 0; t = 0; face = -1; step = 0; cd = 1; crowd = 0; hurtSum = 0; bit = 0; m = 0; left = 0; quiver = []; sel = null; tri = null; wingT = 9; go = 0; w = A.w; h = A.h; lift = 0; hidden = false;
   /** arena: { x0, x1, y }, x: 처음 서 있는 자리 */
   constructor(arena, x) { this.a = arena; this.px = x; this.fy = arena.y; }
   get x() { return this.px - this.w / 2; } get y() { return this.fy - this.h; } get cx() { return this.px; } get cy() { return this.fy - 50; } get foot() { return this.fy; }
@@ -48,7 +48,7 @@ export class Apollo {
     switch (this.st) {
       case 'idle': {
         this.face = sign(dx) || this.face; if (this.hurtSum >= A.poise) { this.away(stage); return; } if (this.crowd > (two ? .42 : .34)) { this.sweep(); return; } this.cd -= dt; if (this.cd <= 0) { two ? this.play(stage, p) : this.shoot1(p, low && this.m++ % 2 ? 1 : 0); return; }
-        const v = dist < 128 ? -this.face : dist > 236 ? this.face : 0, nx = this.inside(this.px + v * (two ? 96 : 50) * dt); this.vx = (nx - this.px) / dt; if (abs(this.vx) > 4) this.step += abs(this.vx) * dt / 6.67; this.px = nx; if (v < 0 && abs(this.vx) < 4 && dist < 100 && this.cd < .4) this.away(stage); return;                    // 벽에 몰리면 뛰어넘어 자리를 바꾼다
+        this.go = dist < 128 || this.go < 0 && dist < 158 ? -1 : dist > 236 || this.go > 0 && dist > 204 ? 1 : 0; const v = this.go * this.face, nx = this.inside(this.px + v * (two ? 96 : 50) * dt); this.vx = (nx - this.px) / dt; if (abs(this.vx) > 4) this.step += abs(this.vx) * dt / 6.67; this.px = nx; if (v < 0 && abs(this.vx) < 4 && dist < 100 && this.cd < .4) this.away(stage); return;                    // 벽에 몰리면 뛰어넘어 자리를 바꾼다
       }
       case 'draw': {
         const w = this.want(p); if (!this.fixed) { this.face = sign(this.target[0] - this.px) || this.face; const k = Math.min(1, dt * 10); this.target[0] += (w[0] - this.target[0]) * k; this.target[1] += (w[1] - this.target[1]) * k; if (this.stT > this.wait - A.lock) this.fix(); } else if (this.stT > this.wait) this.loose(stage); return;

@@ -17,6 +17,8 @@ const KEY = 'embers', DEFAULTS = { sfx: 8, amb: 7, shake: true };
 const STAGES = [stage1, stage2, stage3], ROOMS = Object.assign({}, story, ...STAGES.map(s => s.rooms)), BEST = ['best', 'best2', 'best3'];
 /** 이 방이 몇 번째 스테이지의 것인가 (0부터. 스테이지 바깥은 -1) */
 const stageOf = room => STAGES.findIndex(s => room in s.rooms);
+/** 이 방의 연출을 건너뛸 수 있는가. 건너뛴 자리가 지금 이 자리면 건너뛸 것이 없다 */
+const skips = ({ def: d, flags }) => d.next && !(d.next === d.id && Object.keys(d.nextFlags || {}).every(k => flags[k]));
 const KEEP = ['sfx', 'amb', 'shake', 'best', 'best2', 'best3', 'run', 'seen', 'cleared', 'unplug', 'call', 'used'];         // 저장하는 값
 const save = {
   // run: 하던 스테이지, seen: 오프닝을 봤는가, cleared: 마친 스테이지, unplug: 죽은 동료의 충전기를 뽑았는가, call: 다친 동료를 병원에 데려가라는 말을 들었는가, used: 한 번 해 본 조작
@@ -51,7 +53,7 @@ const game = {
   },
   pause(on) {
     this.paused = on; if (!on) { this.menu = null; return; } const d = this.stage.def, to = (label, keep) => ({ label, act: () => this.go(() => this.play(keep)) });
-    this.menu = new Menu([...(d.next ? [to('장면 건너뛰기', { ...this.stage.keep, room: d.next, flags: { ...this.stage.flags, ...d.nextFlags } })] : []), { label: '계속하기', act: () => this.pause(false) }, { label: '설정', act: () => this.settings() }, ...(d.calm ? [] : [to('처음부터', { room: 'start' + (this.no + 1) }), to('대기실로', { room: 'lobby' })]), to('타이틀로', { room: 'title' })], { title: '멈춤' });
+    this.menu = new Menu([...(skips(this.stage) ? [to('장면 건너뛰기', { ...this.stage.keep, room: d.next, flags: { ...this.stage.flags, ...d.nextFlags } })] : []), { label: '계속하기', act: () => this.pause(false) }, { label: '설정', act: () => this.settings() }, ...(d.calm ? [] : [to('처음부터', { room: 'start' + (this.no + 1) }), to('대기실로', { room: 'lobby' })]), to('타이틀로', { room: 'title' })], { title: '멈춤' });
   },
   /** 방에서 띄우는 물음: { title, items: [[글, 할 일]] } */
   asking(q) { this.paused = true; const close = () => this.pause(false); this.menu = new Menu([...q.items.map(([label, act]) => ({ label, act: () => { close(); act?.(); } })), { label: '그만두기', act: close }], { title: q.title, back: close }); },
@@ -70,13 +72,13 @@ const game = {
     if (cut && !s.cutscene && s.flags.intro && !s.flags.carded) { s.flags.carded = 1; this.cardT = 0; } if (s.ask) { const q = s.ask; s.ask = null; this.asking(q); return; }
     s.card = !s.cutscene && this.cardT < 3.4; if (s.saved) { s.saved === true && !s.def.calm ? this.record() : save.store(); s.saved = false; } if (s.exit && !this.next) this.go(() => this.play(s.exit), false);
     if (s.player.dead && s.dead <= 0) this.go(() => this.play(s.keep));
-    if (s.done) { this.scene = 'clear'; this.t = 0; save.run = null; save.cleared = Math.max(save.cleared, this.no + 1); const k = BEST[this.no]; this.best = !save[k] || s.time < save[k]; if (this.best) save[k] = s.time; save.store(); this.menu = new Menu([...(this.no < STAGES.length - 1 ? [[['중앙재생병원으로', '이어지는 이야기로'][this.no], 'start' + (this.no + 2)]] : []), ['대기실로', 'lobby'], ['다시 하기', 'start' + (this.no + 1)], ['타이틀로', 'title']].map(([label, room]) => ({ label, act: () => this.go(() => this.play({ room })) }))); }
+    if (s.done) { this.scene = 'clear'; this.t = 0; this.dark = s.fadeTo; s.fade = s.fadeTo = 0; save.run = null; save.cleared = Math.max(save.cleared, this.no + 1); const k = BEST[this.no]; this.best = !save[k] || s.time < save[k]; if (this.best) save[k] = s.time; save.store(); this.menu = new Menu([...(this.no < STAGES.length - 1 ? [[['중앙재생병원으로', '이어지는 이야기로'][this.no], 'start' + (this.no + 2)]] : []), ['대기실로', 'lobby'], ['다시 하기', 'start' + (this.no + 1)], ['타이틀로', 'title']].map(([label, room]) => ({ label, act: () => this.go(() => this.play({ room })) }))); }
   },
 
   draw() {
     const { ctx, w, h } = view, s = this.stage; if (this.scene === 'title') s.draw(ctx, this.menu, BEST.map(k => save[k])); else s.draw(ctx);
     if (this.scene === 'title');
-    else if (this.scene === 'play') { drawHud(ctx, s); if (!s.cutscene) drawCard(ctx, STAGES[this.no], this.cardT); if (this.fast > .45) text(ctx, '빨리 감기 >>', w - (input.device === 'touch' ? 70 : 14), 7, { font: 'Galmuri9', color: '#8fd8b8', align: 'right' }); else if (s.cutscene && s.bars > .9 && s.t % 60 < 6) text(ctx, s.def.next && input.device !== 'touch' ? '꾹 누르면 빨리 감는다 · Esc 로 건너뛴다' : '꾹 누르면 빨리 감는다', w - (input.device === 'touch' ? 70 : 14), 7, { font: 'Galmuri9', color: '#5f7f78', align: 'right' }); if (s.player.dead) text(ctx, STAGES[this.no].dead, w / 2, h * .34, { font: 'Galmuri11B', color: '#ff8a6a', align: 'center', scale: 2, alpha: Math.min(1, s.player.deadT * 1.5) }); }
+    else if (this.scene === 'play') { drawHud(ctx, s); if (!s.cutscene) drawCard(ctx, STAGES[this.no], this.cardT); if (this.fast > .45) text(ctx, '빨리 감기 >>', w - (input.device === 'touch' ? 70 : 14), 7, { font: 'Galmuri9', color: '#8fd8b8', align: 'right' }); else if (s.cutscene && s.bars > .9 && s.t % 60 < 6) text(ctx, skips(s) && input.device !== 'touch' ? '꾹 누르면 빨리 감는다 · Esc 로 건너뛴다' : '꾹 누르면 빨리 감는다', w - (input.device === 'touch' ? 70 : 14), 7, { font: 'Galmuri9', color: '#5f7f78', align: 'right' }); if (s.player.dead) text(ctx, STAGES[this.no].dead, w / 2, h * .34, { font: 'Galmuri11B', color: '#ff8a6a', align: 'center', scale: 2, alpha: Math.min(1, s.player.deadT * 1.5) }); }
     else this.drawClear(ctx, w, h);
     if (this.menu?.title) this.drawPanel(ctx, w, h);
     s.drawFade(ctx); present();
@@ -89,7 +91,7 @@ const game = {
     m.draw(ctx, w / 2, y + 54 + extra, this.t, 'center');
   },
   drawClear(ctx, w, h) {
-    const s = this.stage, a = Math.min(1, this.t * 1.6), [head, sub] = STAGES[this.no].clear; ctx.globalAlpha = a * .78; ctx.fillStyle = '#05090f'; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; if (this.t < .5) return; const y = Math.round(h / 2 - 104), cx = w >> 1;
+    const s = this.stage, a = Math.min(1, this.t * 1.6), [head, sub] = STAGES[this.no].clear; ctx.globalAlpha = this.dark || a * .78; ctx.fillStyle = '#05090f'; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; if (this.t < .5) return; const y = Math.round(h / 2 - 104), cx = w >> 1;             // 어두워진 채로 끝난 방은 어둠 위에 적는다
     text(ctx, head, cx, y, { font: 'Galmuri11B', color: '#efe9cf', align: 'center', scale: 2 }); text(ctx, sub, cx, y + 34, { color: '#e6c559', align: 'center' });
     [['시간', clock(s.time) + (this.best ? '  최고 기록' : '')], ['처치', s.kills], ['쓰러진 횟수', s.deaths]].forEach(([k, v], i) => { text(ctx, k, cx - 12, y + 66 + i * 19, { color: '#8fa9a6', align: 'right' }); text(ctx, v, cx + 8, y + 66 + i * 19, { font: 'Galmuri11B', color: '#7fe8d6' }); });
     this.menu.draw(ctx, cx, y + 136, this.t, 'center');

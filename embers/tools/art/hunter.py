@@ -13,18 +13,18 @@ def near(a, cs): return np.any([np.abs(a[..., :3].astype(int) - c).sum(-1) < 12 
 def head(pt):
     """머리가 있는 네모"""
     Y, X = np.mgrid[:H2, :W2]; bx, by = pt.get('back', (-22, -118)); return (Y < OY2 + by * F - 1) & (np.abs(X - OX2 - bx * F - 8) < 24)
-def shut(m, pt):
+def shut(m, pt, n=2):
     """늘어진 앞머리와 코끝 사이의 좁은 틈을 메워 옆얼굴의 윤곽이 하나로 이어지게 한다"""
     g = m & head(pt); a = g.copy()
-    for d in (1, 2): a[:, d:] |= g[:, :-d]
+    for d in range(1, n + 1): a[:, d:] |= g[:, :-d]
     b = a.copy()
-    for d in (1, 2): b[:, :-d] &= a[:, d:]
+    for d in range(1, n + 1): b[:, :-d] &= a[:, d:]
     return m | b
 class hunter:
     W, H, OX, OY = W2, H2, OX2, OY2
     @staticmethod
     def draw(o):
-        o = dict(o); L = o.pop('L', 0); a, pt = apollo.draw(o); ox, oy = apollo.OX, apollo.OY; on = a[..., 3] > 0; m = box(on, ox, oy) > .46; g = box(near(a, GOLD), ox, oy) > .3; hi = box(near(a, COAT), ox, oy) > .42; pn = box(near(a, PANT), ox, oy) > .42; hr = box(near(a, HAIR), ox, oy) > .3; r = np.zeros((H2, W2, 4), np.uint8); m = shut(m, pt)
+        o = dict(o); L = o.pop('L', 0); a, pt = apollo.draw(o); ox, oy = apollo.OX, apollo.OY; on = a[..., 3] > 0; m = box(on, ox, oy) > .46; g = box(near(a, GOLD), ox, oy) > .3; hi = box(near(a, COAT), ox, oy) > .42; pn = box(near(a, PANT), ox, oy) > .42; hr = box(near(a, HAIR), ox, oy) > .3; r = np.zeros((H2, W2, 4), np.uint8); m = shut(m, pt, 2 if F > .5 else 1)
         f = lambda q, c: r.__setitem__(q, (*hx(c), 255)); f(m, '150f22'); f(m & hi, '251c3d'); f(m & pn, '1e1530'); f(m & hr & head(pt), '3b2340'); s = np.pad(m, 1); up, side = m & ~s[:-2, 1:-1], m & ~(s[1:-1, :-2] if L else s[1:-1, 2:]); f(side & ~g, '8d6076'); f(up & ~g, 'd9a088'); f(g, 'c9893c'); f(g & (up | side), 'ffdf90')
         if o['fn'] == 'aim' or o['fn'] == 'run' or o['fn'] == 'idle':                  # 줄이면 사라지는 시위를 다시 긋는다
             c = LOOK(1); P = V(*c.PV); T = lambda p: ((p[0] - c.foot[0]) * F + OX2, (p[1] - c.foot[1]) * F + OY2)
@@ -42,3 +42,14 @@ class hunter:
             z = dict(L=1) if L else {}; A['idle' + L] = [dict(fn='stand', i=i, **z) for i in range(4)]; A['run' + L] = [dict(fn='run', i=i, **z) for i in range(8)]; A['leap' + L] = [dict(fn='hop', i=i, **z) for i in range(3)]
             for j, a in enumerate(ANG[:9]): A[f'draw{j}{L}'] = [dict(fn='aim', ang=a, k=k, **z) for k in (.12, .55, 1.)]; A[f'loose{j}{L}'] = [dict(fn='aim', ang=a, loose=k, **z) for k in (1, 2)]
         return A
+
+class stair:
+    """객석 계단을 내려오는 먼 그림자. 줄마다 크기가 다르므로 줄마다 따로 줄인다. s10 이 맨 뒷줄, s0 이 맨 앞줄"""
+    W, H, OX, OY = 96, 100, 48, 92
+    @staticmethod
+    def draw(o):
+        global F, W2, H2, OX2, OY2; keep = F, W2, H2, OX2, OY2; o = dict(o); F = 430 * 88 / (500 + 40 * o.pop('row')) / 156; W2, H2, OX2, OY2 = stair.W, stair.H, stair.OX, stair.OY
+        try: return hunter.draw(o)
+        finally: F, W2, H2, OX2, OY2 = keep
+    @staticmethod
+    def anims(): return {**{f's{r}': [dict(fn='descend', i=i, row=r) for i in (0, 2, 4, 6)] for r in range(11)}, **{k: [dict(fn='descend', i=i, wait=1, row=r) for i in range(4)] for k, r in (('stand', 10), ('front', 0))}}

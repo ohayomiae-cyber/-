@@ -239,6 +239,11 @@ W8 = [(20, 0, 14), (10, 0, 0), (0, 0, 0), (-10, 0, 0), (-20, 0, -20), (-17, 9, -
 def do_walk(s, c, i=0):
     n, r = W8[(i + 4) % 8], W8[i % 8]; t = np.sin(i / 8 * 2 * np.pi) * 13; _, d = D(-t); _, d2 = D(-t - 10); E = -d * V(-1, -1) * 1.; E = d * 23; W = E + d2 * 17
     return body(s, c, dy=[2, 1, 0, 0][i % 4], sway=[-2, -4, -3, -1][i % 4], near=(tuple(E), tuple(W), -80 - t, 'fist'), legs=((n[0] - 3, n[1], n[2]), (r[0] + 3, r[1], r[2])))
+def do_descend(s, c, i=0, wait=0):
+    """활을 옆으로 내린 채 걷는다. 객석 계단을 내려오는 먼 모습에만 쓴다"""
+    if wait: return body(s, c, dy=[0, 1, 1, 0][i], far=((6, 21), (14, 38), -66), bow=dict(deg=-30), near=((-3, 23), (-1, 41), -84, 'fist'))
+    n, r = W8[(i + 4) % 8], W8[i % 8]; t = np.sin(i / 8 * 2 * np.pi) * 13; _, d = D(-t); _, d2 = D(-t - 10); E = d * 23; W = E + d2 * 17
+    return body(s, c, dy=[2, 1, 0, 0][i % 4], sway=[-2, -4, -3, -1][i % 4], far=((6, 21), (14, 38), -66), bow=dict(deg=-30), near=(tuple(E), tuple(W), -80 - t, 'fist'), legs=((n[0] - 3, n[1], n[2]), (r[0] + 3, r[1], r[2])))
 R8 = [(21, 2, 10), (5, 0, 0), (-13, 0, -16), (-28, 9, -52), (-27, 31, -84), (-8, 34, -52), (13, 27, -8), (27, 14, 18)]
 def do_run(s, c, i=0):
     """달리기. 옥상을 건너는 먼 모습에만 쓴다"""
@@ -292,14 +297,14 @@ def flap(a, root, side, amp, sweep=0.):
     return o
 @lru_cache(None)
 def wing_root():
-    """팔에 가려 있던 가까운 날개의 뿌리. 팔을 든 자세에서만 드러난다"""
+    """팔에 가려 있던 가까운 날개의 뿌리"""
     a = two()['wingN']; s = Sheet(a.shape[1], a.shape[0], 0, 0, (0, 0)); b = s.new(); s.poly(b, K2, (62, 46), (70, 47), (80, 51), (88, 55), (94, 62), (93, 74), (88, 84), (80, 92), (74, 94), (64, 92))
     for i in range(6): r, t = V(91 - i * .6, 57 + i * 3.4), V(67 + i * 3.2, 71 + i * 4); f = seg(r, t, 2.6, 2.2); s.poly(b, '3f161c' if i % 2 else '5f2223', f(.04, .5), f(.4, .9), f(.86, .8), f(1.04, 0), f(.8, -.7), f(.2, -.5)); s.line(b, '7d3327', f(.3, .9), f(.86, .85))
     for i in range(3): f = seg((90, 57 + i * 2), (66, 50 + i * 7), 2.8, 2.6); s.poly(b, '3f161c', f(.1, .4), f(.5, .9), f(1, .7), f(1, -.5), f(.4, -.5)); s.line(b, '7d3327', f(.2, .9), f(1, .8))
     m = a[..., 3] > 0; b[m] = a[m]; return b
-def do_wings(s, c, near=0., far=0., cutoff=None, root=True):
-    """두 날개. root = 팔에 가려 있던 뿌리까지. cutoff = 어깨에서 이만큼 떨어진 깃까지만(펼쳐지는 도중)"""
-    for a, x0, side, amp in ((c.R['wingF'], 118, -1, far), (wing_root() if root else c.R['wingN'], 82, 1, near)):
+def do_wings(s, c, near=0., far=0., cutoff=None):
+    """두 날개. 팔에 가려 있던 뿌리까지 그린다. cutoff = 어깨에서 이만큼 떨어진 깃까지만(펼쳐지는 도중)"""
+    for a, x0, side, amp in ((c.R['wingF'], 118, -1, far), (wing_root(), 82, 1, near)):
         if cutoff is not None: y, x = yx(a); d = np.hypot((x0 - x) * side, (y - 54) * .8); a = cut(a, (a[..., 3] > 0) & (d < cutoff)); a = rim(a, c.K) if (a[..., 3] > 0).any() else a
         s.stamp(s.a, flap(np.pad(a, ((60, 60), (0, 0), (0, 0))), x0, side, amp), 0, -60)
     return {}
@@ -376,12 +381,12 @@ class apollo2(Base):
     @staticmethod
     def anims(): return Base.common()
 class wings(Base):
-    """2페이즈의 날개. 몸 뒤에 같은 기준점으로 그린다. flap 은 원본의 자세(팔을 든 자세)에, beat 는 그 밖의 자세에"""
+    """2페이즈의 날개. 몸 뒤에 같은 기준점으로 그리고, 몸이 숙이면 등(back)을 따라 옮긴다. flap 은 서 있을 때와 지쳤을 때, beat 는 그 밖의 자세에"""
     PH = 2
     @staticmethod
     def anims():
-        w = [0, -4, -7, -4, 0, 5]; b = [0, -16, -26, -14, 8, 26, 36, 20]; f = lambda L, r: [dict(fn='wings', near=a, far=a * .7, root=r) for a in L]
-        return dict(rest=f(w, False), flap=f(w, True), beat=f(b, True), open=[dict(fn='wings', near=n, far=n * .7, cutoff=q) for n, q in ((46, 16), (40, 30), (26, 50), (4, 200), (-22, 200), (-12, 200))])
+        w = [0, -4, -7, -4, 0, 5]; b = [0, -16, -26, -14, 8, 26, 36, 20]; f = lambda L: [dict(fn='wings', near=a, far=a * .7) for a in L]
+        return dict(flap=f(w), beat=f(b), open=[dict(fn='wings', near=n, far=n * .7, cutoff=q) for n, q in ((46, 16), (40, 30), (26, 50), (4, 200), (-22, 200), (-12, 200))])
 class shaft(Base):
     """화살. 5도씩 -90(아래)부터 90(위)까지"""
     W, H, OX, OY = 160, 160, 80, 80

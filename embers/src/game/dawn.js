@@ -7,7 +7,7 @@ import { TILE as T } from './tuning.js';
 const LAYER = { far: { im: 'd_far', k: .1, ky: .05, up: 300, fill: '#463a6c' }, mid: { im: 'd_mid', k: .24, ky: .13, up: 300, fill: '#322a55' }, near: { im: 'd_near', k: .46, ky: .3, up: 190, fill: '#241e3f' }, row: { im: 'd_row', k: .62, ky: .72, fill: '#33294f' }, hall: { im: 'd_hall', k: .5, ky: .6, fill: '#211b3e', at: 1 }, seats: { im: 'd_seats', k: .8, ky: 1, fill: '#1d1430', at: 1 } };
 export const ROW_K = LAYER.row.k;
 export class Dawn {
-  /** def.air: { sky: 0..3, layers: ['far', 'mid', …], wash: [색, 짙기], sun: 하늘이 옆으로 밀린 정도 } */
+  /** def.air: { sky: 0..3, layers: ['far', 'mid', …], wash: [색, 짙기], sx: 하늘이 옆으로 밀린 정도, low: 아직 덜 떠오른 해의 깊이(도트) } */
   constructor(def, stage) { this.d = { sky: 0, layers: ['far', 'mid', 'near'], ...def.air }; this.floor = def.floor * T; this.stage = stage; this.hunter = null; this.t = 0; }
   update(dt) { this.t += dt; }
   pic(n) { const w = this.d.wash; return w ? wash(n, w[0], w[1]) : img[n]; }
@@ -21,7 +21,7 @@ export class Dawn {
     const im = img[LAYER[n].im], C = im.width / 2; return { x: cam => this.spot(n, cam)[0], y: cam => this.spot(n, cam)[1], h: im.height, roof: x => { const d = (x - C) / 420; return Math.abs(d) < .97 ? im.height - 201 - 20 * (1 - Math.sqrt(1 - d * d)) : null; } };          // hall: 둥근 바깥벽 위
   }
   draw({ g }, cam) {
-    const W = view.w, H = view.h, rise = (cam.y0 - cam.y) * U, X = cam.x * U, s = img['d_sky' + this.d.sky], sx = this.d.sx ?? 330; g.drawImage(s, -Math.round(Math.max(0, Math.min(s.width - W, sx + X * .018))), Math.round(H - s.height + Math.min(Math.max(0, s.height - H), rise * .02)));
+    const W = view.w, H = view.h, rise = (cam.y0 - cam.y) * U, X = cam.x * U, s = img['d_sky' + this.d.sky], sx = this.d.sx ?? 330; g.drawImage(s, -Math.round(Math.max(0, Math.min(s.width - W, sx + X * .018))), Math.round(H - s.height + Math.min(Math.max(0, s.height - H), rise * .02 + (this.d.low || 0))));
     if (this.d.colossus !== false) g.drawImage(this.pic('d_colossus'), Math.round(W * .56 - 108 - X * .034 + (this.d.cx || 0)), Math.round(H - 393 + rise * .035 + Math.max(0, 405 - H) * .6));
     this.d.layers.forEach((n, i) => {
       const l = LAYER[n], im = this.pic(l.im); if (l.at) { this.stand(g, cam, n, l, im); if (this.hunter?.path === n) this.hunter.draw(g, cam); return; }

@@ -134,7 +134,7 @@ export class Stage {
 
   // ── 카메라 ──
   aimCam() {
-    const p = this.player, f = this.focus, x = (f ? f.x ?? f.cx : p.cx + this.look) - view.ww / 2, y = (f ? (f.foot ?? f.y) - 22 : this.boss ? this.boss.a.y - 22 : p.cy) - view.wh * .64; let x0 = 0, x1 = this.map.pw; if (this.arena) { x0 = this.arena.d.x0 * T - 8; x1 = (this.arena.d.x1 + 1) * T + 8; } else if (this.bounds) [x0, x1] = [this.bounds[0] - 30, this.bounds[1] + 30];
+    const p = this.player, f = this.focus, x = (f ? f.x ?? f.cx : this.boss?.alive && this.boss.camX ? this.boss.camX(p) : p.cx + this.look) - view.ww / 2, y = (f ? (f.foot ?? f.y) - 22 : this.boss ? this.boss.a.y - 22 : p.cy) - view.wh * .64; let x0 = 0, x1 = this.map.pw; if (this.arena) { x0 = this.arena.d.x0 * T - 8; x1 = (this.arena.d.x1 + 1) * T + 8; } else if (this.bounds) [x0, x1] = [this.bounds[0] - 30, this.bounds[1] + 30];
     if (x1 - x0 < view.ww) { const m = clamp((x0 + x1 - view.ww) / 2, 0, Math.max(0, this.map.pw - view.ww)); x0 = m; x1 = m + view.ww; } return [clamp(x, x0, x1 - view.ww), clamp(y, 0, this.map.ph - view.wh)];
   }
   snap() { this.look = this.player.face * 24; [this.cx, this.cy] = this.aimCam(); this.setCam(); }

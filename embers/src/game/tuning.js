@@ -48,3 +48,4 @@ export const ASCLEPIUS = { hp: 560, knots: 4, fang: 13, taut: 1.45, expose: 2.1 
 export const CROW = { w: 26, h: 26, hp: 26, tall: 50, sight: 250, warn: .62, dive: 400, tired: 1.4, fly: 200, cool: 1.1, dmg: 11, drop: 5 };
 export const CYMBAL = { w: 30, h: 76, hp: 74, tall: 92, walk: 36, sight: 300, near: 66, wind: .56, lock: 1.75, turn: .55, cool: .7, dmg: 16, drop: 9 };
 export const PUPPET = { w: 24, h: 66, hp: 46, tall: 80, sight: 340, reach: 430, cast: .42, hold: .95, snap: .13, rest: 1.15, dmg: 12, drop: 8 };
+export const APOLLO = { w: 26, h: 92, hp: 1000, shot: 14, bow: 16, speed: 780, near: 72, aim: 1.02, lock: .32, turned: 1.2, grab: 1.25, tired: 3.4, bite: 5, poise: 40, keep: 6 };      // lock: 방향이 굳고 나서 쏠 때까지, turned: 헛쳐서 등이 드러나는 시간, grab: 돌아온 화살을 받는 시간, tired: 세 줄을 다 튕기고 활을 내린 시간, bite: 케우스가 다시 물 수 있을 때까지, poise: 이만큼 맞으면 훌쩍 물러난다, keep: 무대에 남는 화살 수

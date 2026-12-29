@@ -1,6 +1,7 @@
 // 글자 지도를 짜는 도우미.
 //   #  콘크리트    =  위에서만 밟히는 발판   ^  전류가 흐르는 물 (닿으면 다침)   ~  전류가 끊긴 물
 //   C  객차 지붕   c  객차 바닥   E  객차 끝벽
+//   r  분장실 복도의 벽지
 //   :  벽타일 배경   v  콘크리트 배경   k  객차 안벽   K  객차 창문   .  비어 있음(먼 배경이 보임)
 export class Plan {
   constructor(w, h) { this.w = w; this.h = h; this.g = Array.from({ length: h }, () => Array(w).fill('.')); }

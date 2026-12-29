@@ -32,7 +32,7 @@ def chart(num, at, back):
 def memo():
     """간호사실의 인계 노트"""
     c = paper(330, 214, False, 5); [c.ds(x, 7, 3, OUT) for x in range(20, 320, 22)]; c.tx('야간 인계 사항', 20, 18, IK, 'Galmuri9', False); rule(c, 18, 312, 40, IK)
-    lines(c, ['· 선생님이 환자들을 금빛 관 한 줄로 이으심.', '· 한 사람이 멎으면 나머지가 나눠 주는 방식.', ('· 관을 뽑으면 그 사람은 그대로 멎음. 절대 금지.', RED), '· 지하 1번 침대는 받기만 함.', '· 우리가 오기 훨씬 전부터 있던 환자라고 함.'], 20, 52, 26); c.r(18, 144, 230, 2, RED); [rule(c, 18, 312, 69 + i * 26, PP[2]) for i in range(5)]; c.tx('지하 1번이 누구길래?', 176, 188, BLUE, mid=False); return c
+    lines(c, ['· 선생님이 환자들을 금빛 관 한 줄로 이으심.', '· 한 사람이 멎으면 나머지가 나눠 주는 방식.', ('· 관을 뽑으면 그 사람은 그대로 멎음. 절대 금지.', RED), '· 지하 1번 침대는 받기만 함.', '· 우리가 오기 훨씬 전부터 있던 환자라고 함.', ('· 선생님 자신의 생명도 1번에게 불어넣고 계심.', RED)], 20, 49, 23); c.r(18, 133, 230, 2, RED); [rule(c, 18, 312, 65 + i * 23, PP[2]) for i in range(6)]; c.tx('지하 1번이 누구길래?', 176, 191, BLUE, mid=False); return c
 def age(c, k, seed=3):
     """종이를 묵힌다. k = 1 누렇게 바램, 2 가장자리가 삭고 귀퉁이가 떨어져 나감"""
     r = np.random.default_rng(seed); H, W = c.a.shape[:2]; Y, X = np.mgrid[:H, :W]; e = np.minimum(np.minimum(X, W - 1 - X), np.minimum(Y, H - 1 - Y)) + 0.

@@ -145,4 +145,7 @@ const SFX = {
   ui: () => { tone('triangle', 620, 760, .05, .12); },
   start: () => { noise('lowpass', 1600, 60, .5, 1, .7); tone('sawtooth', 110, 55, .8, .16); tone('triangle', 660, 220, .5, .1); },
 };
-export function sfx(name, vol = 1, pitch = 1) { if (!ac || audio.sfx <= 0 || ac.state !== 'running' || vol < .02) return; V = vol; P = pitch; SFX[name]?.(); V = P = 1; }
+let mute = false;
+/** 연출을 통째로 넘기는 동안에는 소리가 한꺼번에 쏟아지지 않게 막는다 */
+export const hush = on => { mute = on; };
+export function sfx(name, vol = 1, pitch = 1) { if (mute || !ac || audio.sfx <= 0 || ac.state !== 'running' || vol < .02) return; V = vol; P = pitch; SFX[name]?.(); V = P = 1; }

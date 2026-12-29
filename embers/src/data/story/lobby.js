@@ -13,7 +13,7 @@ const LAMP = [17, 40, 74, '#a8641e', .95];
 export const props = (keep = () => true) => [
   ['door0', 1.4, F], ['winframe', WIN.x - .25, WIN.y + WIN.h + .5], ['sofa', 6.6, F], ['lockers1', 20.4, F, { id: 'lockers' }], ['calendar', 28.7, 12.4], ['coats', 31, 12.6], ['bench', 31.4, F], ['orders0', 37.4, 13.6, { id: 'orders' }], ['frameS', 51.4, 12.2], ['desk', 46.6, F],
   ['workbench', 55.4, F, { glow: [122, 40, 40, '#a8842e', .8] }], ['staffLean', 65.2, F], ['stove', 69, 17, { id: 'stove', glow: [23, 124, 88, '#c8541e', 1] }], ['shelf', 73.4, F],
-  ...[10, 24, 35, 49, 62].map(x => ['pendant', x, 10.5, { glow: LAMP }]), ['pipes', 78.4, 5], ['pipes', 88.4, 5], ['pipes', 98.4, 5], ['lift0', LIFT, F, { id: 'lift' }], ['callbox', LIFT - 1.7, 14.4],
+  ...[10, 24, 35, 49, 62].map(x => ['pendant', x, 10.5, { glow: LAMP }]), ['arcade0', 16.1, F, { id: 'arcade', glow: [39, 50, 62, '#4a62c8', .75] }], ['pipes', 78.4, 5], ['pipes', 88.4, 5], ['pipes', 98.4, 5], ['lift0', LIFT, F, { id: 'lift' }], ['callbox', LIFT - 1.7, 14.4],
 ].filter(([, , , o]) => keep(o?.id));
 export const lights = [[86, 3, 1], [97, 3, 1], [111, 3, 1]];
 export const room = { theme: 'lobby', amb: 'room', calm: true, floor: F, rows: p.rows, start: [10, F], band: 99, aura: '#5a3a1c', pool: '#7a5a34' };
@@ -72,6 +72,7 @@ export default {
     { x: 98.6, y: 8.6, label: '고리에 케우스를 건다. 놓으면 날아간다', kb: '우클릭 / V', pad: 'RB', touch: '케우스' }, { x: 105.4, y: 9, label: '돌진한다. 그동안은 맞지 않는다', kb: 'Shift', pad: 'B', touch: '돌진' }],
   uses: [
     { x: 2.6, y: F, r: 1.4, label: '밖으로 나간다', act: s => { s.ask = { title: '대기실 문', items: [['타이틀로 나가기', () => s.leave('title')]] }; } },
+    { x: 17.7, y: F, r: 1.5, label: '오락기를 켠다', act: s => { s.player.face = 1; sfx('servo'); s.ask = { arcade: 1 }; } },
     { x: 24.2, y: F, r: 1.6, label: '먼저 간 동료의 사물함을 연다', act: s => s.run(locker(s)) }, { x: 40.4, y: F, r: 2.2, label: '작업 지시서를 본다', act: s => s.run(read(s)) }, { x: 44.6, y: F, r: 1.5, label: '반장에게 말을 건다', act: s => s.run(talk(s)) },
     { x: 52.2, y: F, r: 1.5, label: '사진을 본다', act: s => s.run((function* () { const h = s.player; h.pose = ['idle', 0]; s.photo = { n: 'photoBig', t: 0 }; sfx('ui'); yield 1; yield () => s.photo.t > 4.5 || s.skip(); s.photo = null; h.pose = null; if (!s.flags.pic) { s.flags.pic = 1; yield* s.say(h, '셋이 찍은 건 이것뿐이다. 찍어 준 사람은 빠졌지만.', 1.6); } })()) },
     { x: 57.4, y: F, r: 1.5, label: '동료에게 말을 건다', when: s => pal(s) && !s.env.cleared && !s.flags.wait, act: s => s.run(chat(s)) },
@@ -90,6 +91,7 @@ export default {
   tick(s, dt) {
     const c = chief(s), h = s.player, m = pal(s); if (s.flags.wait && m && m.x < 90 * T && Math.abs(m.x - s.cam.x - 214) > 260) { m.x = (LIFT - 1.6) * T; m.to = null; m.y = F * T; m.face = -1; }              // 화면 밖으로 나가면 승강기 앞에 먼저 가 있다
     if (!s.cutscene && c && c.to === null) { if (Math.abs(h.cx - c.x) < 90) c.face = Math.sign(h.cx - c.x) || 1; if ((c.sipT -= dt) < 0) { if (c.anim === 'idle') { c.pose('sip', 0); c.sipT = .16; } else if (c.anim === 'sip' && !c.frame) { c.pose('sip', 1); sfx('sip'); c.sipT = 1.1; } else { c.pose('idle'); c.sipT = 5 + Math.random() * 6; } } }
+    const g = s.prop('arcade'); if (g) { g.n = s.env.open ? 'arcadeOn' + Math.floor(s.t * 7) % 2 : 'arcade' + Math.floor(s.t * 4) % 4; g.glow[3] = s.env.open ? '#c8541e' : '#4a62c8'; }
     const f = s.prop('stove'); if (f?.glow) f.glow[4] = .8 + Math.sin(s.t * 9) * .08 + Math.sin(s.t * 23) * .06; if (Math.random() < dt * 2) s.fx.ember(70.4 * T, 15.4 * T);
     s.tr = (s.tr ?? 6) - dt; if (s.tr < -3.4) s.tr = 14 + Math.random() * 14; else if (s.tr < 0 && !s.trs) { s.trs = 1; if (Math.abs(h.cx - 12 * T) < 260) { sfx('pass'); s.shake(.6); } } else if (s.tr > 0) s.trs = 0;
   },

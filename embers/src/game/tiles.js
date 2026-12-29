@@ -42,6 +42,7 @@ export class TileArt {
     for (let y = 0; y < m.h; y++) for (let x = Math.max(0, x0); x < Math.min(m.w, x0 + n); x++) {
       const c = m.at(x, y), X = (x - x0) * T, Y = y * T, p = k => this.put(g, k, X, Y); if (c === '.') continue;
       if (c === ':' || c === '=' && o.skin === 'dock') { p(x % 9 === 4 ? 'kb' : 'kw' + (y === o.band ? 1 : rnd(x, y, 31) ? 0 : 2)); if (wall(x, y - 1)) { g.fillStyle = 'rgba(10,7,20,.45)'; g.fillRect(X, Y, T, 5); g.fillStyle = 'rgba(10,7,20,.22)'; g.fillRect(X, Y + 5, T, 6); } if (c === ':') continue; }
+      if (c === 'r') { p(y === o.dado ? 'rr' : y > o.dado ? 'rd' + (wall(x, y + 1) ? 1 : 0) : 'rw' + (rnd(x, y, 11) ? 0 : 1)); if (wall(x, y - 1)) { g.fillStyle = 'rgba(10,7,20,.4)'; g.fillRect(X, Y, T, 6); } continue; }                    // 분장실 복도의 벽지. o.dado: 허리띠가 지나는 줄
       if (c === '=') { if (!o.bare?.some(([a, b, r]) => r === y && x >= a && x < b)) p(m.at(x - 1, y) !== '=' ? 'bdL' : m.at(x + 1, y) !== '=' ? 'bdR' : 'bdM'); continue; }
       if (c === 'C') { p('tr' + ((x & 1) + (m.at(x, y - 1) === 'C' ? 2 : 0))); continue; }                                        // 무대 지붕의 뼈대
       if (c !== '#') continue; const top = !wall(x, y - 1) && y > 0, second = !top && !wall(x, y - 2) && y > 1;

@@ -3,7 +3,7 @@ import { F, H, Plan, T, aside, steps } from './common.js';
 import { Lykeios, plume } from '../../game/lykeios.js';
 import { cord, drawCord, drawFence } from '../../game/thread.js';
 import { drawProp } from '../../core/assets.js';
-import { ambience, sfx } from '../../core/audio.js';
+import { sfx } from '../../core/audio.js';
 
 const W = 72, C = 44, FY = F * T, ARENA = { x0: 30 * T, x1: 58 * T, y: FY }, PERCH = [C * T, FY - 128 / 1.5], EX = 66, ZONE = '우두머리', NAME = '뤼키오스', CLOUD = [32, 51];
 const p = new Plan(W, H).box(0, 0, W - 1, H - 1, '#').box(1, 5, 26, F - 1, ':').box(27, 10, 28, F - 1, ':').box(29, 3, 58, F - 1, ':').box(59, 10, 60, F - 1, ':').box(61, 6, W - 2, F - 1, ':'); for (const x of CLOUD) p.box(x, F - 4, x + 4, F - 4, '=');
@@ -32,16 +32,15 @@ function* down(s) {
   a.pose('rise', 0); yield .14; a.pose('rise', 1); sfx('wings'); plume(s, a.x, FY - 40, 16, 90, ['#e6e2f2', '#b4aed0', '#322e50']); yield .26; const d = -a.face, x0 = a.x; a.face = d; a.pose('free', -1, 16); s.white = { x: a.x + d * 10, y: FY - 96, t: 0, on: 0 }; let t = 0, q = 0; was = s.t; while (t < 1) { const dt = s.t - was; was = s.t; t = Math.min(1, t + dt / 1.7); a.x = x0 + d * 130 * t; a.y = FY - 20 * Math.min(1, t * 6) - 300 * t * t; if ((q -= dt) < 0) { q = .36; sfx('flap', .9 - t * .6, .7); } yield .008; } a.gone = true; s.big = null;
   yield () => s.white.on; yield .8; s.close = 0; sfx('cloth'); s.bounds = null; s.focus = null; s.saved = true;                    // 흰 깃 하나가 남는다
 }
-/** 방음문을 열면 추격 내내 들리던 소리가 사라진다 */
 function* open(s) {
-  const h = s.player, d = s.prop('stage'); h.auto = { x: (EX - 1.4) * T, v: 90 }; yield () => !h.auto; h.face = 1; s.focus = { x: EX * T, foot: FY }; h.pose = ['use', 0]; yield .35; h.pose = ['use', 1]; sfx('heavydoor'); yield .75; ambience('none'); d.n = 'dkStage1'; d.glow = [42, 70, 96, '#f0b468', 1]; h.pose = null; yield 2; h.auto = { x: EX * T, v: 90 }; yield () => !h.auto; yield .25; h.hide = true; s.leave('theater'); yield 9;
+  const h = s.player, d = s.prop('stage'); h.auto = { x: (EX - 1.4) * T, v: 90 }; yield () => !h.auto; h.face = 1; s.focus = { x: EX * T, foot: FY }; h.pose = ['use', 0]; yield .35; h.pose = ['use', 1]; sfx('heavydoor'); yield .7; d.n = 'wgDoor1'; h.pose = null; yield .8; h.auto = { x: EX * T, v: 90 }; yield () => !h.auto; yield .2; h.hide = true; s.leave('wing'); yield 9;
 }
 
 export const loft = {
   id: 'loft', theme: 'dawn', skin: 'dock', amb: 'dock', floor: F, rows: p.rows, start: [3.6, F], air: { sky: 1, layers: [] }, aura: '#4a3a66', pool: '#7a5a5e', bare: CLOUD.map(x => [x, x + 5, F - 4]),
-  props: [['lfDoor2', 1, F], lamp(8.2, 7.7), ['lfWeight', 8.6, F], ['dkCase', 14, F], ['dkRack', 18.6, F], ['lfQuill', 15.4, F + .06, { id: 'quill' }], lamp(21.4, 7.7), ['dkShelf', 61.4, F], ['dkStage0', EX - 64 / 24, F, { id: 'stage' }], lamp(61.2, 8.7), lamp(69, 8.7)],
+  props: [['lfDoor2', 1, F], lamp(8.2, 7.7), ['lfWeight', 8.6, F], ['dkCase', 14, F], ['dkRack', 18.6, F], ['lfQuill', 15.4, F + .06, { id: 'quill' }], lamp(21.4, 7.7), ['dkShelf', 61.4, F], ['wgDoor0', EX - 64 / 24, F, { id: 'stage' }], lamp(61.2, 8.7), lamp(69, 8.7)],
   signs: [['lfPipe', 11, 5], ['lfPipe1', 30.2, 3], ['lfPipe1', 50.8, 3], ['lfScene', C - 316 / 24, 3], ['lfTree', C - 112 / 24, F - 232 / 24], ['lfCloud0', CLOUD[0] - 8 / 24, 3], ['lfCloud1', CLOUD[1] - 8 / 24, 3]],
-  uses: [{ x: EX, y: F, r: 2, h: 8.6, label: '방음문을 연다', act: s => s.run(open(s)) }], mark: s => s.flags.lover ? [EX, 8.4] : null,
+  uses: [{ x: EX, y: F, r: 2, h: 8.6, label: '분장실로 들어간다', act: s => s.run(open(s)) }], mark: s => s.flags.lover ? [EX, 8.4] : null,
   setup(s) {
     const f = s.flags, sit = (x, row, i) => { const c = s.addActor('crow', x, row, { fixed: true }); c.face = -1; c.pose('perch', -1, 1.1); c.t = i * 1.7; return c; }; s.close = 0; s.shutK = 0; s.lit = 0;
     s.watch = f.lmet || f.lover ? [] : [12.4, 14.3, 16.9, 18.2, 21].map((x, i) => sit(x, BAR, i)); s.flock = f.lmet || f.lover ? [] : [31.6, 33.5, 35.8, 52, 54.6, 56.2].map((x, i) => sit(x, BAR2, i));

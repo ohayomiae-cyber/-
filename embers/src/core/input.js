@@ -19,6 +19,7 @@ class Input {
   sources = {};
   onFirst = null;            // 첫 조작 때 한 번 (소리 켜기 용)
   tap = null;                // 메뉴용 클릭 위치
+  typed = null;              // 배열이면 글자 키를 동작 대신 글자로 받는다 (지움 '\b', 확인 '\n')
   any = false; used = false; // 이번 스텝에 무엇이든 새로 눌렀는가, 한 번이라도 눌렀는가
 
   init(canvas) {
@@ -27,7 +28,8 @@ class Input {
     this.down = down; this.up = up;
 
     addEventListener('keydown', e => {
-      const act = KEYS[e.code]; if (e.ctrlKey || e.metaKey || e.altKey) return; if (!e.repeat) this.touch(); if (!act) return;
+      const act = KEYS[e.code]; if (e.ctrlKey || e.metaKey || e.altKey) return; if (!e.repeat) this.touch();
+      const c = this.typed && (/^Key[A-Z]$/.test(e.code) ? /^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : e.code[3] : { Backspace: '\b', Enter: '\n' }[e.code]); if (c) { e.preventDefault(); this.device = 'keyboard'; if (!e.repeat || c === '\b') this.typed.push(c); return; } if (!act) return;
       e.preventDefault(); if (e.repeat) return;
       this.device = 'keyboard';
       if (['KeyV', 'KeyK', 'KeyX', 'KeyJ'].includes(e.code)) this.aimMode = 'dir';

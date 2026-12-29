@@ -30,7 +30,7 @@ export class Stage {
 
   /** keep: 부활하거나 방을 옮길 때 이어받는 값, env: 저장된 값 { used: 한 번 해 본 조작, … } */
   constructor(def, keep = {}, env = {}) {
-    this.def = def; this.env = env; this.used = env.used ??= {}; this.usedAt = {}; this.map = new TileMap(def.rows, def.ramps); this.flags = { ...keep.flags }; this.cleared = new Set(keep.cleared || []); this.cp = keep.cp ?? -1; for (const k of ['kills', 'time', 'deaths']) this[k] = keep[k] || 0;
+    this.def = def; this.env = env; this.used = env.used ??= {}; this.usedAt = {}; this.map = new TileMap(def.rows, def.ramps); this.flags = { ...keep.flags }; this.cleared = new Set(keep.cleared || []); this.cp = keep.cp ?? -1; for (const k of ['kills', 'time', 'deaths']) this[k] = keep[k] || 0; this.cheated = !!keep.cheated;
     this.art = new TileArt(this.map, def); this.back = def.theme === 'city' ? new Backdrop() : def.theme === 'dawn' ? new Dawn(def, this) : new Metro(def.theme, def.floor * T); this.fx = new Effects(this);
     this.cps = (def.cps || []).map(([x, y], i) => ({ x: x * T, y: y * T, lit: i <= this.cp, t: 9 }));
     const c = this.cps[this.cp], s = c ? { x: c.x + 18, y: c.y } : { x: def.start[0] * T, y: def.start[1] * T }; this.player = new Player(s.x, s.y); this.player.ground = true;
@@ -44,7 +44,9 @@ export class Stage {
     this.pipes = (def.pipes || []).map(q => ({ pts: q.pts.map(a => a.map(v => v * T)), joints: q.joints.map(([a, b, ...d]) => [a * T, b * T, ...d]) })); this.uses = def.uses || []; def.setup?.(this);
     this.cam = { x: 0, y: 0, y0: 0 }; this.cx = this.cy = 0; this.look = 0; this.snap(); if (def.enter) this.run(def.enter(this));
   }
-  get keep() { return { room: this.def.id, cp: this.cp, cleared: [...this.cleared], flags: { ...this.flags }, kills: this.kills, time: this.time, deaths: this.deaths }; }
+  get keep() { return { room: this.def.id, cp: this.cp, cleared: [...this.cleared], flags: { ...this.flags }, kills: this.kills, time: this.time, deaths: this.deaths, ...(this.cheated && { cheated: 1 }) }; }
+  /** 공격력 배수. 치트로만 1보다 커진다 */
+  get might() { return this.env.cheats?.power || 1; }
 
   // ── 사물 ──
   addProp(n, x, row, o = {}) { const p = { n, x: Math.round(x * T), y: row * T - propSize(n)[1] + 1 / U, ...o }; this.props.push(p); return p; }
@@ -97,7 +99,7 @@ export class Stage {
   touchSpike(p) { for (let j = Math.floor(p.y / T); j <= Math.floor((p.foot - .01) / T); j++) for (let i = Math.floor(p.x / T); i <= Math.floor((p.x + p.w - .01) / T); i++) if (this.map.at(i, j) === '^' && p.foot > j * T + 7) return true; return false; }
   strike(box, a, pl) {
     let hit = '', all = this.boss?.alive && !this.boss.hidden ? [...this.foes, this.boss] : this.foes;
-    for (const f of all) if (f.alive && !f.spawning && !a.hit.has(f) && this.overlap(box, f)) { a.hit.add(f); const r = f.hurt(a.d.dmg, pl.face * a.d.kb, a.d.heavy ? -150 : -50, { heavy: a.d.heavy, stage: this, from: pl.cx }); if (r === 'hit') { hit = 'hit'; this.fx.spark((f.cx + pl.cx + pl.face * 24) / 2, clamp(pl.cy, f.y + 8, f.foot - 8)); this.fx.sparks(f.cx, clamp(pl.cy, f.y + 8, f.foot - 8), '#7fe8d6', 7); } else if (r) hit ||= 'block'; else a.hit.delete(f); }
+    for (const f of all) if (f.alive && !f.spawning && !a.hit.has(f) && this.overlap(box, f)) { a.hit.add(f); const r = f.hurt(a.d.dmg * this.might, pl.face * a.d.kb, a.d.heavy ? -150 : -50, { heavy: a.d.heavy, stage: this, from: pl.cx }); if (r === 'hit') { hit = 'hit'; this.fx.spark((f.cx + pl.cx + pl.face * 24) / 2, clamp(pl.cy, f.y + 8, f.foot - 8)); this.fx.sparks(f.cx, clamp(pl.cy, f.y + 8, f.foot - 8), '#7fe8d6', 7); } else if (r) hit ||= 'block'; else a.hit.delete(f); }
     for (const q of this.shots) if (!a.hit.has(q) && this.overlap(box, q) && q.parry(this, pl)) { a.hit.add(q); hit ||= 'hit'; }
     return hit;
   }

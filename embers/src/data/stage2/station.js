@@ -13,7 +13,7 @@ function* watch(s) {
   yield* pull(s); yield* s.say(h, '그때마다 지하 1번만 차. 차자마자 다 새고.', 1.8); s.flags.pulse = 49; yield* pull(s); yield* s.say(h, '저 침대 하나가 위층 전부를 끌어다 쓰고 있어.', 1.7); yield* s.say(h, '지하에서 가까운 방부터 바닥이 보이네. 그래서 불도 그 순서로 꺼진 거야.', 2.2); s.photo = null; s.flags.board = 1; yield .3;
 }
 function* note(s) {
-  const h = s.player; h.auto = { x: 24.6 * T, v: 80 }; yield () => !h.auto; h.face = 1; h.pose = ['use', 0]; yield .3; yield* show(s, 'docMemo', 9); h.pose = null; yield* s.say(h, '전지를 한 줄로 이어 놓은 거랑 똑같네.', 1.5); yield* s.say(h, '한 곳이 계속 당겨 쓰면 나머지가 같이 꺼져.', 1.7); s.photo = null; yield .4;
+  const h = s.player; h.auto = { x: 24.6 * T, v: 80 }; yield () => !h.auto; h.face = 1; h.pose = ['use', 0]; yield .3; yield* show(s, 'docMemo', 9); h.pose = null; yield* s.say(h, '전지를 한 줄로 이어 놓은 거랑 똑같네.', 1.5); yield* s.say(h, '한 곳이 계속 당겨 쓰면 나머지가 같이 꺼져.', 1.7); yield* s.say(h, '의사까지 자기 목숨을 부어 넣고 있어. …저러다 본인이 먼저 가겠는데.', 2.2); s.photo = null; yield .4;
   yield* s.say(h, '위에서 관을 뽑으면 이 사람들이 멎어. 지하 1번만 줄에서 빼야 해.', 2.1); yield* oxygen(s); s.focus = { x: 50 * T, foot: F * T }; yield .8; s.prop('exit').n = 'swingO1'; sfx('doors'); yield .6; yield* s.say(h, '지하로 가려면 수술 준비실을 지나야 되네.', 1.4); s.focus = null; s.flags.known = 1; s.saved = true;
 }
 /** 산소 압력계의 바늘이 바닥까지 떨어진다. 지하에서 배관을 고쳐야 하는 까닭 */

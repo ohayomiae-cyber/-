@@ -69,7 +69,8 @@ export default {
   ...room, id: 'lobby', props: props(), lamps: lights, rings: [[100, 6]], foes: [['d', 86, F]],
   hints: [
     { x: 12, y: 9.4, label: '좌우로 움직인다', kb: 'A D', pad: '스틱', touch: '왼쪽 화면', use: 'move' }, { x: 85.6, y: 9.6, label: '케우스를 휘두른다. 세 번까지 이어진다', kb: '좌클릭 / X', pad: 'X', touch: '공격' }, { x: 91.6, y: 8, label: '점프한다. 공중에서 한 번 더 뛸 수 있다', kb: 'Space', pad: 'A', touch: '점프' },
-    { x: 98.6, y: 8.6, label: '고리에 케우스를 건다. 놓으면 날아간다', kb: '우클릭 / V', pad: 'RB', touch: '케우스' }, { x: 105.4, y: 9, label: '돌진한다. 그동안은 맞지 않는다', kb: 'Shift', pad: 'B', touch: '돌진' }],
+    { x: 88.7, y: 9.6, label: '허수아비에게 케우스를 건다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', when: s => !(s.used.zip && s.used.weld) },
+    { x: 98.6, y: 8.6, label: '고리에 케우스를 건다. 한 번 더 누르면 놓고 날아간다', kb: '우클릭 / V', pad: 'RB', touch: '케우스' }, { x: 105.4, y: 9, label: '돌진한다. 그동안은 맞지 않는다', kb: 'Shift', pad: 'B', touch: '돌진' }],
   uses: [
     { x: 2.6, y: F, r: 1.4, label: '밖으로 나간다', act: s => { s.ask = { title: '대기실 문', items: [['타이틀로 나가기', () => s.leave('title')]] }; } },
     { x: 17.7, y: F, r: 1.5, label: '오락기를 켠다', act: s => { s.player.face = 1; sfx('servo'); s.ask = { arcade: 1 }; } },

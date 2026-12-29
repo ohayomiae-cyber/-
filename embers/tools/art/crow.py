@@ -23,6 +23,10 @@ def leg(out, hip, p, bend=0., far=False, grip=False):
     C = ('100e1a', '37314a') if far else (K, LEG[2]); hip, p = V(*hip), V(*p); k = (hip + p) / 2 + V(-2.4 - bend, -.5); a = np.zeros((H, W, 4), np.uint8); stroke(a, C[1], tuple(hip), tuple(k), tuple(p)); stroke(a, LEG[1] if not far else C[1], tuple(k + V(-1, 0)), tuple(p + V(-1, 0)))
     for x, y in (((4, 1.6), (2.4, 2.8), (-2.6, 1.4)) if grip else ((5, 1), (2.4, 1), (-3.4, 1))): stroke(a, C[1], tuple(p), tuple(p + V(x, y)))
     over(out, rim(a)); m = Mass(); m.bone(hip, hip + (k - hip) * .55, 3.6, 2, 0, 3, size=(5, 3.4), edge=(.3, .8), seed=5); m.paint(out, BACK if far else SKIN)
+    if far: return
+    d = (p - k) / (np.hypot(*(p - k)) + 1e-6); n = V(-d[1], d[0]); c = p - d * 3.4; a = np.zeros((H, W, 4), np.uint8)                    # 발목에 채워진 금속 고리
+    for i, col in ((-1, GOLD[1]), (0, GOLD[3]), (1, GOLD[2])): stroke(a, col, tuple(c + d * i - n * 1.6), tuple(c + d * i + n * 1.6))
+    over(out, rim(a)); return c
 
 def head(out, c, deg, jaw=0., eye='on', side=1):
     """머리. side = -1 이면 고개를 돌려 뒤를 본다"""
@@ -43,11 +47,11 @@ def corvid(at=(-2, -20), pitch=42, neck=(11, 10), hd=-3, jaw=0., eye='on', side=
     if far: wing(out, P(5, 4), **far)
     if L[1]: leg(out, P(0, -5), *L[1], far=True, grip=air)
     tl = low(P(-9, 0)[1], 25, back + 3 + tail) - (3 + tail); [quill(out, P(-9, (i - 1) * 1), tl + (i - 1) * (3 + tail), 25 - abs(i - 1) * 2, 6, 'dark', -1, .02) for i in range(3)]; hc = V(*P(*neck))
-    if L[0]: leg(out, P(-2, -6), *L[0], grip=air)
+    ank = leg(out, P(-2, -6), *L[0], grip=air) if L[0] else at
     m = Mass(); m.bone(P(4, 0), P(-9, .4), 9.6, 5, 0, 5, size=(7, 4.4), edge=(.5, .9), seed=1); m.bone(P(6, 1), hc - (hc - V(*P(6, 1))) * .1, 8.2, 6.2, 1, 4, fur=-1, size=(6, 4.2), edge=(.5, 1.5), seed=2); m.paint(out); bk, ey = head(out, tuple(hc), hd, jaw, eye, side)
     if near: wing(out, P(3.6, 3), **near)
     elif near is None: folded(out, P(6, 1.6), low(P(6, 1)[1], 40, back + 2), lift)
-    return out, dict(body=tuple(at), beak=bk, eye=ey)
+    return out, dict(body=tuple(at), beak=bk, eye=ey, ank=tuple(ank))
 
 S = dict
 FLAP = [(120, 84, 92, 184, 1.), (140, 122, 130, 198, 1.), (196, 214, 220, 206, .96), (236, 268, 272, 200, 1.), (208, 186, 218, 206, .8), (156, 106, 142, 204, .84)]          # 위에서 활짝 펴 내려치고(0→3), 손목을 접어 올린다(4→5)
@@ -64,6 +68,10 @@ def poses():
     P['land'] = [S(at=(-3, -25), pitch=58, neck=(11, 10), hd=-10, legs=[((5, -2), 0), ((9, -3), 0)], tail=6, air=True, near=dict(a1=128, a2=98, pt=108, ps=206, sc=1.), far=dict(a1=116, a2=88, pt=94, ps=194, sc=.92, kind='fargold')), S(at=(-1, -18), pitch=34, neck=(11, 9), hd=-8, near=dict(a1=168, a2=158, pt=170, ps=210, sc=.86), far=dict(a1=154, a2=146, pt=156, ps=204, sc=.8, kind='fargold'))]
     P['tired'] = [S(at=(-2, -16 + q), pitch=20, neck=(14, 4 - q), hd=-16 - q * 3, jaw=14 + q * 5, near=dict(a1=196, a2=190 + q * 3, pt=192 + q * 3, ps=208, sc=.86), far=dict(a1=184, a2=176, pt=180, ps=202, sc=.8, kind='fargold')) for q in (0, 1)]          # 부리를 박은 뒤 날개를 늘어뜨리고 헐떡인다
     P['hurt'] = [S(at=(-3, -23), pitch=60, neck=(10, 8), hd=30, jaw=28, eye='shut', air=True, legs=[((4, -4), 0), ((8, -6), 0)], near=dict(a1=172, a2=196, pt=208, ps=224, sc=.92), far=dict(a1=62, a2=44, pt=34, ps=-24, sc=.86, kind='fargold'))]
+    # 발찌가 땅에 붙었다: 발은 한 도트도 움직이지 않고, 날개를 쳐서 몸만 솟았다가 다시 끌려 내려온다
+    FIX = [((1, -2), 0), ((7, -2), 0)]; P['weld'] = [S(at=(-3 + x, -23 - h), pitch=p, neck=(12, 9), hd=d, jaw=j, legs=FIX, **pair(i, t, .96)) for i, h, x, p, d, j, t in ((0, 0, 0, 40, -4, 10, 0), (1, 3, 0, 44, 2, 18, 0), (2, 8, 1, 50, 10, 26, 10), (2, 9, 1, 50, 8, 22, 16), (4, 5, 0, 46, 0, 12, 6), (5, 1, 0, 42, -4, 8, 0))]
+    # 금빛 실에 발찌가 묶여 허공에 거꾸로 매달렸다. 발목(0, -56)은 고정이고 날개만 푸드덕거린다
+    P['hang'] = [S(at=(3 + x, -30), pitch=-72 + q, neck=(13, 6), hd=-52 + q, jaw=j, air=True, legs=[((0, -58), -3), ((9, -46), 0)], tail=4, near=dict(a1=a, a2=b, pt=c, ps=c - 88, sc=.92), far=dict(a1=180 - a, a2=180 - b, pt=180 - c, ps=180 - c + 88, sc=.86, kind='fargold')) for x, q, j, a, b, c in ((0, 0, 14, -30, -10, -14), (0, 4, 24, -6, 22, 24), (1, 6, 28, 14, 40, 44), (0, 2, 18, -44, -40, -36))]
     return P
 POSE = poses()
 class crow:

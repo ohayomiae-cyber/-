@@ -1,25 +1,29 @@
-// 헤르메스의 지팡이에서 풀려난 쇠뱀 케우스: 조준 → 발사 → 매달리기 / 적에게 끌려가기 / 두 지점을 잇기 / 문 너머로 보내기
+// 헤르메스의 지팡이에서 풀려난 쇠뱀 케우스: 조준 → 발사 → 매달리기 / 적을 걸고 → 당겨 들이받기 · 점용접 / 두 지점을 잇기 / 문 너머로 보내기
+// 지형에 닿으면 손을 떼도 매달려 있고, 적에게 닿으면 걸린 채로 있는다. 다음 한 번은 player.js 의 hook() 이 정한다
 import { SNAKE, TILE } from './tuning.js';
 import { input } from '../core/input.js';
 import { sfx } from '../core/audio.js';
 import { U } from '../core/view.js';
 
+/** 물어도 튕겨 내는 보스 */
+const shut = (f, stage) => f === stage.boss && !!f.guarded;
 const angDiff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
 export class Snake {
-  state = 'idle';            // idle | fly | hold | zip | back | door(문 너머로 뻗는 중)
+  state = 'idle';            // idle | fly | hold(지형에 매달림) | grip(적을 걸고 있음) | zip | back | door(문 너머로 뻗는 중)
+  next = null;               // 날아가는 동안 미리 누른 다음 동작 { y: 위아래로 누른 방향 }
   link = null;               // 물고 있는 단자. 꼬리가 거기 물린 채로도 머리는 자유롭게 쓴다
   tip = { x: 0, y: 0 }; target = null; len = 0; t = 0; boosted = false; preview = null;
   constructor(player) { this.p = player; }
   get origin() { return { x: this.p.cx, y: this.p.y + 12 }; }
   get busy() { return this.state === 'hold' || this.state === 'zip'; }
 
-  /** 지금 쏘면 걸릴 곳: {x, y, foe?, ring?} | {blocked} | null */
-  find(stage) {
+  /** 지금 쏘면 걸릴 곳: {x, y, foe?, ring?} | {blocked} | null. skip: 지금 매달려 있는 고리 */
+  find(stage, skip = null) {
     const o = this.origin, map = stage.map;
     const points = [
-      ...stage.hooks.filter(h => h.on()).map(h => ({ x: h.x, y: h.y, ring: h.kind === 'ring' ? h : null, thing: h })),
-      ...[...stage.foes, stage.boss].filter(f => f?.alive && f.canHook()).map(f => ({ ...f.hookAt(), foe: f })),
+      ...stage.hooks.filter(h => h !== skip && h.on()).map(h => ({ x: h.x, y: h.y, ring: h.kind === 'ring' ? h : null, thing: h })),
+      ...[...stage.foes, stage.boss].filter(f => f?.alive && f.canHook(stage)).map(f => ({ ...f.hookAt(), foe: f })),
     ].filter(t => { const d = Math.hypot(t.x - o.x, t.y - o.y); return d < SNAKE.range && d > 14 && (t.thing?.kind !== 'ring' || t.y < o.y) && (t.thing?.thru || map.clear(o.x, o.y, t.x, t.y)); });
     const wall = a => { const h = map.ray(o.x, o.y, Math.cos(a), Math.sin(a), SNAKE.range); return h && { x: h.x, y: h.y, ny: h.ny }; };
 
@@ -33,21 +37,35 @@ export class Snake {
     }
     const d = input.dir, f = this.p.face; let want;
     if (Math.abs(d.x) < .3 && Math.abs(d.y) < .3) want = Math.atan2(-.85, f * .6); else if (Math.abs(d.y) < .3) want = Math.atan2(-.55, Math.sign(d.x)); else want = Math.atan2(d.y, d.x);
+    const ahead = Math.abs(d.y) < .3 && (Math.abs(d.x) >= .3 || this.p.ground) ? Math.atan2(.1, Math.sign(d.x) && Math.abs(d.x) >= .3 ? d.x : f) : want;          // 눈앞의 적은 머리 위 천장보다 먼저 물린다
     let best = null, bs = .95;
-    for (const t of points) { const s = angDiff(Math.atan2(t.y - o.y, t.x - o.x), want) - (t.thing ? .4 : t.foe.guarded ? -.3 : .2) + Math.hypot(t.x - o.x, t.y - o.y) / SNAKE.range * .12; if (s < bs) { bs = s; best = t; } }
+    for (const t of points) { const q = Math.atan2(t.y - o.y, t.x - o.x), s = Math.min(angDiff(q, want), t.foe ? angDiff(q, ahead) : 9) - (t.thing ? .4 : shut(t.foe, stage) ? -.3 : .2) + Math.hypot(t.x - o.x, t.y - o.y) / SNAKE.range * .12; if (s < bs) { bs = s; best = t; } }
     for (let i = -8; i <= 8; i++) { const h = wall(want + i * .1); if (!h || (h.ny < 0 && d.y < .5)) continue; const s = Math.abs(i) * .1 + (h.ny > 0 ? 0 : .12); if (s < bs) { bs = s; best = h; } }
     return best;
   }
 
-  fire(stage) {
-    const o = this.origin, t = this.find(stage); this.target = t; this.state = 'fly'; this.t = 0; this.tip = { ...o }; sfx('snake');
+  fire(stage, t = this.find(stage)) {
+    const o = this.origin; this.target = t; this.next = null; this.state = 'fly'; this.t = 0; this.tip = { ...o }; sfx('snake');
     if (!t) { const m = input.aimMode === 'mouse' ? { x: input.aim.x / U + stage.cam.x - o.x, y: input.aim.y / U + stage.cam.y - o.y } : { x: this.p.face * .6, y: -.85 }, d = Math.hypot(m.x, m.y) || 1; this.end = { x: o.x + m.x / d * SNAKE.range, y: o.y + m.y / d * SNAKE.range }; } else this.end = t;
     if (this.end.x !== o.x) this.p.face = Math.sign(this.end.x - o.x);
   }
-  release() { if (this.state !== 'idle') { this.state = 'back'; this.t = 0; } this.target = null; }
+  release() { if (this.state !== 'idle') { this.state = 'back'; this.t = 0; } this.target = this.next = null; }
+  /** 적에게 닿았다. 보스가 막고 있거나 손잡이처럼 바로 뽑히는 것이 아니면 걸어 둔다 */
+  bite(stage) {
+    const f = this.target.foe; if (f.quick || shut(f, stage)) return this.yank(stage);
+    this.state = 'grip'; this.t = this.cut = 0; stage.shake(1); if (this.next) this.act(stage, this.next.y);
+  }
+  /** 걸린 적 쪽으로 끌려가 들이받는다 */
+  yank(stage) { if (this.target.foe.welded > 0 || this.target.foe.onHook(stage, this) === 'zip') { this.p.refresh(); this.state = 'zip'; this.t = 0; stage.shake(1.5); } else this.release(); }
+  /** 적을 건 채 한 번 더 눌렀다. y: 위아래로 누르고 있는 방향(1 아래, -1 위) */
+  act(stage, y) {
+    const f = this.target.foe; this.next = null; if (y && f.weldable?.(stage)) { f.weld(stage); this.release(); return; }
+    if (y > 0) { const q = f.hookAt(); sfx('deny'); stage.fx.sparks(q.x, q.y, '#8a94a3', 5, 90); stage.fx.pop(f.cx, f.y, !f.seams ? '붙일 쇠가 없다' : f.sear > 0 ? '아직 뜨겁다' : f.aloft ? '떠 있어서 붙일 데가 없다' : '이미 붙었다', '#b8c4cc'); return; }
+    this.yank(stage);
+  }
 
   update(dt, stage) {
-    const p = this.p, o = this.origin; this.t += dt;
+    this.gold = stage.env.sun; const p = this.p, o = this.origin; this.t += dt;
     if (this.state === 'fly') {
       const q = this.target?.foe; if (q) { if (!q.alive || q.hidden) return this.release(); this.end = q.hookAt(); }                  // 날아가는 사이 사라진 적
       const dx = this.end.x - this.tip.x, dy = this.end.y - this.tip.y, d = Math.hypot(dx, dy), s = SNAKE.speed * dt;
@@ -55,12 +73,15 @@ export class Snake {
       this.tip = { x: this.end.x, y: this.end.y };
       if (!this.target) return this.release();
       sfx('clink'); stage.fx.sparks(this.tip.x, this.tip.y, '#dff', 6);
-      if (this.target.foe) { if (this.target.foe.onHook(stage, this) === 'zip') { p.refresh(); this.state = 'zip'; this.t = 0; stage.shake(1.5); } else this.release(); return; }
+      if (this.target.foe) return this.bite(stage);
       if (this.target.thing && this.target.thing.kind !== 'ring') { const t = this.target.thing, k = t.onHook(stage, this); if (k === 'door') { this.state = 'door'; this.door = t; this.t = 0; this.far = { x: t.other.x, y: t.other.y, d: 0 }; } else this.release(); return; }
       p.refresh();
       this.state = 'hold'; this.boosted = false; this.len = Math.hypot(this.tip.x - o.x, this.tip.y - o.y);
       if (p.ground) { this.len -= 16; if (p.vy >= 0) p.vy = -120; }
       if (this.target.ring) this.target.ring.hit = 1;
+    } else if (this.state === 'grip') {                  // 줄이 팽팽한 채 적을 따라다닌다. 멀어지거나 벽에 가리거나 오래 끌면 풀린다
+      const f = this.target.foe, boss = f === stage.boss; if (!f.alive || f.hidden || !f.canHook(stage)) return this.release(); const q = f.hookAt(); this.tip = { x: q.x, y: q.y };
+      this.cut = stage.map.clear(o.x, o.y, q.x, q.y) ? 0 : this.cut + dt; if (this.cut > .35 || this.t > (boss ? SNAKE.gripBoss : SNAKE.grip) || Math.hypot(q.x - o.x, q.y - o.y) > SNAKE.range * SNAKE.slack) { sfx('clink', .5); stage.fx.sparks(q.x, q.y, '#dff', 4, 80); this.release(); }
     } else if (this.state === 'door') {                  // 반대편 문에서 나온 머리가 계속 뻗는다
       this.tip = { x: this.door.x, y: this.door.y }; const f = this.far, dir = this.door.other.dir; f.d += SNAKE.speed * .5 * dt; f.x = this.door.other.x + dir * f.d;
       if (stage.boss?.snaked(f, dir, stage) || f.d > SNAKE.doorReach) { this.far = null; this.release(); }
@@ -90,7 +111,7 @@ export class Snake {
     g.fillStyle = '#0a1014'; for (const [x, y] of pts) g.fillRect(x - 3, y - 3, 7, 7);
     pts.forEach(([x, y], i) => { const o = i % 2; g.fillStyle = o ? '#a3b8bd' : '#5f7480'; g.fillRect(x - 2, y - 2, 5, 5); g.fillStyle = o ? '#eef6ee' : '#7f959c'; g.fillRect(x - 2, y - 2, 4, 2); if (o) { g.fillStyle = '#34424c'; g.fillRect(x - 1, y + 2, 4, 1); } });
     if (!head) return; const x = Math.round(ax + dx), y = Math.round(ay + dy), s = Math.sign(dx) || 1, r = (X, Y, w, h, c) => { g.fillStyle = c; g.fillRect(s > 0 ? x + X : x - X - w + 1, y + Y, w, h); };        // 납작한 머리와 벌어진 턱
-    r(-7, -5, 13, 11, '#0a1014'); r(6, -4, 4, 9, '#0a1014'); r(-6, -4, 12, 9, '#5f7480'); r(-6, -4, 12, 5, '#a3b8bd'); r(-5, -4, 10, 2, '#eef6ee'); r(6, -3, 3, 3, '#a3b8bd'); r(6, 2, 3, 2, '#5f7480'); r(3, 1, 7, 1, '#0a1014'); r(1, -2, 3, 2, '#2fc9b4'); r(3, -2, 1, 1, '#eafff6');
+    r(-7, -5, 13, 11, '#0a1014'); r(6, -4, 4, 9, '#0a1014'); r(-6, -4, 12, 9, '#5f7480'); r(-6, -4, 12, 5, '#a3b8bd'); r(-5, -4, 10, 2, '#eef6ee'); r(6, -3, 3, 3, '#a3b8bd'); r(6, 2, 3, 2, '#5f7480'); r(3, 1, 7, 1, '#0a1014'); r(1, -2, 3, 2, this.gold ? '#d9992b' : '#2fc9b4'); r(3, -2, 1, 1, this.gold ? '#fffbe0' : '#eafff6'); if (this.gold) r(-6, 0, 7, 1, '#ffd66b');          // 태양 용접을 얻으면 눈과 턱에 금빛이 돈다
   }
   draw(ctx, cam, time) {
     const h = this.p.hand(); if (this.link) { const l = this.link; this.body(ctx, cam, l, h, (t, d) => -Math.sin(t * Math.PI) * Math.min(34, 260 / (d / 40 + 1)) * Math.sign(h.x - l.x || 1)); }
@@ -101,7 +122,7 @@ export class Snake {
   }
 
   drawAim(ctx, cam, time, boss) {
-    const t = this.preview; if (this.state !== 'idle' || !t) return; const x = t.x - cam.x, y = t.y - cam.y, r = t.foe ? 20 : t.thing?.kind === 'door' ? 27 : 10 + Math.round(Math.sin(time * 7)); ctx.fillStyle = t.foe?.guarded ? '#76838a' : t.foe ? '#ff8a6a' : t.thing ? '#7fe8d6' : '#dfeae6';
+    const t = this.preview; if (this.state !== 'idle' || !t) return; const x = t.x - cam.x, y = t.y - cam.y, r = t.foe ? 20 : t.thing?.kind === 'door' ? 27 : 10 + Math.round(Math.sin(time * 7)); ctx.fillStyle = t.foe && t.foe === boss && boss.guarded ? '#76838a' : t.foe ? '#ff8a6a' : t.thing ? '#7fe8d6' : '#dfeae6';
     if (t.thing?.kind === 'door') { const q = t.thing.other, ox = q.x - cam.x, oy = q.y - cam.y; const end = Math.min(SNAKE.doorReach, boss ? Math.max(40, (boss.cx - q.x) * q.dir - 16) : 105); for (let d = 14 + time * 60 % 13; d < end; d += 13) { ctx.globalAlpha = d > end - 60 ? 1 : .45; ctx.dots(ox + q.dir * d, oy, -3, -1, 6, 3); } ctx.globalAlpha = 1; for (let i = 0; i < 5; i++) ctx.dots(ox + q.dir * end, oy, q.dir * (i - 6) * 2 - 1, -(5 - i) * 2, 2, (5 - i) * 4); }          // 반대편 문에서 나올 길
     for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { ctx.dots(x, y, a * r - (a > 0 ? 4 : 0), b * r - (b > 0 ? 1 : 0), 5, 2); ctx.dots(x, y, a * r - (a > 0 ? 1 : 0), b * r - (b > 0 ? 4 : 0), 2, 5); } if (!t.foe) ctx.dots(x, y, -1, -1, 2, 2);
   }

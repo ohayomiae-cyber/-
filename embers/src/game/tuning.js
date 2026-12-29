@@ -18,6 +18,9 @@ export const SNAKE = {
   swingAccel: 480, boost: 215, maxSpeed: 550,
   releaseMul: 1.08, jumpOff: 160,
   zipSpeed: 620, zipDamage: 14,
+  windUp: 260,           // 매달린 채 발이 땅에 닿으면 줄을 감아 다시 뜨는 빠르기
+  grip: 2.4, gripBoss: 1.5, slack: 1.3,       // 적을 걸어 둘 수 있는 시간(잡몹, 보스)과, 사거리의 몇 배까지 끌려가 주는가
+  weld: 4, sear: 2,      // 점용접이 버티는 시간, 떨어진 장비를 다시 붙일 수 있을 때까지
   linkRange: 330,        // 단자에 물린 채 끌고 갈 수 있는 거리
   doorReach: 420,        // 보스전: 반대편 문에서 튀어나와 뻗는 거리
 };

@@ -86,7 +86,7 @@ class bed:
     @staticmethod
     def anims():
         A = dict(roll=[dict(ph=i, tilt=[0, 1, 0, -1][i % 4] * .6) for i in range(6)], snap=[dict(look=1, tilt=-.5), dict(look=1, tilt=0, coil=1), dict(look=1, coil=2, dy=1)], dash=[dict(look=1, coil=2, ph=i, gown=1 + i % 2, dy=-(i % 2)) for i in range(3)], crash=[dict(open=1), dict(open=2)], open=[dict(open=3, i=i) for i in range(4)], wreck=[dict(wreck=1)], rise=[dict(open=2), dict(open=1), dict(coil=1, dy=2)])
-        A['held'] = [dict(coil=0, look=1, tilt=1), dict(coil=0, look=1, tilt=-1)]; return A
+        A['held'] = [dict(coil=0, look=1, tilt=1), dict(coil=0, look=1, tilt=-1)]; A['weld'] = [dict(coil=2, look=1, tilt=1, ph=0), dict(coil=2, look=1, tilt=0, ph=1, dy=-1), dict(coil=2, look=1, tilt=-1, ph=2), dict(coil=2, look=1, tilt=0, ph=3, dy=-1)]; return A          # 네 바퀴가 바닥에 붙은 채 상판만 덜컹거린다
 def put(f, a, x, y, k=0, piv=0):
     """가로로 긴 틀을 한 줄씩 밀어 기울인다. k = 기울기(열마다 세로로 옮기는 비율)"""
     H, W = a.shape[:2]
@@ -144,7 +144,7 @@ class drip:
         W_ = [dict(lean=l, bx=b, foot=u, sw=s, head=(16, -58 + h)) for l, b, u, s, h in ((8, -1, (0, 0), 1, 0), (5, 0, (3, 0), 0, 1), (2, 1, (5, 0), -1, 1), (4, 1, (2, 0), -1, 0), (8, 1, (0, 0), 0, 0), (10, 0, (0, 3), 1, 1), (12, -1, (0, 5), 2, 1), (10, -1, (0, 2), 2, 0))]; A = {}
         for n in range(4):
             k = str(n); g = lambda L: [dict(d, n=n) for d in L]; A['walk' + k] = g(W_); A['idle' + k] = g([dict(lean=5), dict(lean=5, head=(16, -57)), dict(lean=6, sw=1, head=(16, -56)), dict(lean=5, head=(16, -57))])
-            A['wind' + k] = g([dict(lean=0, head=(6, -66), loop=2), dict(lean=-6, head=(-2, -72), loop=-4, bite=1)]); A['jab' + k] = g([dict(lean=16, head=(40, -46), loop=2, bite=1), dict(lean=14, head=(36, -44), loop=4)]); A['feed' + k] = g([dict(lean=12, head=(26, -40), loop=10, bite=1, sw=1), dict(lean=13, head=(26, -39), loop=10, bite=1, sw=-1)]); A['hurt' + k] = g([dict(lean=-14, sw=-3, head=(10, -70), foot=(4, 0), bite=1)])
+            A['wind' + k] = g([dict(lean=0, head=(6, -66), loop=2), dict(lean=-6, head=(-2, -72), loop=-4, bite=1)]); A['jab' + k] = g([dict(lean=16, head=(40, -46), loop=2, bite=1), dict(lean=14, head=(36, -44), loop=4)]); A['feed' + k] = g([dict(lean=12, head=(26, -40), loop=10, bite=1, sw=1), dict(lean=13, head=(26, -39), loop=10, bite=1, sw=-1)]); A['hurt' + k] = g([dict(lean=-14, sw=-3, head=(10, -70), foot=(4, 0), bite=1)]); A['weld' + k] = g([dict(lean=3, sw=2, head=(26, -62), loop=4, bite=1), dict(lean=3, sw=-1, head=(20, -44), loop=14), dict(lean=3, sw=-2, head=(0, -76), loop=-2, bite=1), dict(lean=3, sw=1, head=(16, -70), loop=2)])          # 받침이 바닥에 붙어 뱀만 요동친다
         return A
 
 # ───────── 뱀 머리 (배관뱀 · 보스전) ─────────

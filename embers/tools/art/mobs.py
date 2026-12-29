@@ -106,7 +106,9 @@ class gateman(Mob):
         w = dict(lean=-10, dy=3, feet=((18, 0, 0), (-16, 0, 0)), pole=(-20, -118, -52), grip=(-22, -2), front=0, nod=-1, sway=-3); A['wind'] = [dict(w, lean=-3, dy=2, pole=(2, -99, -24), grip=(-24, -4)), w, dict(w, lean=-13, pole=(-24, -117, -58))]
         h = dict(lean=26, dy=12, nod=2, feet=((38, 0, 0), (-22, 0, -14)), pole=(78, -36, 104), grip=(-42, -22), sway=6); A['swing'] = [dict(h, lean=16, dy=8, feet=((32, 0, 0), (-19, 0, 0)), pole=(56, -96, 48), grip=(-42, -22)), h]
         k = dict(h, pole=(80, -28, 113), lean=28, dy=13, sway=2); A['stuck'] = [k, dict(k, lean=20, dy=10, pole=(78, -29, 112), nod=0), dict(k, lean=16, dy=9, pole=(76, -30, 111), nod=0)]
-        A['hurt'] = [dict(lean=-17, dy=4, feet=((14, 0, 0), (-18, 0, 0)), pole=(22, -72, 28), grip=(-12, 12), nod=-3, sway=-4)]; return A
+        A['hurt'] = [dict(lean=-17, dy=4, feet=((14, 0, 0), (-18, 0, 0)), pole=(22, -72, 28), grip=(-12, 12), nod=-3, sway=-4)]
+        # 차단봉 밑동이 바닥에 용접된 동안. 봉은 한 도트도 움직이지 않고, 두 손으로 붙잡은 몸만 뒤로 젖혀 당기고 앞으로 숙여 뽑으려 든다
+        b = dict(pole=(21, -57, 0)); A['weld'] = [dict(b, lean=-6, dy=5, grip=(-10, 6), feet=((17, 0, 0), (-17, 0, 0)), nod=-1, sway=-2), dict(b, lean=-9, dy=7, grip=(-9, 7), feet=((17, 0, 12), (-19, 0, 0)), nod=-2, sway=-4), dict(b, lean=1, dy=12, grip=(4, 20), feet=((13, 0, 0), (-18, 0, -8)), nod=-2, sway=2), dict(b, lean=-1, dy=10, grip=(4, 20), feet=((13, 0, 0), (-18, 0, -8)), nod=-2, sway=1)]; return A
 
 # ───────── 신호수 ─────────
 # 머리 대신 선로 신호등이 달렸다. 해진 비옷, 사슬에 매단 손등, 말아 쥔 붉은 깃발
@@ -143,7 +145,9 @@ class signal(folk.Folk):
             for i, ch in enumerate(r):
                 if ch in pal: a_[y0 + j + f.Y, x0 + i + sh + f.X] = (*pal[ch], 255)
         f.put(a_, f.gy > y0 + len(rows) - 3); lens = (x0 + 8.5 + t * .8, y0 + (6 if q['lens'] == 2 else 15.5))
-        a = q['aN']; el = V(*P(-11.4, -58)) + D(a[0]) * 15; h = el + D(sum(a)) * 17; d = D(q['ln']); w = w_(h, d); L = q['ch']                                        # 손등
+        a = q['aN']; el = V(*P(-11.4, -58)) + D(a[0]) * 15; h = el + D(sum(a)) * 17; d = D(q['ln']); L = q['ch']                                        # 손등
+        if 'pin' in q: d = V(*q['pin']) - h; L = np.hypot(*d); d = d / L; L -= 15.6                     # 바닥에 붙은 손등: 사슬이 그 자리까지 팽팽하다
+        w = w_(h, d)
         for k in range(int(L // 2.6)): folk.shape(f, w((k * 2.6 + 1, -1), (k * 2.6 + 2.6, -1), (k * 2.6 + 2.6, 1), (k * 2.6 + 1, 1)), ((150, 156, 160) if k % 2 else (98, 104, 112), INK_))
         folk.shape(f, w((L, -2.4), (L + 2, -4.4), (L + 4, -5.4), (L + 4, 5.4), (L + 2, 4.4), (L, 2.4)), ((74, 80, 92), INK_), ((116, 124, 136), *w((L, -4), (L + 4, -6), (L + 4, -2), (L, -1)))); folk.shape(f, w((L + 4, -4.6), (L + 13, -4.6), (L + 13, 4.6), (L + 4, 4.6)), ((255, 120, 62), INK_), ((255, 214, 138), *w((L + 6, -2.4), (L + 12, -2.4), (L + 12, 2), (L + 6, 2))), ((255, 250, 226), *w((L + 8, -1.2), (L + 11.4, -1.2), (L + 11.4, 1), (L + 8, 1))), ((74, 80, 92), *w((L + 4, 2.6), (L + 13, 2.6), (L + 13, 3.6), (L + 4, 3.6)))); folk.shape(f, w((L + 13, -5.4), (L + 15.6, -5.4), (L + 15.6, 5.4), (L + 13, 5.4)), ((74, 80, 92), INK_), ((44, 48, 60), *w((L + 13, 1), (L + 16, 1), (L + 16, 6), (L + 13, 6))))
         c.arm(f, P(-11.4, -58), a, RC, folk.hand(RG, 'rest', .95), rad=(4.9, 5.6, 5.), l=(15, 13.4), cuff=(RC[0], RC[2]), cl=1.6)
@@ -160,4 +164,5 @@ class signal(folk.Folk):
         # 휘두르기: 사슬을 길게 풀어 앞을 쓸어 버린다
         A['load'] = [dict(lens=2, lean=16, aN=(-44, -14), ln=-70, ch=10, aF=(34, 50), F=(12, 0, 0), N=(-11, 0, 0), tilt=1), dict(lens=2, lean=20, hip=-46, aN=(-68, -22), ln=-104, ch=13, aF=(44, 50), F=(14, 0, 0), N=(-13, 0, -8), tilt=1, blow=2)]
         A['sweep'] = [dict(lens=2, lean=20, aN=(44, 14), ln=70, ch=24, F=(19, 0, 0), N=(-16, 0, -20), aF=(-30, 40), flag=-50, blow=6, tilt=2), dict(lens=2, lean=18, aN=(86, 20), ln=122, ch=24, F=(19, 0, 0), N=(-16, 0, -20), aF=(-30, 40), flag=-50, blow=5, tilt=2), dict(lens=0, lean=16, aN=(30, 24), ln=22, ch=10, F=(18, 0, 0), N=(-15, 0, -16), aF=(-16, 40), flag=-30, blow=2, tilt=2)]
-        A['hurt'] = [dict(lens=0, lean=-16, tilt=-4, aN=(36, 40), aF=(52, 40), ln=50, F=(14, 0, 10), N=(-14, 0, 0), blow=-4, head=(-1, 1))]; return A
+        A['hurt'] = [dict(lens=0, lean=-16, tilt=-4, aN=(36, 40), aF=(52, 40), ln=50, F=(14, 0, 10), N=(-14, 0, 0), blow=-4, head=(-1, 1))]
+        b = dict(lens=0, pin=(38, -3)); A['weld'] = [dict(b, lean=-10, aN=(52, 16), aF=(-46, 24), flag=-66, F=(15, 0, 8), N=(-13, 0, 0), blow=-2, tilt=-2), dict(b, lean=-15, hip=-47, aN=(56, 14), aF=(-56, 22), flag=-60, F=(17, 0, 12), N=(-15, 0, 0), blow=-3, tilt=-3), dict(b, lean=16, hip=-47, aN=(40, 10), aF=(-60, 30), flag=-70, F=(12, 0, 0), N=(-16, 0, -14), blow=3, tilt=2)]; return A

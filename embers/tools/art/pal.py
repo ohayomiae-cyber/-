@@ -79,6 +79,7 @@ def quarter(a, c, k, pv):
 
 # ───────── 두 사람 ─────────
 from people import hero, walk as hwalk, mix
+from poses import CLIMB
 class duo:
     """aid = 다친 동료를 부축해 걷는다, carry = 업고 걷는다, lift = 업고 일어선다. 앞에 보이는 사람이 주인공이다"""
     W, H, OX, OY = 190, 136, 90, 122
@@ -94,10 +95,10 @@ class duo:
             put(him(), pal.OX - dx, pal.OY - dy); layer(lambda f: _dent(f, hx - 16.4, hy + 38)); put(bare, hero.OX, hero.OY)
             layer(lambda f: _hang(f, V(hx - 3, hy + 12), V(hx - 8, hy + 13), V(hx - 9.4, hy + 21))); put(nofar, hero.OX, hero.OY, arm); return a, {}
         # 업기: 먼 다리 → 등에 기댄 윗몸 → 주인공 → 가까운 다리 → 다리를 받친 주인공의 팔 → 어깨에 얹힌 머리와 늘어진 팔
-        x, y = hx - 15 + dx, hy + 1 + dy; w = o.get('swing', 0)
-        layer(lambda f: _leg(f, V(x + 2, y + 25), V(x + 23, y + 24), V(x + 23 + w, y + 39), True))
+        x, y = hx - 15 + dx, hy + 1 + dy; w = o.get('swing', 0); t = o.get('tuck', 0)          # tuck: 추어올려 정강이가 몸 쪽으로 당겨진 칸
+        layer(lambda f: _leg(f, V(x + 2, y + 25), V(x + 23, y + 24), V(x + 23 + w - t, y + 39 - t * .4), True))
         layer(lambda f: _back(f, x, y)); put(bare, hero.OX, hero.OY)
-        layer(lambda f: _leg(f, V(x - 4, y + 26), V(x + 17, y + 27), V(x + 16 - w, y + 43), False)); put(nofar, hero.OX, hero.OY, arm)
+        layer(lambda f: _leg(f, V(x - 4, y + 26), V(x + 17, y + 27), V(x + 16 - w - t, y + 43 - t * .4), False)); put(nofar, hero.OX, hero.OY, arm)
         layer(lambda f: grid(f, o['pal'].get('rows', SHUT), {**SKIN, **HAIR, 'r': (206, 140, 108), 'o': HAIR['o']}, x - 11, y - 15 + o.get('nod', 0)))
         layer(lambda f: _hang(f, V(x + 1, y + 6), V(x + 12, y + 12), V(x + 15 + w * .3, y + 24)))
         return a, {}
@@ -106,9 +107,11 @@ class duo:
         A = {}; hs = hwalk(lean=9); ps = walk(lean=9, step=12.75); aid = lambda h, p, **k: dict(kind='aid', at=(16, 1), hero=dict(h, sN=4, eN=138), pal=dict(p, mask=0, aN=(-108, 0), lN=(12, 1), hN='none', aF=(10, 28), F=(9, 10, -34), head=(1, 1), **k))
         A['aid'] = [aid(dict(rest='legs', breath=b, lean=0), dict(face=f, lean=2, br=b)) for b, f in ((0, 0), (0, 0), (0, 0), (1, 4), (1, 4), (1, 4))]
         A['aidWalk'] = [aid(dict(h, lean=6), dict(N=ps[(i + 4) % 8]['N'], dy=ps[(i + 4) % 8]['dy'], lean=8, face=4 if i in (2, 3, 4) else 0)) for i, h in enumerate(hs)]
-        ca = lambda h, w=0, at=(0, 0), **k: dict(kind='carry', hero=dict(h, sN=-2, eN=52), swing=w, at=at, pal=dict(k))
+        ca = lambda h, w=0, at=(0, 0), tuck=0, **k: dict(kind='carry', hero=dict(h, sN=-2, eN=52), swing=w, at=at, tuck=tuck, pal=dict(k))
         st = dict(lean=17, tN=16, kN=22, tF=-14, kF=14, nod=1); A['carry'] = [ca(st), ca(st), ca(dict(st, kN=26, tN=19)), ca(dict(st, kN=26, tN=19))]
         A['carryWalk'] = [ca(dict(h, lean=18, nod=1, hair=1), [2, 1, 0, -1, -2, -1, 0, 1][i]) for i, h in enumerate(hwalk(lean=18))]
+        # 업고 계단을 오른다(poses.CLIMB). 업힌 사람은 한 박자 늦게 눌렸다가 따라 올라온다
+        A['carryUp'] = [ca(dict(stair=i, lean=q['lean'], sway=q['sway'], hair=q['hair'], nod=1), [1, 0, -1, -1, 0, 1][i % 6], at=(0, [0, 1, 1, 0, -1, 0][i % 6]), tuck=5) for i in range(12) for q in [CLIMB[i % 6]]]
         A['lift'] = [ca(dict(lean=26, tN=84, kN=110, tF=-14, kF=80, nod=2)), ca(dict(lean=30, tN=62, kN=88, tF=-20, kF=60, nod=2)), ca(dict(lean=24, tN=38, kN=54, tF=-20, kF=34, nod=1))]
         return A
 def _hang(f, a, b, e):
@@ -123,7 +126,7 @@ def _back(f, x, y):
     w = lambda *P: [(x + a, y + b) for a, b in P]
     shape(f, w((-7, 1), (0, -2), (10, 0), (13, 10), (10, 22), (5, 31), (-9, 32), (-14, 27), (-14, 14), (-11, 5)), (OV[1], OV[3]), (OV[2], *w((-20, 12), (-9, 11), (-9, 22), (-10, 36), (-20, 36))), (OV[0], *w((-8, 2), (0, -1), (-3, 5), (-9, 9))), (OV[2], *w((-12, 16), (2, 18), (2, 19.4), (-12, 17.6))))
     shape(f, w((-14.4, 21), (9, 23), (8, 26.4), (-14.6, 24.4)), (AP[1], AP[3])); shape(f, w((-3, 0), (.6, -1), (-5, 22), (-8.4, 21.6)), (AP[1], AP[3]))                                         # 앞치마 끈
-    shape(f, w((-6, 1), (-3, -4), (6, -4), (10, 1), (6, 4), (-2, 4)), (SC[0], SC[2]), (SC[1], *w((-6, 1), (12, 1), (10, 6), (-4, 6))))
+    shape(f, w((-6, 1), (-3, -4), (6, -4), (7.4, .4), (4.6, 3), (-2, 4)), (SC[0], SC[2]), (SC[1], *w((-6, 1), (12, 1), (10, 6), (-4, 6))))
     _dent(f, x - 9.6, y + 29)
 def _dent(f, x, y):
     """허리에 매단 찌그러진 용접면. (x, y) = 가운데"""

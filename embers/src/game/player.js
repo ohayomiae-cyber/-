@@ -5,7 +5,7 @@ import { U } from '../core/view.js';
 import { sfx } from '../core/audio.js';
 import { Snake } from './snake.js';
 
-const LIFT = [-90, -45];
+const LIFT = [-90, -45], RISE = TILE / 2;                  // RISE: 계단 한 칸의 높이와 깊이
 const toward = (v, to, d) => v < to ? Math.min(to, v + d) : Math.max(to, v - d);
 
 export class Player {
@@ -15,10 +15,11 @@ export class Player {
   atk = null; atkBuf = 0; comboT = 0; combo = 'atk1'; ghosts = []; t = 0; anim = ['idle', 0]; safe = null;
   snake = new Snake(this);
   duo = null;                       // 'aid' 다친 동료를 부축하는 중, 'carry' 업고 가는 중. 두 사람을 한 장으로 그린다
+  climb = null;                      // 업고 계단을 오르는 중 { x, y, dir, k, v }. startClimb 을 부른다
   auto = null; pose = null;          // 연출용: 걸어갈 곳 {x, v}, 고정할 자세 [동작, 프레임]
 
   constructor(x, y) { this.place(x, y); }
-  place(x, y) { this.x = x - this.w / 2; this.y = y - this.h; this.vx = this.vy = 0; this.safe = { x, y }; this.snake.state = 'idle'; this.snake.link = null; this.onRamp = false; }
+  place(x, y) { this.x = x - this.w / 2; this.y = y - this.h; this.vx = this.vy = 0; this.safe = { x, y }; this.snake.state = 'idle'; this.snake.link = null; this.onRamp = false; this.climb = null; }
   get cx() { return this.x + this.w / 2; }
   get foot() { return this.y + this.h; }
   airHits = 0; lifts = 0;            // 떠 있는 동안 휘두른 횟수, 맞혀서 떠오른 횟수
@@ -29,6 +30,8 @@ export class Player {
     for (const k of ['coyote', 'wallT', 'buffer', 'lock', 'inv', 'blink', 'hurtT', 'dashCd', 'drop', 'land', 'brake', 'flip', 'atkBuf', 'comboT']) this[k] = Math.max(0, this[k] - dt);
     this.hpLag = toward(this.hpLag, this.hp, dt * 40);
     if (this.dead) { this.deadT += dt; this.vx = toward(this.vx, 0, 500 * dt); this.vy += P.gravity * dt; const r = map.move(this, this.vx * dt, this.vy * dt); if (r.down) this.vy = 0; this.finish(dt); return; }
+
+    if (this.climb) { this.stepUp(dt); return; }
 
     const ctl = this.hurtT <= 0 && !stage.cutscene, push = ctl && stage.pace, mx = push ? this.duo ? input.x : Math.max(0, input.x) : ctl ? input.x : this.autoMove(); this.pushing = !this.duo && (!!push || !!this.auto?.push);
     this.mx = mx; if (push) this.buffer = this.atkBuf = 0; else if (ctl) {
@@ -64,6 +67,13 @@ export class Player {
     // 돌아올 안전한 자리
     if (this.ground && !r2.oneway && !stage.cutscene && map.solidPx(this.x - 6, this.foot + 2) && map.solidPx(this.x + this.w + 6, this.foot + 2)) { this.still += dt; if (this.still > .08) this.safe = { x: this.cx, y: this.foot }; } else this.still = 0;
     this.finish(dt);
+  }
+
+  /** 계단 오르기(그림은 tools/art/poses.py 의 CLIMB). (x, y) = 첫 디딤판의 앞 모서리와 바닥의 높이, dir = 오르는 쪽, v = 1초에 넘기는 장면 수. 한 칸이 여섯 장이다 */
+  startClimb(x, y, dir, v) { this.climb = { x: x - dir * RISE, y, dir, v, k: -3, vol: 1 }; this.face = dir; this.vx = this.vy = 0; this.auto = null; this.stepUp(0); }
+  stepUp(dt) {
+    const c = this.climb, was = Math.floor(c.k / 6); c.k += dt * c.v; const n = Math.floor(c.k / 6), up = c.k / 6 * RISE; if (n !== was && dt && c.vol > .08) { sfx('step', c.vol); if (this.hide) c.vol *= .62; }          // 보이지 않게 된 다음에는 발소리만 멀어진다
+    c.ox = c.x + c.dir * n * RISE; c.oy = c.y - n * RISE; this.x = c.x + c.dir * (up + 6) - this.w / 2; this.y = c.y - Math.max(0, up) - this.h; this.anim = [this.duo + 'Up', ((Math.floor(c.k) % 12) + 12) % 12];          // 그림은 디딘 칸에 붙여 놓고(ox, oy) 몸의 자리만 고르게 나아간다
   }
 
   autoMove() { const a = this.auto; if (!a) return 0; const d = a.x - this.cx; a.n = Math.abs(this.cx - a.px) < .01 ? (a.n || 0) + 1 : 0; a.px = this.cx; if (Math.abs(d) < 3 || a.n > 120) { // 무언가에 막혀 1초를 서 있으면 연출이 멈추지 않게 그만 걷는다
@@ -177,6 +187,6 @@ export class Player {
     for (const g of this.ghosts) drawChar(ctx, 'hero', g.a[0], g.a[1], g.x - cam.x, g.y - cam.y, g.f, { sheet: '_ghost', alpha: g.l * 2.2 });
     if (this.blink > .2 && !this.dead && this.hurtT <= 0 && this.dashT <= 0 && this.snake.state === 'idle' && Math.floor(this.t * 22) % 2) return;            // 맞은 뒤의 무적만 깜빡인다. 들이받거나 피할 때는 계속 보인다
     const turn = this.anim[0] === 'flip' ? Math.floor((1 - this.flip / .3) * 4) % 4 : 0;
-    drawChar(ctx, /^(aid|carry|lift)/.test(this.anim[0]) ? 'duo' : 'hero', this.anim[0], this.anim[1], this.cx - cam.x, this.foot - cam.y, this.face, { turn, sheet: this.hurtT > .17 && !this.duo ? '_white' : '' });
+    drawChar(ctx, /^(aid|carry|lift)/.test(this.anim[0]) ? 'duo' : 'hero', this.anim[0], this.anim[1], (this.climb ? this.climb.ox : this.cx) - cam.x, (this.climb ? this.climb.oy : this.foot) - cam.y, this.face, { turn, sheet: this.hurtT > .17 && !this.duo ? '_white' : '' });
   }
 }

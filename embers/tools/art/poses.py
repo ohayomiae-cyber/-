@@ -196,4 +196,33 @@ def zipped(f, B, o):
     shape(f, pts, C[0], (C[1], (20, 47), (30, 51), (38, 52.6), (50, 51), (66, 48), (67, 54), (36, 60), (20, 54)), (C[1], (48, 45), (47, 49), (50, 51), (51.4, 49.4)), (T[0], (24, 40), (30, 43.6), (34, 47), (30, 52), (24, 49.4), (21, 45)))
     shape(f, [(62.4, 42.4), (68.4, 41.4), (70, 49.6), (64, 51.4)], T[0], (T[1], (62, 48.6), (71, 46.6), (71, 52), (62, 54)))
     return dict(near=(75, 45), head=(hx + 3, hy - 4))
+# ── 계단 ── 한 칸(가로 12, 높이 12)을 여섯 장에 오른다. 디딘 발은 앞코가 디딤판에 붙어 있고, 무릎을 펴는 힘으로 몸이 올라간다
+# 자리는 뒷발이 놓인 디딤판의 앞 모서리에서 잰 (앞, 위). hip 골반, on 위 칸을 디딘 발의 기울기, off 아래 칸에 앞코를 남긴 발의 기울기, fly 옮기는 발목과 기울기
+CLIMB = [dict(hip=(8.4, 34.), on=0, off=-24, lean=22, sway=-1, hair=0),                            # 앞발을 위 칸에 올려놓는다. 뒷발은 앞코로 버틴다
+         dict(hip=(10.8, 35.), on=0, off=-44, lean=26, sway=-1, hair=.6),                          # 윗몸을 숙여 무게를 앞발로 옮긴다
+         dict(hip=(13.2, 38.4), on=0, fly=(8.4, 22.4, -46), lean=26, sway=-1, hair=0),             # 앞무릎을 펴며 두 사람의 무게를 밀어 올린다
+         dict(hip=(15.2, 42.2), on=0, fly=(16.4, 29.6, -22), lean=23, sway=0, hair=-.6),           # 다 폈다. 뒷다리의 무릎이 앞으로 나온다
+         dict(hip=(16.8, 44.), on=0, fly=(24., 35.4, 4), lean=21, sway=0, hair=0),                 # 무릎을 높이 들어 다음 칸의 모서리를 넘긴다
+         dict(hip=(18.6, 45.), on=-9, fly=(26., 32.8, 6), lean=20, sway=0, hair=.4)]               # 다음 칸으로 발을 내린다
+def climb_foot(q, lead, far):
+    """이 발의 발목과 기울기. 디딘 발은 앞코의 자리에서 거꾸로 잰다"""
+    if not lead and 'fly' in q: x, y, t = q['fly']; return x + (.9 if far else 0), y, t
+    k, t = (1, q['on']) if lead else (0, q['off']); r = np.radians(t); c, s = np.cos(r), np.sin(r); return 12 * k + 12.4 + (.9 if far else 0) - 9.8 * c - 7.3 * s, 12 * k - 9.8 * s + 7.3 * c, t
+def climb_leg(f, hip, ank, deg, far):
+    """바지 한 짝: 엉덩이에서 허벅지, 무릎, 정강이까지 한 윤곽으로 찍는다. 무릎은 앞으로 모나고 오금에는 주름이 모인다"""
+    hip, ank = np.array(hip, float), np.array(ank, float); d = ank - hip; L = min(np.hypot(*d), 25.6); e = d / (np.hypot(*d) + 1e-6); ank = hip + e * L; A, B_ = 14.6, 11.4
+    c = (A * A + L * L - B_ * B_) / (2 * A * L); h = A * np.sqrt(max(0, 1 - c * c)); fr = np.array([e[1], -e[0]]); kn = hip + e * A * c + fr * h                                     # 무릎은 언제나 앞으로 굽는다
+    u = (kn - hip) / A; w = (ank - kn) / B_; nu, nw = np.array([u[1], -u[0]]), np.array([w[1], -w[0]]); b = nu + nw; b /= np.hypot(*b) + 1e-6; fold = 1 - max(0, float(u @ w)) if u @ w > 0 else 1 - float(u @ w)      # fold 0 = 편 다리, 1 = 직각
+    q = lambda o, n, s, a=np.zeros(2), t=0.: tuple(o + n * s + a * t)
+    pit = kn - b * (4.6 + 1.4 * min(fold, 1.2)); a = f.layer(); foot(f, a, ank, deg, HERO, w); f.put(a, tone=INK)
+    out = [q(hip, nu, 5.6), q(hip, nu, 6., u, 5.4), q(kn, nu, 5., u, -2.4), q(kn, b, 5.4), q(kn, nw, 4.7, w, 2.6), q(kn, nw, 4.6, w, 6.4), q(ank, nw, 4., w, .6), q(ank, nw, -4.2, w, .6), q(kn, nw, -5.4, w, 6.2), q(kn, nw, -5.2, w, 3.4), tuple(pit), q(kn, nu, -5.2, u, -4.2), q(hip, nu, -6., u, 4.4), q(hip, nu, -5.6)]
+    lit, sh, dk = (P[1], P[2], P[2]) if far else (P[0], P[1], P[2])
+    parts = [(sh, q(hip, nu, -1.6, u, -3), q(hip, nu, -1.4, u, 6), q(kn, nu, -1.8, u, -2), q(kn, nw, -1.2, w, 3), q(ank, nw, -1.4, w, 2), q(ank, nw, -8, w, 2), q(kn, nw, -9, w, 4), q(kn, b, -12), q(hip, nu, -9, u, 4), q(hip, nu, -8, u, -3)),          # 뒤쪽 절반의 그늘
+             (sh, q(ank, nw, -8, w, -1.6), q(ank, nw, 8, w, -1.6), q(ank, nw, 8, w, 3), q(ank, nw, -8, w, 3)),                                                                                                                         # 신발 위로 접힌 단
+             (sh, q(hip, nu, 7, u, 1.6), q(hip, nu, 1., u, 5.4), q(hip, nu, 1.2, u, 6.8), q(hip, nu, 7, u, 4))]                                                                                                                        # 골반에서 뻗는 주름
+    if fold > .28: parts += [(sh, tuple(pit), q(kn, b, 1.6, nu - nw, 1.4), q(kn, b, .6, nu - nw, 3.2)), (sh, tuple(pit), q(kn, b, 1.2, nw - nu, 1.8), q(kn, b, .2, nw - nu, 3.4)), (dk, q(kn, b, -12), tuple(pit + (nu - nw) * 1.3), q(kn, b, -2.4), tuple(pit + (nw - nu) * 1.3))]          # 오금에 모인 주름
+    else: parts += [(sh, q(kn, nw, 6, w, -1), q(kn, nw, .6, w, -.2), q(kn, nw, .6, w, 1.2), q(kn, nw, 6, w, 1))]
+    parts += [(dk, q(hip, nu, -4.4, u, 0), q(kn, nu, -4., u, -4), q(kn, nu, -9, u, -4), q(hip, nu, -9, u, 0)), (dk, q(kn, nw, -4.2, w, 4), q(ank, nw, -3., w, 2), q(ank, nw, -8, w, 2), q(kn, nw, -9, w, 4))]
+    if not far: parts += [(sh, q(kn, nw, 6, w, 6.2), q(kn, nw, 1., w, 7.4), q(kn, nw, 1.2, w, 8.6), q(kn, nw, 6, w, 7.8))]
+    shape(f, out, lit, *parts, tone=INK)
 SCENES = dict(sit=sit, lap=lap, lower=lower_, kneel=kneel, dash0=dash0, dash1=dash1, dash2=dash2, dash3=dash3, zip=zipped)

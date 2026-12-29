@@ -178,7 +178,9 @@ class Body:
             kn = hip[s] + D(g('t' + s)) * 14.6; u = g('t' + s) - g('k' + s); an = kn + D(u) * 11.4; air = g('air')
             ft = g('f' + s, None); ft = ft if ft is not None else (u * .75 - 8 if air else (u + 16 if u < -16 else max(0, min(20, u - 8)))); L[s] = (kn, an, ft); t = np.radians(ft)
             low += [an[1] + 1.2 * np.cos(t) + 6.1 * np.cos(t) - x * np.sin(t) for x in (-4, 9.8)]
-        dy = int(round(g('dy') if (g('air') or 'legs' in rest) else 92.6 - max(low) - g('up') + g('dy'))); dx = int(round(g('dx'))); off = np.array([dx, dy]); br = g('breath')
+        dy = int(round(g('dy') if (g('air') or 'legs' in rest) else 92.6 - max(low) - g('up') + g('dy'))); dx = int(round(g('dx'))); br = g('breath'); st = g('stair', None)
+        if st is not None: from poses import CLIMB, climb_leg, climb_foot; st, lead = CLIMB[st % 6], 'NF'[st // 6 % 2]; dx, dy = int(round(st['hip'][0])), int(round(33 - st['hip'][1]))          # 계단: 몸의 자리는 디딘 발이 정한다
+        off = np.array([dx, dy])
         k = np.tan(np.radians(lean)); n = min(len(DROP), int(round(abs(k) * 6.5))); at = lambda y: np.array([int(round((58 - y) * k)), n if y < 42 else n // 2]); tw = g('twist')
         def hand(s):
             if g('arms'):                                                             # 새로 그린 팔(poses.py). 어깨 자리만 넘긴다
@@ -191,7 +193,8 @@ class Body:
         else:
             for i, s in enumerate('NF' if g('cross') else 'FN'):
                 if i: a = f.layer(); f.poly(a, [tuple(off + p) for p in ((16, 55), (33, 55), (33, 60), (26.4, 64.6), (23.2, 64.6), (16, 60))], pal['pants'][1]); f.put(a, f.gy < off[1] + 62, tone=INK)                       # 두 다리가 갈라져 나오는 골반
-                leg(f, hip[s] + off - (0, 2), L[s][0] + off, L[s][1] + off, L[s][2], pal, far=s == 'F')
+                if st is not None: x, y, t = climb_foot(st, s == lead, s == 'F'); climb_leg(f, hip[s] + off - (0, 2), (FX + x, FY - y), t, s == 'F')
+                else: leg(f, hip[s] + off - (0, 2), L[s][0] + off, L[s][1] + off, L[s][2], pal, far=s == 'F')
         if rest == 'NFlegs' and not lean and not br: f.stamp(f.a, self.torso, dx, dy); j = {26: (dx, 26 + dy)}
         else: j = self.coat(f, lean, dx, dy, g('sway'), br, rest)
         hx, hy = j[26][0] + g('hx'), j[26][1] - 26 + g('hy'); hw = g('hair'); nod = g('nod'); f.stamp(f.a, self.head, hx, hy, lambda y: int(round(-hw * max(0, 13 - y) / 13 + nod * (24 - y) / 24))); pts['head'] = np.array([hx + 28 + nod * .2, hy + 20])

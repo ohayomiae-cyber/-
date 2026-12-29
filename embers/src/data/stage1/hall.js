@@ -2,16 +2,20 @@
 import { TILE as T } from '../../game/tuning.js';
 import { Plan } from '../plan.js';
 import { sfx } from '../../core/audio.js';
+import { U } from '../../core/view.js';
 
-const W = 72, H = 26, F = 17, SEAT = 32, OUT = 9, p = new Plan(W, H).box(0, 0, W - 1, H - 1, '#').box(1, 5, 66, F - 1, 'h').box(58, F, 66, H - 2, 'h');
+const W = 72, H = 26, F = 17, SEAT = 32, OUT = 9, p = new Plan(W, H).box(0, 0, W - 1, H - 1, '#').box(0, 5, 66, F - 1, 'h').box(58, F, 66, H - 2, 'h');
+const BEAM = [[5.2, 3.8, 116, .1], [5.2, 3.8, 88, .1], [5.2, 3.8, 60, .11], [5.2, 3.8, 34, .13]];          // 빛줄기 [위쪽 줄, 굵기, 길이, 세기]. 안으로 들어올수록 한 단씩 옅어진다
 const pal = s => s.actors.find(a => a.sheet === 'pal');
 /** open: 셔터가 모두 올라간 뒤 */
 const room = open => ({
   theme: 'hall', floor: F, rows: p.rows, start: [65.2, 24.2], band: 99, shutters: [['E1', OUT, 5, F - 1, open]],
-  ramps: [{ x0: T, y0: 10 * T, x1: 8 * T, y1: F * T }, { x0: 58 * T, y0: F * T, x1: 66 * T, y1: 25 * T }],
+  ramps: [{ x0: -4 * T, y0: 5 * T, x1: 8 * T, y1: F * T }, { x0: 58 * T, y0: F * T, x1: 66 * T, y1: 25 * T }],
   signs: [['plateOut1', 12.6, 5], ['plateHall', 29.2, 5], ['clock', 38.2, 5], ['platePf', 57.8, 5], ['poster1', 33.4, 8.6], ['poster0', 40.2, 8.6], ['linemap', 49.6, 9], ['shutpanel' + (open ? 2 : 0), 23.8, 9.2, { id: 'panel', glow: [45, 28, 44, open ? '#1f6f54' : '#6a2418', .7] }]],
   props: [['turn' + (open ? 1 : 0), 12.2, F, { gate: -1 }], ['turn' + (open ? 1 : 0), 15.4, F, { gate: -1 }], ['vending', 20.4, F], ['bench', 29.9, F], ['outway' + (open ? 1 : 0), 42.2, F, { id: 'out2', glow: [50, 58, 80, '#24506a', open ? .9 : 0] }], ['hydrant', 53.4, F], ['lost0', 51.6, F]],
   lamps: [[6, 5, open ? 1 : .4], [18, 5, 1], [31, 5, 1], [45, 5, open ? 1 : .6], [56, 5, 1]],
+  // 1번 출구의 계단은 화면 밖 길거리까지 이어진다. 셔터가 올라가면 바깥 불빛이 계단을 따라 비쳐 든다
+  mid(ctx, cam) { if (!open || cam.x > 9 * T) return; ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = '#24506a'; for (const [top, h, w, a] of BEAM) { ctx.globalAlpha = a; for (let i = 0; i < w * U; i++) ctx.fillRect(i / U - cam.x, top * T + i / U - cam.y, 1 / U, h * T); } ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; },
   under(ctx, cam) { for (let i = 0; i < 7; i++) { ctx.globalAlpha = Math.min(1, .14 * (i + 1)); ctx.fillStyle = '#04070c'; ctx.fillRect(58 * T - cam.x, (19 + i) * T - cam.y, 9 * T, T); } ctx.globalAlpha = 1; },
 });
 
@@ -52,13 +56,15 @@ function* found(s) {
   s.pace = 68; s.focus = null; s.flags.carry = 1; s.saved = true; s.wire = [['h', '문 다 열렸어. 네 말대로 레버 하나면 되더라.', 2.4], ['h', '…듣고 있는 거 알아.', 2.4]];
 }
 function* out(s) {
-  const h = s.player; s.wire = []; s.aside = null; h.auto = { x: 2.2 * T, v: 60 }; s.focus = { x: 12 * T, foot: F * T }; sfx('bell'); yield 1.9; const c = s.announce('금일 열차 운행이 종료되었습니다.', 4.4); let n = 0; for (const l of [...s.lights].sort((a, b) => b.x - a.x)) setLater(s, 1.2 + n++ * .5, () => { l.on = 0; sfx('tick'); }); yield* c; s.fadeTo = 1; yield .9; s.done = true; yield 1e9;
+  const h = s.player, off = (l, t) => setLater(s, t, () => { l.on = 0; sfx('tick'); }), L = [...s.lights].sort((a, b) => b.x - a.x), last = L.pop(); s.wire = []; s.aside = null; h.auto = { x: 8 * T + 6, v: 60 }; s.focus = { x: 4 * T, foot: 14.6 * T }; sfx('bell'); yield () => !h.auto;
+  h.startClimb(8 * T, F * T, -1, 14.5); L.forEach((l, i) => off(l, i < 3 ? 1.6 + i * .5 : 5.2)); yield 1.2; const c = s.announce('금일 열차 운행이 종료되었습니다.', 4.4); yield* c;          // 한 칸씩 끝까지 오른다. 등 뒤의 불이 하나씩 꺼진다
+  yield () => h.cx < -30; h.hide = true; yield .9; last.on = 0; sfx('tick'); yield 1.1; s.fadeTo = 1; yield .9; s.done = true; yield 1e9;                                                      // 바깥으로 나가 보이지 않게 된 다음에 마지막 불이 꺼진다
 }
 const setLater = (s, t, f) => (s.later ??= []).push([s.t + t, f]);
 export const hallBack = {
   ...room(true), id: 'hallBack', mark: s => s.flags.carry ? [11, 9.6] : null,
   setup(s) {
-    for (const [i, [x, to]] of [[24, 2], [50, 46], [17, 2]].entries()) { const a = s.addActor('soul', x, F, { walkAnim: 'walk' + i, anim: 'stand' + i, alpha: .9 }); a.walk(to * T, 40); a.home = 1; } s.player.face = -1; if (s.flags.carry) { s.player.place(33 * T, F * T); s.player.duo = 'carry'; s.pace = 68; s.quiet = 1; s.addProp('wradio0', 35.6, F, { id: 'radio' }); return; }
+    if (!s.flags.carry) for (const [i, [x, to]] of [[24, 2], [50, 46], [17, 2]].entries()) { const a = s.addActor('soul', x, F, { walkAnim: 'walk' + i, anim: 'stand' + i, alpha: .9 }); a.walk(to * T, 40); a.home = 1; } s.player.face = -1; if (s.flags.carry) { s.player.place(33 * T, F * T); s.player.duo = 'carry'; s.pace = 68; s.quiet = 1; s.addProp('wradio0', 35.6, F, { id: 'radio' }); return; }
     const m = s.addActor('pal', 33.2, F, { face: 1 }); m.pose('lie', -1, 1.1); s.addProp('wradio1', 35.8, F, { id: 'radio', glow: [8, 3, 22, '#2f9a6a', .9] }); s.addProp('maskHang', 30.4, F - .72, { id: 'mask' });
   },
   *enter(s) { s.fadeTo = 0; },

@@ -120,6 +120,8 @@ const SFX = {
   knock: () => { noise('lowpass', 1300, 240, .9, .05, .55); tone('triangle', 640, 360, .06, .2); },
   // 3스테이지
   pluck: () => { tone('triangle', 587, 585, 1.1, .24); tone('sine', 1174, 1172, .7, .1); tone('sawtooth', 588, 586, .12, .07); noise('highpass', 3200, 5200, 1, .03, .3); },
+  harp: () => { [294, 440, 587, 740, 880, 1174].forEach((f, i) => { tone('triangle', f, f * .998, 1.5, .17, i * .022); tone('sine', f * 2, f * 1.996, .8, .05, i * .022); }); noise('highpass', 3000, 5600, 1, .05, .34); tone('sawtooth', 147, 146, .4, .08); },
+  solar: () => { noise('lowpass', 90, 700, .5, 2.6, .55); tone('sawtooth', 55, 110, 2.6, .12); tone('sine', 110, 220, 2.6, .16); for (let i = 0; i < 4; i++) tone('triangle', 880 + i * 220, 860 + i * 220, 1.2, .03, i * .6); },
   cymbals: () => { noise('highpass', 5200, 3000, .5, 1.3, .5); noise('bandpass', 2600, 1700, .8, .5, .4); for (const f of [523, 811, 1187, 1733, 2411]) tone('square', f, f * .992, .7, .035); tone('triangle', 196, 90, .16, .3); },
   hush: () => { noise('highpass', 2600, 6200, .7, .5, .12); },
   wind: () => { for (let i = 0; i < 8; i++) tone('square', 1500 + i * 60, 1100, .02, .06, i * .06); tone('triangle', 240, 420, .5, .08); },

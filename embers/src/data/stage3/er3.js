@@ -47,25 +47,25 @@ function* visit(s) {
   const h = s.player, a = man(s), b = son(s), d = s.prop('door'); yield .7; d.n = 'erDoor1'; sfx('doors'); yield .5; a.x = DOOR * T; a.alphaTo = 1; yield .5; a.walk(12.5 * T, 62); yield 1.5; d.n = 'erDoor0'; sfx('doors', .5); yield .5;
   s.focus = { x: BED * T, foot: F * T }; yield 1.1; a.x = 24 * T; a.walk(WRIST, 66); yield () => a.x > 37 * T; yield () => a.x > 43.4 * T; s.focus = { get x() { return Math.min(a.x, (SON - 3) * T); }, foot: F * T };          // 동료도 주인공도 쳐다보지 않는다
   yield .8; s.lap = 0; h.pose = ['sitdown', 1]; yield .16; h.pose = ['sitdown', 0]; yield .2; h.pose = ['hold', 0]; yield .5; sfx('clink', .5); h.pose = null; h.auto = { x: STAND, v: 74 }; yield () => a.to === null; a.pose('stand', -1, 3); yield 1.3;
-  a.pose('hop', 0); yield .12; a.pose('kneel', 0); yield .7; a.pose('touch', 0); s.hush = 1; yield 1.2; s.focus = { x: SON * T, foot: F * T + 4 }; yield 3.4;                                              // 맥을 기다리는 동안 다른 소리는 들리지 않는다
-  a.pose('lift', 0); yield .3; b.pose('shroud', 2); a.pose('lift', 1); yield .4; a.pose('lift', 2); b.pose('shroud', 1); sfx('cloth', .5); yield 1.5; a.pose('kneel', 0); yield 1; s.hush = 0;
-  a.pose('hop', 0); yield .14; a.pose('stand', -1, 3); yield 1.1; s.focus = { x: (SON - 6) * T, foot: F * T }; yield .7; a.face = -1; yield 1.1; yield* s.say(a, '내 아들이 마지막에 무슨 말을 했지?', 2.4); yield .6; h.auto = null; h.face = 1; yield* s.say(h, '당신 아들은—', .25);
-  sfx('bow'); for (let i = 0; i < 3; i++) { a.pose('draw' + aim(s, a), i); yield .16; } s.aimed = 1; yield .7; s.focus = { x: 31 * T, foot: F * T }; yield 2.3; s.focus = null; yield .9; begin(s);                                                   // 화살이 향한 쪽에 동료와 환자들이 누워 있다
+  a.pose('ease', 0); yield .1; a.pose('turn', 1); yield .12; a.pose('tired', 0); yield .16; a.pose('kneel', -1, 2); yield .7; a.pose('touch', -1, 2); s.hush = 1; yield 1.2; s.focus = { x: SON * T, foot: F * T + 4 }; yield 3.4;                                              // 맥을 기다리는 동안 다른 소리는 들리지 않는다
+  a.pose('lift', 0); yield .3; b.pose('shroud', 2); a.pose('lift', 1); yield .4; a.pose('lift', 2); b.pose('shroud', 1); sfx('cloth', .5); yield 1.5; a.pose('kneel', -1, 2); yield 1; s.hush = 0;
+  a.pose('tired', 0); yield .16; a.pose('turn', 1); yield .12; a.pose('ease', 0); yield .1; a.pose('stand', -1, 3); yield 1.1; s.focus = { x: (SON - 6) * T, foot: F * T }; yield .7; a.pose('turn', 0); yield .1; a.face = -1; a.pose('turn', 1); yield .1; a.pose('stand', -1, 3); yield 1; yield* s.say(a, '내 아들이 마지막에 무슨 말을 했지?', 2.4); yield .6; h.auto = null; h.face = 1; yield* s.say(h, '당신 아들은—', .25);
+  sfx('bow'); for (let i = 0; i < 5; i++) { a.pose('draw' + aim(s, a), i); yield .11; } s.aimed = 1; yield .7; s.focus = { x: 31 * T, foot: F * T }; yield 2.3; s.focus = null; yield .9; begin(s);                                                   // 화살이 향한 쪽에 동료와 환자들이 누워 있다
 }
 const aim = (s, a) => { const p = s.player, t = s.target ??= [p.cx, p.foot - 26]; return aimed(Math.abs(t[0] - a.x), t[1] - (a.y - 74)); };
 function begin(s) { s.flags.aim = 1; s.aimed = 1; s.from = s.player.cx; s.moved3 = 0; s.saved = true; ambience('chase'); }
 export const er3b = {
   ...base, id: 'er3b', amb: 'dawn', next: 'er3b', nextFlags: { aim: 1 },
   setup(s) {
-    setup(s); const a = s.addActor('apollo', SON, F, { fixed: true, alpha: 0, alphaTo: 0 }); a.x = WRIST; if (s.flags.aim) { s.player.place(STAND, F * T); s.player.face = 1; a.alpha = a.alphaTo = 1; a.face = -1; son(s).pose('shroud', 1); a.pose('draw5', 2); } else { sit(s); s.focus = { x: 9 * T, foot: F * T }; } bedOf(s).pose('mUp', -1, 1.4);
+    setup(s); const a = s.addActor('apollo', SON, F, { fixed: true, alpha: 0, alphaTo: 0 }); a.x = WRIST; if (s.flags.aim) { s.player.place(STAND, F * T); s.player.face = 1; a.alpha = a.alphaTo = 1; a.face = -1; son(s).pose('shroud', 1); a.pose('draw5', 4); } else { sit(s); s.focus = { x: 9 * T, foot: F * T }; } bedOf(s).pose('mUp', -1, 1.4);
   },
   *enter(s) { s.fadeTo = 0; if (s.flags.aim) { begin(s); return; } yield* visit(s); },
   mark: s => s.flags._sees ? [DOOR, 9] : null,
   tick(s, dt) {
     const h = s.player, a = man(s), p = s.target; doze(s); footfall(s, a); for (const m of s.hearts) { m.v0 ??= m.vol; m.vol = s.hush ? 0 : m.v0; } if (!s.aimed) return;
-    const k = Math.min(1, dt * 7), t = s.target ??= [h.cx, h.foot - 26]; t[0] += (h.cx - t[0]) * k; t[1] += (h.foot - 26 - t[1]) * k; a.pose('draw' + aim(s, a), 2); if (s.cutscene) return;                 // 한 걸음 움직이면 활 끝도 따라온다
+    const k = Math.min(1, dt * 7), t = s.target ??= [h.cx, h.foot - 26]; t[0] += (h.cx - t[0]) * k; t[1] += (h.foot - 26 - t[1]) * k; a.pose('draw' + aim(s, a), 4); if (s.cutscene) return;                 // 한 걸음 움직이면 활 끝도 따라온다
     if (Math.abs(h.cx - s.from) > 20 && (s.moved3 += dt) > .55) s.once('sees', () => { s.mutter('나를 겨누고 있어. …여기서 떨어뜨려야 해.', 2.6); s.saved = 'used'; }); if (h.cx > 50.5 * T) { h.x -= 2; h.vx = 0; s.once('no', () => s.mutter('저쪽은 병동이야. 사람들이 있어.', 2)); }
     if (h.cx < 42 * T && s.flags._sees) s.once('run', () => { const b = bedOf(s); b.pose('mTalk', -1, 8); s.radio([inBed(b), '…뛰어, 멍청아!', 1.4]); }); if (h.cx < 9.5 * T && !s.out) { s.out = 1; s.prop('door').n = 'erDoor1'; sfx('doors'); } if (h.cx < DOOR * T + 8) s.leave('shops');
   },
-  fore(ctx, cam, s) { bedside(ctx, cam, s); if (!s.aimed) return; const a = man(s), i = aim(s, a), k = Math.min(1, (s.pull = (s.pull || 0) + .01)); sight(ctx, cam, tipOf('apollo', 'draw' + i, 2, a.x, a.y, a.face), s.target, k, false, s.t); },
+  fore(ctx, cam, s) { bedside(ctx, cam, s); if (!s.aimed) return; const a = man(s), i = aim(s, a), k = Math.min(1, (s.pull = (s.pull || 0) + .01)); sight(ctx, cam, tipOf('apollo', 'draw' + i, 4, a.x, a.y, a.face), s.target, k, false, s.t); },
 };

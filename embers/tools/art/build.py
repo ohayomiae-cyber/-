@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 from pix import Canvas, U
 OUT = os.path.abspath(os.path.join(HERE, '..', '..', 'assets'))
-CAST = dict(hero='people', mate='folk', pal='pal', duo='pal', shade='mobs', soul='folk', vendor='folk', gateman='mobs', signal='mobs', janus='janus', janus2='janus', chief='folk', asclepius='asclepius', apollo='apollo', apollo2='apollo', wings='apollo', shaft='apollo', crow='strings', cymbal='strings', puppet='strings', hunter='hunter', stair='hunter', sickbed='asclepius', bed='instruments', stitch='instruments', drip='instruments', viper='instruments')
+CAST = dict(hero='people', mate='folk', pal='pal', duo='pal', shade='mobs', soul='folk', vendor='folk', gateman='mobs', signal='mobs', janus='janus', janus2='janus', chief='folk', asclepius='asclepius', apollo='apollo', apollo2='apollo', wings='apollo', shaft='apollo', sun='sun', crow='strings', cymbal='strings', puppet='strings', hunter='hunter', stair='hunter', sickbed='asclepius', bed='instruments', stitch='instruments', drip='instruments', viper='instruments')
 
 def _mod(name): return getattr(__import__(CAST[name]), name)
 def _frame(a): return _mod(a[0]).draw(a[1])

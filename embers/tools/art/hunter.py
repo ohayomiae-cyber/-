@@ -27,7 +27,7 @@ class hunter:
         o = dict(o); L = o.pop('L', 0); a, pt = apollo.draw(o); ox, oy = apollo.OX, apollo.OY; on = a[..., 3] > 0; m = box(on, ox, oy) > .46; g = box(near(a, GOLD), ox, oy) > .3; hi = box(near(a, COAT), ox, oy) > .42; pn = box(near(a, PANT), ox, oy) > .42; hr = box(near(a, HAIR), ox, oy) > .3; r = np.zeros((H2, W2, 4), np.uint8); m = shut(m, pt, 2 if F > .5 else 1)
         f = lambda q, c: r.__setitem__(q, (*hx(c), 255)); f(m, '150f22'); f(m & hi, '251c3d'); f(m & pn, '1e1530'); f(m & hr & head(pt), '3b2340'); s = np.pad(m, 1); up, side = m & ~s[:-2, 1:-1], m & ~(s[1:-1, :-2] if L else s[1:-1, 2:]); f(side & ~g, '8d6076'); f(up & ~g, 'd9a088'); f(g, 'c9893c'); f(g & (up | side), 'ffdf90')
         if o['fn'] == 'aim' or o['fn'] == 'run' or o['fn'] == 'idle':                  # 줄이면 사라지는 시위를 다시 긋는다
-            c = LOOK(1); P = V(*c.PV); T = lambda p: ((p[0] - c.foot[0]) * F + OX2, (p[1] - c.foot[1]) * F + OY2)
+            c = LOOK(1); P = V(*c.PV) + V((-o.get('ang', 0) * .06 - (1.5 if o.get('loose') == 1 else 0)) * (c.wy - c.PV[1]) / 40., 0); T = lambda p: ((p[0] - c.foot[0]) * F + OX2, (p[1] - c.foot[1]) * F + OY2)
             if o['fn'] == 'aim': ang = o.get('ang', 0); fw, dn = D(ang); G = P + fw * 38 - dn * 5; k = 0 if o.get('loose') else o['k']; q = nocks(c, tuple(G), ang, k); pts = [q[0], tuple(G + fw * (c.nock[0] - 26 * k)), q[1]] if k else [q[0], q[1]]
             else: pts = []
             for u, v in zip(pts, pts[1:]):
@@ -39,8 +39,8 @@ class hunter:
     def anims():
         A = {}
         for L in ('', 'L'):
-            z = dict(L=1) if L else {}; A['idle' + L] = [dict(fn='stand', i=i, **z) for i in range(4)]; A['run' + L] = [dict(fn='run', i=i, **z) for i in range(8)]; A['leap' + L] = [dict(fn='hop', i=i, **z) for i in range(3)]
-            for j, a in enumerate(ANG[:9]): A[f'draw{j}{L}'] = [dict(fn='aim', ang=a, k=k, **z) for k in (.12, .55, 1.)]; A[f'loose{j}{L}'] = [dict(fn='aim', ang=a, loose=k, **z) for k in (1, 2)]
+            z = dict(L=1) if L else {}; A['idle' + L] = [dict(fn='stand', i=i, **z) for i in range(4)]; A['run' + L] = [dict(fn='run', i=i, **z) for i in range(8)]; A['leap' + L] = [dict(fn='hop', i=i, **z) for i in range(6)]
+            for j, a in enumerate(ANG[:9]): A[f'draw{j}{L}'] = [dict(fn='raise', ang=a, u=.5, **z)] + [dict(fn='aim', ang=a, k=k, **z) for k in (.12, .5, .85, 1.)]; A[f'loose{j}{L}'] = [dict(fn='aim', ang=a, loose=k, **z) for k in (1, 2)] + [dict(fn='raise', ang=a, u=.6, back=1, **z)]
         return A
 
 class stair:

@@ -4,7 +4,7 @@ import { U } from './view.js';
 export const img = {};
 export let atlas = null;
 
-const IMAGES = ['title', 'hero', 'mate', 'pal', 'duo', 'chief', 'shade', 'soul', 'vendor', 'gateman', 'signal', 'janus', 'janus2', 'tiles', 'props', 'fx', 'asclepius', 'sickbed', 'bed', 'stitch', 'drip', 'viper', 'apollo', 'apollo2', 'wings', 'shaft', 'crow', 'cymbal', 'puppet', 'hunter', 'stair', 'm_plat', 'm_tunnel', 'm_hall', 'm_ward', 'm_plant', 'sky', 'sky_lit', 'colossus', 'far', 'mid', 'near', 'fore', 'd_sky0', 'd_sky1', 'd_sky2', 'd_sky3', 'd_colossus', 'd_far', 'd_mid', 'd_near', 'd_row', 'd_hall', 'd_seats'];
+const IMAGES = ['title', 'hero', 'mate', 'pal', 'duo', 'chief', 'shade', 'soul', 'vendor', 'gateman', 'signal', 'janus', 'janus2', 'tiles', 'props', 'fx', 'asclepius', 'sickbed', 'bed', 'stitch', 'drip', 'viper', 'apollo', 'apollo2', 'wings', 'shaft', 'sun', 'crow', 'cymbal', 'puppet', 'hunter', 'stair', 'm_plat', 'm_tunnel', 'm_hall', 'm_ward', 'm_plant', 'sky', 'sky_lit', 'colossus', 'far', 'mid', 'near', 'fore', 'd_sky0', 'd_sky1', 'd_sky2', 'd_sky3', 'd_colossus', 'd_far', 'd_mid', 'd_near', 'd_row', 'd_hall', 'd_seats'];
 const FONTS = [['Galmuri7', 'Galmuri7'], ['Galmuri9', 'Galmuri9'], ['Galmuri11', 'Galmuri11'], ['Galmuri11B', 'Galmuri11-Bold']];
 
 export async function loadAssets(onProgress) {

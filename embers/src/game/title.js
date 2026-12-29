@@ -5,7 +5,7 @@ import { input } from '../core/input.js';
 import { sfx } from '../core/audio.js';
 import { clock, wipe } from './hud.js';
 
-export const VERSION = '0.211';
+export const VERSION = '0.212';
 
 const LAMP = [499, 273], EYE = [529, 100], GREEN = [411, 174], RED = [496, 183];             // 그림 안의 자리
 

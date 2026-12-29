@@ -100,9 +100,9 @@ export class Lykeios {
         sfx('snap', .5, .7); stage.fx.sparks(this.spot, Y - 3, '#cf9a62', 8, 130); this.hurtSum = 0; if (this.left > 0) { this.left--; this.quick = 1; this.turnd = this.face; this.set('up'); return; } this.quick = 0; if (dist < 84 && !two) { this.set('land'); return; } this.set('hop'); this.x0 = this.px; this.x1 = this.inside(this.px - this.face * 64); return;
       }
       case 'hop': { const k = clamp((this.stT - .08) / .34, 0, 1); this.px = this.x0 + (this.x1 - this.x0) * k; this.fy = Y - Math.sin(k * Math.PI) * 22; if (k >= 1) { this.fy = Y; this.set('land'); sfx('land', .6); stage.fx.dust(this.px, Y); } return; }
-      case 'land': this.fy = Y; if (this.stT > .24) { this.set('stand'); this.rest = two ? .7 : 1.05; } return;
-      case 'stand': {                                                  // 땅에 내려앉아 있는 동안 다가서면 날개로 친다
-        this.fy = Y; if (dist > 14) this.face = sign(dx); if (dist < 78 && p.foot > Y - 60 && this.stT > .22) { this.set('slap'); sfx('hush', .6); return; } if (this.stT > this.rest) { this.set('hover'); this.vy = -120; this.cd = two ? .45 : .8; sfx('wings', .6); } return;
+      case 'land': this.fy = Y; if (this.stT > .24) { this.slaps = 0; this.set('stand'); this.rest = two ? .7 : 1.05; } return;
+      case 'stand': {                                                  // 땅에 내려앉아 있는 동안 다가서면 날개로 친다. 두 번 치면 날아오른다
+        this.fy = Y; if (dist > 14) this.face = sign(dx); if (dist < 78 && p.foot > Y - 60 && this.stT > .22 && this.slaps < 2) { this.slaps++; this.set('slap'); sfx('hush', .6); return; } if (this.stT > this.rest) { this.set('hover'); this.vy = -120; this.cd = two ? .45 : .8; sfx('wings', .6); } return;
       }
       case 'slap': {
         const t = this.stT; this.fy = Y; if (t < .3 && dist > 14) this.face = sign(dx); if (t > .46 && !this.swung) { this.swung = 1; sfx('swing'); sfx('swoop', .7); stage.shake(2); } if (t > .46 && t < .62) { this.box = { x: this.face > 0 ? this.px + 6 : this.px - 94, y: Y - 58, w: 88, h: 58 }; if (!this.did && stage.overlap(this.box, p) && p.damage(A.slap, this.face, stage)) { this.did = true; p.vx = this.face * 260; } } if (t > 1.12) { this.swung = 0; this.did = false; this.set('stand'); this.rest = .3; } return;

@@ -168,6 +168,21 @@ QJ = ((194, 138, 178), (156, 98, 148), (112, 66, 118), (44, 24, 50)); MP = ((128
 WB = ((214, 104, 84), (178, 72, 66), (126, 46, 60), (52, 20, 34)); WG = ((132, 138, 146), (98, 104, 116), (66, 70, 88)); CH = ((168, 152, 124), (134, 116, 98), (96, 80, 78), (40, 28, 36))
 WHO = [dict(head=SUIT, hair=hair((92, 78, 88), (52, 42, 54), (34, 26, 38))), dict(head=BOB, hair=hair((156, 92, 66), (108, 58, 52), (70, 36, 42))), dict(head=KID, hair=hair((86, 82, 108), (46, 42, 62), (30, 26, 42))),
        dict(head=PERM, hair=hair((132, 96, 92), (84, 58, 66), (56, 36, 48)), hip=-39.4, l1=18, l2=17.2), dict(head=CAPM, hair={**hair((190, 186, 186), (150, 146, 152), (102, 96, 108)), 'u': (150, 146, 152), 'b': (84, 92, 100), 'B': (120, 130, 134), 'c': (56, 60, 72)})]
+def crouch(c, o, who, wear):
+    from cower import cower
+    import sys; return cower(sys.modules[__name__], c, o, dict(head=who['head'], pal={**SKIN, **who['hair']}, **wear))
+def soul_wear(k):
+    from cower import belongings
+    import sys; B = belongings(sys.modules[__name__])
+    return [lambda: dict(C=SU, L=SP, boot=low_shoe((74, 58, 58), (48, 36, 44), (128, 104, 94), (28, 20, 30)), rad=(6., 5.2, 4.3), arm=(3.9, 4.3, 3.8), cuff=((236, 232, 222), (170, 168, 178)), collar=((236, 232, 222), SU[3]), ground=B['case']),
+            lambda: dict(C=TC, L=TG, boot=tall_boot((104, 66, 60), (70, 42, 48), (150, 104, 86)), cut=2, rad=(5.4, 4.8, 3.8), arm=(3.6, 4., 3.8), collar=((190, 84, 82), TC[3]), skirt=B['coat'], small=1),
+            lambda: dict(C=HD, L=JN, boot=low_shoe((226, 222, 214), (170, 166, 176), (250, 248, 240), (206, 78, 66), True), rad=(6., 5.4, 4.7), arm=(4.2, 4.8, 4.2), pack=B['pack'], marks=B['strap']),
+            lambda: dict(C=QJ, L=MP, boot=low_shoe((206, 196, 196), (150, 138, 150), (236, 228, 224), (96, 72, 90)), cut=2, rad=(6.4, 5.8, 5.), arm=(4.2, 4.8, 4.2), collar=((232, 176, 108), QJ[3]), marks=B['quilt'], ground=B['basket'], small=1),
+            lambda: dict(C=WB, L=CH, boot=low_shoe((92, 72, 66), (62, 46, 50), (142, 114, 98), (34, 24, 34)), rad=(6., 5.2, 4.6), arm=(4., 4.6, 4.), cuff=(WG[1], WG[2]), marks=B['bands'], ground=B['brolly'])][k]()
+def vendor_wear(k):
+    from cower import belongings
+    import sys; B = belongings(sys.modules[__name__]); C = (WS, MS, GS)[k]
+    return dict(C=C, L=(CH, TG, JN)[k], rad=(6., 5.1, 4.6), arm=(4., 4.6, 4.) if k != 1 else (3.7, 4.2, 3.7), cuff=(C[1], C[2]), skirt=B['apron'](k), small=int(k == 1), boot=(low_shoe((92, 72, 66), (62, 46, 50), (142, 114, 98), (34, 24, 34)), low_shoe((190, 92, 78), (134, 58, 62), (226, 136, 108), (240, 234, 222)), low_shoe((74, 80, 104), (48, 50, 76), (118, 126, 148), (28, 24, 40)))[k])
 def tumble(a, c, k):
     """장면 하나를 뒤로(왼쪽으로) 90도씩 k 번 돌려 바닥에 닿게 놓는다. 픽셀은 그대로다"""
     y, x = np.nonzero(a[..., 3]); q = np.rot90(a[y.min():y.max() + 1, x.min():x.max() + 1], k); h, w = q.shape[:2]; o = np.zeros_like(a); x0 = c.OX - w // 2; o[c.OY - h:c.OY, x0:x0 + w] = q; return o
@@ -175,6 +190,7 @@ class soul(Folk):
     L1, L2, HIP = 19.8, 18.8, -43; CUFF = 1.6; KINDS = 5
     @classmethod
     def draw(c, o):
+        if 'cower' in o: return crouch(c, o, WHO[o['kind']], soul_wear(o['kind']))
         w_ = WHO[o.get('kind', 0)]; q, f, P = c.setup({**{k: v for k, v in w_.items() if k in ('hip', 'l1', 'l2')}, **o}); k = q['kind']; s = q['sway']; pal = {**SKIN, **w_['hair']}; hd = blink(w_['head']) if q['face'] else w_['head']; hx, hy = V(*P(0, -62)) + (-5.2 + q['head'][0], -15.4 - (k in (2, 4)) + q['head'][1]); head = lambda: grid(f, hd, pal, hx, hy)
         arm = lambda S, C, G=SK, rad=(3.9, 4.3, 3.8), l=(13.8, 12), x=(-10.4, 10.2), z=.88, cuff=None, kind='rest', cl=2.: c.arm(f, P(x[S == 'F'], -56.4), q['a' + S], C, hand(G, kind, z), rad=rad, l=l, far=S == 'F', cuff=cuff, cl=cl)
         legs = lambda C, b, rad, x=5, cut=None: c.legs(f, q, C, b, x, rad, cut)
@@ -226,7 +242,7 @@ class soul(Folk):
             base = dict(kind=k, aN=(-3, 8), aF=(5, 10)); A[f'stand{k}'] = [dict(base, br=int(i % 6 > 2), face=int(i == 9)) for i in range(12)]
             flail = dict(kind=k, lean=-9, aN=(-138, -24), aF=(118, 34), F=(13, 7, 18), N=(-9, 0, -14), head=(-1, 1), sway=4, bag=-9); tuck = dict(kind=k, lean=7, aN=(-64, 30), aF=(84, 46), F=(11, 15, -10), N=(-3, 9, -34), dy=2, head=(1, 2), sway=2, bag=8)
             A[f'fall{k}'] = [dict((flail, tuck)[i % 2], roll=i // 2) for i in range(8)]                              # 계단에서 떨어지며 구른다: 두 자세를 뒤로 90도씩
-            A[f'duck{k}'] = [dict(kind=k, lean=30 + b, dy=13, aN=(-150, -76), aF=(142, 84), F=(12, 0, 0), N=(-8, 0, -20), head=(3, 5), sway=2, face=1, bag=4, br=0) for b in (0, 2)]                              # 머리를 감싸고 몸을 숙인다
+            A[f'duck{k}'] = [dict(kind=k, lean=13, dy=9, aN=(-10, 22), aF=(58, 104), F=(11, 0, 0), N=(-8, 0, -10), head=(2, 3), sway=1, face=1, bag=3), dict(kind=k, cower=1), dict(kind=k, cower=1, q=1)]                              # 움찔 무릎이 꺾이고 → 웅크려 머리를 감싼 채 떤다(cower.py)
             A[f'walk{k}'] = [dict(p, bag=[-4, -2, 0, 3, 4, 2, 0, -3][i]) for i, p in enumerate(walk(lean=[3, 2, 3, 5, 4][k], arm=[.8, .8, 1., .7, .7][k], kind=k))]
         return A
 
@@ -239,6 +255,7 @@ class vendor(soul):
     KINDS = 3
     @classmethod
     def draw(c, o):
+        if 'cower' in o: return crouch(c, o, VWHO[o['kind']], vendor_wear(o['kind']))
         k = o.get('kind', 0); w_ = VWHO[k]; q, f, P = c.setup({**{i: v for i, v in w_.items() if i in ('hip', 'l1', 'l2')}, **o}); s = q['sway']; pal = {**SKIN, **w_['hair']}; hd = blink(w_['head']) if q['face'] else w_['head']; hx, hy = V(*P(0, -62)) + (-5.2 + q['head'][0], -15.4 - (k != 1) * 1 + q['head'][1]); C, A = w_['C'], AP[k]; X = (-10.8, 10.2) if k != 1 else (-9.4, 9.2)
         arm = lambda S: c.arm(f, P(X[S == 'F'], -56.4), q['a' + S], C, hand(SK, 'rest', .88), rad=(4., 4.6, 4.) if k != 1 else (3.7, 4.2, 3.7), l=(13.8, 12), far=S == 'F', cuff=(C[1], C[2]), cl=2.)
         arm('F'); c.legs(f, q, (CH, TG, JN)[k], (low_shoe((92, 72, 66), (62, 46, 50), (142, 114, 98), (34, 24, 34)), low_shoe((190, 92, 78), (134, 58, 62), (226, 136, 108), (240, 234, 222)), low_shoe((74, 80, 104), (48, 50, 76), (118, 126, 148), (28, 24, 40)))[k], 5, (6., 5.1, 4.6), None)

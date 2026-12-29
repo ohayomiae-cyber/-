@@ -20,6 +20,6 @@ export function footfall(s, a, v = .8) { if (a.to === null) return; const n = Ma
 export { T, Plan };
 /** 길에 나와 있는 사람들. list: [[시트, 번호, x, 방향]] */
 export function folk(s, list) { s.folk = list.map(([sheet, k, x, face]) => { const a = s.addActor(sheet, x, F, { fixed: true, folk: k }); a.face = face; a.pose('stand' + k, -1, 3); a.t = x; return a; }); }
-/** 몸을 숙인다 / 다시 일어선다 */
-export const duck = a => { if (a.low) return; a.low = 1; a.pose('duck' + a.folk, 0); a.hold = false; };
-export const rise = a => { if (!a.low) return; a.low = 0; a.pose('stand' + a.folk, -1, 3); };
+/** 머리를 감싸고 웅크린다 / 다시 일어선다. 움찔하는 장면은 actor.js 가 끼워 넣는다 */
+export const duck = a => { if (a.low) return; a.low = 1; a.up = 0; a.pose('duck' + a.folk); a.hold = false; };
+export const rise = a => { if (!a.low) return; a.low = 0; a.up = .26; };

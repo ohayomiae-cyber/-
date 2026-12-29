@@ -38,6 +38,7 @@ const SFX = {
   jump2: () => { tone('triangle', 320, 640, .14, .16); noise('bandpass', 1200, 3000, .7, .14, .1); },
   land: () => { noise('lowpass', 420, 90, .6, .1, .28); },
   dash: () => { noise('bandpass', 700, 3200, .8, .18, .32); tone('sawtooth', 130, 60, .14, .06); },
+  swing: () => { noise('bandpass', 420, 1700, 1.1, .17, .4); noise('bandpass', 1700, 380, .9, .2, .26, .11); tone('sine', 150, 80, .16, .12, .05); },          // 큰 팔이나 활대를 휘두르는 낮은 바람 소리
   slash: () => { noise('bandpass', 2600, 700, 1.2, .13, .34); tone('triangle', 900, 260, .08, .05); },
   heavy: () => { noise('bandpass', 1900, 300, .8, .24, .5); tone('sawtooth', 220, 50, .2, .12); },
   hit: () => { noise('lowpass', 2600, 260, .7, .12, .6); tone('square', 190, 60, .1, .16); },

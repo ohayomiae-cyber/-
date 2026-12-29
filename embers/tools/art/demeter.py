@@ -147,6 +147,13 @@ def do_kneel(s, i=0):
 def do_swat(s, i=0):
     """낫자루로 손을 쳐낸다"""
     return figure(s, [dict(lean=.04, drop=40, squash=1, front=10, back=-9, wind=3), dict(lean=.32, drop=37, squash=3, front=14, back=-8, wind=-6, hem=-3), dict(lean=.2, drop=35, squash=2, front=13, back=-7, wind=-2)][i], [((78, 82), 150, 1), ((106, 100), 96, 1), ((102, 90), 74, 1)][i], [((44, 118), -70, 1), ((22, 102), -116, -1), ((24, 104), -112, -1)][i])
+def do_brace(s, i=0):
+    """달려오는 것을 막아선다: 0, 1 다리를 넓게 벌리고 빈손과 낫을 함께 내밀어 버틴다 · 2 뒤꿈치가 끌리며 밀려난다"""
+    B = [dict(lean=.26, drop=20, squash=1, front=17, back=-15, wind=2, hem=3), dict(lean=.2, drop=23, squash=1, front=18, back=-17, wind=4, hem=4), dict(lean=-.06, drop=26, squash=1, front=21, back=-14, wind=-5, hem=-5)][i]
+    return figure(s, B, [((104, 72), 40, 1), ((102, 74), 44, 1), ((96, 70), 52, 1)][i], [((80, 58), 26, 1), ((78, 60), 30, 1), ((70, 60), 38, 1)][i])
+def do_skid(s, i=0):
+    """튕겨 나가 떨어진다: 0 한 무릎과 낫으로 바닥을 긁으며 밀려난다 · 1 멈춘다 · 2 고개를 든다"""
+    return figure(s, [dict(lean=.12, drop=39, squash=2, front=18, back=-9, wind=-7, hem=-6), dict(lean=.3, drop=42, squash=4, front=14, back=-9, wind=-2, hem=-2), dict(lean=.12, drop=42, squash=1, front=12, back=-9)][i], [((90, 124), 20, 1), ((88, 127), 14, 1), ((88, 127), 14, 1)][i], [((18, 84), -150, -1), ((56, 128), -66, 1), ((54, 124), -70, 1)][i])
 def crest():
     """2페이즈 원본의 머리: 이삭이 얼굴을 덮은 모습"""
     a = load('ref2'); y, x = yx(a); m = inside(x, y, [(100, 26), (104, 10), (128, 0), (147, -1), (150, 14), (142, 41), (138, 41), (128, 33), (112, 34), (104, 32)]) & (a[..., 3] > 0); return cut(a, m)
@@ -185,7 +192,7 @@ class demeter:
     def draw(k, o):
         o = dict(o); fn = o.pop('fn'); s = Sheet(k.W, k.H, k.OX, k.OY, FOOT); P = globals()['do_' + fn](s, **o) or {}; return s.a, {n: [v[0] - FOOT[0], v[1] - FOOT[1]] for n, v in P.items()}
     @staticmethod
-    def anims(): return {n: [dict(fn=n, i=i) for i in range(k)] for n, k in dict(idle=6, step=4, reap=8, hook=6, knock=2, pull=4, reel=5, hurt=1, turn=1, grip=3, kneel=5, swat=3, shift=8).items()}
+    def anims(): return {n: [dict(fn=n, i=i) for i in range(k)] for n, k in dict(idle=6, step=4, reap=8, hook=6, knock=2, pull=4, reel=5, hurt=1, turn=1, grip=3, kneel=5, swat=3, brace=3, skid=3, shift=8).items()}
 
 # ── 2페이즈 ──
 MID, SOLE = 145, 218                                                             # 받은 그림 한 칸(300x240)에서 두 발의 가운데와 바닥

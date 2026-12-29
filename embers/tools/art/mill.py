@@ -175,7 +175,7 @@ def house(k):
         if not k: [c.put(sacks(1)(), x, HGH - 58) for x in (24, 120, 216)]
         for x in range(0, HGW, 47): m = np.abs(X - x - 1) < 2.4; c.mask(m & in_, K0); c.mask((np.abs(X - x - 1) < 1.2) & in_, IV[3])
         for y in (66, 118, 160): r(0, y, HGW, 4, K0); r(0, y + 1, HGW, 2, IV[3])
-        c.mask((Y > top - 4) & (Y < top + 3), K0); c.mask((Y > top - 2.6) & (Y < top + 1), IV[4]); r(0, HGH - 8, HGW, 8, K0); r(1, HGH - 7, HGW - 2, 6, IV[2]); r(1, HGH - 7, HGW - 2, 1, IV[4]); m = in_ & (((X + Y * .7) % 94) < 5) & (Y < HGH - 10) & (X > 4) & (X < HGW - 4); c.mask(m & (Y % 47 > 8) & (X % 47 > 5), GLS[3]); label(c, '내년 종자', HGW // 2 - 36, 70, 72)
+        c.mask((Y > top - 4) & (Y < top + 3), K0); c.mask((Y > top - 2.6) & (Y < top + 1), IV[4]); r(0, HGH - 8, HGW, 8, K0); r(1, HGH - 7, HGW - 2, 6, IV[2]); r(1, HGH - 7, HGW - 2, 1, IV[4]); m = in_ & (((X + Y * .7) % 94) < 5) & (Y < HGH - 10) & (X > 4) & (X < HGW - 4); c.mask(m & (Y % 47 > 8) & (X % 47 > 5), GLS[3])
         if k:                                                                                                                      # 깨진 유리: 뼈대만 남고 가장자리에 조각이 박혀 있다
             g = np.random.default_rng(23); cut = np.zeros((HGH, HGW), bool); rows = [0, 68, 120, 162, HGH - 8]                          # 유리 한 칸마다 모서리에 뾰족한 조각만 남긴다
             for i in range(7):
@@ -186,8 +186,9 @@ def house(k):
                     for cx, cy in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
                         if g.random() < (.8 if i > 3 or not i else .5): a, b = g.integers(9, 30), g.integers(8, 34); keep |= np.abs(X - cx) / a + np.abs(Y - cy) / b < 1
                     cut |= P & ~keep
-            [cut.__ior__((np.abs(X - x) < 3) & (Y > a) & (Y < b)) for x, a, b in ((95, 70, HGH - 8), (142, 40, 150), (48, 122, 160))]; [cut.__ior__((np.abs(Y - y - 2) < 3) & (X > a) & (X < b)) for y, a, b in ((66, 97, 140), (118, 50, 141), (160, 97, 186))]
-            c.a[cut] = 0; e = np.pad(cut, 1); e = (e[:-2, 1:-1] | e[2:, 1:-1] | e[1:-1, :-2] | e[1:-1, 2:]) & (c.a[..., 3] > 0) & (np.abs(X % 47 - 1) > 3) & (np.min([np.abs(Y - y - 2) for y in (66, 118, 160)], 0) > 3); c.a[e, :3] = rgb(GLS[4]); c.ln(98, 62, 130, 96, K0, 5); c.ln(99, 63, 130, 96, IV[3], 2); c.ln(142, 150, 120, 176, K0, 5); c.ln(142, 151, 121, 176, IV[2], 2)
+            cut |= (X < 186) & (Y < 164) & (X > 4) | (Y < 66) & (X < 200) | (np.abs(Y - top) < 5) & (X > 264) & (X < 296)                                              # 지붕은 열차가 지나간 데까지 통째로 내려앉았다
+            [cut.__ior__((np.abs(X - x) < 3) & (Y > a) & (Y < b)) for x, a, b in ((95, 0, HGH - 8), (142, 0, 160), (48, 0, 160), (188, 0, 118), (235, 122, 206))]; [cut.__ior__((np.abs(Y - y - 2) < 3) & (X > a) & (X < b)) for y, a, b in ((66, 0, 200), (118, 0, 236), (160, 0, 186))]
+            c.a[cut] = 0; e = np.pad(cut, 1); e = (e[:-2, 1:-1] | e[2:, 1:-1] | e[1:-1, :-2] | e[1:-1, 2:]) & (c.a[..., 3] > 0) & (np.abs(X % 47 - 1) > 3) & (np.min([np.abs(Y - y - 2) for y in (66, 118, 160)], 0) > 3); c.a[e, :3] = rgb(GLS[4]); [(c.ln(x0, y0, x1, y1, K0, 6), c.ln(x0 + 1, y0 + 1, x1 + 1, y1 + 1, col, 3)) for x0, y0, x1, y1, col in ((201, 16, 190, 58, IV[4]), (190, 58, 206, 104, IV[3]), (236, 118, 196, 172, WO[4]), (262, 22, 250, 60, IV[4]), (296, 40, 306, 74, IV[3]), (187, 122, 160, 160, IV[2]), (234, 160, 214, 200, IV[3]))]          # 꺾여 매달린 서까래와 한쪽이 떨어진 선반
         return c
     return f
 def bed(k):
@@ -200,7 +201,7 @@ def shelf(k):
     def f():
         W, H = 168, 206; c = D(W, H); r = c.r; r(0, 0, W, H, K0); r(1, 1, W - 2, H - 2, WO[2]); r(1, 1, W - 2, 3, WO[5]); g = np.random.default_rng(20 + k)
         for j in range(9):
-            for i in range(6): x, y = 7 + i * 26, 9 + j * 21; o = g.random() < .08; r(x, y, 24, 19, K0); r(x + 1, y + 1, 22, 17, WO[3] if (i + j) % 3 else WO[4]); r(x + 1, y + 1, 22, 1, WO[5]); r(x + 5, y + 4, 14, 6, IV[3]); r(x + 7, y + 6, 9 - (i * j) % 4, 1, IV[1]); r(x + 9, y + 13, 6, 3, BR[3]); o and (r(x, y + 8, 24, 13, K0), r(x + 1, y + 9, 22, 11, WO[4]), r(x + 1, y + 9, 22, 2, WO[6]))
+            for i in range(6): x, y = 7 + i * 26, 9 + j * 21; o = g.random() < (.34 if k else .08); r(x, y, 24, 19, K0); r(x + 1, y + 1, 22, 17, WO[3] if (i + j) % 3 else WO[4]); r(x + 1, y + 1, 22, 1, WO[5]); r(x + 5, y + 4, 14, 6, IV[3]); r(x + 7, y + 6, 9 - (i * j) % 4, 1, IV[1]); r(x + 9, y + 13, 6, 3, BR[3]); o and (r(x, y, 24, 9, K0), r(x, y + 8, 24, 13, K0), r(x + 1, y + 9, 22, 11, WO[4]), r(x + 1, y + 9, 22, 2, WO[6])); o and k and (r(x + 4, y + 5, 16, 4, WH[1]), [r(x + 9 + int(g.integers(0, 6)), y + 9 + j, 2, 1, WH[int(g.integers(0, 5))]) for j in range(0, 40, 2) if y + 9 + j < H - 2])
         return c
     return f
 def wreck():

@@ -2,6 +2,7 @@
 // 손잡이를 당기는 것은 플레이어다. 열차가 온실을 들이받은 이 방에서 그대로 싸우고, 살아 돌아온 작업자가 흩어진 낟알을 줍는 것으로 끝난다
 import { CAVE, F, T, aside, clamp, crew, ease, put, steps, stroll } from './common.js';
 import { FY, HOUSE, L, LAD, MOUTH, PORT, POST, R, SW, THINGS, TOP, ZONE, drawBeds, drawCome, drawPost, rows } from './yard.js';
+import { FORK, PANES, SNAP, Smash, drawFork } from './crash.js';
 import { Demeter } from '../../game/demeter.js';
 import { chaff, powder } from '../../game/harvest.js';
 import { CAR, ENG, GAP, WIND, drawCar } from '../../game/harvester.js';
@@ -22,17 +23,35 @@ function* arrive(s) {
   w.face = 1; s.focus = { x: HOUSE + 5 * T, foot: FY }; yield .8; yield* s.say(w, '이쪽으로 돌리면 온실이 부서져. 내년에 뿌릴 씨앗이 전부 이 안에 있어.', 2); w.face = -1; yield .3; yield* s.say(w, '한 사람 때문에 내년 농사를 버릴 순 없어. 나는 안 돌려.', 2);
   s.focus = { x: 17.2 * T, foot: FY }; s.come = .001; sfx('horn', .6); s.shake(1.5); yield 1.3; h.face = -1; yield .5; h.face = 1; yield* s.say(h, '그럼 내가 돌릴게.', 1.3); s.focus = null; s.flags.asked = 1;
 }
-/** 손잡이를 당긴다. 열차는 온실 쪽으로 꺾여 유리를 들이받고 멈춘다 */
+const DT = 1 / 120, NOSE = ENG, SAFE = 7.2 * T, WALL = 300;                                       // 대본의 한 걸음, 기관차의 길이, 굴 왼쪽의 안전한 자리, 짚 울타리가 서는 자리
+/** dur 초 동안 매 순간 f(0 → 1) */
+function* during(dur, f) { for (let t = 0; t < dur; t += DT) { f(t / dur); yield DT * .9; } f(1); }
+/** 손잡이를 당긴다. ① 선로가 온실 쪽으로 이어진다 ② 데메테르가 온실 앞을 막아선다 ③ 열차가 울타리와 온실을 뚫고, 데메테르가 튕겨 나간다 ④ 씨앗이 전부 쏟아진다 ⑤ 왼쪽에서는 마지막 작업자가 살아서 올라간다 */
 function* pull(s) {
-  const h = s.player, w = s.her, d = s.last; h.vx = 0; h.vy = Math.max(0, h.vy); s.flags.pulled = 1; s.tie = 1; sfx('clamp'); s.fx.sparks(...KNOB, '#ffd9a0', 12, 150); s.focus = { x: 18.4 * T, foot: FY }; yield () => h.ground; h.face = sign(SW + 37 - h.cx) || 1; h.pose = ['throw', 1]; w.pose('turn', 0); yield .22; h.pose = ['drag', 0]; s.lever = 1; sfx('creak'); yield .3; h.pose = ['drag', 1]; s.lever = 2; s.arrow = 1; sfx('lever'); sfx('clang'); s.shake(4); yield .2; s.tie = 0; h.pose = null; w.face = 1; w.pose('idle', -1, 5); sfx('horn'); yield .3;
-  h.face = 1; s.come = 0; s.run_ = { x: MOUTH - 200, v: 520 }; sfx('train', 1); sfx('brake'); s.shake(5); s.focus = { x: HOUSE + 2 * T, foot: FY }; let was = s.t; while (s.run_.x < STOP) { const dt = s.t - was; was = s.t; s.run_.x = Math.min(STOP, s.run_.x + s.run_.v * dt); if (Math.random() < .6) s.fx.sparks(s.run_.x + 60 + Math.random() * 150, FY - 2, '#ffb84a', 2, 200); yield .008; }
-  burst(s); s.freeze(.12); yield .7; h.pose = ['land', 0]; yield .6; h.pose = null; yield 1.4;
-  h.face = -1; s.focus = { x: LAD + 5 * T, foot: FY }; yield .7; yield* climb(s, d); yield* s.say(d, '……살았다.', 1.6); yield .5;                    // 왼쪽에서 마지막 작업자가 사다리 위로 올라온다
-  s.fadeTo = 1; yield .8; s.quiet = 1; for (let i = 0; i < 3; i++) { sfx('grain', .8 - i * .2); yield .55; }
-  w.x = HER; w.y = FY; w.face = -1; w.pose('kneel', 1); h.place(18.6 * T, FY); h.face = 1; s.focus = { x: 23.4 * T, foot: FY }; s.snap(); aside(s, gleanBy(s, w)); s.fadeTo = 0; yield 2.6; s.flags.wreck = 1; yield* swat(s);
+  const h = s.player, w = s.her, d = s.last, m = s.smash; h.vx = 0; h.vy = Math.max(0, h.vy); s.flags.pulled = 1; s.tie = 1; sfx('clamp'); s.fx.sparks(...KNOB, '#ffd9a0', 12, 150); s.focus = { x: 18.4 * T, foot: FY }; yield () => h.ground; h.face = sign(SW + 37 - h.cx) || 1; h.pose = ['throw', 1]; yield .3; h.pose = ['drag', 0]; s.lever = 1; sfx('creak'); yield .35; h.pose = ['drag', 1]; s.lever = 2; s.arrow = 1; sfx('lever'); sfx('clang'); s.shake(4); yield .3;
+  // ① 위에서 내려다본 분기기
+  s.fork = { t: 0 }; yield SNAP; sfx('lever'); sfx('clang', 1, .8); yield .2; for (let i = 0; i < 6; i++) { sfx('clack', .6 + i * .06); yield (FORK - SNAP - .2) / 6; } s.fork = null; s.tie = 0; h.pose = null;
+  // ② 주인공은 굴 왼쪽으로 비키고, 데메테르는 온실 앞을 막는다
+  s.come = Math.max(s.come, 4.5); s.rush = 1; sfx('horn'); s.shake(3); s.focus = { x: 18 * T, foot: FY }; h.auto = { x: SAFE, v: 235 }; w.face = -1; w.pose('turn', 0); yield .25; yield* s.say(w, '안 돼! 거긴 온실이야!', .55);
+  s.focus = { x: 20 * T, foot: FY }; w.pose('knock', 0); yield .26; w.pose('knock', 1); sfx('thunk'); s.shake(5); s.fx.dust(WALL + 14, FY); m.wall = { x: WALL, k: 0 }; m.grow(0); yield .13; m.grow(1); yield .13; m.grow(2); yield .16; w.pose('brace', 0); sfx('horn'); yield .4; yield () => !h.auto; h.face = 1;
+  // ③ 울타리에 걸려 느려졌다가, 그대로 뚫는다
+  const q = s.run_ = { x: -NOSE + PORT, spin: 0 }, nose = () => q.x + NOSE, skid = n => { for (let i = 0; i < n; i++) s.fx.sparks(q.x + 60 + Math.random() * 170, FY - 2, '#ffb84a', 2, 200); }; s.come = 0; s.rush = 0; s.flashy = .45; sfx('train', 1); sfx('brake'); s.shake(6); s.focus = { get x() { return Math.max(20 * T, nose() + 34); }, foot: FY }; const x0 = q.x, x1 = WALL - 18 - NOSE;
+  yield* during((x1 - x0) / 470, k => { q.x = x0 + (x1 - x0) * k; q.spin += WIND * DT; if (Math.random() < .3) skid(1); });
+  s.freeze(.1); s.shake(11); s.flashy = .3; sfx('crash', .8); sfx('straw'); sfx('thump'); m.wall.k = 3; chaff(s, WALL - 6, FY - 50, 40, 1, 170); w.pose('brace', 1); const her = w.x;
+  yield* during(1.05, k => { const e = 1 - (1 - k) ** 2, g = 30 * e; q.x = x1 + g; m.wall.x = WALL + g * .9; w.x = her + 13 * e; q.spin += WIND * DT; w.frame = 1 + Math.floor(k * 9) % 2; s.shake(3.2); if (Math.random() < .35) skid(1); if (Math.random() < .3) chaff(s, m.wall.x + 4, FY - 20 - Math.random() * 60, 1, 1, 90); if (Math.random() < .12) s.fx.dust(w.x + 10, FY); if (k > .45 && !m.crack) { m.crack = 1; sfx('crack', .7); } if (k > .8 && m.crack < 2) { m.crack = 2; sfx('crack'); } });
+  s.freeze(.14); s.shake(13); s.flashy = .35; sfx('snap'); sfx('crash'); m.wall.k = 4; chaff(s, m.wall.x + 6, FY - 60, 60, 1, 260); w.pose('reel', 1); aside(s, hurled(s, w)); const x2 = q.x, len = STOP - x2;
+  yield* during(1.25, k => { q.x = x2 + len * (1 - (1 - k) ** 2); q.spin += WIND * DT * (1 - k); while (m.n < PANES - 3 && nose() + 12 > HOUSE + m.n * 47 / U) m.pane(); if (Math.random() < .5 * (1 - k)) skid(1); s.shake(4 * (1 - k)); });
+  // ④ 남은 칸이 혼자 무너지고, 선반의 씨앗이 바닥으로 쏟아진다
+  s.flags.hit = 1; s.dim = 0; q.steam = 2.6; sfx('thump'); sfx('steam'); s.shake(12); for (let i = 0; i < 9; i++) s.fx.dust(HOUSE + i * 22, FY); while (m.n < PANES) { yield .19; m.pane(); } s.focus = { x: 28.4 * T, foot: FY }; m.pour = DT; ambience('none'); for (let i = 0; i < 4; i++) { sfx('grain', 1 - i * .16); yield .42; }
+  m.drop(HOUSE + 192, 0); w.face = 1; w.pose('kneel', 4); yield .8; w.pose('kneel', 0); yield .4; for (const i of [1, 2, 1, 2]) { w.pose('kneel', i); if (i === 2) sfx('seed'); yield .24; } w.pose('kneel', 3); yield .5; yield* s.say(w, '내년에 뿌릴 씨앗이…… 전부…….', 1.6); yield .4;
+  // ⑤ 열차가 오지 않는 왼쪽 선로
+  ambience('rail'); h.face = -1; s.focus = { x: LAD + 5 * T, foot: FY }; yield 1; yield* s.say(h, '이제 차는 안 와. 천천히 올라가.', 1); yield* climb(s, d); s.focus = { x: LAD + 5 * T, foot: FY - 3.6 * T }; yield .5; yield* s.say(d, '……살았다.', 1.6); yield .3; h.face = 1; yield .7;
+  s.fadeTo = 1; yield .8; s.quiet = 1; for (let i = 0; i < 2; i++) { sfx('grain', .8 - i * .3); yield .4; }
+  m.settle(); w.x = HER; w.y = FY; w.face = -1; w.pose('kneel', 1); h.place(18.6 * T, FY); h.face = 1; s.focus = { x: 23.4 * T, foot: FY }; s.snap(); aside(s, gleanBy(s, w)); s.fadeTo = 0; yield 2.6; s.flags.wreck = 1; yield* swat(s);
 }
-function burst(s) {
-  s.flags.hit = 1; s.dim = 0; s.lever = 2; s.arrow = 1; s.prop('house').n = 'vtHouse1'; sfx('glass'); sfx('crash'); sfx('thump'); s.shake(16); s.flashy = 1; for (let i = 0; i < 110; i++) s.fx.p.push({ x: HOUSE + Math.random() * 220, y: FY - 20 - Math.random() * 120, vx: (Math.random() - .3) * 260, vy: -Math.random() * 220, g: 520, l: .8 + Math.random() * 1.1, c: ['#c8f0dc', '#8fd0b4', '#f4fff8', '#e0b060', '#fff0c0'][i % 5], z: 1 + i % 3, solid: 1 }); for (let i = 0; i < 9; i++) s.fx.dust(HOUSE + i * 22, FY);
+/** 울타리와 함께 튕겨 나가, 무너지는 온실 앞에 한 무릎으로 떨어진다. 얼굴은 끝까지 열차를 본다 */
+function* hurled(s, w) {
+  const x0 = w.x, x1 = 30.4 * T; yield* during(.62, k => { w.x = x0 + (x1 - x0) * k; w.y = FY - Math.sin(k * Math.PI) * 38; if (k > .9) w.pose('skid', 0); }); w.y = FY; w.pose('skid', 0); sfx('thud'); s.shake(5); s.fx.dust(w.x, FY); yield* during(.45, k => { w.x = x1 + 30 * (1 - (1 - k) ** 2); if (Math.random() < .3 * (1 - k)) s.fx.dust(w.x - 12, FY); }); w.pose('skid', 1); yield .55; w.pose('skid', 2);
 }
 /** 남은 단을 오른다. 위에서 두 사람이 끌어올려 셋이 함께 통로 안으로 들어간다 */
 function* climb(s, d) { const go = v => { let was = s.t; return () => { d.y = Math.max(TOP, d.y - (s.t - was) * v); was = s.t; return d.y <= TOP; }; }; d.go = 0; d.pose('climb3', -1, 9); yield go(52); d.x = LAD; d.pose('climb3', 0); sfx('step', .6); yield .3; const [a, c] = s.gang; for (const q of [a, c]) stand(q); d.x = LAD - 2; d.pose('stand3', -1, 3); yield .9; }
@@ -89,9 +108,9 @@ export const vault = {
   hints: [{ x: 19.2, y: 8.6, label: '분기기를 당긴다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 16, when: s => s.flags.asked && !s.flags.pulled }],
   mark: s => s.flags.asked && !s.flags.pulled ? [KNOB[0] / T, 10.2] : null,
   setup(s) {
-    const f = s.flags; if (f.met) f.hit = f.pulled = f.saw = f.asked = 1; s.bounds = [ARENA.x0, ARENA.x1]; s.lever = f.pulled ? 2 : 0; s.arrow = f.pulled ? 1 : 0; s.come = 0; s.flashy = 0; s.gang = [crew(s, 1, 0, 0, -1), crew(s, 2, 0, 0, -1)]; s.gang.forEach((a, i) => { a.x = LAD + (i ? -28 : 28); a.face = i ? 1 : -1; a.y = TOP; a.pose('reach' + a.k, 2); });          // 두 사람이 양쪽에서 사다리로 손을 내민다
+    const f = s.flags; if (f.met) f.pulled = f.saw = f.asked = 1; if (f.pulled) f.hit = 1; s.smash = new Smash(s); s.bounds = [ARENA.x0, ARENA.x1]; s.lever = f.pulled ? 2 : 0; s.arrow = f.pulled ? 1 : 0; s.come = 0; s.flashy = 0; s.gang = [crew(s, 1, 0, 0, -1), crew(s, 2, 0, 0, -1)]; s.gang.forEach((a, i) => { a.x = LAD + (i ? -28 : 28); a.face = i ? 1 : -1; a.y = TOP; a.pose('reach' + a.k, 2); });          // 두 사람이 양쪽에서 사다리로 손을 내민다
     const d = s.last = crew(s, 3, 0, 0, 1); d.x = LAD; d.y = FY - 34; d.go = 1; d.pose('climb3', -1, 3);
-    if (f.hit) { s.prop('house').n = 'vtHouse1'; s.run_ = { x: STOP, v: 0 }; } if (f.pulled) { d.go = 0; d.y = TOP; if (f.met) for (const a of [...s.gang, d]) a.alpha = a.alphaTo = 0; }
+    if (f.hit) { s.smash.settle(); s.run_ = { x: STOP, spin: 0 }; } if (f.pulled) { d.go = 0; d.y = TOP; if (f.met) for (const a of [...s.gang, d]) a.alpha = a.alphaTo = 0; }
     if (f.over) { const w = s.her = s.addActor('demeter', 23, F, { fixed: true }); w.face = -1; w.pose('kneel', 3); s.pile = { x: w.x, f: 3 }; s.player.place(w.x + 92, FY); s.player.face = -1; } else { const w = s.her = s.addActor('demeter', f.pulled ? HER / T : POST, F, { fixed: true }); w.face = -1; w.pose('idle', -1, 5); } if (f.pulled && !f.over) s.player.place(20 * T, FY);
     s.hooks.push({ kind: 'lever', x: KNOB[0], y: KNOB[1], thru: 1, on: () => !!f.asked && !f.pulled, onHook: () => { s.run(pull(s)); return 'ring'; } });
   },
@@ -99,19 +118,21 @@ export const vault = {
     const f = s.flags; if (f.over) { s.fadeTo = 0; s.focus = { x: s.her.x, foot: FY }; s.snap(); yield .8; if (!f.reap) { yield* learn(s, s.her); f.reap = 1; yield .6; } yield* glean(s, s.her); return; } if (f.met) { s.player.place(19 * T, FY); s.fadeTo = 0; s.focus = { x: 23 * T, foot: FY }; s.snap(); yield .4; yield* rise(s, s.her); return; } if (f.pulled) { s.her.pose('kneel', 1); s.fadeTo = 0; aside(s, gleanBy(s, s.her)); s.focus = { x: 23.4 * T, foot: FY }; s.snap(); yield .8; yield* swat(s); return; } yield* arrive(s);
   },
   tick(s, dt) {
-    steps(s, dt); const h = s.player, d = s.last; s.flashy = Math.max(0, s.flashy - dt * 1.6); if (s.reap) s.reap.t += dt; if (s.lesson) s.lesson.t += dt; if (d.go) { d.slip = Math.max(0, (d.slip || 0) - dt); if (d.y < FY - 46) d.slip = .5; d.y = clamp(d.y + (d.slip ? 44 : -4) * dt, FY - 50, FY - 14); d.fps = d.slip ? 0 : 2; }                    // 지친 사람은 몇 단 오르다 도로 미끄러진다
-    if (s.come) { s.come += dt; s.shake(Math.min(1.6, s.come * .14)); if (s.t - (s.ck || 0) > .32) { s.ck = s.t; sfx('clack', Math.min(1, .3 + s.come * .07)); } if (s.t - (s.hn || s.t - 2) > 4.6) { s.hn = s.t; sfx('horn', .7); } } if (s.flags.hit && !s.flags.over && Math.random() < dt * 2.2) powder(s, HOUSE + 30 + Math.random() * 170, FY - 60 - Math.random() * 60, 1, 8);
+    steps(s, dt); s.smash.update(dt); if (s.fork) s.fork.t += dt; const h = s.player, d = s.last; s.flashy = Math.max(0, s.flashy - dt * 1.6); if (s.reap) s.reap.t += dt; if (s.lesson) s.lesson.t += dt; if (d.go) { d.slip = Math.max(0, (d.slip || 0) - dt); if (d.y < FY - 46) d.slip = .5; d.y = clamp(d.y + (d.slip ? 44 : -4) * dt, FY - 50, FY - 14); d.fps = d.slip ? 0 : 2; }                    // 지친 사람은 몇 단 오르다 도로 미끄러진다
+    const q = s.run_; if (q?.steam > 0) { q.steam -= dt; for (const [a, y] of [[46, 108], [222, 60]]) if (Math.random() < dt * 34) s.fx.p.push({ x: q.x + a + Math.random() * 8, y: FY - y, vx: -10 + Math.random() * 26, vy: -30 - Math.random() * 46, g: -16, l: .5 + Math.random() * .9, c: ['#b6bfcc', '#8d95a8', '#5a6278'][Math.random() * 3 | 0], z: 3 }); }          // 멈춘 기관차에서 김이 샌다
+    if (s.come) { s.come += dt * (s.rush ? 3 : 1); s.shake(Math.min(1.6, s.come * .14)); if (s.t - (s.ck || 0) > .32) { s.ck = s.t; sfx('clack', Math.min(1, .3 + s.come * .07)); } if (s.t - (s.hn || s.t - 2) > 4.6) { s.hn = s.t; sfx('horn', .7); } } if (s.flags.hit && !s.flags.over && Math.random() < dt * 2.2) powder(s, HOUSE + 30 + Math.random() * 170, FY - 60 - Math.random() * 60, 1, 8);
     if (s.flow) { s.flow.t += dt; const a = HOUSE + 90, e = s.flow.to, g = sign(e - a) || 1; for (let i = 0; i < 5; i++) if (Math.random() < dt * 70) { const x = a + (e - a) * Math.random(); s.fx.p.push({ x, y: FY - 2 - Math.random() * 22, vx: g * (150 + Math.random() * 160), vy: -20 - Math.random() * 50, g: 160, l: .3 + Math.random() * .4, c: ['#6e4a22', '#c0893a', '#f0c45e', '#fff3c4'][i % 4], z: 2 + i % 2 }); } }
     if (s.lid === undefined && s.flags.met && s.gang[0].alphaTo) { s.lid = 1; for (const a of [...s.gang, d]) a.alphaTo = 0; }
   },
   mid(ctx, cam, s) {
-    const y = FY - cam.y, f = s.flags; drawBeds(ctx, cam); drawCome(ctx, cam, s.come, s.t);
-    if (s.run_) { const q = s.run_, x = q.x, turn = x * WIND / 520; ctx.save(); ctx.beginPath(); ctx.rect(PORT + 34 / U - cam.x, 0, 900, y + 20); ctx.clip(); drawCar(ctx, cam, 'hop', x - GAP - CAR, FY + 1, turn, true); drawCar(ctx, cam, 'eng', x, FY + 1, turn); for (let i = 0; i < 6; i++) { ctx.globalAlpha = .78 - i * .13; ctx.fillStyle = '#0a0a12'; ctx.fillRect(PORT + (34 + i * 22) / U - cam.x, y - 128, 22 / U, 128); } ctx.restore(); }
-    if (f.hit) { s.dim = Math.min(1, (s.dim ?? 1) + .01); ctx.globalAlpha = .4 * s.dim; ctx.fillStyle = '#0b0d14'; ctx.fillRect(0, 0, view.ww, y); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'lighter'; glow(ctx, s.run_.x + 326 / U - cam.x, y - 111 / U, 34, '#ffd98a', .8); ctx.globalCompositeOperation = 'source-over'; put(ctx, cam, 'vtWreck', HOUSE + 40, FY + 2); put(ctx, cam, 'vtGrain1', HOUSE - 30, FY + 1); put(ctx, cam, 'vtGrain0', HOUSE + 96, FY + 1); put(ctx, cam, 'vtTorn', SACK, FY + 1, true); }
-    drawPost(ctx, cam, s.lever, s.arrow, s.t); if (f.asked && !f.pulled) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, KNOB[0] - cam.x, KNOB[1] - cam.y, 26 + Math.sin(s.t * 6) * 5, '#ff7a5a', .8); ctx.globalCompositeOperation = 'source-over'; }
+    const y = FY - cam.y, f = s.flags, m = s.smash; m.house(ctx, cam); drawBeds(ctx, cam); drawCome(ctx, cam, s.come, s.t);
+    if (s.run_) { const q = s.run_, x = q.x, turn = q.spin; ctx.save(); ctx.beginPath(); ctx.rect(PORT + 34 / U - cam.x, 0, 900, y + 20); ctx.clip(); drawCar(ctx, cam, 'hop', x - GAP - CAR, FY + 1, turn, true); drawCar(ctx, cam, 'eng', x, FY + 1, turn); for (let i = 0; i < 6; i++) { ctx.globalAlpha = .78 - i * .13; ctx.fillStyle = '#0a0a12'; ctx.fillRect(PORT + (34 + i * 22) / U - cam.x, y - 128, 22 / U, 128); } ctx.restore(); }
+    if (m.n) { ctx.save(); ctx.beginPath(); ctx.rect(HOUSE - 34 - cam.x, 0, 600, y + 20); ctx.clip(); put(ctx, cam, 'vtWreck', s.run_.x + NOSE - 79, FY + 2); ctx.restore(); } m.piles(ctx, cam);
+    if (f.hit) { s.dim = Math.min(1, (s.dim ?? 1) + .01); ctx.globalAlpha = .4 * s.dim; ctx.fillStyle = '#0b0d14'; ctx.fillRect(0, 0, view.ww, y); ctx.globalAlpha = 1; } if (s.run_) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, s.run_.x + 326 / U - cam.x, y - 111 / U, 34, '#ffd98a', .8); ctx.globalCompositeOperation = 'source-over'; } if (m.heap > .5) { put(ctx, cam, 'vtGrain1', HOUSE - 30, FY + 1); put(ctx, cam, 'vtGrain0', HOUSE + 96, FY + 1); } if (m.heap === 1 && f.wreck | f.met | s.quiet) put(ctx, cam, 'vtTorn', SACK, FY + 1, true);
+    drawPost(ctx, cam, s.lever, s.arrow, s.t); if (f.asked && !f.pulled) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, KNOB[0] - cam.x, KNOB[1] - cam.y, 26 + Math.sin(s.t * 6) * 5, '#ff7a5a', .8); ctx.globalCompositeOperation = 'source-over'; } m.front(ctx, cam, s.t);
     if (s.pile) drawChar(ctx, 'demeter2', 'melt', s.pile.f, s.pile.x - cam.x, y, -1); if (s.coat) put(ctx, cam, 'vtCoat' + s.coat.n, s.coat.x - 32, FY + 1);
   },
   fore(ctx, cam, s) { const h = s.player; if (s.tie) h.snake.body(ctx, cam, h.hand(), { x: SW + [11, 55, 99][s.lever] / U, y: FY - [83, 91, 83][s.lever] / U }, t => Math.sin(t * Math.PI) * 2, 1); if (s.lesson?.k > 0) { const g = s.lesson, q = h.hand(), k = ease(g.k), e = { x: q.x + h.face * (46 - 4 * g.bend) * k, y: q.y - (6 - 12 * g.bend) * k }; h.snake.body(ctx, cam, q, e, t => Math.sin(t * Math.PI) * (g.bend * -30 * h.face + Math.sin(g.t * 3) * 1.5), 1); } if (s.reap) drawReap(ctx, cam, h, s.reap.t / .62); },
-  over(g, s, W, H) { if (s.flashy > .01) { g.globalAlpha = Math.min(1, s.flashy); g.fillStyle = '#fff6d8'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } },
+  over(g, s, W, H) { if (s.fork) drawFork(g, s.fork, W, H); if (s.flashy > .01) { g.globalAlpha = Math.min(1, s.flashy); g.fillStyle = '#fff6d8'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } },
   shift, down,
 };

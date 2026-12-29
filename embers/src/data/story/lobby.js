@@ -22,7 +22,7 @@ const chief = s => s.actors.find(a => a.sheet === 'chief'), pal = s => s.actors.
 function* read(s) {
   const h = s.player, c = chief(s), m = pal(s); h.face = -1; h.pose = ['use', 0]; yield .25; s.photo = { n: 'orderBig', t: 0 }; sfx('ui'); yield 1; yield () => (s.photo.t > 5 || s.skip()); s.photo = null; h.pose = null; yield .2; if (s.flags.read) return; s.flags.read = 1; h.face = 1;
   yield* s.say(h, '종점역? 거긴 닫힌 역이잖아.', 1.2); if (!c) return; c.face = -1; yield* s.say(c, '그러니까 이상하지. 사람도 전기도 없는 역에서 문이 열렸다고 나온다.', 1.8); yield* s.say(c, '그것도 매일 밤, 막차가 끊긴 뒤에.', 1.5); yield* s.say(h, '…내려가 볼게.', .9); if (!m) return;
-  s.focus = { x: 47 * T, foot: F * T }; yield m.walk(47.6 * T, 86); yield* s.say(m, '나도 간다. 혼자 보냈다가 또 이상한 거 주워 올라.', 1.6); c.face = 1; yield* s.say(c, '그래, 둘이 가라. 첫차 전까지는 올라오고.', 1.4); yield* s.say(m, '승강기 잡아 놓고 있을게.', 1.1); m.walk(80 * T, 110); s.flags.wait = 1; s.focus = null; c.face = -1; yield .5;
+  s.focus = { x: 47 * T, foot: F * T }; yield m.walk(47.6 * T, 86); yield* s.say(m, '나도 간다. 점검은 둘이서 하는 거잖아.', 1.6); c.face = 1; yield* s.say(c, '그래, 둘이 가라. 첫차 전까지는 올라오고.', 1.4); yield* s.say(m, '승강기 잡아 놓고 있을게.', 1.1); m.walk(80 * T, 110); s.flags.wait = 1; s.focus = null; c.face = -1; yield .5;
 }
 /** 다친 동료를 업고 돌아온 밤. 여기서 병원으로 간다 */
 function* carried(s) {
@@ -35,7 +35,7 @@ const TALKS = {
   after: [
     [['h', '종점역은 왜 닫았어?'], ['c', '몇 년 전에 사고가 있었다. 대피하던 승객들이 출구 계단 한쪽으로 몰렸지.'], ['c', '많이 못 돌아왔다. 역장도 그날 이후로 본 사람이 없고.']],
     [['c', '…먼저 간 녀석 사물함은 그대로 뒀다.'], ['c', '정리는 네가 하고 싶을 때 해라. 아무도 재촉 안 한다.'], ['h', '알아.']],
-    [['c', '팔에 그건 또 뭐냐. 뱀이냐?'], ['h', '케우스. 선로에서 주웠어. 손에 익어서.'], ['c', '이름도 있냐. 별걸 다 주워 온다. 물리지나 마라.']],
+    [['c', '그 뱀, 너 떨어지던 밤에는 지팡이에 꽁꽁 묶여 있었지.'], ['h', '그날 일은 아직도 기억이 안 나.'], ['c', '안 나면 어떠냐. 여기서 일한 건 기억하잖아.']],
     [['c', '조심해서 다녀와라. 첫차 전까지다.']]],
   back: [[['c', '뭐 하고 있냐. 승강기 타라. 여긴 내가 보고 있을 테니까.']]],
   home: [[['c', '병원에서 전화 왔다. 자다가 코까지 곤단다.'], ['h', '…자기 박자로?'], ['c', '뭔 소리냐. 시끄러워서 옆 병실에서 항의가 들어온다더라.']], [['c', '그 다리로 내일 출근하겠다는 걸 말려 놨다.'], ['h', '사흘 누워 있으면 오래 버틴 거야.'], ['c', '그러게 말이다. 너도 좀 자라.']]],
@@ -43,7 +43,7 @@ const TALKS = {
     [['c', '상가에서 신고가 들어왔다. 약국 셔터에 화살이 박혀서 올라가질 않는단다.'], ['h', '…내가 뺄게.'], ['c', '그걸 왜 네가 빼.'], ['h', '나 때문에 박힌 거야.']],
     [['c', '공연장 무대에 까마귀 한 마리가 아침부터 앉아 있단다. 쫓아도 안 간다더라.'], ['h', '그냥 두라고 해.'], ['c', '…그래. 그렇게 전하마.']]],
 };
-const PAL = [[['m', '그 녀석 사물함, 아직 그대로지.'], ['h', '응.'], ['m', '나도 못 열겠더라. …됐다. 일이나 하자.']], [['m', '이 작업대 반은 네 자리다. 좀 치워라.'], ['h', '네가 어질러 놓은 거잖아.'], ['m', '증거 있냐?']], [['m', '지시서 왔더라. 게시판 봐 봐.']]];
+const PAL = [[['m', '그 녀석 사물함, 한 달째 그대로지.'], ['h', '응.'], ['m', '나도 못 열겠더라. 너 떨어지던 밤에도 제일 먼저 뛰어간 녀석인데.'], ['m', '…됐다. 일이나 하자.']], [['m', '이 작업대 반은 네 자리다. 좀 치워라.'], ['h', '네가 어질러 놓은 거잖아.'], ['m', '증거 있냐?']], [['m', '지시서 왔더라. 게시판 봐 봐.']]];
 function* lines(s, list, who) { for (const [w, line] of list) yield* s.say(w === 'h' ? s.player : who, line, 1.5); }
 function* talk(s) {
   const h = s.player, c = chief(s), k = s.env.cleared > 2 ? 'dawn' : s.env.cleared > 1 ? 'home' : s.env.cleared ? 'back' : s.flags.read || s.env.run ? 'after' : 'before', list = TALKS[k], n = s.flags['t_' + k] || 0; h.face = Math.sign(c.x - h.cx) || 1; c.face = -h.face; c.pose('idle');
@@ -77,8 +77,8 @@ export default {
     { x: 52.2, y: F, r: 1.5, label: '사진을 본다', act: s => s.run((function* () { const h = s.player; h.pose = ['idle', 0]; s.photo = { n: 'photoBig', t: 0 }; sfx('ui'); yield 1; yield () => s.photo.t > 4.5 || s.skip(); s.photo = null; h.pose = null; if (!s.flags.pic) { s.flags.pic = 1; yield* s.say(h, '셋이 찍은 건 이것뿐이다. 찍어 준 사람은 빠졌지만.', 1.6); } })()) },
     { x: 57.4, y: F, r: 1.5, label: '동료에게 말을 건다', when: s => pal(s) && !s.env.cleared && !s.flags.wait, act: s => s.run(chat(s)) },
     { x: 9.6, y: F, r: 2.6, label: '동료의 숨을 확인한다', when: s => pal(s) && s.env.cleared === 1, act: s => s.run((function* () { const h = s.player; h.face = Math.sign(9 * T - h.cx) || -1; h.pose = ['down', 0]; yield 1; yield* s.say(h, '…얕아. 빨리 가야겠다.', 1.3); h.pose = null; })()) },
-    { x: 66, y: F, r: 1.6, label: '지팡이를 살펴본다', act: s => s.run((function* () { const h = s.player; h.pose = ['use', 0]; yield .3; yield* s.say(h, '헤르메스의 지팡이. 뱀이 감겨 있던 자국만 남았다.', 1.4); yield* s.say(h, '케우스는 돌아갈 생각이 없는 모양이고.', 1.2); h.pose = null; })()) },
-    { x: 70.4, y: F, r: 1.5, label: '불을 쬔다', act: s => s.run((function* () { const h = s.player; h.face = Math.sign(70.4 * T - h.cx) || 1; h.pose = ['use', 0]; for (let i = 0; i < 12; i++) { s.fx.ember(70.4 * T + (Math.random() - .5) * 16, 15 * T); yield .1; } yield* s.say(h, '불 앞에 서면 마음이 놓인다. 예전부터 그랬다.', 1.6); h.pose = null; })()) },
+    { x: 66, y: F, r: 1.6, label: '지팡이를 살펴본다', act: s => s.run((function* () { const h = s.player; h.pose = ['use', 0]; yield .3; yield* s.say(h, '나와 같이 떨어진 헤르메스의 지팡이. 뱀이 감겨 있던 자국만 남았다.', 1.4); yield* s.say(h, '케우스는 돌아갈 생각이 없는 모양이고.', 1.2); h.pose = null; })()) },
+    { x: 70.4, y: F, r: 1.5, label: '불을 쬔다', act: s => s.run((function* () { const h = s.player; h.face = Math.sign(70.4 * T - h.cx) || 1; h.pose = ['use', 0]; for (let i = 0; i < 12; i++) { s.fx.ember(70.4 * T + (Math.random() - .5) * 16, 15 * T); yield .1; } yield* s.say(h, '불 앞에 서면 마음이 놓인다. 여기서 눈을 뜬 날부터 그랬다.', 1.6); h.pose = null; })()) },
     { x: LIFT + 2.4, y: F, r: 2.2, label: '승강기를 탄다', act: board }],
   setup(s) { const c = s.addActor('chief', 44.6, F, { face: -1 }), e = s.env; c.sipT = 4; if (e.cleared) s.prop('orders').n = 'orders1'; if (e.unplug) s.prop('lockers').n = 'lockers0'; const sick = e.cleared === 1 && !e.run; if (!e.run && !e.cleared) s.addActor('pal', 57.4, F, { face: 1 }); else if (sick) s.addActor('pal', 9.4, F - 1.18, { face: -1, fixed: true }).pose('lie', -1, 1.1);
     if (!s.flags.first && (e.run || e.cleared)) { s.player.place((sick ? 12.2 : LIFT - 3) * T, F * T); s.player.face = -1; } },

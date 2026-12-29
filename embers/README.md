@@ -1,11 +1,11 @@
 # Embers
 
-버전 0.215
+버전 0.216
 
 타락한 신과 괴물이 숨어든 현대 도시를 배경으로 한 도트 액션 플랫포머입니다. 주인공은 철제 용접면을 쓴 흰 머리의 지하철 야간 전기 정비공, 헤파이스토스의 후예입니다.
 빌드 과정이나 외부 라이브러리 없이 브라우저에서 바로 돕니다.
 
-시작 화면에서 아무 키나 누르면 메뉴가 뜹니다. 시작을 고르면 오프닝(처음 한 번)을 보고 **야간 전기반 대기실**로 들어갑니다. 지시서를 읽고 점검 승강기를 타면 스테이지가 시작됩니다.
+시작 화면에서 아무 키나 누르면 메뉴가 뜹니다. 시작을 고르면 오프닝(처음 한 번)을 보고 **야간 전기반 대기실**로 들어갑니다. 오프닝은 비 오는 밤 하늘에서 헤르메스의 지팡이와 함께 떨어진 주인공을 야간 전기반 사람들이 돌봐 주고, 그곳에서 일하게 된 이야기입니다. 동료의 장례는 게임이 시작되기 한 달 전입니다. 지시서를 읽고 점검 승강기를 타면 스테이지가 시작됩니다.
 
 지금 들어 있는 것:
 
@@ -60,7 +60,7 @@ python3 -m http.server 8000     # http://localhost:8000
 | 경로 | 내용 |
 |---|---|
 | `src/game/tuning.js` | 속도, 점프, 케우스, 공격, 몹과 보스 능력치. **손맛은 여기서 조절** |
-| `src/data/story/` | 오프닝 네 장면, 대기실(로비), 승강기 |
+| `src/data/story/` | 오프닝 다섯 장면(`opening` 도시 → `fell` 떨어진 자리 → `bedside` 돌봐 준 사람들과 지팡이 → `crew` 동료 → `farewell` 장례 뒤), 대기실(로비), 승강기 |
 | `src/data/stage1/` | 방 일곱 개와 감시 카메라 기록 장면. 동료가 기다리는 대합실은 `hall`, 야누스를 쓰러뜨린 뒤 같은 방을 거꾸로 걷는 길은 `back`. 지도, 소품, 몹, 안내문, **대사와 연출 대본**. 계단(`stairs`) 맨 위층 왼쪽 통로가 개찰구(`gates`) 오른쪽 출구 계단의 꼭대기로 이어지고, 기록(`record`)은 개찰구와 같은 지도를 쓴다 |
 | `src/data/stage2/` | 병원. `er`(돌아온 뒤는 `erBack`) `ward`(돌아온 뒤는 `wardBack`) `station` `prep` `archive` `plant` `icu`, 함께 쓰는 병실과 복도는 `common.js` |
 | `src/data/stage3/` | `er3.js`(응급실 도입 `er3`, 정문의 까마귀 `dawn3`, 조작이 돌아온 응급실 `er3b`) `shops` `plaza` `dock` `loft`(무대 뒤, 중간보스) `wing`(분장실 복도와 무대 탑) `theater` `back.js`(아침이 된 상가 `shopsBack`), 함께 쓰는 길과 행인은 `common.js` |
@@ -127,7 +127,7 @@ tools/art/src/janus/snip_0.png …
 
 ## 그림 다시 만들기
 
-주인공은 `tools/art/people.py`, 죽은 동료, 반장, 승객은 `folk.py`(어깨 너비와 기울기는 `slope`, `NECK`), 머리를 감싸고 웅크린 사람들은 `cower.py`, 다친 동료와 두 사람이 함께 나오는 그림은 `pal.py`, 몹은 `mobs.py`(신호수는 사람 몸을 쓰므로 `folk.Folk` 를 상속), 보스는 `janus.py` `asclepius.py`(원본 도트는 `src/asclepius/`) `apollo.py`(원본 도트는 `src/apollo/`. 얼굴과 머리, 몸통은 모든 장면에서 원본 픽셀 그대로이고 움직이는 팔다리만 새로 찍습니다. 옥상의 먼 그림자는 `hunter.py`), 3스테이지의 몹은 `strings.py`(까마귀는 `crow.py`), 중간보스는 `lykeios.py`, 병원 기구는 `instruments.py`, 배경과 소품은 `metro.py`(역) `waiting.py`(대합실) `lobby.py`(대기실) `deep.py`(선로와 계단) `hospital.py`(병원) `records.py`(차트와 문서, 간호사실, 기록 보관실, 그날 밤 그림) `street.py`(상가) `plaza.py`(매표소 광장) `dock.py`(하역장) `loft.py`(무대 뒤) `wing.py`(분장실과 무대 탑) `arcade.py`(대기실 오락기) `theater.py`(야외무대) `dawn.py`(새벽 하늘과 먼 도시), 주인공의 손과 앉기, 돌진 같은 통짜 동작은 `poses.py`, 컷씬의 확대 그림은 `story.py`(확대 그림에 나오는 손은 모두 `hands.py` 로 그립니다. 손뼈의 길이와 굽힘을 정하면 색면과 외곽선으로 옮겨 줍니다), 시작 화면은 `title.py` 에 있습니다. 원본 도트는 `tools/art/src/` 에 있습니다.
+주인공은 `tools/art/people.py`, 죽은 동료, 반장, 승객은 `folk.py`(어깨 너비와 기울기는 `slope`, `NECK`), 머리를 감싸고 웅크린 사람들은 `cower.py`, 다친 동료와 두 사람이 함께 나오는 그림은 `pal.py`(계단을 한 칸씩 딛는 자세는 `poses.py` 의 `CLIMB`, `CLIMB8`, `TOP8`), 떨어진 밤의 그림은 `fall.py`(쓰러진 주인공은 원본 도트를 그대로 돌려 쓰고 천만 덮습니다), 몹은 `mobs.py`(신호수는 사람 몸을 쓰므로 `folk.Folk` 를 상속), 보스는 `janus.py` `asclepius.py`(원본 도트는 `src/asclepius/`) `apollo.py`(원본 도트는 `src/apollo/`. 얼굴과 머리, 몸통은 모든 장면에서 원본 픽셀 그대로이고 움직이는 팔다리만 새로 찍습니다. 옥상의 먼 그림자는 `hunter.py`), 3스테이지의 몹은 `strings.py`(까마귀는 `crow.py`), 중간보스는 `lykeios.py`, 병원 기구는 `instruments.py`, 배경과 소품은 `metro.py`(역) `waiting.py`(대합실) `lobby.py`(대기실) `deep.py`(선로와 계단) `hospital.py`(병원) `records.py`(차트와 문서, 간호사실, 기록 보관실, 그날 밤 그림) `street.py`(상가) `plaza.py`(매표소 광장) `dock.py`(하역장) `loft.py`(무대 뒤) `wing.py`(분장실과 무대 탑) `arcade.py`(대기실 오락기) `theater.py`(야외무대) `dawn.py`(새벽 하늘과 먼 도시), 주인공의 손과 앉기, 돌진 같은 통짜 동작은 `poses.py`, 컷씬의 확대 그림은 `story.py`(확대 그림에 나오는 손은 모두 `hands.py` 로 그립니다. 손뼈의 길이와 굽힘을 정하면 색면과 외곽선으로 옮겨 줍니다), 시작 화면은 `title.py` 에 있습니다. 원본 도트는 `tools/art/src/` 에 있습니다.
 
 ```
 pip install pillow numpy

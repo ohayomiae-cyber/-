@@ -204,10 +204,24 @@ CLIMB = [dict(hip=(8.4, 34.), on=0, off=-24, lean=22, sway=-1, hair=0),         
          dict(hip=(15.2, 42.2), on=0, fly=(16.4, 29.6, -22), lean=23, sway=0, hair=-.6),           # 다 폈다. 뒷다리의 무릎이 앞으로 나온다
          dict(hip=(16.8, 44.), on=0, fly=(24., 35.4, 4), lean=21, sway=0, hair=0),                 # 무릎을 높이 들어 다음 칸의 모서리를 넘긴다
          dict(hip=(18.6, 45.), on=-9, fly=(26., 32.8, 6), lean=20, sway=0, hair=.4)]               # 다음 칸으로 발을 내린다
+# 다친 동료를 부축하고 오른다. 승강장의 계단은 한 칸의 높이가 8이라 덜 숙인다. 주인공이 두 발로 버티는 동안(1, 2) 동료가 성한 다리로 한 칸 뛴다
+# mate 동료의 골반 높이, good 성한 발의 앞코(앞, 위)와 기울기, bad 들고 있는 다친 발(골반에서 앞, 위)과 기울기, rail 난간을 잡은 자리
+CLIMB8 = [dict(rise=8, hip=(8.4, 32.6), on=0, off=-14, lean=9, sway=0, hair=0, rail=53, mate=48.6, good=(24.4, 8, -16), bad=(-3, 13, -48)),               # 두 사람 다 발을 붙이고 섰다. 쉴 때는 이 자세로 선다
+          dict(rise=8, hip=(10.8, 33.2), on=0, off=-34, lean=13, sway=-1, hair=.6, rail=58, mate=50.4, good=(26., 16.8, -38), bad=(-4, 12, -54)),         # 앞발에 무게를 싣고 어깨로 동료를 떠받친다. 동료가 성한 발을 뗀다
+          dict(rise=8, hip=(13.2, 35.4), on=0, fly=(8.6, 18.4, -44), lean=14, sway=-1, hair=0, rail=63, mate=52., good=(33.4, 20.6, -12), bad=(-3, 11, -50)),      # 무릎을 펴며 함께 올라간다
+          dict(rise=8, hip=(15.2, 38.), on=0, fly=(16.4, 24.4, -20), lean=12, sway=0, hair=-.6, rail=65, mate=51.6, good=(36.4, 16, 0), bad=(-1, 9.4, -40)),        # 동료의 발이 다음 칸에 닿는다. 무릎이 눌린다
+          dict(rise=8, hip=(16.8, 39.6), on=0, fly=(24., 27.6, 3), lean=10, sway=0, hair=0, rail=65, mate=54., good=(36.4, 16, 0), bad=(-1.6, 10.6, -42)),
+          dict(rise=8, hip=(18.6, 40.4), on=-7, fly=(26., 24.8, 5), lean=9, sway=0, hair=.4, rail=65, mate=56., good=(36.4, 16, -7), bad=(-2.4, 12, -45))]           # 주인공의 발이 다음 칸으로 내려간다
+# 맨 윗칸을 디딘 다음. 층계참은 그 칸과 높이가 같으므로 동료도 주인공도 앞으로만 나아간다
+TOP8 = [None, dict(rise=8, hip=(10.8, 33.4), on=0, off=-34, lean=12, sway=-1, hair=.6, mate=50.2, good=(28., 11.4, -34), bad=(-4, 12, -54)),
+        dict(rise=8, hip=(13.4, 35.8), on=0, fly=(9., 18., -40), lean=12, sway=-1, hair=0, mate=49.6, good=(34.4, 10.2, -10), bad=(-3, 11, -50)),
+        dict(rise=8, hip=(15.6, 38.6), on=0, fly=(16.8, 20.4, -16), lean=9, sway=0, hair=-.6, mate=46.4, good=(38.4, 8, 0), bad=(-1, 9.4, -40)),
+        dict(rise=8, hip=(17.4, 40.2), on=0, fly=(23., 18.6, 2), lean=7, sway=0, hair=0, mate=47.6, good=(38.4, 8, 0), bad=(-1.6, 10.6, -42)),
+        dict(rise=8, hip=(19.2, 40.8), on=-7, fly=(27., 15.6, 0), lean=6, sway=0, hair=.4, mate=48.4, good=(38.4, 8, 0), bad=(-2.4, 11, -44))]
 def climb_foot(q, lead, far):
     """이 발의 발목과 기울기. 디딘 발은 앞코의 자리에서 거꾸로 잰다"""
     if not lead and 'fly' in q: x, y, t = q['fly']; return x + (.9 if far else 0), y, t
-    k, t = (1, q['on']) if lead else (0, q['off']); r = np.radians(t); c, s = np.cos(r), np.sin(r); return 12 * k + 12.4 + (.9 if far else 0) - 9.8 * c - 7.3 * s, 12 * k - 9.8 * s + 7.3 * c, t
+    k, t = (1, q['on']) if lead else (0, q['off']); r = np.radians(t); c, s = np.cos(r), np.sin(r); return 12 * k + 12.4 + (.9 if far else 0) - 9.8 * c - 7.3 * s, q.get('rise', 12) * k - 9.8 * s + 7.3 * c, t
 def climb_leg(f, hip, ank, deg, far):
     """바지 한 짝: 엉덩이에서 허벅지, 무릎, 정강이까지 한 윤곽으로 찍는다. 무릎은 앞으로 모나고 오금에는 주름이 모인다"""
     hip, ank = np.array(hip, float), np.array(ank, float); d = ank - hip; L = min(np.hypot(*d), 25.6); e = d / (np.hypot(*d) + 1e-6); ank = hip + e * L; A, B_ = 14.6, 11.4

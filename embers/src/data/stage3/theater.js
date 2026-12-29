@@ -34,7 +34,7 @@ function* meet(s) {
   h.pose = ['use', 0]; yield .3; h.hide = true; s.view = { k: 0, shut: 0 }; const was = s.t, v = s.view; while (v.k < 1) { v.k = Math.min(1, (s.t - was) / .3); yield .008; } sfx('clamp'); s.shake(3); yield .35; sfx('breathIn', .8); yield 1; sfx('breathOut', .7); yield .3; w.leap = .001; yield .34; sfx('jump', .7); sfx('swoop', .7); yield .75;          // 용접면 창 너머에서 그가 지붕 위로 뛰어오른다
   while (v.shut < 1) { v.shut = Math.min(1, v.shut + .14); yield .012; } yield .16; s.view = null; h.hide = false; h.pose = null; s.eyeK = 1; yield .35;
   for (const [i, x] of [C - 3, C + 1.6, C + 6.4].entries()) { sfx('thump', .7 + i * .2); s.shake(2 + i); for (let n = 0; n < 16; n++) s.fx.p.push({ x: x * T + (Math.random() - .5) * 60, y: 7 * T + Math.random() * 6, vx: (Math.random() - .5) * 16, vy: 10 + Math.random() * 30, g: 150, l: .7 + Math.random() * .6, c: Math.random() < .5 ? '#6f5a76' : '#a88f9a', z: 1 + (Math.random() * 2 | 0) }); if (!i) k.pose('look', -1, 2); yield .42; }                    // 지붕을 딛는 소리가 머리 위를 지나간다
-  yield .3; yield* s.say(h, '이제 등 뒤에 아무도 없어.', 1.7); yield .45;
+  yield .3; yield* s.say(h, '여긴 아무도 없어. 이제 피할 이유도 없어.', 1.9); yield .45;
   const b = s.boss = new Apollo(ARENA, (C + 6.6) * T); b.face = -1; b.descend(1.05); yield () => b.st === 'crash'; h.pose = ['land', 0]; yield .45; h.pose = null; yield () => b.st === 'shift'; yield .3; s.title = { t: 0, zone: ZONE, name: NAME }; sfx('bow'); yield 1.9; begin(s);
 }
 /** 해가 죄어들기 시작하면 까마귀가 먼저 달 그늘로 내려와 숨는다. 다 끝나면 달 위로 돌아간다 */

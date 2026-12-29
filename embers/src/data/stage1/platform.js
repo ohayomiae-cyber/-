@@ -3,7 +3,7 @@ import { TILE as T } from '../../game/tuning.js';
 import { Plan } from '../plan.js';
 import { sfx } from '../../core/audio.js';
 
-const W = 62, H = 21, F = 17, TOP = 10, SAME = '아직도 야간이냐? 난 먼저 들어간다.';
+const W = 62, H = 21, F = 17, TOP = 10, FOOT = 12.5, SAME = '아직도 야간이냐? 난 먼저 들어간다.';
 const p = new Plan(W, H).box(0, 0, W - 1, 4, '#').box(0, 5, 13, F - 1, ':').box(44, 5, W - 1, F - 1, ':').box(0, F, W - 1, H - 1, '#').box(0, TOP, 1, F - 1, '#').box(60, TOP, W - 1, F - 1, '#');
 
 /** 죽은 동료가 다가와 어깨를 툭 치고 늘 하던 말을 한다 */
@@ -37,8 +37,8 @@ function* meet(s) {
   h.pose = ['wave', 0]; yield .5; h.pose = null; yield .2; yield m.walk(23.6 * T, 54); yield* tap(s, m, SAME);
   s.focus = m; yield m.walk(60.5 * T, 122); m.alphaTo = 0; yield .5; s.focus = null; yield 1.1;
   m.x = 1.4 * T; m.y = TOP * T; m.face = 1; m.alphaTo = 1; sfx('step'); yield .3; h.face = -1; const b = m.walk(20.4 * T, 122); yield .5; s.focus = { x: 16 * T, foot: F * T }; yield b;      // 반대편에서 다시 나타난다
-  yield* tap(s, m, SAME); s.focus = null; m.walk(60.5 * T, 100); m.v = 100; h.face = 1; s.flags.mate = 1; s.flags.loop = 0; yield .5; yield* s.say(h, '…장례까지 치렀는데.', 1.6); yield .3;
-  s.radio(['r', '방금 누구랑 얘기했어?', 1.2], ['h', '우리가 장례 치른 그 녀석. 여기 있어.', 1.6], ['r', '…야, 나 무서운 얘기 싫어하는 거 알잖아.', 1.6], ['h', '저 계단으로 갔어. 따라가 볼게.', 2]);
+  yield* tap(s, m, SAME); s.focus = null; m.walk(60.5 * T, 100); m.v = 100; h.face = 1; s.flags.mate = 1; s.flags.loop = 0; yield .5; yield* s.say(h, '…한 달 전에 장례까지 치렀는데.', 1.6); yield .3;
+  s.radio(['r', '방금 누구랑 얘기했어?', 1.2], ['h', '지난달에 장례 치른 그 녀석. 여기 있어.', 1.6], ['r', '…야, 나 무서운 얘기 싫어하는 거 알잖아.', 1.6], ['h', '저 계단으로 갔어. 따라가 볼게.', 2]);
 }
 function* around(s, right) {                                        // 같은 승강장으로 돌아온다
   const h = s.player; s.fadeTo = 1; yield .5; s.flags.loop = (s.flags.loop || 0) + 1; for (const a of s.actors) a.gone = true; h.place((right ? 1.4 : 60.6) * T, TOP * T); h.face = right ? 1 : -1; s.snap(); sfx('train'); yield .25; s.fadeTo = 0;
@@ -48,8 +48,8 @@ function* read(s) { const h = s.player; h.pose = ['use', 0]; yield .3; s.photo =
 function* open(s) { const h = s.player, d = s.prop('door'); h.auto = { x: 47.6 * T, v: 70 }; yield () => !h.auto; h.pose = ['use', 0]; yield .25; h.pose = ['use', 1]; sfx('lever'); yield .3; d.n = 'door1'; sfx('doors'); s.fx.sparks(47.6 * T, 15 * T, '#7fe8d6', 8); yield .7; s.leave('passage'); }
 export default {
   id: 'platform', theme: 'platform', floor: F, rows: p.rows, start: [22, F], band: 12, tact: [[14, 44]],
-  ramps: [{ x0: 2 * T, y0: TOP * T, x1: 12 * T, y1: F * T }, { x0: 50 * T, y0: F * T, x1: 60 * T, y1: TOP * T }],
-  signs: [['trainLit', 19, 11.25, { id: 'train', far: true, glow: [126, 52, 90, '#8a6a2c', .9] }], ['hatch', 16, 4.8], ['plate4', 41.4, 5], ['exitR', 53, 5], ['plateOut', 5, 5], ['poster1', 47, 7.2], ['poster0', 9.4, 11.6]],
+  ramps: [{ x0: 2 * T, y0: TOP * T, x1: FOOT * T, y1: F * T }, { x0: (W - FOOT) * T, y0: F * T, x1: 60 * T, y1: TOP * T }],                          // 스물한 칸. 한 칸은 가로 12, 높이 8도트다
+  signs: [['trainLit', 19, 11.25, { id: 'train', far: true, glow: [126, 52, 90, '#8a6a2c', .9] }], ['hatch', 16, 4.8], ['plate4', 41.4, 5], ['exitR', 53, 5], ['plateOut', 5, 5], ['poster1', 47, 7.2], ['poster0', 9.4, 8.4]],
   shutters: [['out', 60, 5, 9, true]],
   props: [['term0', 41.9, 14.7], ['pillar', 14, F], ['pillar', 32, F], ['pillar', 43.4, F], ['bench', 34.6, F], ['door0', 46.4, F, { id: 'door' }], ['ministick', 43.95, 13.2, { id: 'stick', hide: true }]],
   lamps: [[8, 5, .5], [24, 5, 0], [38, 5, .6], [49.6, 5, 1]],
@@ -63,7 +63,7 @@ export default {
   *enter(s) { const f = s.flags; if (!f.hall) { if (f.hurt) { s.fadeTo = 0; return; } delete f.intro; return yield* arrive(s); } if (!f.mate) return yield* meet(s); s.fadeTo = 0; },
   tick(s) {
     const h = s.player, f = s.flags; s.prop('stick').hide = !f.stuck; if (s.cutscene) return;
-    if (!f.hall) { const m = pal(s); if (m && m.to === null) { if (m.anim !== 'up') m.pose('up', 0); } if (!f.hurt && (h.cx < 12.4 * T || h.cx > 49 * T)) { h.x = h.cx < 30 * T ? 12.4 * T - h.w / 2 : 49 * T - h.w / 2; h.vx = 0; s.once('stay', () => s.mutter('점검부터 끝내자. 단자함은 번호판 밑에 있다.')); } if (f.hurt && h.cx < 1.6 * T && h.foot < 12 * T) { s.fadeTo = 1; s.leave('hall'); } return; }
+    if (!f.hall) { const m = pal(s); if (m && m.to === null) { if (m.anim !== 'up') m.pose('up', 0); } if (!f.hurt && (h.cx < 12.8 * T || h.cx > 49 * T)) { h.x = h.cx < 30 * T ? 12.8 * T - h.w / 2 : 49 * T - h.w / 2; h.vx = 0; s.once('stay', () => s.mutter('점검부터 끝내자. 단자함은 번호판 밑에 있다.')); } if (f.hurt && !h.climb && h.foot > 16 * T && h.cx < FOOT * T + 7) h.startClimb(FOOT * T, F * T, -1, 14.5, 16 / 3, 21); if (f.hurt && h.cx < 1.6 * T && h.foot < 12 * T) { s.fadeTo = 1; s.leave('hall'); } return; }          // 왼쪽을 누르고 있는 동안 한 칸씩 오른다
     if (h.cx > 60.9 * T && h.foot < 12 * T) s.run(around(s, true)); else if (h.cx < 1.1 * T && h.foot < 12 * T) s.run(around(s, false)); if (f.loop >= 1 && !f.sticker && Math.random() < .02) s.fx.sparks(44.3 * T, 12.8 * T, '#efe9cf', 1, 30); for (const a of s.actors) if (a.to === null && a.x > 59 * T) a.alphaTo = 0;
   },
   under(ctx, cam) { for (const [x, d] of [[0, 1], [W * T, -1]]) for (let i = 0; i < 6; i++) { ctx.globalAlpha = .92 - i * .15; ctx.fillStyle = '#04070c'; ctx.fillRect(x + d * (i + (d < 0 ? 1 : 0)) * 12 - cam.x, 5 * T - cam.y, 12, 5 * T); } ctx.globalAlpha = 1; },

@@ -179,7 +179,7 @@ class Body:
             ft = g('f' + s, None); ft = ft if ft is not None else (u * .75 - 8 if air else (u + 16 if u < -16 else max(0, min(20, u - 8)))); L[s] = (kn, an, ft); t = np.radians(ft)
             low += [an[1] + 1.2 * np.cos(t) + 6.1 * np.cos(t) - x * np.sin(t) for x in (-4, 9.8)]
         dy = int(round(g('dy') if (g('air') or 'legs' in rest) else 92.6 - max(low) - g('up') + g('dy'))); dx = int(round(g('dx'))); br = g('breath'); st = g('stair', None)
-        if st is not None: from poses import CLIMB, climb_leg, climb_foot; st, lead = CLIMB[st % 6], 'NF'[st // 6 % 2]; dx, dy = int(round(st['hip'][0])), int(round(33 - st['hip'][1]))          # 계단: 몸의 자리는 디딘 발이 정한다
+        if st is not None: from poses import CLIMB, CLIMB8, TOP8, climb_leg, climb_foot; st, lead = (CLIMB, CLIMB8, TOP8)[g('low')][st % 6], 'NF'[st // 6 % 2]; dx, dy = int(round(st['hip'][0])), int(round(33 - st['hip'][1]))          # 계단: 몸의 자리는 디딘 발이 정한다
         off = np.array([dx, dy])
         k = np.tan(np.radians(lean)); n = min(len(DROP), int(round(abs(k) * 6.5))); at = lambda y: np.array([int(round((58 - y) * k)), n if y < 42 else n // 2]); tw = g('twist')
         def hand(s):

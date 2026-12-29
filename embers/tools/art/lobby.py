@@ -38,8 +38,8 @@ def hallwall(seed):
 TILES = [(f'pl{i}', lambda i=i: plaster(i)) for i in range(4)] + [('pdt', lambda: dado('top')), ('pd0', lambda: dado(0)), ('pd1', lambda: dado(1))] + [(f'mrail{i}', lambda i=i: railtop(i)) for i in range(4)] + [(f'hs{i}', lambda i=i: hallwall(i)) for i in range(4)]
 
 # ───────── 대기실 소품 ─────────
-def lockers(plug):
-    """사물함 다섯 칸. 네 번째가 동료의 칸: 문틈으로 충전기 줄이 나와 있다"""
+def lockers(plug, gone=True):
+    """사물함 다섯 칸. 네 번째가 동료의 칸: 문틈으로 충전기 줄이 나와 있다. gone = 동료가 떠난 뒤(사진과 흰 리본)"""
     c = Canvas(122, 82)
     for i in range(5):
         x = 2 + i * 23; mine = i == 3; a = LK if not mine else ['#1a2024', '#2a383e', '#3d535a', '#547078', '#7597a0', '#a4c0c4']
@@ -49,8 +49,10 @@ def lockers(plug):
         for k in range(3): c.rect(x + 6, 62 + k * 3, 10, 1, a[1])
     c.rect(1, 77, 118, 4, S_[1]); c.rect(1, 77, 118, 1, S_[3])
     c.rect(50, 48, 9, 11, '#c4532f'); c.rect(50, 48, 9, 1, '#f07850'); c.rect(52, 51, 5, 1, CR[3]); c.rect(52, 53, 5, 1, CR[3])                         # 딱지
-    x = 71; c.rect(x + 4, 35, 13, 10, CR[3]); c.rect(x + 5, 36, 11, 8, '#31565a'); c.rect(x + 7, 39, 3, 5, '#e08a3c'); c.rect(x + 7, 37, 3, 2, '#e8c45a'); c.rect(x + 11, 38, 3, 6, '#55688a'); c.rect(x + 11, 36, 3, 2, '#e4e7df')   # 둘이 찍은 사진
-    c.rect(x + 12, 50, 1, 12, CR[3]); c.rect(x + 14, 50, 1, 10, CR[3]); X, Y = c.xy(x + 13, 49); d = np.hypot(X, Y); c.mask(d < 3.6, CR[3]); c.mask(d < 1.6, CR[1])                                                                        # 흰 리본
+    x = 71
+    if gone:
+        c.rect(x + 4, 35, 13, 10, CR[3]); c.rect(x + 5, 36, 11, 8, '#31565a'); c.rect(x + 7, 39, 3, 5, '#e08a3c'); c.rect(x + 7, 37, 3, 2, '#e8c45a'); c.rect(x + 11, 38, 3, 6, '#55688a'); c.rect(x + 11, 36, 3, 2, '#e4e7df')   # 둘이 찍은 사진
+        c.rect(x + 12, 50, 1, 12, CR[3]); c.rect(x + 14, 50, 1, 10, CR[3]); X, Y = c.xy(x + 13, 49); d = np.hypot(X, Y); c.mask(d < 3.6, CR[3]); c.mask(d < 1.6, CR[1])                                                                        # 흰 리본
     if plug: c.curve(lambda q: 70 + 8 * np.sin((q - (x + 19)) / 24 * np.pi * .8), x + 19, 119, '#0a0e10', 2); c.rect(x + 17, 66, 3, 3, '#0a0e10')
     c = c.outline(); c.rect(116, 62, 5, 9, CR[2]); c.rect(116, 62, 5, 1, CR[3]); c.rect(118, 64, 1, 2, OUT); c.rect(118, 68, 1, 2, OUT)
     if plug: c.rect(115, 66, 5, 5, '#1a2024'); c.rect(116, 67, 2, 2, GR[2])
@@ -155,4 +157,4 @@ def window_frame(w=224, h=64):
     return c
 
 def items():
-    return dict(lockers1=lockers(True), lockers0=lockers(False), workbench=workbench(), staffLean=staff_lean(), stove=stove(), desk=desk(), orders0=order_board(False), orders1=order_board(True), lift0=lift(False), lift1=lift(True), callbox=callbox(), sofa=sofa(), coats=coats(), shelf=shelf(), dummy=dummy(), pendant=pendant(), frameS=frame_small(), calendar=calendar(), pipes=pipes(), winframe=window_frame())
+    return dict(lockers1=lockers(True), lockers0=lockers(False), lockers2=lockers(False, False), workbench=workbench(), staffLean=staff_lean(), stove=stove(), desk=desk(), orders0=order_board(False), orders1=order_board(True), lift0=lift(False), lift1=lift(True), callbox=callbox(), sofa=sofa(), coats=coats(), shelf=shelf(), dummy=dummy(), pendant=pendant(), frameS=frame_small(), calendar=calendar(), pipes=pipes(), winframe=window_frame())

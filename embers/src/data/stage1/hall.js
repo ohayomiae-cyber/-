@@ -4,19 +4,19 @@ import { Plan } from '../plan.js';
 import { sfx } from '../../core/audio.js';
 import { U } from '../../core/view.js';
 
-const W = 72, H = 26, F = 17, SEAT = 32, OUT = 9, p = new Plan(W, H).box(0, 0, W - 1, H - 1, '#').box(0, 5, 66, F - 1, 'h').box(58, F, 66, H - 2, 'h');
+const W = 76, H = 26, LOW = 21.6, F = 17, SEAT = 32, OUT = 9, p = new Plan(W, H).box(0, 0, W - 1, H - 1, '#').box(0, 5, 70, F - 1, 'h').box(58, F, 70, H - 2, 'h');          // LOW: 승강장으로 내려가는 계단에서 방이 바뀌는 높이
 const BEAM = [[5.2, 3.8, 116, .1], [5.2, 3.8, 88, .1], [5.2, 3.8, 60, .11], [5.2, 3.8, 34, .13]];          // 빛줄기 [위쪽 줄, 굵기, 길이, 세기]. 안으로 들어올수록 한 단씩 옅어진다
 const pal = s => s.actors.find(a => a.sheet === 'pal');
 /** open: 셔터가 모두 올라간 뒤 */
 const room = open => ({
-  theme: 'hall', floor: F, rows: p.rows, start: [65.2, 24.2], band: 99, shutters: [['E1', OUT, 5, F - 1, open]],
-  ramps: [{ x0: -4 * T, y0: 5 * T, x1: 8 * T, y1: F * T }, { x0: 58 * T, y0: F * T, x1: 66 * T, y1: 25 * T }],
+  theme: 'hall', floor: F, rows: p.rows, start: [64.2, 21], band: 99, shutters: [['E1', OUT, 5, F - 1, open]],
+  ramps: [{ x0: -4 * T, y0: 5 * T, x1: 8 * T, y1: F * T }, { x0: 58 * T, y0: F * T, x1: 70 * T, y1: 25 * T }],
   signs: [['plateOut1', 12.6, 5], ['plateHall', 29.2, 5], ['clock', 38.2, 5], ['platePf', 57.8, 5], ['poster1', 33.4, 8.6], ['poster0', 40.2, 8.6], ['linemap', 49.6, 9], ['shutpanel' + (open ? 2 : 0), 23.8, 9.2, { id: 'panel', glow: [45, 28, 44, open ? '#1f6f54' : '#6a2418', .7] }]],
   props: [['turn' + (open ? 1 : 0), 12.2, F, { gate: -1 }], ['turn' + (open ? 1 : 0), 15.4, F, { gate: -1 }], ['vending', 20.4, F], ['bench', 29.9, F], ['outway' + (open ? 1 : 0), 42.2, F, { id: 'out2', glow: [50, 58, 80, '#24506a', open ? .9 : 0] }], ['hydrant', 53.4, F], ['lost0', 51.6, F]],
   lamps: [[6, 5, open ? 1 : .4], [18, 5, 1], [31, 5, 1], [45, 5, open ? 1 : .6], [56, 5, 1]],
   // 1번 출구의 계단은 화면 밖 길거리까지 이어진다. 셔터가 올라가면 바깥 불빛이 계단을 따라 비쳐 든다
   mid(ctx, cam) { if (!open || cam.x > 9 * T) return; ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = '#24506a'; for (const [top, h, w, a] of BEAM) { ctx.globalAlpha = a; for (let i = 0; i < w * U; i++) ctx.fillRect(i / U - cam.x, top * T + i / U - cam.y, 1 / U, h * T); } ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; },
-  under(ctx, cam) { for (let i = 0; i < 7; i++) { ctx.globalAlpha = Math.min(1, .14 * (i + 1)); ctx.fillStyle = '#04070c'; ctx.fillRect(58 * T - cam.x, (19 + i) * T - cam.y, 9 * T, T); } ctx.globalAlpha = 1; },
+  under(ctx, cam) { for (let i = 0; i < 7; i++) { ctx.globalAlpha = Math.min(1, .14 * (i + 1)); ctx.fillStyle = '#04070c'; ctx.fillRect(58 * T - cam.x, (19 + i) * T - cam.y, 13 * T, T); } ctx.globalAlpha = 1; },
 });
 
 // ───────── 동료를 앉히고 두 출구를 확인한다 ─────────
@@ -41,11 +41,11 @@ export const hall = {
     { x: 11, y: F, r: 1.8, label: '1번 출구 셔터를 들어 올린다', when: s => s.flags.sat && !s.flags.e1, act: s => s.run(tryOut(s, 'e1')) }, { x: 45.3, y: F, r: 2.2, h: 6.8, label: '2번 출구 셔터를 들어 올린다', when: s => s.flags.sat && !s.flags.e2, act: s => s.run(tryOut(s, 'e2')) },
     { x: 34, y: F, r: 2, label: '동료와 이야기한다', when: s => s.flags.told || s.flags.e1 && s.flags.e2, act: s => s.run(tell(s)) }],
   mark: s => { const f = s.flags; if (!f.sat) return [33.6, 12.4]; if (f.told) return [63, 15.4]; if (f.e1 && f.e2) return [33.4, 12.4]; const l = !f.e1, r = !f.e2; return l && (!r || s.player.cx < 28 * T) ? [11, 9.6] : r ? [45.3, 9.2] : [11, 9.6]; },
-  setup(s) { if (s.flags.sat) { sit(s).pose(s.flags.told ? 'radio' : 'seat', s.flags.told ? 1 : -1, 5); s.player.place(36 * T, F * T); s.player.face = -1; } else { s.player.duo = 'aid'; s.pace = 60; s.player.face = -1; } },
+  setup(s) { if (s.flags.sat) { sit(s).pose(s.flags.told ? 'radio' : 'seat', s.flags.told ? 1 : -1, 5); s.player.place(36 * T, F * T); s.player.face = -1; } else { s.player.duo = 'aid'; s.pace = 60; s.player.startClimb(61 * T, 19 * T, -1, 14.5, 16 / 3, 6); } },
   *enter(s) { s.fadeTo = 0; if (!s.flags.sat) s.once('up', () => { s.wire = [['h', '거의 다 왔어. 저기 의자.', 1.8]]; }); },
   tick(s) {
     const h = s.player, f = s.flags; if (s.cutscene) return; if (!f.sat && h.cx < 38 * T) { s.wire = []; return s.run(settle(s)); }
-    if (h.foot > 23.4 * T && h.cx > 63 * T && f.sat) { if (f.told) { s.fadeTo = 1; s.leave('platform', { hall: 1 }); } else { h.x -= 3; h.vx = 0; s.once('no', () => s.mutter('아래는 셔터에 막혔다. 바깥으로 나가는 출구부터 보자.')); } }
+    if (h.foot > LOW * T && h.cx > 63 * T && f.sat) { if (f.told) { s.fadeTo = 1; s.leave('platform', { hall: 1 }); } else { h.x -= 3; h.vx = 0; s.once('no', () => s.mutter('아래는 셔터에 막혔다. 바깥으로 나가는 출구부터 보자.')); } }
   },
 };
 
@@ -71,6 +71,6 @@ export const hallBack = {
   tick(s, dt) {
     const h = s.player, r = s.prop('radio'); for (const q of s.later || []) if (s.t > q[0]) { q[1](); q[0] = 1e9; } for (const a of s.actors) if (a.home && a.to === null) a.alphaTo = 0;
     if (!s.quiet) { s.ct = (s.ct ?? .6) - dt; const on = s.ct > 1.15; r.n = 'wradio' + (on ? 1 : 0); if (r.glow) r.glow[4] = on ? .9 : .1; if (s.ct < 0) { s.ct = 1.6; sfx('call', Math.max(.12, 1 - Math.abs(h.cx - r.x) / 460)); } }          // 바닥에 떨어진 무전기에서 주인공의 호출음이 울린다
-    if (s.cutscene) return; if (!s.flags.carry && h.cx < 41 * T) return s.run(found(s)); if (s.flags.carry && h.cx < 10.6 * T) return s.run(out(s)); if (h.foot > 23.4 * T && h.cx > 64.6 * T) { h.x -= 2; h.vx = 0; }
+    if (s.cutscene) return; if (!s.flags.carry && h.cx < 41 * T) return s.run(found(s)); if (s.flags.carry && h.cx < 10.6 * T) return s.run(out(s)); if (h.foot > LOW * T && h.cx > 64.6 * T) { h.x -= 2; h.vx = 0; }
   },
 };

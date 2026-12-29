@@ -79,7 +79,7 @@ def quarter(a, c, k, pv):
 
 # ───────── 두 사람 ─────────
 from people import hero, walk as hwalk, mix
-from poses import CLIMB
+from poses import CLIMB, CLIMB8, TOP8
 class duo:
     """aid = 다친 동료를 부축해 걷는다, carry = 업고 걷는다, lift = 업고 일어선다. 앞에 보이는 사람이 주인공이다"""
     W, H, OX, OY = 190, 136, 90, 122
@@ -112,6 +112,16 @@ class duo:
         A['carryWalk'] = [ca(dict(h, lean=18, nod=1, hair=1), [2, 1, 0, -1, -2, -1, 0, 1][i]) for i, h in enumerate(hwalk(lean=18))]
         # 업고 계단을 오른다(poses.CLIMB). 업힌 사람은 한 박자 늦게 눌렸다가 따라 올라온다
         A['carryUp'] = [ca(dict(stair=i, lean=q['lean'], sway=q['sway'], hair=q['hair'], nod=1), [1, 0, -1, -1, 0, 1][i % 6], at=(0, [0, 1, 1, 0, -1, 0][i % 6]), tuck=5) for i in range(12) for q in [CLIMB[i % 6]]]
+        # 부축하고 계단을 오른다(poses.CLIMB8, TOP8). 두 사람의 발은 저마다 디딘 칸에 붙어 있다. 동료는 한 칸 위에 선다
+        def up(i, low=1):
+            q = (CLIMB8, TOP8)[low - 1][i % 6]; x, y = int(round(q['hip'][0] + 15)), int(round(q['mate'] + pal.HIP)); tx, ty, t = q['good']; r = np.radians(t); bx, by, bt = q['bad']          # (x, y) = 동료의 자리. 골반 바로 아래, 곧게 섰을 때의 발바닥 높이
+            p = dict(mask=0, lean=9, dy=0, N=(tx - 9.4 * np.cos(r) - 5 * np.sin(r) - x, ty - y, t), F=(bx, by, bt), aN=(-74 if low < 2 or i % 6 < 3 else -92, 0), lN=(13, 1), hN='none', aF=(16, 34), head=(1, 1), face=4 if i % 6 in (1, 2) else 0, sway=q['sway'])
+            return dict(kind='aid', at=(x, -y), hero=dict(stair=i, low=low, lean=q['lean'], sway=q['sway'], hair=q['hair'], sN=4, eN=138), pal=p)
+        def rail(o, q):
+            """먼 손으로 난간을 잡는다. 팔꿈치는 아래로 처진다"""
+            p = o['pal']; x, y = o['at']; sh = V(*pal.setup(p)[2](11.8, -58)) + (1.2, -1.4); g = V(q['rail'] - x - 3, -y - 38 - q['rail'] * 2 / 3); d = g - sh; L = min(np.hypot(*d), 25.)
+            s = np.arctan2(d[0], d[1]) - np.arccos((13.8 ** 2 + L * L - 12 ** 2) / (2 * 13.8 * L)); w = g - sh - 13.8 * V(np.sin(s), np.cos(s)); return dict(o, pal=dict(p, aF=(np.degrees(s), np.degrees(np.arctan2(w[0], w[1]) - s))))
+        A['aidUp'] = [rail(up(i), CLIMB8[i % 6]) for i in range(12)]; A['aidUpB'] = [up(i) for i in range(12)]; A['aidTop'] = [up(i, 2) for i in range(7, 12)]
         A['lift'] = [ca(dict(lean=26, tN=84, kN=110, tF=-14, kF=80, nod=2)), ca(dict(lean=30, tN=62, kN=88, tF=-20, kF=60, nod=2)), ca(dict(lean=24, tN=38, kN=54, tF=-20, kF=34, nod=1))]
         return A
 def _hang(f, a, b, e):

@@ -31,7 +31,7 @@ export class Player {
     this.hpLag = toward(this.hpLag, this.hp, dt * 40);
     if (this.dead) { this.deadT += dt; this.vx = toward(this.vx, 0, 500 * dt); this.vy += P.gravity * dt; const r = map.move(this, this.vx * dt, this.vy * dt); if (r.down) this.vy = 0; this.finish(dt); return; }
 
-    if (this.climb) { this.stepUp(dt); return; }
+    if (this.climb) { this.stepUp(dt, !this.climb.tread || !stage.cutscene && Math.sign(input.x) === this.climb.dir); return; }
 
     const ctl = this.hurtT <= 0 && !stage.cutscene, push = ctl && stage.pace, mx = push ? this.duo ? input.x : Math.max(0, input.x) : ctl ? input.x : this.autoMove(); this.pushing = !this.duo && (!!push || !!this.auto?.push);
     this.mx = mx; if (push) this.buffer = this.atkBuf = 0; else if (ctl) {
@@ -69,11 +69,17 @@ export class Player {
     this.finish(dt);
   }
 
-  /** 계단 오르기(그림은 tools/art/poses.py 의 CLIMB). (x, y) = 첫 디딤판의 앞 모서리와 바닥의 높이, dir = 오르는 쪽, v = 1초에 넘기는 장면 수. 한 칸이 여섯 장이다 */
-  startClimb(x, y, dir, v) { this.climb = { x: x - dir * RISE, y, dir, v, k: -3, vol: 1 }; this.face = dir; this.vx = this.vy = 0; this.auto = null; this.stepUp(0); }
-  stepUp(dt) {
-    const c = this.climb, was = Math.floor(c.k / 6); c.k += dt * c.v; const n = Math.floor(c.k / 6), up = c.k / 6 * RISE; if (n !== was && dt && c.vol > .08) { sfx('step', c.vol); if (this.hide) c.vol *= .62; }          // 보이지 않게 된 다음에는 발소리만 멀어진다
-    c.ox = c.x + c.dir * n * RISE; c.oy = c.y - n * RISE; this.x = c.x + c.dir * (up + 6) - this.w / 2; this.y = c.y - Math.max(0, up) - this.h; this.anim = [this.duo + 'Up', ((Math.floor(c.k) % 12) + 12) % 12];          // 그림은 디딘 칸에 붙여 놓고(ox, oy) 몸의 자리만 고르게 나아간다
+  /**
+   * 계단 오르기(그림은 tools/art/poses.py 의 CLIMB, CLIMB8). 한 칸이 여섯 장이고, 그림은 디딘 칸에 붙여 놓고(ox, oy) 몸의 자리만 고르게 나아간다
+   * (x, y) = 첫 디딤판의 앞 모서리와 바닥의 높이, dir = 오르는 쪽, v = 1초에 넘기는 장면 수, rise = 한 칸의 높이, tread = 칸 수. 칸 수를 주면 그쪽을 누르고 있는 동안만 오르고, 놓으면 딛던 칸을 마저 딛고 선다
+   */
+  startClimb(x, y, dir, v, rise = RISE, tread = 0) { this.climb = { x: x - dir * RISE, y, dir, v, rise, tread, k: -3, vol: 1, end: x + dir * tread * RISE }; this.face = dir; this.vx = this.vy = 0; this.auto = null; this.stepUp(0); }
+  stepUp(dt, go = true) {
+    const c = this.climb, was = Math.floor(c.k / 6); if (go || c.k !== was * 6) c.k += dt * c.v; let n = Math.floor(c.k / 6); if (!go && n !== was) c.k = n * 6; if (n !== was && dt && c.vol > .08) { sfx('step', c.vol); if (this.hide) c.vol *= .62; }          // 보이지 않게 된 다음에는 발소리만 멀어진다
+    const up = c.k / 6, last = c.tread - 1, f = Math.floor(c.k) - n * 6; c.ox = c.x + c.dir * n * RISE; c.oy = c.y - n * c.rise; this.x = c.x + c.dir * (up * RISE + 6) - this.w / 2; this.y = c.y - Math.max(0, up) * c.rise - this.h; this.anim = [this.duo + 'Up', (f + (n & 1 ? 6 : 0) + 12) % 12];
+    if (last > 0 && n >= last - 4) this.anim[0] += 'B';                                          // 난간이 끝나 가면 손을 놓는다
+    if (last > 0 && n === last - 1 && f) this.anim = [this.duo + 'Top', f - 1];                    // 마지막 디딤판은 층계참과 높이가 같다
+    if (last > 0 && n >= last) { this.y = c.y - c.tread * c.rise - this.h; c.ox = this.cx; c.oy = this.foot; if (!go || c.run === undefined) c.run = 4; else c.run += dt * 60 / 8.5; if (go) this.x += c.dir * dt * (60 - c.v / 6 * RISE), c.x += c.dir * dt * (60 - c.v / 6 * RISE); c.ox = this.cx; this.anim = go ? [this.duo + 'Walk', Math.floor(c.run) % 8] : [this.duo, Math.floor(this.t * 5) % 6]; if (c.dir * (this.cx - c.end) > 2) { this.climb = null; this.vx = go ? c.dir * 60 : 0; this.run = c.run; this.ground = true; } }
   }
 
   autoMove() { const a = this.auto; if (!a) return 0; const d = a.x - this.cx; a.n = Math.abs(this.cx - a.px) < .01 ? (a.n || 0) + 1 : 0; a.px = this.cx; if (Math.abs(d) < 3 || a.n > 120) { // 무언가에 막혀 1초를 서 있으면 연출이 멈추지 않게 그만 걷는다

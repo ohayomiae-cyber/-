@@ -12,24 +12,20 @@ const go = (s, r, flags) => { s.env.seen = 1; s.saved = 'store'; s.leave(r, flag
 function* out(s, r, flags) { s.fadeTo = 1; yield .8; go(s, r, flags); yield 9; }
 
 // ───────── 1. 비 오는 도시 ─────────
-const street = new Plan(76, 21).box(0, 18, 75, 20, '#').box(46, 17, 75, 20, '#');
+const ROAD = 18, street = new Plan(48, 21).box(0, ROAD, 47, 20, '#');
 export const opening = {
-  id: 'opening', theme: 'city', amb: 'rain', floor: F, rows: street.rows, start: [4, 18], ...calm,
-  props: [['aircon', 27, 18], ['entrance', 52, 17]],
+  id: 'opening', theme: 'city', amb: 'rain', floor: F, rows: street.rows, start: [4, ROAD], ...calm, props: [['aircon', 27, ROAD]],
   *enter(s) {
     s.player.hide = true; s.bars = 1; s.focus = { x: 14 * T, foot: F * T }; s.pan = 15; s.snap(); s.fade = 1; s.fadeTo = 0; yield 1.8;
     yield* s.say(null, '올림포스의 신들은 사라지지 않았습니다.', 1.8); yield .3; s.back.strike(1); yield .5;
     yield* s.say(null, '사람들 틈에 섞여 이 도시에 남았습니다.', 1.8); yield .4;
-    s.pan = 90; yield () => s.focus.x > 50 * T; s.pan = 8; yield .3;
-    yield* s.say(null, '타락한 신이 머무는 곳에서는, 끝났어야 할 일이 끝나지 않습니다.', 2); yield .2; sfx('train');
-    yield* s.say(null, '막차가 떠난 지하철역도 그렇습니다.', 1.6); yield .5; s.pan = 0;
-    yield* s.say(null, '그리고 비가 퍼붓던 어느 밤, 하늘에서 사람 하나가 떨어졌습니다.', 1.4); s.star = 0; sfx('sweep'); yield () => s.star >= 1; s.star = null; s.hit = 1; sfx('blaze'); sfx('thump'); s.back.strike(1); s.shake(9);
-    const x = s.cam.x + view.ww * .74; for (let i = 0; i < 14; i++) { for (let j = 0; j < 4; j++) s.fx.ember(x + (Math.random() - .5) * 50, F * T - 6 - Math.random() * 20); yield .08; } yield* out(s, 'fell');
+    yield* s.say(null, '그리고 비가 퍼붓던 어느 밤, 하늘에서 사람 하나가 떨어졌습니다.', 1.4); s.pan = 0; s.star = 0; sfx('sweep'); yield () => s.star >= 1; s.star = null; s.hit = 1; sfx('blaze'); sfx('thump'); s.back.strike(1); s.shake(9);
+    const x = s.cam.x + view.ww * .74; for (let i = 0; i < 14; i++) { for (let j = 0; j < 4; j++) s.fx.ember(x + (Math.random() - .5) * 50, ROAD * T - 6 - Math.random() * 20); yield .08; } yield* out(s, 'fell');
   },
-  tick(s, dt) { if (s.focus && s.focus.x < 57 * T) s.focus.x += s.pan * dt; if (s.star != null) s.star += dt * (.55 + s.star * .9); if (s.hit > 0) s.hit = Math.max(0, s.hit - dt * .8); },
+  tick(s, dt) { if (s.focus) s.focus.x += s.pan * dt; if (s.star != null) s.star += dt * (.55 + s.star * .9); if (s.hit > 0) s.hit = Math.max(0, s.hit - dt * .8); },
   /** 불붙은 사람과 금빛 지팡이가 나란히 떨어진다. 지나온 자리에 불티가 줄지어 남는다 */
   under(ctx, cam, s) {
-    const y1 = F * T - cam.y, X = k => view.ww * (.24 + .5 * k), Y = k => -30 + (y1 + 16) * k ** 1.3;
+    const y1 = ROAD * T - cam.y, X = k => view.ww * (.24 + .5 * k), Y = k => -30 + (y1 + 16) * k ** 1.3;
     if (s.star != null) for (const [lag, dx, w, cols] of [[.06, 17, 4, GOLD], [0, 0, 8, FIRE]]) for (let i = 56; i >= 0; i--) { const k = s.star - lag - i * .0062; if (k < 0) continue; const z = Math.max(1, Math.round(w * (1 - i / 60))); ctx.fillStyle = cols[Math.min(cols.length - 1, i / 50 * cols.length | 0)]; ctx.fillRect(Math.round(X(k) + dx - z / 2), Math.round(Y(k) - z / 2 + (i % 3 - 1) * (i > 14 ? 1.4 : 0)), z, z); }
     ctx.globalCompositeOperation = 'lighter'; if (s.star > 0) glow(ctx, X(s.star), Y(s.star), 46, '#c8541e', .9); if (s.hit > 0) { glow(ctx, view.ww * .74, y1 - 8, 130, '#ff9a4a', s.hit); glow(ctx, view.ww * .74, y1 - 8, 60, '#ffe19a', s.hit); } ctx.globalCompositeOperation = 'source-over';
   },

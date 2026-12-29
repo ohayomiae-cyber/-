@@ -19,7 +19,7 @@ export const opening = {
   *enter(s) {
     s.player.hide = true; s.bars = 1; s.focus = { x: 14 * T, foot: F * T }; s.pan = 15; s.snap(); s.fade = 1; s.fadeTo = 0; yield 1.8;
     yield* s.say(null, '올림포스의 신들은 사라지지 않았습니다.', 1.8); yield .3; s.back.strike(1); yield .5;
-    yield* s.say(null, '사람들 틈에 섞여 이 도시에 남았고, 오래 머문 만큼 타락했습니다.', 2); yield .4;
+    yield* s.say(null, '사람들 틈에 섞여 이 도시에 남았습니다.', 1.8); yield .4;
     s.pan = 90; yield () => s.focus.x > 50 * T; s.pan = 8; yield .3;
     yield* s.say(null, '타락한 신이 머무는 곳에서는, 끝났어야 할 일이 끝나지 않습니다.', 2); yield .2; sfx('train');
     yield* s.say(null, '막차가 떠난 지하철역도 그렇습니다.', 1.6); yield .5; s.pan = 0;

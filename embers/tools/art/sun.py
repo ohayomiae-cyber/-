@@ -1,4 +1,4 @@
-"""무대로 끌어내린 진짜 해. 아폴론의 최강기에서 객석 위에 떠 있다. 불길이 도는 여섯 장"""
+"""무대로 끌어내린 진짜 해. 아폴론의 최강기에서 객석 위에 떠 있다. burn 은 불길이 도는 여섯 장, swell 은 터지기 전에 불길을 도로 빨아들이며 하얗게 죄어드는 여덟 장, burst 는 터지는 네 장"""
 import numpy as np
 from pix import rgb
 W = H = 330; C = W / 2; R = 88
@@ -28,9 +28,30 @@ def draw_sun(k):
         an = ang + .04 * np.sin(k / 6 * 6.283 + ang); u = (np.angle(np.exp(1j * (th - an)))) / w; arch = np.sqrt(np.clip(1 - u ** 2, 0, 1)); top = R + 1 + hh * arch * (.92 + .08 * np.sin(k / 6 * 6.283 + ang * 3)); t = np.abs(d - top); m = (np.abs(u) < 1.12) & (d > R - 2); z = 1.4 + 3.2 * np.abs(u) ** 1.5
         f(m & (t < z + 2.6), P[2]); f(m & (t < z + .8), P[3]); f(m & (t < z - .6), P[4]); f(m & (t < z - 2.2), P[5])
     return a
+def draw_swell(k):
+    """터지기 전. 불길을 도로 빨아들이고 몸이 죄어들면서 표면이 하얗게 달아오른다. 마지막에는 갈라진 틈으로 빛이 샌다"""
+    Y, X = np.mgrid[:H, :W] + .5; x, y = X - C, Y - C; d = np.hypot(x, y); th = np.arctan2(y, x); a = np.zeros((H, W, 4), np.uint8); u = k / 7; R_ = R - 22 * u ** 1.4 + (3 if k % 2 and k > 3 else 0)
+    def f(m, c): a[m] = (*rgb(c), 255)
+    q = np.clip(noise(th - d * .012, d, k % 6, 3), 0, 1) ** 2.2; e = q * 46 * (1 - u) ** 1.2
+    for lim, c in ((1., P[0]), (.82, P[1]), (.62, P[2]), (.42, P[3]), (.22, P[4])): f(d < R_ + 6 * (1 - u) + e * lim, c)
+    for j in range(16):                                                                                                    # 바깥의 빛줄기가 해로 빨려 든다
+        an = j / 16 * 6.283 + .13 * (j % 3); r0 = 156 - ((k * 17 + j * 37) % 78); t = np.abs(np.angle(np.exp(1j * (th - an)))) * d; m = (t < 1.3) & (d > r0) & (d < r0 + 20) & (d > R_ + 6); f(m, P[4 if j % 2 else 5])
+    f(d < R_ + 4, P[4]); f(d < R_ + 1.5, P[5]); f(d < R_ - 2, P[4 if u < .5 else 5]); v = swirl(x * 1.2, y * 1.2, k % 6); bri = 1 - (d / R_) ** 2; w = v * .5 + bri * .5 + u * .62; inn = d < R_ - 5
+    f(inn & (w < .42), P[2]); f(inn & (w >= .42) & (w < .6), P[3]); f(inn & (w > .78), P[5]); f(inn & (w > .96), P[6])
+    return a
+def draw_burst(k):
+    """터진다. 흰 공이 부풀고 뾰족한 빛살이 사방으로 뻗다가 고리만 남는다"""
+    Y, X = np.mgrid[:H, :W] + .5; x, y = X - C, Y - C; d = np.hypot(x, y); th = np.arctan2(y, x); a = np.zeros((H, W, 4), np.uint8); R_ = (104, 128, 142, 152)[k]
+    def f(m, c): a[m] = (*rgb(c), 255)
+    q = np.clip(noise(th, d, k, 5), 0, 1) ** 1.6
+    for lim, c in ((1., P[2]), (.75, P[3]), (.5, P[4]), (.25, P[5])): f(d < min(R_ + 4, 158) + q * 60 * lim * (1 - (R_ / 165) ** 3), c)
+    f(d < R_, P[6]); return cutout(a, d, k)
+def cutout(a, d, k):
+    """끝으로 갈수록 가운데가 비어 고리가 된다"""
+    a[d < (0, 0, 96, 134)[k]] = 0; return a
 class sun:
     W, H, OX, OY = W, H, W // 2, H // 2
     @staticmethod
-    def draw(o): return draw_sun(o['k']), {}
+    def draw(o): return dict(burn=draw_sun, swell=draw_swell, burst=draw_burst)[o.get('fn', 'burn')](o['k']), {}
     @staticmethod
-    def anims(): return dict(burn=[dict(k=k) for k in range(6)])
+    def anims(): return dict(burn=[dict(k=k) for k in range(6)], swell=[dict(fn='swell', k=k) for k in range(8)], burst=[dict(fn='burst', k=k) for k in range(4)])

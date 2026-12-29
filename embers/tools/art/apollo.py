@@ -235,11 +235,12 @@ def smear(s, c, at, a0, a1, r0=46, r1=74, back=0):
         for i in range(n + 1):
             u = h0 + (1 - h0) * i / n; f, _ = D(a0 + (a1 - a0) * u); w = ((u - h0) / (1 - h0)) ** .8; P.append(tuple(at + f * q1)); Q.append(tuple(at + f * (q1 - (q1 - q0) * w)))
         a = s.new(); s.poly(a, col_, *P, *Q[::-1]); (s.under if back else s.over)(a)
-def body(s, c, dx=0, dy=0, lean=0, sway=0, far='orig', near='orig', legs='orig', bow=None, hands=(0, 0), chin=(0, 0), feet=None, i=0, arc=None):
+def body(s, c, dx=0, dy=0, lean=0, sway=0, far='orig', near='orig', legs='orig', bow=None, hands=(0, 0), chin=(0, 0), feet=None, i=0, arc=None, wind=None):
     """장면 하나. lean = 어깨가 앞으로 밀린 칸 수, sway = 옷자락 끝이 밀린 칸 수. far, near = (팔꿈치, 소매 끝, 손의 각도, 손 모양)을 어깨에서 센 칸으로. legs = ((가까운 발 x, 들기, 각도), (먼 발 …))"""
     R = c.R; L = lambda y: lean * max(0., (c.wy - y) / 40.); T = lambda y: sway * (max(0., y - c.tw[0]) / c.tw[1]) ** 1.2; P = {}; o = V(dx, dy)
     P['back'] = tuple(V(*c.SN) + o + V(L(c.SN[1]), 0)); SN, SF = V(*c.SN) + o + V(L(c.SN[1]), 0), V(*c.SF) + o + V(L(c.SF[1]), 0); g = None
-    if c.n == 2: s.stamp(s.a, R['tail'], dx, dy, T)
+    if wind is not None: s.over(rim(s.turn(skirt(c.n), (99 + dx + L(96), 96 + dy), wind), c.K))
+    elif c.n == 2: s.stamp(s.a, R['tail'], dx, dy, T)
     if far in ('orig', 'bare'): s.stamp(s.a, R['bare' if far == 'bare' else 'far'], dx + L(c.SF[1] + 14), dy)
     elif far:
         if len(far) > 3: SF = SF + V(*far[3])                                                               # 등 뒤로 돌린 팔은 어깨도 뒤로 간다
@@ -278,7 +279,6 @@ def do_ease(s, c, i=0):
 def do_turn(s, c, i=0):
     """돌아서기. 발을 모으고 옷자락이 뒤늦게 따라온다"""
     F = ((-7, 0, -10), (6, 0, 0)) if i else ((-9, 0, 0), (3, 2, -8)); return body(s, c, dy=[1, 1][i], sway=[9, 5][i], far=((3, 21), (13, 35), -52), bow=dict(deg=-26), near=((-1, 23), (6, 39), -66, 'fist'), legs=F)
-W8 = [(20, 0, 14), (10, 0, 0), (0, 0, 0), (-10, 0, 0), (-20, 0, -20), (-17, 9, -36), (-2, 10, -14), (13, 5, 8)]
 GAIT, STRIDE = 20, 4                                                                    # 한 바퀴의 장수, 한 장에 나아가는 칸 수
 def tread(c, k, near):
     """걸음의 k 번째 장에서 (발목 자리, 발끝 각도). 0 에서 뒤꿈치가 닿고, 12 에서 앞코가 떨어지고, 20 에 다시 닿는다. 디딘 동안 발은 바닥에 붙어 있다"""
@@ -292,23 +292,22 @@ def do_walk(s, c, i=0, swing=1):
     j = i % 10; q = [2, 2, 1, 1, 0, 0, 0, 0, 1, 1][j]; (n, a), (r, b) = tread(c, i + 10, True), tread(c, i, False); near = 'orig'
     if swing: t = -np.cos(i / GAIT * 2 * np.pi) * 15; _, d = D(-t); _, d2 = D(-t - 12); E = d * 23; near = (tuple(E), tuple(E + d2 * 17), -80 - t, 'fist')
     return body(s, c, dy=q, sway=[-3, -3, -2, -1, 0, 0, 0, -1, -2, -3][j], near=near, hands=(0, [0, 0, 0, -1, -1, -1, -1, 0, 0, 0][j]), feet=((n, a), (r, b)))
-def do_descend(s, c, i=0, wait=0):
-    """활을 옆으로 내린 채 걷는다. 객석 계단을 내려오는 먼 모습에만 쓴다"""
-    if wait: return body(s, c, dy=[0, 1, 1, 0][i], far=((6, 21), (14, 38), -66), bow=dict(deg=-30), near=((-3, 23), (-1, 41), -84, 'fist'))
-    n, r = W8[(i + 4) % 8], W8[i % 8]; t = np.sin(i / 8 * 2 * np.pi) * 13; _, d = D(-t); _, d2 = D(-t - 10); E = d * 23; W = E + d2 * 17
-    return body(s, c, dy=[2, 1, 0, 0][i % 4], sway=[-2, -4, -3, -1][i % 4], far=((6, 21), (14, 38), -66), bow=dict(deg=-30), near=(tuple(E), tuple(W), -80 - t, 'fist'), legs=((n[0] - 3, n[1], n[2]), (r[0] + 3, r[1], r[2])))
+def do_wait(s, c, i=0):
+    """활을 옆으로 내리고 선다. 객석 맨 뒷줄의 먼 모습에만 쓴다"""
+    return body(s, c, dy=[0, 1, 1, 0][i], far=((6, 21), (14, 38), -66), bow=dict(deg=-30), near=((-3, 23), (-1, 41), -84, 'fist'))
 R8 = [(21, 2, 10), (5, 0, 0), (-13, 0, -16), (-28, 9, -52), (-27, 31, -84), (-8, 34, -52), (13, 27, -8), (27, 14, 18)]
 def do_run(s, c, i=0):
     """달리기. 옥상을 건너는 먼 모습에만 쓴다"""
     n, r = R8[i % 8], R8[(i + 4) % 8]; t = -np.cos(i / 8 * 2 * np.pi) * 30; _, d = D(-t); f2, d2 = D(-t + 62); E = d * 22; W = E + d2 * 17
     return body(s, c, dy=[3, 5, 1, -3][i % 4], lean=13, sway=[-15, -19, -22, -18][i % 4], far=((12, 15), (27, 22 + [0, 1, 0, -1][i % 4]), -16), bow=dict(deg=-24), near=(tuple(E), tuple(W), -30 - t, 'fist'), legs=((n[0] - 2, n[1], n[2]), (r[0] + 2, r[1], r[2])))
-def do_aim(s, c, ang=0, k=1., arr=True, loose=0, air=0):
-    """겨누기. ang = 위로 +, k = 당긴 정도 0..1. loose = 놓은 뒤의 장면, air = 공중에서"""
+def do_aim(s, c, ang=0, k=1., arr=True, loose=0, air=0, i=0):
+    """겨누기. ang = 위로 +, k = 당긴 정도 0..1. loose = 놓은 뒤의 장면, air = 공중에서(2 는 앞으로 날면서: 다리와 옷자락이 뒤로 흐른다)"""
     R = c.R; f, d = D(ang); le = -ang * .06 - (1.5 if loose == 1 else 0); H_ = lambda y: le * max(0., (c.wy - y) / 40.); SF_, SN_ = V(*c.SF) + V(H_(c.SF[1]), 0), V(*c.SN) + V(H_(c.SN[1]), 0); P = V(*c.PV) + V(H_(c.PV[1]), 0); g = P + f * 38 - d * 5; n = g + f * (c.nock[0] - 26 * k); hd = P - f * (5 * loose - 1) - d * (5 - 2 * loose) if loose else n; bk = 0 if loose else k
     lo = ang * .62 if ang < 0 else ang * .8; ff, dd = D(lo); st = None if loose else tuple(n)
-    if c.n == 2: s.stamp(s.a, R['tail'])
+    if air == 2: s.over(rim(s.turn(skirt(2), (99, 96), -34 - 6 * i), c.K))
+    elif c.n == 2: s.stamp(s.a, R['tail'])
     a = s.new(); limb(s, a, [tuple(SF_), tuple(g - f * 12.4)], (7.4, 6.6), c.K, **c.sl['one']); s.over(a)                               # 먼 팔
-    if air and c.n == 2: fly(s, c)
+    if air and c.n == 2: fly(s, c, kind='rise' if air == 1 else 'trail')
     elif air: h = V(*c.hip); q = 2 if loose else 0; leg(s, c, tuple(h + V(3.6, -1)), step(c, 14, 15 - q, -20, False), -20, False); s.stamp(s.a, R['hip']); leg(s, c, tuple(h + V(-1.6, 1)), step(c, -19, 21 - q, -48, True), -48, True)
     else: s.stamp(s.a, R['legs'])
     s.stamp(s.a, c.body, 0, 0, H_); b = s.new(); string(s, c, b, tuple(g), ang, bk, st); s.over(b); s.stamp(s.a, R['head'], H_(c.PV[1] - 14))         # 시위는 얼굴 뒤로 지난다
@@ -349,7 +348,7 @@ def do_hop(s, c, i=0):
     return body(s, c, dy=4, lean=3, sway=1, far=((5, 21), (18, 32), -40), bow=dict(deg=-12), near=((-6, 22), (-2, 39), -84, 'fist'), legs=((-14, 0, 0), (10, 0, 0)))
 def do_glide(s, c, i=0):
     """미끄러지듯 난다. 다리와 옷자락이 뒤로 흐른다"""
-    q = [0, 1][i]; return body(s, c, dy=q, lean=11, sway=-14 - 3 * i, far=((12, 15), (27, 23), -18), bow=dict(deg=-16), near=((-12, 17), (-20, 32), -118, 'fist'), legs='trail')
+    q = [0, 1][i]; return body(s, c, dy=q, lean=11, wind=-30 - 6 * i, far=((12, 15), (27, 23), -18), bow=dict(deg=-16), near=((-12, 17), (-20, 32), -118, 'fist'), legs='trail')
 REACH = 28                                                                              # 편 손이 소매 끝에서 손가락 끝까지
 def strum(s, c, y, k=0, deg=-8, lean=0, dy=0, sway=0, grip=0, buzz=0):
     """시위에 손끝을 건다. y = 원본에서 손끝의 높이, k = 시위를 당긴 칸 수"""
@@ -452,6 +451,49 @@ def do_sit(s, c, i=0):
     return slump(s, c, (43, 150 + q), -5, ((66, 141 + q), (79, 137 + q), -62, 'open'), ((17, 136 + q), (17, 150), -50, 'open'), [((42, 158), (76, 151), (108, 158.5), 66), ((46, 157), (74, 133), (83, 156.5), 0)], tail, chin=(1, 1))
 def do_drop(s, c, i=0): return do_kneel(s, c, 0, near=((22, 110), (20, 128), -80, 'fist'), dy=[-2, 6][i], bow=None)
 
+# ── 떨어지고, 받아 앉고, 내리꽂는 자세 ──
+@lru_cache(None)
+def skirt(n):
+    """옷자락만 떼어 낸 조각. 허리에 매달려 있어서 몸이 떨어지면 뒤로 떠오른다"""
+    c = LOOK(n); a = c.R['tail'] if n == 2 else cut(c.body, (c.body[..., 3] > 0) & (yx(c.body)[0] > 80) & (yx(c.body)[1] < 47)); return Part(a, (99, 96) if n == 2 else (41, 86))
+def tumble(s, c, at, deg, far, near, legs, wind, chin=(0, 0), bow=0, over=None, ground=False):
+    """공중이나 낮은 자세 하나를 통째로 그린다. 좌표는 1페이즈 원본의 눈금이고 2페이즈는 같은 자리로 옮긴다. at = 허리, deg = 윗몸을 든 각도(-가 숙임), wind = 옷자락이 떠오른 각도,
+    far, near = (팔꿈치, 소매 끝, 손의 각도, 손 모양), legs = (가까운, 먼) × (엉덩이, 무릎, 발목, 발끝 각도), over = 손보다 먼저 그릴 것, ground = 바닥을 디딘 자세(2페이즈의 구두는 굽이 높아 발목이 여덟 칸 위에 있다)"""
+    o = V(0, 0) if c.n == 1 else V(61, 14); T = lambda p: tuple(V(*p) + o); at = V(*at) + o; f, d = D(deg); J = lambda p: at + f * (p[0] - c.pel[0]) + d * (p[1] - c.pel[1]); SN, SF, N = J(c.SN), J(c.SF), J(c.neck); P = dict(back=tuple(SN))
+    s.over(rim(s.turn(skirt(c.n), tuple(J((41, 86) if c.n == 1 else (99, 96))), wind), c.K))
+    E, W, dg = T(far[0]), T(far[1]), far[2]; g = V(*W) + D(dg)[0] * 12; a = s.new(); limb(s, a, [tuple(SF), E, W], (7.2, 6.9, 6.3), c.K, **c.sl['two']); s.over(a); draw_bow(s, c, g, bow); hand(s, c, W, dg, far[3]); P['grip'] = tuple(g)
+    for nr in (False, True): h, k, an, dg = legs[0 if nr else 1]; an = (an[0], an[1] - 8 * (ground and c.n == 2)); s.over(rim(s.turn(c.R['shoeN' if nr and c.n == 1 else 'shoeF'], T(an), dg), c.K)); s.over(rim(c.R['skinN' if nr else 'skinF'].put(s, [T(h), T(k), T(an)]), c.K))
+    s.over(s.turn(chest(c.n), tuple(at), deg)); q = N - V(*c.neck); s.stamp(s.a, c.R['head'], q[0] + chin[0], q[1] + chin[1])
+    E, W = T(near[0]), T(near[1]); hd = V(*W) + D(near[2])[0] * (14 if near[3] == 'fist' else 20); P['hand'] = tuple(hd)
+    if over: over(tuple(hd))
+    a = s.new(); limb(s, a, [tuple(SN), E, W], (7.4, 6.8, 6.2), c.K, **c.sl['two']); s.over(a); hand(s, c, W, near[2], near[3]); return P
+def do_fall(s, c, i=0):
+    """위에서 떨어진다. 바람이 아래에서 불어 옷자락과 빈팔이 들리고, 한 무릎은 접히고 다른 다리는 늘어진다"""
+    q = [0, 1][i]; return tumble(s, c, (47, 92), -7, ((72, 58), (84, 44 - q), 42, 'fist'), ((10, 58 - q), (0, 42 - q * 2), 118, 'open'), (((44, 97), (52, 131), (39, 163), -40), ((50, 96), (78, 113), (72, 145), -24)), -88 - 8 * i, bow=52)
+def do_crash(s, c, i=0):
+    """내려선다: 0 무릎이 끝까지 접히며 한 손으로 바닥을 짚는다 · 1 버틴다 · 2 고개를 들고 허리를 편다 · 3 무릎을 짚고 일어선다"""
+    if i < 2: q = i; return tumble(s, c, (38, 134 - q), -40, ((44, 108), (27, 102), 172, 'fist'), ((62, 126), (69, 143), -76, 'open'), (((38, 139), (52, 163), (18, 158.5), -84), ((44, 138), (79, 131), (76, 156.5), 0)), [-46, -22][i], bow=150, ground=True)
+    if i == 2: return tumble(s, c, (42, 124), -22, ((70, 104), (84, 106), 2, 'fist'), ((47, 116), (62, 122), -20, 'open'), (((41, 129), (54, 162), (22, 158.5), -84), ((47, 128), (80, 126), (77, 156.5), 0)), -4, bow=6, ground=True)
+    return body(s, c, dy=16, lean=8, sway=3, far=((9, 20), (20, 33), -48), bow=dict(deg=-22), near=((-6, 21), (3, 36), -62, 'open'), legs=((-19, 0, -14), (15, 0, 0)))
+
+def spear(s, c, deg, L=62, back=26):
+    """거꾸로 쥔 화살을 손에 그린다. deg = 촉이 향하는 각도"""
+    def go(h): b = s.new(); arrow(s, c, b, tuple(V(*h) - D(deg)[0] * back), deg, L); s.over(b)
+    return go
+def do_launch(s, c, i=0):
+    """날아오른다: 0 깊이 앉으며 활과 빈손을 뒤로 모은다 · 1 두 다리로 바닥을 민다. 팔은 날갯짓과 함께 아래로 내려온다"""
+    if i == 0: return tumble(s, c, (40, 124), -36, ((46, 98), (29, 91), 160, 'fist'), ((24, 104), (8, 112), -156, 'open'), (((37, 129), (66, 145), (40, 157), 0), ((45, 128), (80, 130), (72, 156.5), 0)), -20, bow=146, ground=True)
+    return tumble(s, c, (47, 80), -4, ((66, 72), (78, 86), -48, 'fist'), ((20, 72), (12, 90), -108, 'open'), (((44, 85), (47, 121), (40, 155), -46), ((50, 84), (60, 118), (56, 151), -38)), 10, bow=-40)
+def do_stoop(s, c, i=0):
+    """내리꽂는다: 0 떠 있는 채 화살을 거꾸로 쥐고 머리 위로 든다 · 1 무릎을 끌어 올린다 · 2, 3 촉을 앞세우고 떨어진다"""
+    if i == 0: return tumble(s, c, (47, 90), 4, ((75, 60), (89, 66), -20, 'fist'), ((12, 62), (17, 78), -62, 'fist'), (((44, 95), (53, 129), (42, 162), -40), ((50, 94), (70, 123), (62, 155), -30)), -6, bow=-14, over=spear(s, c, -50, back=24))
+    if i == 1: return tumble(s, c, (46, 90), 8, ((74, 57), (88, 60), -10, 'fist'), ((5, 58), (3, 74), -70, 'fist'), (((43, 95), (68, 119), (46, 144), -36), ((50, 94), (81, 109), (68, 139), -20)), -30, bow=-4, over=spear(s, c, -44, back=24))
+    q = i - 2; return tumble(s, c, (42, 92), -22, ((40, 62), (22, 54 - q), 156, 'fist'), ((57, 92), (68, 106), -70, 'fist'), (((40, 97), (47, 132), (16, 147), -58), ((47, 96), (74, 114), (54, 141), -40)), -96 - 9 * q, bow=140, over=spear(s, c, -82, back=18))
+def do_spike(s, c, i=0):
+    """바닥에 화살을 박았다: 0 박는 순간 · 1, 2 화살에 매달려 버틴다 · 3 손을 놓고 일어선다"""
+    if i == 3: return body(s, c, dy=14, lean=6, sway=3, far=((12, 18), (26, 25), -28), bow=dict(deg=-8), near=((-7, 21), (2, 37), -66, 'open'), legs=((-18, 0, -12), (14, 0, 0)))
+    q = [0, 1, 2][i]; return tumble(s, c, (38, 133 + q // 2), -38, ((44, 106), (28, 98 + q), 166, 'fist'), ((66, 119), (79, 122 + q // 2), -34, 'fist'), (((38, 138), (50, 163), (16, 158.5), -84), ((44, 137), (74, 134), (63, 156.5), 0)), [-58, -36, -30][i], bow=146, ground=True, over=spear(s, c, -80, L=58, back=24))
+
 # ── 화살과 떨어진 활 ──
 def do_shaft(s, c, deg=0, lit=0):
     """날아가고 박히는 화살. 기준점은 촉 끝"""
@@ -481,7 +523,7 @@ class Base:
         return a, pt
     @staticmethod
     def common():
-        A = {n: [dict(fn=n, i=i) for i in range(k)] for n, k in dict(idle=4, stand=4, ease=2, turn=2, sweep=6, tired=5, hurt=3, hop=6, pluck=4, lyre=6, catch=3, call=2).items()}; A['spent'] = [dict(fn='spent', i=i, flip=1) for i in range(6)]
+        A = {n: [dict(fn=n, i=i) for i in range(k)] for n, k in dict(idle=4, stand=4, ease=2, turn=2, sweep=6, tired=5, hurt=3, hop=6, fall=2, pluck=4, lyre=6, catch=3, call=2).items()}; A['spent'] = [dict(fn='spent', i=i, flip=1) for i in range(6)]
         for j, a in enumerate(ANG): A[f'draw{j}'] = [dict(fn='raise', ang=a, u=.5)] + [dict(fn='aim', ang=a, k=k) for k in (.12, .5, .85, 1.)]; A[f'loose{j}'] = [dict(fn='aim', ang=a, loose=k) for k in (1, 2)] + [dict(fn='raise', ang=a, u=.6, back=1)]
         for j, a in enumerate(ANG[:6]): A[f'air{j}'] = [dict(fn='aim', ang=a, k=k, air=1) for k in (.12, .55, 1.)] + [dict(fn='aim', ang=a, loose=k, air=1) for k in (1, 2)]
         return A
@@ -490,19 +532,19 @@ class apollo(Base):
     @staticmethod
     def anims():
         A = Base.common(); A['walk'] = [dict(fn='walk', i=i) for i in range(GAIT)]
-        for n, k in dict(kneel=4, touch=4, lift=3, sit=4, drop=2).items(): A[n] = [dict(fn=n, i=i) for i in range(k)]
+        for n, k in dict(kneel=4, touch=4, lift=3, sit=4, drop=2, crash=4).items(): A[n] = [dict(fn=n, i=i) for i in range(k)]
         return A
 class apollo2(Base):
     PH = 2
     @staticmethod
-    def anims(): return {**Base.common(), **{n: [dict(fn=n, i=i) for i in range(k)] for n, k in dict(sky=4, drag=15, glide=2).items()}, 'walk': [dict(fn='walk', i=i) for i in range(GAIT)]}
+    def anims(): return {**Base.common(), **{n: [dict(fn=n, i=i) for i in range(k)] for n, k in dict(sky=4, drag=15, glide=2, launch=2, stoop=4, spike=4).items()}, 'walk': [dict(fn='walk', i=i) for i in range(GAIT)], **{f'strafe{j}': [dict(fn='aim', ang=a, k=k, air=2, i=i) for i, k in enumerate((.12, .55, 1.))] + [dict(fn='aim', ang=a, loose=k, air=2) for k in (1, 2)] for j, a in enumerate(ANG[:4])}}
 class wings(Base):
-    """2페이즈의 날개. 몸 뒤에 같은 기준점으로 그리고, 몸이 숙이면 등(back)을 따라 옮긴다. flap 은 서 있을 때와 지쳤을 때, beat 는 그 밖의 자세에"""
+    """2페이즈의 날개. 몸 뒤에 같은 기준점으로 그리고, 몸이 숙이면 등(back)을 따라 옮긴다. flap 은 서 있을 때와 지쳤을 때, beat 는 그 밖의 자세에, gather·stroke 는 날아오를 때, stream 은 떨어질 때"""
     PH = 2
     @staticmethod
     def anims():
         w = [0, -4, -7, -4, 0, 5]; b = [0, -16, -26, -14, 8, 26, 36, 20]; f = lambda L: [dict(fn='wings', near=a, far=a * .7) for a in L]
-        return dict(flap=f(w), beat=f(b), open=[dict(fn='wings', near=n, far=n * .7, cutoff=q) for n, q in ((46, 16), (40, 30), (26, 50), (4, 200), (-22, 200), (-12, 200))])
+        return dict(flap=f(w), beat=f(b), gather=f([-34, -46]), stroke=f([-24, 14, 42, 30, 4]), stream=f([-40, -47]), open=[dict(fn='wings', near=n, far=n * .7, cutoff=q) for n, q in ((46, 16), (40, 30), (26, 50), (4, 200), (-22, 200), (-12, 200))])
 class shaft(Base):
     """화살. 5도씩 -90(아래)부터 90(위)까지"""
     W, H, OX, OY = 160, 160, 80, 80

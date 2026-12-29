@@ -1,9 +1,9 @@
-// ④ 빈 야외무대. 방음문 안쪽에서는 추격 내내 들리던 소리가 없다. 무대 한가운데에서 돌아보면 아폴론은 이미 객석 맨 뒷줄에 서 있다
+// ④ 빈 야외무대. 방음문 안쪽에서는 추격 내내 들리던 소리가 없다. 무대 한가운데에서 돌아보면 아폴론은 이미 객석 맨 뒷줄에 서 있고, 지붕으로 뛰어올랐다가 무대로 뛰어내린다
 import { F, H, Plan, T, aside, flyTo, steps } from './common.js';
 import { Apollo } from '../../game/apollo.js';
 import { Shaft } from '../../game/shaft.js';
 import { CORD, cord, drawCord, lay, shine } from '../../game/thread.js';
-import { drawBlaze, drawCordToSun, drawSun } from '../../game/eclipse.js';
+import { drawBlaze, drawCordToSun, drawNova, drawSun } from '../../game/eclipse.js';
 import { drawChar, drawProp, glow } from '../../core/assets.js';
 import { U } from '../../core/view.js';
 import { ambience, sfx } from '../../core/audio.js';
@@ -13,15 +13,12 @@ const p = new Plan(W, H).box(0, F, W - 1, H - 1, '#').box(0, 0, L - 1, F - 1, '#
 const abs = Math.abs, sign = Math.sign, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = k => k * k * (3 - 2 * k);
 const air = s => s.back.d, MAN = b => ({ get cx() { return b.cx; }, get foot() { return b.fy; }, get top() { return b.fy - 112; } });
 
-/** 객석 가운데 계단을 내려오는 먼 그림자. r: 뒤에서 몇째 줄인가. 10 이 맨 뒤, 0 이 맨 앞 */
-class Descent {
-  path = 'seats'; r = 10; to = 10; v = 0; t = 0; leap = 0; gone = false;
+/** 객석 맨 뒷줄에 서 있는 먼 그림자. leap 을 켜면 무릎을 굽혔다가 무대 지붕으로 뛰어오른다 */
+class Watcher {
+  path = 'seats'; t = 0; leap = 0; gone = false;
   constructor(s) { this.s = s; s.back.hunter = this; }
-  update(dt) { this.t += dt; if (this.leap) { this.leap += dt / .42; if (this.leap > 2) this.gone = true; return; } const d = this.v * dt; if (this.r > this.to) { const was = Math.ceil(this.r); this.r = Math.max(this.to, this.r - d); if (Math.ceil(this.r) !== was) sfx('step', .35 + (10 - this.r) * .055, .8); } }
-  draw(g, cam) {
-    if (this.gone) return; const [X, Y] = this.s.back.spot('seats', cam), y = r => 262 - 430 * (21.5 * r - 28) / (500 + 40 * r), x = X + 450; if (this.leap) { const k = this.leap - 1; drawChar(g, 'hunter', 'leap', k < .12 ? 1 : 2, Math.round(x + k * 60), Math.round(Y + y(this.r) - 340 * k * (1.3 - .3 * k)), 1); return; }
-    const on = this.r > this.to; drawChar(g, 'stair', on ? 's' + Math.round(this.r) : this.r > 5 ? 'stand' : 'front', on ? Math.floor((10 - this.r) * 4) % 4 : Math.floor(this.t * 3) % 4, x, Math.round(Y + y(this.r)), 1);
-  }
+  update(dt) { this.t += dt; if (this.leap && (this.leap += dt) > 1.1) this.gone = true; }
+  draw(g, cam) { if (this.gone) return; const [X, Y] = this.s.back.spot('seats', cam), y = Y + 262 - 430 * 187 / 900, k = Math.max(0, this.leap - .34), a = this.leap ? ['leap', this.leap < .26 ? 0 : k < .05 ? 1 : 2] : ['stand', Math.floor(this.t * 3) % 4]; drawChar(g, 'stair', ...a, X + 450, Math.round(y - 620 * k + 180 * k * k), 1); }
 }
 /** 용접면을 내려 쓰면 창 너머로만 보인다. k: 내려온 정도, shut: 창이 닫힌 정도 */
 function visor(g, W, H, k, shut, t) {
@@ -34,9 +31,16 @@ function visor(g, W, H, k, shut, t) {
 
 function* meet(s) {
   const h = s.player, w = s.walker, k = s.crow; h.vx = 0; s.flags.saw = 1; s.focus = { x: C * T, foot: FY }; h.auto = { x: (C - 4.6) * T, v: 70 }; yield () => !h.auto; yield .5; h.face = -1; yield .8; sfx('caw', .7); k.pose('caw', 0); yield .15; k.pose('caw', 1); yield .3; k.pose('back', -1, 3); h.face = 1; w.gone = false; yield 2;            // 까마귀가 돌아본 쪽, 맨 뒷줄에 그가 이미 서 있다
-  w.to = 6; w.v = 2.3; yield () => w.r <= 6; w.to = 0; h.pose = ['use', 0]; yield .3; h.hide = true; s.view = { k: 0, shut: 0 }; const was = s.t, v = s.view; while (v.k < 1) { v.k = Math.min(1, (s.t - was) / .3); yield .008; } sfx('clamp'); s.shake(3); yield .35; sfx('breathIn', .8); yield 1; sfx('breathOut', .7); yield .55;          // 용접면 창 너머로 내려오는 그를 본다
-  while (v.shut < 1) { v.shut = Math.min(1, v.shut + .14); yield .012; } yield .16; s.view = null; h.hide = false; h.pose = null; s.eyeK = 1; yield () => w.r <= 0; yield .5; yield* s.say(h, '이제 등 뒤에 아무도 없어.', 1.7); yield .3;
-  w.leap = 1; sfx('jump', 1); sfx('swoop', .6); yield .62; const b = s.boss = new Apollo(ARENA, (C + 3) * T); b.fy = FY - 250; b.face = -1; b.set('shift'); b.hopTo((C + 6.6) * T); b.high = 0; b.dur = .4; b.stT = .1; b.pose_ = ['hop', 3]; yield () => b.landed; b.pose_ = null; yield () => b.st === 'shift'; b.face = -1; s.shake(5); yield .7; s.title = { t: 0, zone: ZONE, name: NAME }; sfx('bow'); yield 1.9; begin(s);
+  h.pose = ['use', 0]; yield .3; h.hide = true; s.view = { k: 0, shut: 0 }; const was = s.t, v = s.view; while (v.k < 1) { v.k = Math.min(1, (s.t - was) / .3); yield .008; } sfx('clamp'); s.shake(3); yield .35; sfx('breathIn', .8); yield 1; sfx('breathOut', .7); yield .3; w.leap = .001; yield .34; sfx('jump', .7); sfx('swoop', .7); yield .75;          // 용접면 창 너머에서 그가 지붕 위로 뛰어오른다
+  while (v.shut < 1) { v.shut = Math.min(1, v.shut + .14); yield .012; } yield .16; s.view = null; h.hide = false; h.pose = null; s.eyeK = 1; yield .35;
+  for (const [i, x] of [C - 3, C + 1.6, C + 6.4].entries()) { sfx('thump', .7 + i * .2); s.shake(2 + i); for (let n = 0; n < 16; n++) s.fx.p.push({ x: x * T + (Math.random() - .5) * 60, y: 7 * T + Math.random() * 6, vx: (Math.random() - .5) * 16, vy: 10 + Math.random() * 30, g: 150, l: .7 + Math.random() * .6, c: Math.random() < .5 ? '#6f5a76' : '#a88f9a', z: 1 + (Math.random() * 2 | 0) }); if (!i) k.pose('look', -1, 2); yield .42; }                    // 지붕을 딛는 소리가 머리 위를 지나간다
+  yield .3; yield* s.say(h, '이제 등 뒤에 아무도 없어.', 1.7); yield .45;
+  const b = s.boss = new Apollo(ARENA, (C + 6.6) * T); b.face = -1; b.descend(1.05); yield () => b.st === 'crash'; h.pose = ['land', 0]; yield .45; h.pose = null; yield () => b.st === 'shift'; yield .3; s.title = { t: 0, zone: ZONE, name: NAME }; sfx('bow'); yield 1.9; begin(s);
+}
+/** 해가 죄어들기 시작하면 까마귀가 먼저 달 그늘로 내려와 숨는다. 다 끝나면 달 위로 돌아간다 */
+function cover(s, dt, u) {
+  const k = s.crow, on = u && (u.part === 'swell' || u.part === 'burst'); if (on && !k.hid) { k.hid = .001; k.busy = 1; k.pose('fly', -1, 14); sfx('caw', .8); sfx('flap', .5); } if (!k.hid) return; const was = k.hid; k.hid = clamp(k.hid + (on ? dt / .55 : -dt / .8), 0, 1);
+  const e = ease(k.hid), x = s.moon.x - s.moonX + PERCH[0] * T; k.x = x + (s.moon.x + 37 - 16 - x) * e; k.y = PERCH[1] * T + (FY - PERCH[1] * T) * e - Math.sin(k.hid * Math.PI) * 18; if (!on && was === 1) { k.pose('fly', -1, 14); sfx('flap', .5); } if (k.hid === 1 && was < 1) { k.face = 1; k.pose('land', 1); } if (!k.hid) { k.busy = 0; k.face = -1; k.x = x; k.y = PERCH[1] * T; k.pose('perch', -1, 1.2); }
 }
 function begin(s) { const b = s.boss ??= new Apollo(ARENA, (C + 6.6) * T); s.flags.met = 1; b.face = -1; b.set('idle'); b.cd = 1; s.saved = true; }
 
@@ -70,15 +74,16 @@ export const theater = {
   signs: [['thCurL', L, 7, { far: true }], ['thCurR', R - 4, 7, { far: true }], ['thSpot1', 14, 7], ['thSpot0', 18.6, 7], ['thSpot1', 23, 7], ['thSpot0', 27, 7], ['dkMoon', ...MOON]],
   mark: s => s.flags.over ? [L + 2, 12.6] : null,
   setup(s) {
-    const f = s.flags, h = s.player; s.bounds = [ARENA.x0, ARENA.x1]; s.walker = new Descent(s); s.walker.gone = true; s.crow = s.addActor('crow', ...PERCH, { fixed: true }); s.crow.face = -1; s.crow.pose('perch', -1, 1.2); s.cords = []; s.glare = 0; s.eyeK = 0; s.moon = s.props.find(q => q.n === 'dkMoon'); s.moonX = s.moon.x; s.actors.push({ behind: true, sheet: '', update() {}, draw: (ctx, cam) => drawSun(ctx, cam, s) });
-    s.actors.push({ front: true, sheet: '', update() {}, draw: (ctx, cam) => { if (!f.saw && !f.met && !f.over && h.cx < (L + 7) * T) drawProp(ctx, 'thCurL', CUR[0] - cam.x, CUR[1] - cam.y); if (s.eyeK > 0) shine(ctx, () => { const x = h.cx + h.face * 6 - cam.x, y = h.foot - 51 - cam.y; glow(ctx, x, y, 26, '#2fe08a', s.eyeK); glow(ctx, x, y, 8, '#c8ffe0', s.eyeK); }); } });                    // 막 뒤에서 걸어 나온다
+    const f = s.flags, h = s.player; s.bounds = [ARENA.x0, ARENA.x1]; s.walker = new Watcher(s); s.walker.gone = true; s.crow = s.addActor('crow', ...PERCH, { fixed: true }); s.crow.face = -1; s.crow.pose('perch', -1, 1.2); s.cords = []; s.glare = 0; s.eyeK = 0; s.moon = s.props.find(q => q.n === 'dkMoon'); s.moonX = s.moon.x; s.actors.push({ behind: true, sheet: '', update() {}, draw: (ctx, cam) => drawSun(ctx, cam, s) });
+    s.actors.push({ front: true, sheet: '', update() {}, draw: (ctx, cam) => { drawNova(ctx, cam, s); if (!f.saw && !f.met && !f.over && h.cx < (L + 7) * T) drawProp(ctx, 'thCurL', CUR[0] - cam.x, CUR[1] - cam.y); if (s.eyeK > 0) shine(ctx, () => { const x = h.cx + h.face * 6 - cam.x, y = h.foot - 51 - cam.y; glow(ctx, x, y, 26, '#2fe08a', s.eyeK); glow(ctx, x, y, 8, '#c8ffe0', s.eyeK); }); } });                    // 막 뒤에서 걸어 나온다
     if (f.over) { s.rise = 1; s.back.d.wash = null; const a = s.man = s.addActor('apollo', C + 5, F, { fixed: true }); a.face = -1; a.pose('sit', -1, 2); s.bow = { x: a.x - 22, y: FY, v: 0, i: 1 }; s.crow.busy = 1; s.crow.x = a.x + 38; s.crow.y = FY; s.crow.pose('look', -1, 2); h.place((C - 1) * T, FY); } else if (f.met) h.place((C - 6) * T, FY);
   },
-  *enter(s) { ambience(s.flags.over ? 'dawn' : 'none'); s.fadeTo = 0; if (s.flags.met && !s.flags.over) { yield .5; s.title = { t: 0, zone: ZONE, name: NAME }; begin(s); return; } yield .3; },
+  *enter(s) { ambience(s.flags.over ? 'dawn' : 'none'); s.fadeTo = 0; if (s.flags.met && !s.flags.over) { yield .3; const b = s.boss = new Apollo(ARENA, (C + 6.6) * T); b.face = -1; b.descend(.3); s.title = { t: 0, zone: ZONE, name: NAME }; yield () => b.st === 'shift'; begin(s); return; } yield .3; },
   tick(s, dt) {
     const h = s.player, b = s.boss, f = s.flags, x = h.cx / T, d = air(s), k = s.crow, w = s.bow; steps(s, dt); s.walker.update(dt); if (s.rise !== undefined && s.rise < 1) s.rise = Math.min(1, s.rise + dt / 2); d.low = Math.round((DEEP - (b ? 26 * (1 - b.hp / b.max) : 0)) * (1 - ease(s.rise ?? 0))); if (s.glare > .5) d.wash = null; s.glare = Math.max(0, s.glare - dt * 1.1); s.eyeK = Math.max(0, s.eyeK - dt * .5);
     if (w && !w.i) { w.v += 620 * dt; w.y += w.v * dt; if (w.y >= FY) { w.y = FY; w.i = 1; sfx('clink'); sfx('slack', .7); s.fx.dust(w.x, FY); } } for (const c of s.cords) if (c.go) c.k = Math.min(1, c.k + dt * 1.7);
-    const u = b?.sun; s.sunk = u ? u.k : Math.max(0, (s.sunk || 0) - dt * 1.4); s.up = clamp((s.up || 0) + (u ? dt * 1.15 : s.sunk > 0 ? 0 : -dt * .6), 0, 1); d.low -= Math.round(186 * ease(s.up)); { const x = u?.S ? s.moonX + (u.S - 37.3 - s.moonX) * (u.part === 'haul' ? u.k : 1) : s.moon.x + clamp(s.moonX - s.moon.x, -70 * dt, 70 * dt), far = x - s.moon.x; s.moon.x = x; if (!k.busy) k.x += far; if (abs(far) > dt * 20 && s.t % .5 < dt) sfx('clink', .25); if (u?.part === 'hold' && !u.caw) { u.caw = 1; sfx('caw', .8); } }                    // 소품 달은 천장 레일에 매달려 있어서 뜨거운 바람에 밀려다닌다. 까마귀도 그 위에 앉은 채다
+    const u = b?.sun; s.sunk = u ? u.k : Math.max(0, (s.sunk || 0) - dt * 1.4); s.up = clamp((s.up || 0) + (u ? dt * 1.15 : s.sunk > 0 ? 0 : -dt * .6), 0, 1); d.low -= Math.round(186 * ease(s.up)); { const x = u?.S ? s.moonX + (u.S - 37.3 - s.moonX) * (u.part === 'haul' ? u.k : 1) : s.moon.x + clamp(s.moonX - s.moon.x, -70 * dt, 70 * dt), far = x - s.moon.x; s.moon.x = x; if (!k.busy && !k.hid) k.x += far; if (abs(far) > dt * 20 && s.t % .5 < dt) sfx('clink', .25); if (u?.part === 'hold' && !u.caw) { u.caw = 1; sfx('caw', .8); } }
+    if (s.boom !== undefined && (s.boom += dt) > .7) s.boom = undefined; cover(s, dt, u);                    // 소품 달은 천장 레일에 매달려 있어서 뜨거운 바람에 밀려다닌다. 까마귀도 그 위에 앉은 채다
     if (b?.alive && ['draw', 'tri', 'vault'].includes(b.st)) s.eyes = { x: b.px, until: s.t + .3 }; if (!k.busy) { const e = s.eyes?.until > s.t && s.eyes, a = e ? (e.x - k.x) * k.face >= 0 ? 'look' : 'back' : 'perch'; if (!s.cutscene && a !== k.anim) k.pose(a, -1, a === 'perch' ? 1.2 : 3); }                    // 까마귀는 화살이 올 쪽을 먼저 돌아본다
     if (s.cutscene || h.dead) return; if (!f.saw && !f.met && x > C - 5.4) s.run(meet(s)); if (f.over && x < L + 2.2) s.run(exit(s));
   },

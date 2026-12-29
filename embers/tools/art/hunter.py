@@ -44,12 +44,12 @@ class hunter:
         return A
 
 class stair:
-    """객석 계단을 내려오는 먼 그림자. 줄마다 크기가 다르므로 줄마다 따로 줄인다. s10 이 맨 뒷줄, s0 이 맨 앞줄"""
+    """객석 맨 뒷줄에 선 먼 그림자. 서 있다가 지붕으로 뛰어오른다"""
     W, H, OX, OY = 96, 100, 48, 92
     @staticmethod
     def draw(o):
-        global F, W2, H2, OX2, OY2; keep = F, W2, H2, OX2, OY2; o = dict(o); F = 430 * 88 / (500 + 40 * o.pop('row')) / 156; W2, H2, OX2, OY2 = stair.W, stair.H, stair.OX, stair.OY
+        global F, W2, H2, OX2, OY2; keep = F, W2, H2, OX2, OY2; F = 430 * 88 / 900 / 156; W2, H2, OX2, OY2 = stair.W, stair.H, stair.OX, stair.OY
         try: return hunter.draw(o)
         finally: F, W2, H2, OX2, OY2 = keep
     @staticmethod
-    def anims(): return {**{f's{r}': [dict(fn='descend', i=i, row=r) for i in (0, 2, 4, 6)] for r in range(11)}, **{k: [dict(fn='descend', i=i, wait=1, row=r) for i in range(4)] for k, r in (('stand', 10), ('front', 0))}}
+    def anims(): return dict(stand=[dict(fn='wait', i=i) for i in range(4)], leap=[dict(fn='hop', i=i) for i in range(3)])

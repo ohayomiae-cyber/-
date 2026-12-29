@@ -50,13 +50,14 @@ export class Hunter {
   shoot(o = {}) {
     const s = this.stage; if (!this.away) { this.fixed = true; this.look(); } const a = this.hand(), [x, y] = this.target, l = hyp(x - a[0], y - a[1]) || 1; this.set('loose'); this.count++; sfx('loose', .9); const q = new Shaft(a[0], a[1], (x - a[0]) / l, (y - a[1]) / l, { speed: 780, dmg: 12, ...o }); s.shots.push(q); this.shafts.push(q); if (this.shafts.length > 7) { const o = this.shafts.shift(); if (o.stuck && !o.stay) { o.keep = 0; } } return q;
   }
+  /** 이름이 L 로 끝나는 그림은 이미 왼쪽을 보고 있다(새벽빛이 늘 같은 쪽에서 비치도록 따로 그렸다). 그릴 때 또 뒤집지 않는다 */
   draw(g, cam) {
     if (this.gone || this.away || this.X === null) return; const x = Math.round(this.sx(cam)), y = Math.round(this.sy(cam)), L = this.face < 0 ? 'L' : ''; let a = 'idle', f = Math.floor(this.t * 3) % 4; if (x < -120 || x > view.w + 120) return;
     if (this.st === 'leap') { a = 'leap'; f = 3; } else if (this.st === 'land') { a = 'leap'; f = this.stT < .1 ? 4 : 5; }
     else if (this.st === 'run') { a = 'run'; f = Math.floor(this.step) % 8; if (this.lane.roof(this.X) === null) { a = 'leap'; f = this.height(this.X + this.face * 5) > this.height() ? 2 : 3; } }                    // 지붕과 지붕 사이는 무릎을 접고 올랐다가 다리를 뻗어 내린다
     else if (this.st === 'aim' || this.st === 'loose') { const [hx, hy] = this.hand(cam), t = this.target, i = aimed(abs(t[0] - hx), t[1] - hy, 9); a = (this.st === 'aim' ? 'draw' : 'loose') + i; const u = this.stT; f = this.st === 'aim' ? u < .08 ? 0 : u < .18 ? 1 : u < .3 ? 2 : u < .44 ? 3 : 4 : u < .06 ? 0 : u < .2 ? 1 : 2; }
-    drawChar(g, 'hunter', a + L, f, x, y, this.face); const q = this.st === 'aim' ? anchor('hunter', a + L, f, 'tip') : null; if (!q) return;
-    const tx = x + q[0] * U * this.face, ty = y + q[1] * U, k = clamp(this.stT / (this.wait - .3), 0, 1); g.globalCompositeOperation = 'lighter'; glow(g, tx, ty, this.fixed ? 44 : 14 + k * 22, '#ffd66b', this.fixed ? 1 : .35 + k * .5); g.globalCompositeOperation = 'source-over';
+    drawChar(g, 'hunter', a + L, f, x, y, 1); const q = this.st === 'aim' ? anchor('hunter', a + L, f, 'tip') : null; if (!q) return;
+    const tx = x + q[0] * U, ty = y + q[1] * U, k = clamp(this.stT / (this.wait - .3), 0, 1); g.globalCompositeOperation = 'lighter'; glow(g, tx, ty, this.fixed ? 44 : 14 + k * 22, '#ffd66b', this.fixed ? 1 : .35 + k * .5); g.globalCompositeOperation = 'source-over';
   }
   /** 조준선과 표적. 이쪽 길 위에 그린다(def.fore) */
   drawAim(ctx, cam) { if (this.st === 'aim' && !this.gone && this.X !== null) sight(ctx, cam, this.hand(cam), this.target, clamp(this.stT / (this.wait - .3), 0, 1), this.fixed, this.t); }

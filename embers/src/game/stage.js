@@ -138,7 +138,7 @@ export class Stage {
     if (x1 - x0 < view.ww) { const m = clamp((x0 + x1 - view.ww) / 2, 0, Math.max(0, this.map.pw - view.ww)); x0 = m; x1 = m + view.ww; } return [clamp(x, x0, x1 - view.ww), clamp(y, 0, this.map.ph - view.wh)];
   }
   snap() { this.look = this.player.face * 24; [this.cx, this.cy] = this.aimCam(); this.setCam(); }
-  setCam() { const q = this.quake, s = q > .2 ? [Math.round((Math.random() - .5) * q * 3), Math.round((Math.random() - .5) * q * 3)] : [0, 0]; this.cam.x = (Math.round(this.cx * U) + s[0]) / U; this.cam.y0 = this.map.ph - view.wh; this.cam.y = (Math.round(this.cy * U) + s[1]) / U; }
+  setCam() { const q = this.quake, s = q > .2 ? [Math.round((Math.random() - .5) * q * 3), Math.round((Math.random() - .5) * q * 3)] : [0, 0]; this.cam.y0 = this.map.ph - view.wh; this.cam.x = clamp((Math.round(this.cx * U) + s[0]) / U, 0, Math.max(0, this.map.pw - view.ww)); this.cam.y = clamp((Math.round(this.cy * U) + s[1]) / U, 0, this.cam.y0); }
   camera(dt) {
     const p = this.player; this.look += ((this.cutscene ? 0 : p.face * 24 + p.vx * .16) - this.look) * Math.min(1, dt * 2.6); const [x, y] = this.aimCam(), k = this.cutscene ? 3.4 : 9;
     this.cx += (x - this.cx) * Math.min(1, dt * k); this.cy += (y - this.cy) * Math.min(1, dt * (p.ground || p.vy > 250 ? 7 : 4)); this.setCam();

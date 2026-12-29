@@ -117,6 +117,17 @@ def sdoor(k=0):
         for y in range(32, 178, 18): r(12, y, 104, 1, '#4a1a2a'); [(r(x, y, 1, 18, '#4a1a2a'), r(x + 2, y + 2, min(12, 114 - x), 2, '#8a3a48'), r(x - 1, y - 1, 3, 3, BZ[3])) for x in range(12, 116, 17)]
         r(62, 32, 4, 146, K0); [(r(x, 96, 8, 34, K0), r(x + 1, 97, 6, 32, BZ[2]), r(x + 1, 97, 2, 32, BZ[4])) for x in (50, 70)]; return c
     return f
+def inner():
+    """안쪽에서 본 하역문. 밀어 올린 채라 동트는 광장이 보인다. 내려오는 덧문(dkSlat)은 게임에서 잘라 그린다"""
+    c = D(168, 176); r = c.r; r(0, 0, 168, 176, K0); r(2, 2, 164, 174, MT[1]); r(2, 2, 164, 2, MT[3]); r(160, 2, 5, 174, MT[2]); r(160, 2, 1, 174, MT[3]); r(12, 12, 144, 164, K0); r(2, 8, 164, 3, MT[0])
+    for j in range(148): r(16, 14 + j, 136, 1, ['#4d3f74', '#5a477c', '#684f84', '#79598b', '#8c6390', '#a06f93', '#b77f94'][min(6, j // 18)])
+    for x, w, h in ((16, 22, 46), (40, 14, 62), (56, 26, 38), (84, 18, 54), (104, 24, 34), (130, 22, 50)): r(x, 162 - h, w, h, '#4a3868'); r(x, 162 - h, w, 1, '#8c6390'); [r(x + 3 + i * 6, 168 - h + k * 10, 2, 3, '#e8b46a') for i in range(w // 7) for k in range((h - 12) // 10) if (i * 5 + k * 3 + x) % 4 == 0]
+    r(112, 74, 4, 88, '#2a2044'); r(100, 80, 28, 3, '#2a2044'); [(c.ds(x, 74 if x == 114 else 82, 7, '#f7d9a0'), c.ds(x - 1, 72 if x == 114 else 80, 4, '#fff4d2')) for x in (102, 114, 126)]                       # 광장의 가로등
+    foliage(c, 44, 92, 24, 5) if 0 else None; r(38, 104, 5, 58, '#221a3c'); [c.ds(x, y, q, '#2a2348') for x, y, q in ((40, 92, 20), (26, 100, 13), (56, 98, 14), (42, 78, 13))]
+    r(16, 160, 136, 3, '#d8a08c'); r(16, 163, 136, 13, '#6a5080'); [r(16, y, 136, 1, '#563f6e') for y in (168, 173)]; r(12, 12, 4, 164, K0); r(152, 12, 4, 164, K0); r(153, 12, 2, 164, MT[1]); return c
+def slat():
+    """하역문의 덧문. 아래쪽 끝에 노란 손잡이 띠"""
+    c = D(138, 164); r = c.r; r(0, 0, 138, 164, MT[1]); [(r(0, y, 138, 1, K0), r(0, y + 1, 138, 1, MT[3]), r(0, y + 2, 138, 1, MT[2])) for y in range(0, 150, 9)]; r(0, 150, 138, 14, K0); r(0, 151, 138, 11, MT[2]); r(0, 151, 138, 1, MT[4]); [r(i, 154, 1, 6, '#e8b43c' if (i // 7) % 2 else '#2a2036') for i in range(138)]; return c
 def lampcage(on=1):
     """천장에서 내려온 갓등"""
     def f(): c = D(44, 64); r = c.r; r(21, 0, 3, 40, K0); [r(22 - w, 40 + j, w * 2 + 1, 1, K0) for j, w in enumerate((5, 8, 12, 15, 18, 20, 21))]; [r(22 - w, 41 + j, w * 2 + 1, 1, MT[2]) for j, w in enumerate((5, 9, 12, 15, 18))]; [r(22 + w - 4, 41 + j, 3, 1, MT[4]) for j, w in enumerate((5, 9, 12, 15, 18))]; r(12, 47, 21, 5, K0); r(13, 47, 19, 4, LT[4] if on else '#4a4060'); r(16, 51, 13, 4, K0); r(17, 51, 11, 3, LT[3] if on else '#3a3250'); return c
@@ -124,7 +135,7 @@ def lampcage(on=1):
 def sign(s, arrow=0, col='#2f6a5a'):
     def f(): w = text(s, SML).m.shape[1] + (34 if arrow else 18); c = D(w, 24); c.r(0, 0, w, 24, K0); c.r(1, 1, w - 2, 22, '#e8f0e4'); c.r(3, 3, w - 6, 18, col); c.tx(s, (w - (16 if arrow else 0)) / 2 + (16 if arrow < 0 else 0), 6, '#f4fffa', SML); X = w - 12 if arrow > 0 else 11; arrow and [c.r(X + (i if arrow > 0 else -i), 7 + i, 1, 11 - i * 2, '#f4fffa') for i in range(6)]; arrow and c.r(X - 6 if arrow > 0 else X + 1, 11, 6, 3, '#f4fffa'); return c
     return f
-THINGS = dict(dkCrate0=crate(48, 48, 1), dkCrate1=crate(72, 48, 2), dkCrate2=crate(96, 72, 3), dkCase=case, dkWin=window, dkRack=rack, dkSun=bigsun, dkMoon=moon, dkWave=waves, dkTree=flat_tree, dkCol=colm, dkRope=ropes, dkHoist=hoist, dkShelf=shelf, dkLimbs=limbs, dkStage0=sdoor(0), dkStage1=sdoor(1), dkLamp=lampcage(1), dkSignA=sign('소품 보관'), dkSignB=sign('무대', 1), dkSignC=sign('인형 수선실'))
+THINGS = dict(dkCrate0=crate(48, 48, 1), dkCrate1=crate(72, 48, 2), dkCrate2=crate(96, 72, 3), dkCase=case, dkWin=window, dkRack=rack, dkSun=bigsun, dkMoon=moon, dkWave=waves, dkTree=flat_tree, dkCol=colm, dkRope=ropes, dkHoist=hoist, dkShelf=shelf, dkLimbs=limbs, dkStage0=sdoor(0), dkStage1=sdoor(1), dkLamp=lampcage(1), dkIn=inner, dkSlat=slat, dkSignA=sign('소품 보관'), dkSignB=sign('무대', 1), dkSignC=sign('인형 수선실'))
 def items(): return {k: f() for k, f in THINGS.items()}
 if __name__ == '__main__':
     import sys; names = sys.argv[2:] or list(THINGS); S = [(THINGS[n]()) for n in names]; W = 900; x = y = h = 0; pos = []

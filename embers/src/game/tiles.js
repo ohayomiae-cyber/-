@@ -41,7 +41,7 @@ export class TileArt {
     const m = this.map, o = this.o, F = o.floor, wall = (x, y) => y >= m.h || x < 0 || x >= m.w || '#'.includes(m.at(x, y)), [T0, T1, T2] = { street: ['dt', 'dc', 'df'], plaza: ['pt', 'pc', 'df'], stage: ['st', 'sc', 'sf'], dock: ['kt', 'kf', 'kf'] }[o.skin], rnd = pick;
     for (let y = 0; y < m.h; y++) for (let x = Math.max(0, x0); x < Math.min(m.w, x0 + n); x++) {
       const c = m.at(x, y), X = (x - x0) * T, Y = y * T, p = k => this.put(g, k, X, Y); if (c === '.') continue;
-      if (c === ':') { p(x % 9 === 4 ? 'kb' : 'kw' + (y === o.band ? 1 : rnd(x, y, 31) ? 0 : 2)); if (wall(x, y - 1)) { g.fillStyle = 'rgba(10,7,20,.45)'; g.fillRect(X, Y, T, 5); g.fillStyle = 'rgba(10,7,20,.22)'; g.fillRect(X, Y + 5, T, 6); } continue; }
+      if (c === ':' || c === '=' && o.skin === 'dock') { p(x % 9 === 4 ? 'kb' : 'kw' + (y === o.band ? 1 : rnd(x, y, 31) ? 0 : 2)); if (wall(x, y - 1)) { g.fillStyle = 'rgba(10,7,20,.45)'; g.fillRect(X, Y, T, 5); g.fillStyle = 'rgba(10,7,20,.22)'; g.fillRect(X, Y + 5, T, 6); } if (c === ':') continue; }
       if (c === '=') { if (!o.bare?.some(([a, b, r]) => r === y && x >= a && x < b)) p(m.at(x - 1, y) !== '=' ? 'bdL' : m.at(x + 1, y) !== '=' ? 'bdR' : 'bdM'); continue; }
       if (c === 'C') { p('tr' + ((x & 1) + (m.at(x, y - 1) === 'C' ? 2 : 0))); continue; }                                        // 무대 지붕의 뼈대
       if (c !== '#') continue; const top = !wall(x, y - 1) && y > 0, second = !top && !wall(x, y - 2) && y > 1;

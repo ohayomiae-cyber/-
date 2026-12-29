@@ -1,6 +1,6 @@
 // ② 지하 재배단지. 화물 승강기가 상가 바닥 아래로 내려가면 밀밭이 펼쳐진다. 태양 용접을 처음 쓰는 구간
 import { CAVE, F, GOLD, Plan, T, aside, clamp, ease, far, steps } from './common.js';
-import { drawTrain, length } from '../../game/harvester.js';
+import { WIND, drawTrain, length } from '../../game/harvester.js';
 import { drawProp } from '../../core/assets.js';
 import { U } from '../../core/view.js';
 import { ambience, sfx } from '../../core/audio.js';
@@ -46,7 +46,7 @@ export const field1 = {
   },
   mark: s => s.flags.in && s.player.cx < 26 * T ? [27.4, G - 6] : null,
   under(ctx, cam, s) {
-    const c = s.car, x = CAR.x - cam.x, y = c.y - 114 / U - cam.y; for (let r = 0; r * 128 < c.y - 60; r++) { ctx.save(); ctx.beginPath(); ctx.rect(x, -cam.y, 96, y + cam.y - 0 + cam.y); ctx.clip(); drawProp(ctx, 'frCable', x + 39, r * 128 - cam.y); ctx.restore(); } drawProp(ctx, 'frCar', x, y); if (s.train) drawTrain(ctx, cam, KINDS, s.train.x, GY, s.train.x);
+    const c = s.car, x = CAR.x - cam.x, y = c.y - 114 / U - cam.y; for (let r = 0; r * 128 < c.y - 60; r++) { ctx.save(); ctx.beginPath(); ctx.rect(x, -cam.y, 96, y + cam.y - 0 + cam.y); ctx.clip(); drawProp(ctx, 'frCable', x + 39, r * 128 - cam.y); ctx.restore(); } drawProp(ctx, 'frCar', x, y); if (s.train) drawTrain(ctx, cam, KINDS, s.train.x, GY, s.train.x * WIND / s.train.v);
   },
   last(ctx, cam, s) { drawProp(ctx, 'frCarF', CAR.x - cam.x, s.car.y - 26 / U - cam.y); },
 };

@@ -23,7 +23,7 @@ function* open(s, v) { v.walk(20.2 * T, 62); yield () => v.to === null; v.face =
 const stand1 = v => v.pose('stand1', -1, 3);
 /** 청과 상인과 승강기로 올라온 작업자 */
 function* again(s) {
-  const h = s.player, m = who(s, 'vendor', 2), c = s.worker; s.flags.heard = 1; h.vx = 0; h.auto = { x: 54.2 * T, v: 80 }; s.focus = { x: 58 * T, foot: FY }; m.face = 1; yield () => !h.auto; h.face = 1; yield .3; yield* s.say(m, '오늘 건 아까 받았는데?', 1.4); c.face = -1; c.pose('talk0', -1, 7); yield* s.say(c, '차가 또 나갔어요. 우리 애들 아직 선로에 있는데.', 1.8); stand(c); yield .3;
+  const h = s.player, m = who(s, 'vendor', 2), c = s.worker; s.flags.heard = 1; h.vx = 0; h.auto = { x: 54.2 * T, v: 80 }; s.focus = { x: 58 * T, foot: FY }; m.face = 1; yield () => !h.auto; h.face = 1; yield .3; yield* s.say(m, '오늘 건 아까 받았는데?', 1.4); c.face = -1; c.pose('talk0', -1, 7); yield* s.say(c, '차가 또 나갔어요. 우리 애들 아직 선로에 있는데.', 1.8); yield* s.say(c, '밭 주인 데메테르 님은 불러도 안 세워 주시고요.', 1.8); stand(c); yield .3;
   h.auto = { x: 58.4 * T, v: 96 }; yield () => !h.auto; m.face = 1; yield* s.say(h, '몇 번 선로예요?', 1.3); c.face = 1; yield .5; c.face = -1; s.focus = null; s.flags.go = 1; s.saved = true;
 }
 function* ride(s) {

@@ -135,7 +135,9 @@ def portal():
 def front(k):
     """굴 안에서 다가오는 열차의 앞모습"""
     def f():
-        w = (36, 58, 92, 142)[k]; h = int(w * .92); c = D(w, h); r = c.r; e = max(1, w // 40); r(0, 0, w, h, K0); r(e, e, w - 2 * e, h - 2 * e, GR[1 if k < 2 else 2]); r(e, e, w - 2 * e, e, GR[3 if k < 2 else 4]); x, y = int(w * .14), int(h * .1); r(x, y, w - 2 * x, int(h * .34), K0); r(x + e, y + e, w - 2 * x - 2 * e, int(h * .34) - 2 * e, AIR[3 + k]); r(w // 2 - e, y, 2 * e, int(h * .34), K0); r(e, int(h * .8), w - 2 * e, int(h * .2), YL[1 if k < 2 else 2]); [r(i, int(h * .8), max(2, w // 18), int(h * .2), K0) for i in range(e, w - e, max(5, w // 8))]
+        w = (36, 58, 92, 142)[k]; h = int(w * .92); b = int(w * .13); c = D(w, h + b); r = c.r; e = max(1, w // 40); q = max(6, int(w * .24)); n = max(3, w // 20)
+        for x in (0, w - q): r(x, int(h * .7), q, h + b - int(h * .7), K0); [r(x + e, y, q - 2 * e, max(1, n - 2), MT[2]) or r(x + e, y, q - 2 * e, 1, MT[4]) for y in range(h - n + e, h + b - 1, n)]          # 양쪽 아래로 보이는 무한궤도
+        r(0, 0, w, h, K0); r(e, e, w - 2 * e, h - 2 * e, GR[1 if k < 2 else 2]); r(e, e, w - 2 * e, e, GR[3 if k < 2 else 4]); x, y = int(w * .14), int(h * .1); r(x, y, w - 2 * x, int(h * .34), K0); r(x + e, y + e, w - 2 * x - 2 * e, int(h * .34) - 2 * e, AIR[3 + k]); r(w // 2 - e, y, 2 * e, int(h * .34), K0); r(e, int(h * .8), w - 2 * e, int(h * .2), YL[1 if k < 2 else 2]); [r(i, int(h * .8), max(2, w // 18), int(h * .2), K0) for i in range(e, w - e, max(5, w // 8))]
         for s in (.24, .76): c.ds(w * s, h * .62, w * .12, K0); c.ds(w * s, h * .62, w * .1, YL[4]); c.ds(w * s, h * .62, w * .06, '#ffffff')
         return c
     return f
@@ -144,7 +146,7 @@ def ladder():
     c = D(44, 240); r = c.r; [(r(6, y, 32, 5, K0), r(6, y + 1, 32, 3, MT[3]), r(6, y + 1, 32, 1, MT[4])) for y in range(6, 238, 16)]; [(r(x, 0, 7, 240, K0), r(x + 1, 0, 5, 240, MT[2]), r(x + 1, 0, 2, 240, MT[4])) for x in (2, 35)]; return c
 def hatch():
     """사다리 끝의 옆 통로: 불이 켜져 있다"""
-    c = D(150, 98); r = c.r; r(0, 0, 150, 90, K0); r(2, 2, 146, 86, MT[1]); r(2, 2, 146, 2, MT[3]); r(8, 8, 134, 82, K0); [r(9, 9 + i * 14, 132, 14, ['#fff2bc', '#f4d58a', '#d9a65e', '#a87848', '#7a5440', '#5a3f3c'][min(5, i)]) for i in range(6)]; [r(x, 9, 2, 80, '#7a5440') for x in (50, 98)]; r(0, 88, 150, 10, K0); r(1, 89, 148, 8, MT[2]); r(1, 89, 148, 2, MT[4]); return c
+    c = D(150, 112); r = c.r; r(0, 0, 150, 104, K0); r(2, 2, 146, 100, MT[1]); r(2, 2, 146, 2, MT[3]); r(8, 6, 134, 98, K0); [r(9, 7 + i * 16, 132, 16, ['#fff2bc', '#f4d58a', '#d9a65e', '#a87848', '#7a5440', '#5a3f3c'][min(5, i)]) for i in range(6)]; [r(x, 7, 2, 96, '#7a5440') for x in (50, 98)]; r(0, 102, 150, 10, K0); r(1, 103, 148, 8, MT[2]); r(1, 103, 148, 2, MT[4]); return c
 def switch(k):
     """수동 분기기. 0: 왼쪽 선로, 1: 넘어가는 중, 2: 오른쪽 선로"""
     def f():

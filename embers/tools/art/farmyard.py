@@ -101,6 +101,19 @@ def log():
     f = lambda x: 132 if x < 62 else 50 if x < 80 else 132 if x < 112 else 132 - 74 * (1 - np.cos(min(1, (x - 112) / 140) * np.pi)) / 2; p = f(20)
     for x in range(20, W - 20): y = f(x); a, b = sorted((p, y)); y < 131 and r(x, int(y), 1, 134 - int(y), '#3a3a22'); r(x, int(a), 1, int(b - a) + 2, A); p = y
     c.tx('첫 번째', 71, 140, B, BIG); c.tx('두 번째', 190, 140, B, BIG); c.tx('공연장 쪽 · 갑자기', 72, 158, G2, SML); c.tx('동쪽 · 천천히', 190, 158, G2, SML); [r(x, 11, 1, H - 22, '#18251f') for x in range(12, W - 11, 3) if 0]; return c
+def linemap():
+    """기관실 벽의 노선도. 굴에서 나온 선로가 분기기에서 둘로 갈라진다: 왼쪽은 사람이 일하는 정비 선로, 오른쪽은 종자 온실. 보관고의 실제 배치와 같다"""
+    W, H = 316, 196; c = D(W, H); r = c.r; r(0, 0, W, H, K0); r(2, 2, W - 4, H - 4, MT[2]); r(2, 2, W - 4, 2, MT[4]); r(9, 9, W - 18, H - 18, K0); r(11, 11, W - 22, H - 22, IV[4]); r(11, 11, W - 22, 24, GR[2]); r(11, 11, W - 22, 1, GR[4]); r(11, 34, W - 22, 1, K0); c.tx('수확선 노선도', W / 2, 16, '#fef0c9', BIG); INK, DIM = '#2a2230', '#b0997a'
+    def path(P, col, w): [c.ln(a[0] - w // 2, a[1] - w // 2, b[0] - w // 2, b[1] - w // 2, col, w) for a, b in zip(P, P[1:])]
+    X = W // 2; L, Q = [(X, 58), (X, 92), (X - 22, 114), (62, 114)], [(X, 92), (X + 22, 114), (254, 114)]; path(Q, INK, 9); path(Q, DIM, 5); path(L, INK, 9); path(L, '#e0463a', 5)
+    r(X - 17, 40, 34, 24, K0); r(X - 16, 41, 32, 22, GR[2]); r(X - 16, 41, 32, 2, GR[4]); r(X - 11, 45, 22, 8, AIR[8]); r(X - 13, 56, 5, 5, YL[4]); r(X + 8, 56, 5, 5, YL[4])                                                  # 지금 달리는 열차
+    c.ds(X, 94, 12, K0); c.ds(X, 94, 10.4, IV[4]); c.ds(X, 94, 8, '#8a2a34'); c.ln(X, 95, X - 6, 88, K0, 5); c.ln(X, 95, X - 6, 88, MT[4], 2); c.ds(X - 6, 88, 3, '#e0463a'); c.tx('분기기', X, 124, INK, BIG); c.tx('손으로 바꿈', X, 142, '#796253', SML)
+    for i, x in enumerate((34, 50, 66)):                                                                                                                                                                                 # 작업모를 쓴 사람 셋
+        y = 88; r(x, y, 13, 21, K0); r(x + 3, y - 5, 7, 6, K0); r(x + 1, y + 1, 11, 11, '#4a7a9a'); r(x + 1, y + 6, 11, 2, YL[3]); r(x + 2, y + 12, 4, 8, '#35566e'); r(x + 7, y + 12, 4, 8, '#35566e'); c.ds(x + 6, y - 4, 5.4, K0); c.ds(x + 6, y - 4, 4.2, '#f0bd92'); r(x + 1, y - 9, 11, 5, K0); r(x + 2, y - 8, 9, 3, '#e4e7df' if i else '#3f8a5a')
+    x, y = 226, 78; r(x, y, 60, 32, K0); r(x + 1, y + 1, 58, 30, '#4b8f7c'); [r(x + i, y, 1, 32, IV[4]) for i in (15, 30, 45)]; r(x, y + 15, 60, 1, IV[4]); [r(x + 1 + i, y - 1 - int(9 * np.sin((i + 1) / 60 * np.pi)), 1, 2 + int(9 * np.sin((i + 1) / 60 * np.pi)), '#4b8f7c') for i in range(58)]; [r(x + i, y - 2 - int(9 * np.sin((i + .5) / 60 * np.pi)), 1, 2, K0) for i in range(60)]
+    for i in range(3): X2 = x + 5 + i * 18; c.ds(X2 + 7, y + 25, 6.4, K0); c.ds(X2 + 7, y + 25, 5, IV[4]); r(X2 + 4, y + 24, 6, 3, GR[3])
+    for a, b, d, col in (('정비 선로', '사람 있음', 62, '#a83440'), ('종자 온실', '내년 종자', 254, GR[3])): c.tx(a, d, 126, INK, BIG); w = 58; r(d - w // 2, 144, w, 17, K0); r(d - w // 2 + 1, 145, w - 2, 15, col); c.tx(b, d, 148, '#fef0c9', SML)
+    r(20, 168, W - 40, 1, DIM); c.tx('해가 뜨면 출발합니다', W / 2, 172, '#796253', SML); return c
 def gate(k):
     """선별동으로 들어가는 쇠문"""
     def f():
@@ -125,20 +138,21 @@ def pharm():
 
 # ───────── 수확 열차 ─────────  갑판의 윗면이 그림의 맨 위(y = 0)이고, 바닥의 레일까지 84도트
 RAIL = 84; CW = 336
-def bogie(c, x, y):
-    r = c.r; r(x, y, 84, 13, K0); r(x + 1, y + 1, 82, 11, MT[1]); r(x + 1, y + 1, 82, 1, MT[3]); r(x + 30, y + 11, 24, 7, K0); r(x + 31, y + 11, 22, 6, MT[2]); [r(x + 33 + i * 5, y + 11, 3, 6, MT[3]) for i in range(4)]
+def mount(c, x, y, w):
+    """차대와 무한궤도를 잇는 받침"""
+    r = c.r; r(x, y, w, 16, K0); r(x + 1, y, w - 2, 15, MT[1]); r(x + 1, y, w - 2, 1, MT[3]); [bolt(c, X, y + 5) for X in range(x + 6, x + w - 6, 14)]
 def sill(c, y, W=CW, P=GR):
     r = c.r; r(0, y, W, 20, K0); r(1, y + 1, W - 2, 18, P[2]); r(1, y + 1, W - 2, 2, P[4]); r(1, y + 15, W - 2, 4, P[1]); [bolt(c, x, y + 8) for x in range(14, W - 8, 32)]
 def flat():
     """짐을 싣는 판 열차"""
-    c = D(CW, RAIL); r = c.r; r(0, 0, CW, 11, K0); r(1, 1, CW - 2, 9, '#7a5540'); r(1, 1, CW - 2, 2, '#e0b07a'); r(1, 3, CW - 2, 1, '#a87850'); [r(x, 1, 1, 9, '#4a3330') for x in range(18, CW, 18)]; sill(c, 11); bogie(c, 26, 32); bogie(c, CW - 110, 32); r(120, 31, 96, 9, K0); r(121, 32, 94, 7, MT[1]); r(150, 40, 36, 12, K0); r(151, 40, 34, 11, GR[1]); c.tx('수확 2', 168, 17, '#fef0c9', SML) if 0 else None; return c
+    c = D(CW, RAIL); r = c.r; r(0, 0, CW, 11, K0); r(1, 1, CW - 2, 9, '#7a5540'); r(1, 1, CW - 2, 2, '#e0b07a'); r(1, 3, CW - 2, 1, '#a87850'); [r(x, 1, 1, 9, '#4a3330') for x in range(18, CW, 18)]; sill(c, 11); mount(c, 50, 31, 52); mount(c, CW - 102, 31, 52); r(146, 31, 44, 9, K0); r(147, 32, 42, 7, MT[1]); r(152, 40, 32, 14, K0); r(153, 40, 30, 13, GR[1]); r(153, 40, 30, 1, GR[3]); c.tx('수확 2', 168, 17, '#fef0c9', SML) if 0 else None; return c
 HOP = 72
 def hopper():
     """낟알을 싣는 깔때기 열차. 지붕 위로 좁은 통로가 지나간다. 지붕이 그림의 맨 위"""
     W, H = CW, HOP + RAIL; c = D(W, H); r = c.r; r(0, 0, W, 10, K0); r(1, 1, W - 2, 8, MT[2]); r(1, 1, W - 2, 2, MT[4]); [r(x, 4, 6, 3, MT[1]) for x in range(6, W - 6, 12)]; r(6, 10, W - 12, HOP - 2, K0)
     for i in range(W - 14): x = 7 + i; r(x, 11, 1, HOP - 4, GR[2 if i % 42 > 5 else 3]); i % 42 == 5 and r(x, 11, 1, HOP - 4, GR[1]); i % 42 == 0 and r(x, 11, 1, HOP - 4, GR[4])
-    r(7, 11, W - 14, 3, GR[1]); r(7, 14, W - 14, 1, GR[3]); r(7, HOP + 1, W - 14, 6, GR[1]); r(96, 22, 144, 34, K0); r(97, 23, 142, 32, IV[3]); r(97, 23, 142, 2, IV[4]); r(97, 52, 142, 3, IV[1]); c.tx('데메테르 청과', 168, 30, GR[1], BIG); r(108, 45, 120, 1, IV[1]); sill(c, HOP + 9); bogie(c, 26, HOP + 30); bogie(c, W - 110, HOP + 30)
-    for x in (134, 190): r(x - 22, HOP + 29, 44, 5, K0); [r(x - 20 + j, HOP + 34 + j, 40 - j * 2, 1, GR[2] if j % 5 else GR[1]) for j in range(14)]; r(x - 8, HOP + 48, 16, 8, K0); r(x - 7, HOP + 48, 14, 7, MT[2])
+    r(7, 11, W - 14, 3, GR[1]); r(7, 14, W - 14, 1, GR[3]); r(7, HOP + 1, W - 14, 6, GR[1]); r(96, 22, 144, 34, K0); r(97, 23, 142, 32, IV[3]); r(97, 23, 142, 2, IV[4]); r(97, 52, 142, 3, IV[1]); c.tx('데메테르 청과', 168, 30, GR[1], BIG); r(108, 45, 120, 1, IV[1]); sill(c, HOP + 9); mount(c, 50, HOP + 29, 52); mount(c, W - 102, HOP + 29, 52)
+    for x in (168,): r(x - 22, HOP + 29, 44, 5, K0); [r(x - 20 + j, HOP + 34 + j, 40 - j * 2, 1, GR[2] if j % 5 else GR[1]) for j in range(14)]; r(x - 8, HOP + 48, 16, 8, K0); r(x - 7, HOP + 48, 14, 7, MT[2])
     return c
 def heap_(): 
     """깔때기 위로 봉긋이 솟은 낟알"""
@@ -151,10 +165,11 @@ def engine():
     r(128, 14, 172, 6, K0); r(128, y0 - 8, 172, 8, K0); r(134, 20, 160, y0 - 24, '#241f2c'); r(134, 20, 160, 60, '#3a3340'); [r(x, 20, 1, y0 - 24, '#1b1722') for x in range(146, 294, 16)]; r(134, 78, 160, 4, K0); r(134, 79, 160, 2, IV[1])                                                             # 운전실 안벽
     r(150, 30, 46, 34, K0); r(151, 31, 44, 32, AIR[7]); r(151, 47, 44, 16, AIR[5]); r(151, 31, 44, 5, AIR[9]); r(172, 31, 2, 32, K0)                                                                                    # 옆창
     r(256, 26, 40, 46, K0); r(258, 28, 38, 42, AIR[8]); r(258, 50, 38, 20, AIR[5]); r(258, 28, 38, 7, AIR[10])                                                                                                      # 앞창 쪽
+    r(202, 32, 48, 32, K0); r(203, 33, 46, 30, MT[2]); r(205, 35, 42, 26, IV[4]); r(205, 35, 42, 4, GR[2]); r(225, 41, 2, 6, '#e0463a'); r(212, 47, 15, 2, '#e0463a'); r(227, 47, 13, 2, '#b0997a'); [r(x, 43, 2, 4, '#4a7a9a') for x in (211, 214, 217)]; r(234, 42, 8, 5, '#4b8f7c'); r(209, 53, 12, 2, '#a83440'); r(231, 53, 12, 2, GR[3])                                                        # 벽에 붙은 노선도
     r(232, 80, 60, y0 - 84, K0); r(233, 81, 58, y0 - 86, GR[1]); r(233, 81, 58, 2, GR[4]); [(r(238 + i * 13, 86, 9, 9, K0), c.ds(242 + i * 13, 90, 3.6, IV[3]), r(242 + i * 13, 88, 1, 3, '#a83440')) for i in range(3)]; r(278, 86, 10, 6, '#e0463a')                                                  # 조종대
     r(124, 0, 182, 16, K0); r(125, 1, 180, 14, GR[2]); r(125, 1, 180, 2, GR[4]); r(125, 11, 180, 4, GR[1]); [(r(x, 14, 8, y0 - 14, K0), r(x + 1, 14, 6, y0 - 14, GR[2]), r(x + 1, 14, 1, y0 - 14, GR[4])) for x in (126, 294)]; r(200, 4, 40, 8, YL[2]); r(200, 4, 40, 1, YL[4])
     r(300, y0 - 44, 40, 44, K0); r(301, y0 - 43, 38, 43, GR[2]); r(301, y0 - 43, 38, 2, GR[4]); r(301, y0 - 12, 38, 12, IV[3]); r(301, y0 - 12, 38, 1, IV[4]); c.ds(326, y0 - 28, 10, K0); c.ds(326, y0 - 28, 8.4, YL[2]); c.ds(327, y0 - 29, 6, YL[4]); c.ds(328, y0 - 30, 3, '#ffffff')              # 전조등
-    r(0, y0, 344, 12, K0); r(1, y0 + 1, 342, 10, MT[2]); r(1, y0 + 1, 342, 2, MT[4]); hazard(c, 128, y0 + 1, 172, 4); r(0, y0 + 11, 340, 22, K0); r(1, y0 + 12, 338, 20, GR[2]); r(1, y0 + 12, 338, 2, GR[4]); r(1, y0 + 27, 338, 5, GR[1]); label(c, '수확선', 188, y0 + 14, 54); bogie(c, 26, y0 + 32); bogie(c, 226, y0 + 32)
+    r(0, y0, 344, 12, K0); r(1, y0 + 1, 342, 10, MT[2]); r(1, y0 + 1, 342, 2, MT[4]); hazard(c, 128, y0 + 1, 172, 4); r(0, y0 + 11, 340, 22, K0); r(1, y0 + 12, 338, 20, GR[2]); r(1, y0 + 12, 338, 2, GR[4]); r(1, y0 + 27, 338, 5, GR[1]); label(c, '수확선', 188, y0 + 14, 54); [mount(c, x, y0 + 32, 52) for x in (52, 146, 240)]
     c.ln(336, y0 + 6, 356, y0 + 34, K0, 8); c.ln(337, y0 + 7, 356, y0 + 34, YL[2], 5)
     return c
 def reel(k):
@@ -166,9 +181,40 @@ def reel(k):
         for i in range(6): t = i * np.pi / 3 + k * np.pi / 12; x, y = 32.5 + 26 * np.cos(t), 32.5 + 26 * np.sin(t); c.ln(x, y, x + 3, y + 8, K0, 3); c.ln(x + 1, y, x + 4, y + 7, MT[4], 1)
         c.ds(32.5, 32.5, 7, K0); c.ds(32.5, 32.5, 5.4, YL[2]); c.ds(32.5, 32.5, 2.4, K0); return c
     return f
-def wheel(k):
+PITCH = 12
+def hull(cs):
+    """원들을 팽팽하게 감싸는 띠의 길: 한 도트 간격의 (x, y, 바깥쪽)"""
+    P = np.array([(x + R * np.cos(t), y + R * np.sin(t)) for x, y, R in cs for t in np.arange(0, 2 * np.pi, .04)]); P = P[np.lexsort((P[:, 1], P[:, 0]))]
+    def half(Q):
+        H = []
+        for p in Q:
+            while len(H) > 1 and (H[-1][0] - H[-2][0]) * (p[1] - H[-2][1]) - (H[-1][1] - H[-2][1]) * (p[0] - H[-2][0]) <= 0: H.pop()
+            H.append(p)
+        return H
+    H = np.array(half(P)[:-1] + half(P[::-1])[:-1]); H = np.vstack([H, H[:1]]); d = np.r_[0, np.cumsum(np.hypot(*np.diff(H, axis=0).T))]; n = int(round(d[-1] / PITCH)) * PITCH; t = np.linspace(0, d[-1], n, endpoint=False); X, Y = np.interp(t, d, H[:, 0]), np.interp(t, d, H[:, 1]); dx, dy = np.roll(X, -1) - np.roll(X, 1), np.roll(Y, -1) - np.roll(Y, 1); l = np.hypot(dx, dy); return X, Y, dy / l, -dx / l
+def tread(W, n, k):
+    """전차처럼 감아 도는 무한궤도. 뒤의 유동륜과 앞의 기동륜은 떠 있고, 그 사이의 보기륜 n 개가 바닥의 궤도판을 누른다. 오른쪽으로 갈 때 윗줄은 앞으로 흐른다"""
     def f():
-        c = D(34, 34); c.ds(16.5, 16.5, 16.4, K0); c.ds(16.5, 16.5, 14.8, MT[2]); c.ds(16.5, 16.5, 12, MT[1]); [c.ln(16.5, 16.5, 16.5 + 11 * np.cos(t + k * .39), 16.5 + 11 * np.sin(t + k * .39), MT[3], 2) for t in np.arange(4) * np.pi / 2]; c.ds(16.5, 16.5, 4.6, K0); c.ds(16.5, 16.5, 3, MT[4]); c.r(9, 2, 15, 1, MT[4]); return c
+        c = D(W, 52); r = c.r; A = c.a; Y, X = np.mgrid[:52, :W].astype(float); lo = np.linspace(33, W - 34, n); wheels = [(17, 21, 11)] + [(x, 34.2, 10.6) for x in lo] + [(W - 18, 21, 11)]; px, py, nx, ny = hull([(x, y, R + 2.5) for x, y, R in wheels])
+        inside = np.zeros((52, W), bool)
+        for y in range(52):
+            q = px[np.abs(py - y) < 1.2]
+            if len(q): inside[y, max(0, int(q.min())):int(q.max()) + 1] = True
+        c.mask(inside, '#0d0b14'); r(20, 19, W - 40, 9, K0); r(20, 20, W - 40, 7, MT[1]); r(20, 20, W - 40, 1, MT[3])                                                # 안쪽 차대
+        for x in np.linspace(48, W - 49, max(1, n // 2)): c.ds(x, 12, 4.6, K0); c.ds(x, 12, 3.2, MT[2]); r(int(x) - 1, 10, 2, 1, MT[4])                                # 윗줄을 받치는 바퀴
+        for i, (x, y, R) in enumerate(wheels):
+            end = i in (0, len(wheels) - 1); c.ds(x, y, R, K0); c.ds(x, y, R - 1.2, MT[2]); c.ds(x, y, R - 3.2, GR[1] if end else MT[1]); c.ds(x, y, R - 4.4, GR[2] if end else GR[1])
+            for t in np.arange(6 if end else 4) * 2 * np.pi / (6 if end else 4) + k * (2 * np.pi / 24 if end else 2 * np.pi / 16): r(int(round(x + (R - 4.6) * np.cos(t))), int(round(y + (R - 4.6) * np.sin(t))), 2, 2, IV[3] if end else MT[4])
+            c.ds(x, y, 2.8, K0); c.ds(x, y, 1.6, YL[2] if end else MT[4])
+            if end: [c.ds(x + (R + .6) * np.cos(t), y + (R + .6) * np.sin(t), 1.3, MT[3]) for t in np.arange(12) * np.pi / 6 + k * np.pi / 24]
+        N = len(px); ph = (np.arange(N) - k * PITCH / 4) % PITCH
+        for w, col in ((3.7, K0), (2.4, MT[2])): [c.ds(px[i], py[i], w, col) for i in range(N)]
+        for i in range(N):                                                                                                                                              # 궤도판: 사이의 틈, 밝은 모서리, 바깥으로 솟은 돌기
+            q, x, y, u, v = ph[i], px[i], py[i], nx[i], ny[i]
+            if q < 1.5: [r(int(round(x + u * a)), int(round(y + v * a)), 2, 2, K0) for a in (-2, 0, 2)]
+            elif 2.5 <= q < 9.5: r(int(round(x + u * 1.6)), int(round(y + v * 1.6)), 1, 1, MT[4] if v < .3 else MT[3])
+            if 5 <= q < 8: r(int(round(x + u * 3.4)), int(round(y + v * 3.4)), 2, 2, K0); r(int(round(x + u * 2.6)), int(round(y + v * 2.6)), 1, 1, MT[3])
+        return c
     return f
 def link(): c = D(46, 18); c.r(0, 4, 46, 10, K0); c.r(0, 5, 46, 8, MT[1]); c.r(0, 5, 46, 1, MT[3]); c.r(16, 0, 14, 18, K0); c.r(17, 1, 12, 16, MT[2]); c.r(17, 1, 12, 2, MT[4]); return c
 def brake(k):
@@ -182,8 +228,8 @@ def railbed():
 def tunnel():
     """재배단지에서 보관고로 이어지는 굴의 입구"""
     W, H = 300, 330; c = D(W, H); Y, X = np.mgrid[:H, :W]; c.r(0, 0, W, H, CO[1]); [c.r(0, y, W, 1, CO[0]) for y in range(14, H, 22)]; [c.r(x + (y // 22 % 2) * 20, y + 1, 1, 21, CO[0]) for y in range(14, H, 22) for x in range(0, W, 40)]; [c.r(0, y + 1, W, 1, CO[2]) for y in range(14, H, 22)]; c.r(0, 0, W, 14, K0); c.r(0, 1, W, 12, CO[3]); c.r(0, 1, W, 2, CO[5]); c.r(0, 0, 26, H, K0); c.r(1, 0, 24, H, CO[2]); c.r(1, 0, 4, H, CO[5]); hazard(c, 1, 60, 24, 60); return c
-THINGS = dict(frLift0=lift(0), frLift1=lift(1), frCar=car, frCarF=carfront, frCable=cable, frMirror=bigmirror, frBeam=beam, frTank=tank, frSack1=sacks(0), frSack3=sacks(1), frHay1=hay(72, 48), frHay2=hay(96, 72), frHay3=hay(144, 48), frCart=cart, frSignA=sign('재배단지'), frSignB=sign('선로 주의', 0, True), frSignC=sign('선별동', 1), frSignD=sign('정비 통로', 1), frBell0=bell(0), frBell1=bell(1), frBell2=bell(2), frPanel=panel, frLog=log, frGate0=gate(0), frGate1=gate(1), frDuct=duct, frPharm=pharm,
-    hvFlat=flat, hvHop=hopper, hvHeap=heap_, hvEng=engine, hvReel0=reel(0), hvReel1=reel(1), hvReel2=reel(2), hvReel3=reel(3), hvWheel0=wheel(0), hvWheel1=wheel(1), hvWheel2=wheel(2), hvWheel3=wheel(3), hvLink=link, hvBrake0=brake(0), hvBrake1=brake(1), hvRail=railbed, hvTun=tunnel)
+THINGS = dict(frLift0=lift(0), frLift1=lift(1), frCar=car, frCarF=carfront, frCable=cable, frMirror=bigmirror, frBeam=beam, frTank=tank, frSack1=sacks(0), frSack3=sacks(1), frHay1=hay(72, 48), frHay2=hay(96, 72), frHay3=hay(144, 48), frCart=cart, frSignA=sign('재배단지'), frSignB=sign('선로 주의', 0, True), frSignC=sign('선별동', 1), frSignD=sign('정비 통로', 1), frBell0=bell(0), frBell1=bell(1), frBell2=bell(2), frPanel=panel, frLog=log, hvMap=linemap, frGate0=gate(0), frGate1=gate(1), frDuct=duct, frPharm=pharm,
+    hvFlat=flat, hvHop=hopper, hvHeap=heap_, hvEng=engine, hvReel0=reel(0), hvReel1=reel(1), hvReel2=reel(2), hvReel3=reel(3), **{f'hvTread{k}': tread(132, 4, k) for k in range(4)}, **{f'hvLong{k}': tread(306, 9, k) for k in range(4)}, hvLink=link, hvBrake0=brake(0), hvBrake1=brake(1), hvRail=railbed, hvTun=tunnel)
 def items(): return {k: f() for k, f in THINGS.items()}
 def show(A, out, names=(), bg='#2c4641', W=1100):
     from PIL import Image; S = [A[n] for n in (names or A)]; x = y = h = 0; pos = []

@@ -9,7 +9,7 @@ const idle = { idle: 'talk' }, TALK = { mate: idle, chief: idle, pal: { ...idle,
 export class Actor {
   t = 0; alpha = 1; alphaTo = 1; to = null; v = 60; anim = 'idle'; frame = -1; fps = 5; behind = false; walkAnim = 'walk'; stride = 0; steps = 0; hold = false; ease = 0;       // stride: 0 이면 위의 표, hold: 멈춰도 디딘 자세 그대로, ease: 걷기 앞뒤로 활에서 손을 내리고 올리는 시간(아폴론. 떠날 때 +, 멈출 때 -)
   constructor(stage, sheet, x, y, o = {}) { this.stage = stage; this.sheet = sheet; this.x = x; this.y = y; this.face = 1; Object.assign(this, o); }
-  get cx() { return this.x; } get foot() { return this.y; } get top() { return this.y - ({ janus: 100, apollo: { kneel: 88, touch: 88, lift: 88, drop: 88, sit: 72 }[this.anim] || 112, crow: 36, lykeios: 84 }[this.sheet] || { floor: 46, seat: 56, radio: 56, lie: 34 }[this.anim] || (/^duck/.test(this.anim) ? 46 : 66)); }
+  get cx() { return this.x; } get foot() { return this.y; } get top() { return this.y - ({ janus: 100, apollo: { kneel: 88, touch: 88, lift: 88, drop: 88, sit: 72 }[this.anim] || 112, demeter: { kneel: 66, swat: 68 }[this.anim] || 98, crow: 36, lykeios: 84 }[this.sheet] || { floor: 46, seat: 56, radio: 56, lie: 34 }[this.anim] || (/^duck/.test(this.anim) ? 46 : 66)); }
   /** 걸어가기. yield* 로 기다리거나 그냥 불러 두고 다른 일을 할 수 있다 */
   walk(x, v = 78) { this.to = x; this.v = v; this.face = Math.sign(x - this.x) || this.face; if (this.sheet === 'apollo') { this.steps = 3; this.ease = .14; const d = Math.abs(x - this.x); this.stride = d / (10 * Math.max(1, Math.round(d / STRIDE.apollo / 10))); } return () => this.to === null; }
   /** 웅크린 사람: 움찔 무릎이 꺾이고(0) → 머리를 감싼다(1). 가끔 몸을 떤다(1, 2). 일어설 때는 0을 거친다 */

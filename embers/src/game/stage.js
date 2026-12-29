@@ -1,12 +1,12 @@
 // 방 하나의 모든 것: 지도 · 사물 · 몹 · 카메라 · 판정 · 대본
-import { TILE as T } from './tuning.js';
+import { SIGN, TILE as T } from './tuning.js';
 import { TileMap } from '../core/tilemap.js';
 import { TileArt } from './tiles.js';
 import { Backdrop, Metro } from './backdrop.js';
 import { Dawn } from './dawn.js';
 import { Effects } from './effects.js';
 import { Player } from './player.js';
-import { FOES, Squad, drawStrap } from './foes.js';
+import { FOES, Squad, drawPoint, drawRune, drawStrap } from './foes.js';
 import { Actor } from './actor.js';
 import { Train } from './train.js';
 import { drawEyes } from './janus.js';
@@ -30,7 +30,7 @@ export class Stage {
 
   /** keep: 부활하거나 방을 옮길 때 이어받는 값, env: 저장된 값 { used: 한 번 해 본 조작, … } */
   constructor(def, keep = {}, env = {}) {
-    this.def = def; this.env = env; this.used = env.used ??= {}; this.usedAt = {}; this.map = new TileMap(def.rows, def.ramps); this.flags = { ...keep.flags }; this.cleared = new Set(keep.cleared || []); this.cp = keep.cp ?? -1; for (const k of ['kills', 'time', 'deaths']) this[k] = keep[k] || 0; this.cheated = !!keep.cheated;
+    this.def = def; this.env = env; this.used = env.used ??= {}; this.usedAt = {}; this.map = new TileMap(def.rows, def.ramps); this.flags = { ...keep.flags }; this.cleared = new Set(keep.cleared || []); this.cp = keep.cp ?? -1; this.slain = new Set(keep.slain?.[0] === def.id ? keep.slain.slice(1) : []); for (const k of ['kills', 'time', 'deaths']) this[k] = keep[k] || 0; this.cheated = !!keep.cheated;
     this.art = new TileArt(this.map, def); this.back = def.theme === 'city' ? new Backdrop() : def.theme === 'dawn' ? new Dawn(def, this) : new Metro(def.theme, def.floor * T); this.fx = new Effects(this);
     this.cps = (def.cps || []).map(([x, y], i) => ({ x: x * T, y: y * T, lit: i <= this.cp, t: 9 }));
     const c = this.cps[this.cp], s = c ? { x: c.x + 18, y: c.y } : { x: def.start[0] * T, y: def.start[1] * T }; this.player = new Player(s.x, s.y); this.player.ground = true;
@@ -38,13 +38,14 @@ export class Stage {
     for (const [x, row, on = 1, g = ''] of def.lamps || []) this.lights.push({ x: x * T, y: row * T, on, g, ph: Math.random() * 9, k: on ? 1 : 0 });
     for (const [x, y] of def.rings || []) this.hooks.push({ kind: 'ring', x: x * T + 8, y: y * T + 16, hit: 0, on: () => true });
     for (const [id, x, y0, y1, open] of def.shutters || []) { this.shutters[id] = { x, y0, y1, open: true, k: 0, min: open === 'half' ? .5 : .16 }; if (!open) this.shut(id, true); if (open === 'half') for (let y = y0; y < (y0 + y1) >> 1; y++) this.map.set(x, y, 'S'); }
-    for (const [k, x, row, face] of def.foes || []) { const f = new FOES[k](x * T, row * T, this); if (face) f.face = face; this.foes.push(f); }
-    for (const q of def.squads || []) this.squads.push(new Squad(this, q));
+    for (const [k, x, row, face] of def.foes || []) { const f = new FOES[k](x * T, row * T, this); if (face) f.face = face; f.id = 'f' + this.foes.length; this.foes.push(f); }
+    (def.squads || []).forEach((q, i) => { const g = new Squad(this, q); g.m.forEach((m, j) => { m.id = `s${i}.${j}`; }); this.squads.push(g); });
     for (const d of def.trains || []) this.trains.push(new Train(this, d));
     this.pipes = (def.pipes || []).map(q => ({ pts: q.pts.map(a => a.map(v => v * T)), joints: q.joints.map(([a, b, ...d]) => [a * T, b * T, ...d]) })); this.uses = def.uses || []; def.setup?.(this);
+    for (const f of this.foes) if (this.slain.has(f.id)) f.alive = false; else if (!def.calm && !f.asleep) f.hide(); this.foes = this.foes.filter(f => f.alive); (def.arenas || []).forEach((d, i) => { if (d.waves.every((w, n) => w.every((_, j) => this.slain.has(`a${i}.${n}.${j}`)))) this.cleared.add(i); });          // 한 번 잡은 몹은 다시 나오지 않는다
     this.cam = { x: 0, y: 0, y0: 0 }; this.cx = this.cy = 0; this.look = 0; this.snap(); if (def.enter) this.run(def.enter(this));
   }
-  get keep() { return { room: this.def.id, cp: this.cp, cleared: [...this.cleared], flags: { ...this.flags }, kills: this.kills, time: this.time, deaths: this.deaths, ...(this.cheated && { cheated: 1 }) }; }
+  get keep() { return { room: this.def.id, cp: this.cp, cleared: [...this.cleared], slain: [this.def.id, ...this.slain], flags: { ...this.flags }, kills: this.kills, time: this.time, deaths: this.deaths, ...(this.cheated && { cheated: 1 }) }; }
   /** 공격력 배수. 치트로만 1보다 커진다 */
   get might() { return this.env.cheats?.power || 1; }
 
@@ -109,7 +110,7 @@ export class Stage {
     if (this.hold > 0) { this.hold -= dt; return; }
     const p = this.player; if (!this.done && !this.cutscene && !this.def.calm) this.time += dt; if (this.aside && ((this.aside.t += dt) > this.aside.end + this.aside.hold || this.cutscene || p.dead)) this.aside = null; this.runWire(); this.learn(dt, p); if (this.dead > 0) this.dead -= dt; if (this.talk) this.talk.t += dt; if (this.cast) this.cast.t += dt; if (this.photo) this.photo.t += dt; if (this.orders) this.orders.t += dt;
     this.runScript(dt); p.update(dt, this); p.snake.preview = p.snake.state === 'idle' && !p.dead && !this.cutscene ? p.snake.find(this) : null;
-    for (const q of this.squads) q.update(dt, this); for (const f of this.foes) if (f.alive && abs(f.cx - p.cx) < 620) f.update(dt, this); this.foes = this.foes.filter(f => f.alive); for (const q of this.shots) q.update(dt, this); this.shots = this.shots.filter(q => q.alive); this.boss?.update(dt, this); for (const r of this.trains) r.update(dt, this); if (this.wrecks.length) runWrecks(this, dt); if (this.hearts.length) beatHearts(this, dt); if (this.flags.pulse) this.pulseV = (this.pulseV ?? this.flags.pulse) + clamp(this.flags.pulse - (this.pulseV ?? this.flags.pulse), -dt * 5, dt * 5);
+    this.summon(); for (const q of this.squads) q.update(dt, this); for (const f of this.foes) { f.rune += dt; if (f.alive && abs(f.cx - p.cx) < 620) f.update(dt, this); } this.foes = this.foes.filter(f => f.alive || this.slay(f)); for (const q of this.shots) q.update(dt, this); this.shots = this.shots.filter(q => q.alive); this.boss?.update(dt, this); for (const r of this.trains) r.update(dt, this); if (this.wrecks.length) runWrecks(this, dt); if (this.hearts.length) beatHearts(this, dt); if (this.flags.pulse) this.pulseV = (this.pulseV ?? this.flags.pulse) + clamp(this.flags.pulse - (this.pulseV ?? this.flags.pulse), -dt * 5, dt * 5);
     for (const a of this.actors) a.update(dt); this.actors = this.actors.filter(a => !a.gone);
     this.fx.update(dt); for (const r of this.hooks) if (r.hit) r.hit = Math.max(0, r.hit - dt * 2); for (const s of Object.values(this.shutters)) s.k += clamp((s.open ? 0 : 1) - s.k, -dt * 2.2, dt * 5);
     for (const l of this.lights) { l.k += (l.on - l.k) * Math.min(1, dt * 14); if (l.on && l.on < 1 && Math.random() < dt * 3) l.k = .1; }
@@ -125,13 +126,20 @@ export class Stage {
     if (this.cutscene || p.dead) return; const on = (k, v) => { if (v && !this.used[k]) { this.used[k] = 1; this.usedAt[k] = this.t; this.saved ||= 'used'; } }, i = input.pressed;
     this.moved = (this.moved || 0) + (Math.abs(p.vx) > 90 && p.ground ? dt : 0); on('move', this.moved > .5); on('jump', p.airJumps < 1); on('attack', p.atk?.name === 'atk3'); on('dash', p.dashT > 0); on('hook', p.snake.state === 'hold' && p.snake.t > .25); on('drop', p.drop > 0);
   }
-  /** 셔터가 내려오는 전투 구간 */
+  /** 몹은 자리가 화면에 들어왔을 때 소환진에서 나온다. 연출이 도는 동안에는 기다린다. lead: 대본이 직접 부르는 몹 */
+  summon() { if (this.cutscene || this.player.dead || this.fade > .4) return; let n = 0; for (const f of this.foes) if (f.due && !f.lead && this.sees(f)) f.arrive(this, n++ * .14); }
+  /** 그 자리의 소환진이 플레이어에게 보이는가 */
+  sees(f) { const p = this.player, c = this.cam; return f.cx > c.x + 16 && f.cx < c.x + view.ww - 16 && (f.foot > c.y + 24 && f.foot < c.y + view.wh + 8 || abs(f.cx - p.cx) < 130 && abs(f.foot - p.foot) < 200); }
+  /** 쓰러진 몹을 적어 둔다 */
+  slay(f) { if (f.id) { this.slain.add(f.id); if (!this.cutscene) this.saved ||= true; } return false; }
+  /** 셔터가 내려오는 전투 구간. 쓰러졌다가 다시 들어와도 남은 몹만 나온다 */
   runArena(dt) {
     const p = this.player, a = this.arena;
     if (!a) { for (const [i, d] of (this.def.arenas || []).entries()) if (!this.cleared.has(i) && abs(p.foot - d.floor * T) < 70 && p.cx > (d.x0 + 2.2) * T && p.cx < (d.x1 - 1) * T && !p.dead) { this.arena = { i, d, wave: -1, wait: .3 }; this.shut(d.L); this.shut(d.R); this.shake(3); } return; }
     if (a.live?.some(f => f.alive)) return; if ((a.wait -= dt) > 0) return;
-    if (++a.wave >= a.d.waves.length) { this.cleared.add(a.i); this.arena = null; this.open(a.d.L); this.open(a.d.R); return; }
-    a.live = a.d.waves[a.wave].map(([k, x, row, face], i) => { const f = new FOES[k](x * T, (row ?? a.d.floor) * T, this); f.set('guard'); f.face = face || Math.sign(p.cx - f.cx) || -1; return f.arrive(this, i * .16); }); this.foes.push(...a.live); a.wait = .35;
+    let live = []; while (!live.length && ++a.wave < a.d.waves.length) live = a.d.waves[a.wave].map((q, i) => [q, `a${a.i}.${a.wave}.${i}`]).filter(q => !this.slain.has(q[1]));
+    if (!live.length) { this.cleared.add(a.i); this.arena = null; this.open(a.d.L); this.open(a.d.R); return; }
+    a.live = live.map(([[k, x, row, face], id], i) => { const f = new FOES[k](x * T, (row ?? a.d.floor) * T, this); f.id = id; f.set('guard'); f.face = face || Math.sign(p.cx - f.cx) || -1; return f.hide(); }); this.foes.push(...a.live); a.wait = .35;
   }
 
   // ── 카메라 ──
@@ -172,7 +180,7 @@ export class Stage {
     for (const s of Object.values(this.shutters)) if (on(s.x * T - 10, 36)) this.drawShutter(ctx, cam, s);
     if (hint) this.drawHints(ctx.g, cam); for (const a of this.actors) if (!a.behind && !a.front) { a.draw(ctx, cam); if (a.sheet === 'janus' && a.alpha > .9 && a.to === null) drawEyes(ctx, cam, a.x, a.y, a.face, a.anim, Math.max(0, a.frame), a.eye || 0); }
     this.def.fore?.(ctx, cam, this); if (this.husks.length) drawHusks(ctx, cam, this); for (const w of this.wrecks) if (on(w.x - 50, 100)) w.draw(ctx, cam);
-    for (const f of this.foes) if (on(f.cx - (f.line ? 500 : 90), f.line ? 1000 : 180)) f.spawning > 0 ? f.drawSign(ctx, cam) : f.draw(ctx, cam, this); for (const q of this.shots) if (on(q.cx - 60, 120)) q.draw(ctx, cam); this.boss?.draw(ctx, cam);
+    for (const f of this.foes) if (on(f.cx - (f.line ? 500 : 90), f.line ? 1000 : 180)) { if (f.spawning > 0) f.drawSign(ctx, cam); else { if (f.rune < SIGN) drawRune(ctx, cam, f.cx, f.foot, f.rune / SIGN, f.t, f.hue); f.draw(ctx, cam, this); } } for (const q of this.shots) if (on(q.cx - 60, 120)) q.draw(ctx, cam); this.boss?.draw(ctx, cam);
     this.player.snake.draw(ctx, cam, this.t); if (!this.player.hide) this.player.draw(ctx, cam); for (const a of this.actors) if (a.front) a.draw(ctx, cam); for (const r of this.trains) r.draw(ctx, cam); this.fx.draw(ctx, cam);
 
     ctx.globalCompositeOperation = 'lighter';                      // 빛
@@ -184,7 +192,7 @@ export class Stage {
     for (const r of this.hooks) if (r.kind === 'ring' && on(r.x - 40, 80)) glow(ctx, r.x - cam.x, r.y - cam.y, 24, '#b98f2e', .4 + r.hit * .5 + Math.sin(this.t * 3 + r.x) * .1);
     const p = this.player; if (!p.dead && !p.hide) glow(ctx, p.cx - cam.x, p.cy - 6 - cam.y, 44, this.def.aura || '#1c4a4a', .6); ctx.globalCompositeOperation = 'source-over';
 
-    if (hint) { for (const f of this.foes) f.bar(ctx, cam); const v = p.snake.preview; if (!p.dead && (!this.def.calm || v?.thing || v?.foe)) p.snake.drawAim(ctx, cam, this.t, this.boss); } this.back.drawFront(ctx, cam); this.fx.drawPops(ctx, cam); if (hint && this.near) this.drawUse(ctx.g, cam); else if (hint) this.drawMark(ctx, cam); if (this.debug) this.drawDebug(ctx.g, cam);
+    if (hint) { for (const f of this.arena?.live || []) if (f.alive && f.spawning > 0 && !this.sees(f)) { const d = f.cx < cam.x + view.ww / 2 ? -1 : 1; drawPoint(ctx, d < 0 ? 12 : view.ww - 12, Math.max(70, Math.min(view.wh - 60, f.foot - 24 - cam.y)), d, this.t, f.hue); } for (const f of this.foes) f.bar(ctx, cam); const v = p.snake.preview; if (!p.dead && (!this.def.calm || v?.thing || v?.foe)) p.snake.drawAim(ctx, cam, this.t, this.boss); } this.back.drawFront(ctx, cam); this.fx.drawPops(ctx, cam); if (hint && this.near) this.drawUse(ctx.g, cam); else if (hint) this.drawMark(ctx, cam); if (this.debug) this.drawDebug(ctx.g, cam);
   }
   drawFade(ctx) { wipe(ctx, this.fade); }
 

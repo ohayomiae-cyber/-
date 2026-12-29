@@ -1,6 +1,6 @@
 // 2스테이지의 몹: 금빛 뱀이 깃든 병원 기구. 무인 이송침대 · 천장 봉합기 · 수액걸이 · 배관뱀
-import { GURNEY, STITCH, DRIP, VIPER, TILE as T } from './tuning.js';
-import { Foe, FOES } from './foes.js';
+import { GURNEY, STITCH, DRIP, VIPER, SIGN, TILE as T } from './tuning.js';
+import { Foe, FOES, drawRune, drawSign } from './foes.js';
 import { anchor, drawChar, glow } from '../core/assets.js';
 import { bend, drawJoint, goldBody, goldHead, wriggle, GOLD } from './hospital.js';
 import { U } from '../core/view.js';
@@ -12,7 +12,7 @@ const shine = (ctx, f) => { ctx.globalCompositeOperation = 'lighter'; f(); ctx.g
 /** 쓰러진 기구. 수액걸이가 관을 꽂으면 한 번 더 일어난다 */
 class Wreck {
   t = 0; life = 0; gone = false; k = 0;
-  constructor(foe) { this.x = foe.cx; this.y = foe.foot; this.face = foe.face; this.kind = foe.kind; this.home = foe.home; }
+  constructor(foe) { this.x = foe.cx; this.y = foe.foot; this.face = foe.face; this.kind = foe.kind; this.home = foe.home; this.id = foe.id; }
   update(dt, stage) { this.t += dt; const kept = this.fed || stage.foes.some(f => f instanceof Drip && f.alive && f.bags > 0 && abs(f.cx - this.x) < DRIP.seek); this.life = kept ? 0 : this.life + dt; if (this.life > 1.1) { this.gone = true; stage.fx.smoke(this.x, this.y - 10, 14, ['#2a313c', '#6b7785', '#c39446']); } }
   draw(ctx, cam) { drawChar(ctx, 'bed', 'wreck', 0, this.x - cam.x, this.y - cam.y, this.face, { alpha: 1 - this.life / 1.6 }); }
 }
@@ -61,7 +61,7 @@ export class Gurney extends Instrument {
     if (this.bump || this.edge(stage, this.face, 34) || abs(this.cx - this.home) > 60 && sign(this.cx - this.home) === this.face) this.face *= -1; this.vx = this.face * c.roll;
     if (near(stage, this.cx, 230) && (this.sq = (this.sq || 0) + dt) > .9) { this.sq = 0; sfx('squeak', .5); }
   }
-  die(stage, dir) { super.die(stage, dir); this.by?.drop(); stage.wrecks.push(new Wreck({ cx: this.cx, foot: stage.map.floor(this.cx, this.foot - 4), face: this.face, kind: 'b', home: this.home })); }
+  die(stage, dir) { super.die(stage, dir); this.by?.drop(); stage.wrecks.push(new Wreck({ cx: this.cx, foot: stage.map.floor(this.cx, this.foot - 4), face: this.face, kind: 'b', home: this.home, id: this.id })); }
   pose() { const s = this.st, t = this.stT; if (s === 'snap') return ['snap', t < .14 ? 0 : t < .3 ? 1 : 2]; if (s === 'dash') return ['dash', Math.floor(this.t * 16) % 3]; if (s === 'crash') return ['crash', t < .08 ? 0 : 1]; if (s === 'open') return ['open', Math.floor(this.t * 6) % 4]; if (s === 'rise') return ['rise', t < .3 ? 0 : t < .55 ? 1 : 2]; if (s === 'held') return ['held', Math.floor(this.t * 5) % 2]; return ['roll', Math.floor(this.ph) % 6]; }
   draw(ctx, cam) {
     const [a, f] = this.pose(), x = this.cx - cam.x, y = this.foot - cam.y; drawChar(ctx, 'bed', a, f, x, y, this.face, { sheet: this.flash > 0 ? '_white' : '' });
@@ -84,7 +84,7 @@ export class Stitcher extends Instrument {
   plate(on) { const s = this.stage, j = Math.round(this.foot0 / T) - 3, i = Math.round(this.X / T) - 2; if (!s) return; for (let k = 0; k < 4; k++) s.map.set(i + k, j, on ? '=' : this.was?.[k] ?? '.'); }
   think(dt, stage, p) {
     const c = this.c, s = this.st, dx = p.cx - this.X; this.stage = stage; this.vy = -920 * dt; this.vx = 0;
-    if (s === 'hold') { const b = this.prey, go = this.dock && !this.on ? this.dock - this.X : 0; if (this.stT > .35) this.X += clamp(go, -110 * dt, 110 * dt); b.x += (this.X - b.w / 2 - b.x) * Math.min(1, dt * 14); const y = this.foot0 - c.lift - b.h; b.y += (y - b.y) * Math.min(1, dt * 7); if (!this.on && b.y - y < 3 && abs(go) < .5) { this.on = 1; const j = Math.round(this.foot0 / T) - 3, i = Math.round(this.X / T) - 2; this.was = [0, 1, 2, 3].map(k => stage.map.at(i + k, j)); this.plate(1); stage.flags.caught = 1; } this.place(); return; }
+    if (s === 'hold') { const b = this.prey, go = this.dock && !this.on ? this.dock - this.X : 0; if (this.stT > .35) this.X += clamp(go, -110 * dt, 110 * dt); b.x += (this.X - b.w / 2 - b.x) * Math.min(1, dt * 14); const y = this.foot0 - c.lift - b.h; b.y += (y - b.y) * Math.min(1, dt * 7); if (!this.on && b.y - y < 3 && abs(go) < .5) { this.on = 1; const j = Math.round(this.foot0 / T) - 3, i = Math.round(this.X / T) - 2; this.was = [0, 1, 2, 3].map(k => stage.map.at(i + k, j)); this.plate(1); stage.flags.caught = 1; } this.place(); if (!this.dock && this.stT > c.hang) { this.drop(); b.by = null; b.set('open'); sfx('servo'); } return; }          // 옮겨 놓을 자리가 없으면 잠시 뒤 놓친다. 떨어진 침대는 하부를 드러낸 채 뒤집혀 있다
     if (s === 'fold') { this.place(); if (this.cd <= 0 && abs(dx) < c.sight && abs(this.foot0 - p.foot) < 130 && !p.dead && !stage.cutscene) { this.set('aim'); this.aimX = this.X; sfx('servo'); } return; }
     if (s === 'aim') {                                                 // 등이 따라오다가 멈추고, 그림자가 모인다
       if (this.stT < c.track) this.aimX = clamp(p.cx + p.vx * .12, this.rail - c.rail, this.rail + c.rail); this.X += clamp(this.aimX - this.X, -c.slide * dt, c.slide * dt); this.place(); if (this.stT > c.aim) { this.set('drop'); sfx('drop'); } return;
@@ -105,7 +105,7 @@ export class Stitcher extends Instrument {
   arrive(stage, d) { this.stage = stage; this.place(); return super.arrive(stage, d); }
   get cx() { return this.X; }
   bar(ctx, cam) { const y = this.y; if (!this.low) this.y = this.foot0 - 70; super.bar(ctx, cam); this.y = y; }
-  drawSign(ctx, cam) { const k = 1 - this.spawning / 1, x = this.X - cam.x, y = this.foot0 - 144 - cam.y; if (k > 0) shine(ctx, () => glow(ctx, x, y + 14, 60, '#e0a040', k * .9)); if (k > .6) drawChar(ctx, 'stitch', 'fold', 0, x, this.foot0 - cam.y, 1, { sheet: k > .9 ? '_white' : '_sign' }); }
+  drawSign(ctx, cam) { const k = 1 - this.spawning / SIGN; if (k > 0) shine(ctx, () => glow(ctx, this.X - cam.x, this.foot0 - 130 - cam.y, 60, '#e0a040', k * .9)); drawSign(ctx, cam, this.X, this.foot0, k, this.t, this.shape(), this.hue, 152); }
   pose() { const s = this.st, t = this.stT; if (s === 'aim') return ['aim', t < .1 ? 0 : t < .2 ? 1 : 1 + Math.floor(this.t * 9) % 2]; if (s === 'drop') return ['drop', t < .06 ? 0 : 1]; if (s === 'clamp') return ['clamp', t < .05 ? 0 : 1]; if (s === 'grip') return ['grip', Math.floor(this.t * 14) % 2]; if (s === 'lift') return ['lift', t < .12 ? 0 : t < .26 ? 1 : 2]; if (s === 'hurt') return ['hurt', 0]; if (s === 'hold') return this.stT < .12 ? ['clamp', 0] : ['hold', Math.floor(this.t * 5) % 2]; return ['fold', Math.floor(this.t * 3) % 3]; }
   draw(ctx, cam) {
     const [a, f] = this.pose(), x = this.X - cam.x, y = this.foot0 - cam.y; if (this.st === 'aim') {                       // 바닥의 두 그림자
@@ -135,21 +135,21 @@ export class Drip extends Instrument {
     if (s === 'feed') {
       this.vx = 0; const g = this.goal; if (!g || g.gone || !this.bags) { this.stop(); this.set('walk'); return; } this.face = sign(g.x - this.cx) || this.face; g.k = clamp(this.stT / c.feed, 0, 1); const [mx, my] = this.at('mouth'), k = clamp(this.stT / .3, 0, 1); this.hook.x = (mx + g.x) / 2; this.hook.y = (my + g.y - 12) / 2; this.taut = k;
       if ((this.gt = (this.gt || 0) - dt) <= 0) { this.gt = .3; if (near(stage, this.cx)) sfx('drip'); } if (Math.random() < dt * 14) stage.fx.sparks(g.x + (Math.random() - .5) * 40, g.y - 12, GOLD[3], 1, 60);
-      if (this.stT > c.feed) { this.bags--; g.gone = true; const f = new FOES[g.kind](g.x, g.y, stage); f.face = g.face; f.home = g.home; f.hp = Math.round(f.c.hp * .6); f.set('rise'); f.t = this.t; stage.foes.push(f); stage.arena?.live?.push(f); stage.fx.smoke(g.x, g.y - 14, 12, GOLD.slice(1, 4)); sfx('appear'); this.stop(); this.set('walk'); this.cd = 1.2; } return;
+      if (this.stT > c.feed) { this.bags--; g.gone = true; const f = new FOES[g.kind](g.x, g.y, stage); f.id = g.id; stage.slain.delete(g.id); f.face = g.face; f.home = g.home; f.hp = Math.round(f.c.hp * .6); f.set('rise'); f.t = this.t; stage.foes.push(f); stage.arena?.live?.push(f); stage.fx.smoke(g.x, g.y - 14, 12, GOLD.slice(1, 4)); sfx('appear'); this.stop(); this.set('walk'); this.cd = 1.2; } return;
     }
     if (s === 'wind') { this.vx = 0; if (this.stT > c.wind) { this.set('jab'); this.did = false; sfx('lash'); } return; }
     if (s === 'jab') { if (this.stT < .14) { const b = this.box = { x: this.face > 0 ? this.cx : this.cx - c.reach, y: this.foot - 56, w: c.reach, h: 34 }; if (!this.did && stage.overlap(b, p) && p.damage(c.dmg, this.face, stage)) this.did = true; } if (this.stT > .5) { this.set('walk'); this.cd = c.cool; } return; }
     if (p.dead || dist > c.sight * 1.5) { this.vx = 0; this.idle = 1; return; } this.idle = 0;
     if (W && this.bags && !stage.cutscene) {                             // 쓰러진 기구가 있으면 그쪽부터
       const d = W.x - this.cx; this.face = sign(d) || 1; if (abs(d) > c.gap) { this.vx = this.edge(stage, this.face) ? 0 : this.face * c.walk * 1.5; this.steps += dt * 11; return; }
-      if (W.t > .5) { this.set('feed'); this.goal = W; W.fed = this; this.vx = 0; this.gt = 0; this.taut = 0; const [mx, my] = this.at('mouth'); this.hook = { kind: 'tube', x: (mx + W.x) / 2, y: (my + W.y) / 2, on: () => this.alive && this.st === 'feed' && this.stT > .25, onHook: st => this.cut(st) }; stage.hooks.push(this.hook); sfx('needle'); return; } this.vx = 0; return;
+      if (W.t > .5) { this.set('feed'); this.goal = W; W.fed = this; this.vx = 0; this.gt = 0; this.taut = 0; const [mx, my] = this.at('mouth'); this.hook = { kind: 'tube', x: (mx + W.x) / 2, y: (my + W.y) / 2, on: () => this.alive && this.st === 'feed' && this.stT > .25, onHook: st => this.cut(st) }; stage.hooks.push(this.hook); sfx('needle'); sfx('arrive'); return; } this.vx = 0; return;
     }
     if (dist < c.sight && lvl) { this.face = sign(dx) || 1; if (dist < c.reach + 4 && this.cd <= 0) { this.set('wind'); sfx('hiss2'); return; } const v = dist > c.reach - 8 ? c.walk : dist < 26 ? -c.walk * .7 : 0; this.vx = this.edge(stage, sign(v) * this.face) ? 0 : this.face * v; this.steps += dt * abs(v) / 5; } else { this.vx = 0; this.idle = 1; }
   }
   die(stage, dir) { this.stop(); super.die(stage, dir); stage.fx.sparks(this.cx, this.y + 8, GOLD[3], 14, 160); }
   pose() { const s = this.st, n = this.bags, t = this.stT; if (s === 'hurt' || s === 'stun') return ['hurt' + n, 0]; if (s === 'feed') return ['feed' + n, Math.floor(this.t * 7) % 2]; if (s === 'wind') return ['wind' + n, t < .14 ? 0 : 1]; if (s === 'jab') return ['jab' + n, t < .16 ? 0 : 1]; return abs(this.vx) > 4 ? ['walk' + n, Math.floor(this.steps) % 8] : ['idle' + n, Math.floor(this.t * 4) % 4]; }
   draw(ctx, cam) {
-    const [a, f] = this.pose(), x = this.cx - cam.x, y = this.foot - cam.y; if (this.st === 'feed' && this.goal) { const m = this.at('mouth'), g = this.goal, k = this.taut, w = [g.x, g.y - 12], e = [m[0] + (w[0] - m[0]) * k, m[1] + (w[1] - m[1]) * k]; goldBody(ctx, cam, bend(m, e, (1 - k) * 16 + Math.sin(this.t * 40) * .6), 2); for (let i = 0; i < 3; i++) { const q = (this.t * 1.6 + i / 3) % 1 * k; ctx.fillStyle = GOLD[4]; ctx.dots(m[0] + (w[0] - m[0]) * q - cam.x, m[1] + (w[1] - m[1]) * q - cam.y, -2, -2, 5, 5); } shine(ctx, () => glow(ctx, w[0] - cam.x, w[1] - cam.y, 34, '#e0a040', .4 + g.k * .6)); }
+    const [a, f] = this.pose(), x = this.cx - cam.x, y = this.foot - cam.y; if (this.st === 'feed' && this.goal) { const m = this.at('mouth'), g = this.goal, k = this.taut; drawRune(ctx, cam, g.x, g.y, g.k || 0, this.t, 'G'); const w = [g.x, g.y - 12], e = [m[0] + (w[0] - m[0]) * k, m[1] + (w[1] - m[1]) * k]; goldBody(ctx, cam, bend(m, e, (1 - k) * 16 + Math.sin(this.t * 40) * .6), 2); for (let i = 0; i < 3; i++) { const q = (this.t * 1.6 + i / 3) % 1 * k; ctx.fillStyle = GOLD[4]; ctx.dots(m[0] + (w[0] - m[0]) * q - cam.x, m[1] + (w[1] - m[1]) * q - cam.y, -2, -2, 5, 5); } shine(ctx, () => glow(ctx, w[0] - cam.x, w[1] - cam.y, 34, '#e0a040', .4 + g.k * .6)); }
     drawChar(ctx, 'drip', a, f, x, y, this.face, { sheet: this.flash > 0 ? '_white' : '' });
   }
 }
@@ -158,7 +158,7 @@ export class Drip extends Instrument {
 /** 벽의 배관 속에 산다. 이음새가 차례로 빛나고, 마지막으로 빛난 틈에서 뻗어 문다. 뻗은 머리를 때리면 몸통까지 딸려 나온다. 방의 pipes 에서 가장 가까운 배관을 쓴다 */
 export class PipeViper extends Instrument {
   kind = 'n'; hidden = true; seen = 0;
-  constructor(x, y, stage) { super(x, y, VIPER); this.set('wait'); this.cd = .8; let best = 1e9; for (const q of stage.def.pipes || []) for (const j of q.joints) { const d = abs(j[0] * T - x) + abs(j[1] * T - y); if (d < best) { best = d; this.pipe = q; } } this.J = this.pipe.joints.map(([a, b, c, d]) => [a * T, b * T, c, d]); this.i = 0; this.lit = this.J.map(() => 0); this.head = [...this.J[0]]; this.X = x; }
+  constructor(x, y, stage) { super(x, y, VIPER); this.set('wait'); this.cd = .8; let best = 1e9; for (const q of stage.def.pipes || []) for (const j of q.joints) { const d = abs(j[0] * T - x) + abs(j[1] * T - y); if (d < best) { best = d; this.pipe = q; this.nest = [j[0] * T, j[1] * T]; } } this.J = this.pipe.joints.map(([a, b, c, d]) => [a * T, b * T, c, d]); this.i = 0; this.lit = this.J.map(() => 0); this.head = [...this.J[0]]; this.X = x; }
   shape() { return ['viper', 'so', 0, this.face]; }
   get out() { return ['taut', 'pulled', 'lunge'].includes(this.st); }
   canHook() { return this.alive && !this.spawning && this.st !== 'lunge' && this.out; } hookAt() { return { x: this.head[0], y: this.head[1] }; }
@@ -166,9 +166,9 @@ export class PipeViper extends Instrument {
   hurt(n, kx, ky, o) { if (!this.out || this.st === 'lunge') return ''; const r = super.hurt(n, 0, 0, o); if (this.alive && this.st === 'taut') this.pull(o.stage); return r; }
   /** 몸통까지 끌려 나와 바닥에 늘어진다 */
   pull(stage) { if (this.st === 'pulled') return; this.set('pulled'); const j = this.J[this.i], s = sign(this.head[0] - j[0]) || 1; this.fall = { x: clamp(this.head[0], 24, stage.map.pw - 24), y: this.head[1], vy: -120, dir: s, foot: stage.map.floor(this.head[0], Math.max(this.head[1], 8)) }; sfx('snap'); stage.shake(3); stage.fx.sparks(j[0], j[1], GOLD[3], 18, 200); }
-  arrive(stage, d) { return super.arrive(stage, d); }
-  appear() { this.set('wait'); this.cd = .2; }
-  drawSign(ctx, cam) { this.J.forEach((j, i) => drawJoint(ctx, cam, j, .3 + .3 * Math.sin(this.t * 14 + i * 1.4))); }
+  appear(stage) { super.appear(stage); this.set('wait'); this.cd = .2; }
+  /** 배관 속에 살므로 소환진도 이음새에 걸린다 */
+  drawSign(ctx, cam) { const on = !this.due; this.J.forEach((j, i) => drawJoint(ctx, cam, j, on ? .3 + .3 * Math.sin(this.t * 14 + i * 1.4) : 0)); drawRune(ctx, cam, this.nest[0], this.nest[1] + 5, 1 - this.spawning / SIGN, this.t, this.hue); }
   think(dt, stage, p) {
     const c = this.c, s = this.st; this.vx = 0; this.vy = -920 * dt; this.lit = this.lit.map(v => Math.max(0, v - dt * 2.6)); this.box = null; const see = this.J.some(j => abs(j[0] - p.cx) < c.sight && abs(j[1] - p.cy) < 170) && !p.dead && !stage.cutscene;
     if (s === 'wait') {

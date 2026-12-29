@@ -17,7 +17,7 @@ function* arrive(s) {                                                  // 사람
 }
 /** 매표소 앞 바닥에 화살이 박히고, 늘어졌던 현이 악사의 발치까지 팽팽해진다 */
 function* strike(s) {
-  const h = s.player, H = s.hunter; s.flags.shot = 1; h.auto = { x: 38.4 * T, v: 120 }; s.focus = { x: 41 * T, foot: F * T }; H.hold = false; H.set('idle'); H.goal = 104; yield () => H.st === 'run'; yield () => H.st === 'idle'; H.eye = () => HIT; H.draws(1.02); H.wait = 1e9; yield .8; H.fixed = true; sfx('lock'); yield .4; const q = H.shoot({ goal: HIT, harmless: true, stay: 1, bare: true }); H.eye = null; H.goal = undefined; yield () => q.stuck; s.shake(3); s.string = { a: q.tail, k: 0 };
+  const h = s.player, H = s.hunter; s.flags.shot = 1; h.auto = { x: 38.4 * T, v: 120 }; s.focus = { x: 41 * T, foot: F * T }; H.hold = false; H.set('idle'); H.goal = 104; const t0 = s.t; yield .4; yield () => H.st === 'idle' && (Math.abs(H.goal - H.X) <= 46 || s.t > t0 + 4); H.eye = () => HIT; H.draws(1.02); H.wait = 1e9; yield .8; H.fixed = true; sfx('lock'); yield .4; const q = H.shoot({ goal: HIT, harmless: true, stay: 1, bare: true }); H.eye = null; H.goal = undefined; yield () => q.stuck; s.shake(3); s.string = { a: q.tail, k: 0 };
   yield .5; s.focus = { x: 47 * T, foot: F * T }; sfx('slack', .5); while (s.string.k < 1) { s.string.k = Math.min(1, s.string.k + .035); yield .02; } sfx('pluck'); s.string.hum = 1; s.fx.sparks(RT * T, F * T - 4, '#ffd66b', 14, 130); yield 1.3; s.focus = null; H.on = true; H.cool = 1.6; s.saved = true;                    // 황동 악사는 아직 움직이지 않는다
 }
 /** 하역문을 막은 용접 자국을 위에서 아래로 끊는다. 문이 열리는 순간 마지막 화살이 안으로 날아든다 */
@@ -40,7 +40,7 @@ export const plaza = {
   *enter(s) { s.fadeTo = 0; if (s.flags.plan) { yield .2; return; } yield* arrive(s); },
   tick(s, dt) {
     const h = s.player, x = h.cx / T, f = s.flags, H = s.hunter; steps(s, dt); cool(s, dt); H.update(dt); if (s.string?.hum) s.string.hum = Math.max(0, s.string.hum - dt * .6); if (s.cutscene || h.dead) return; if (x > 24) for (const a of s.folk) rise(a);                    // 활이 돌아가자 사람들이 고개를 든다
-    if (!f.shot && x > 29.4) { s.run(strike(s)); return; } const b = horn(s, RT); if (f.shot && !f.rang && x > RT + 2.7) { f.rang = 1; if (b) { b.face = 1; b.set('lock'); b.stT = b.c.lock - .9; b.ring = 0; sfx('cymbals'); s.shake(4); s.fx.sparks(b.cx + 26, F * T - 34, '#ffe6a0', 18, 220); } if (s.string) s.string.k = 0; }                    // 등 뒤에서 심벌즈가 울린다
+    if (!f.shot && x > 29.4) { s.run(strike(s)); return; } const b = horn(s, RT); if (f.shot && !f.rang && x > RT + 2.7) { f.rang = 1; if (b) { b.face = 1; b.set('lock'); b.stir(); b.stT = b.c.lock - .9; b.ring = 0; sfx('cymbals'); s.shake(4); s.fx.sparks(b.cx + 26, F * T - 34, '#ffe6a0', 18, 220); } if (s.string) s.string.k = 0; }                    // 등 뒤에서 심벌즈가 울린다
     if (b?.st === 'off' && x > RT + 5) b.wake(s); if (f.shot && !H.away && x > 61) { H.away = [-30, 30]; H.set('idle'); }                    // 공연장 담이 높아 그가 보이지 않는다. 화살은 계속 날아온다
     if (x > 75) s.once('gate', () => s.mutter('정문은 사슬로 감아 놨네. …옆에 하역문이 있다.', 2.4)); if (s.arena?.wave === 1) { const a = horn(s, LT); if (a?.st === 'off') a.alive = false; }
   },

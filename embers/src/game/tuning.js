@@ -30,7 +30,7 @@ export const ATTACKS = {
   air: { t: [.03, .035, .07, .08], hit: 1, box: [-18, -66, 82, 84], dmg: 10, kb: 90, lunge: 0, fx: 'slashAir', next: 'air', stop: .045, shake: 1.5 },
 };
 
-export const SHADE = { w: 16, h: 44, hp: 16, speed: 240, dmg: 10, stand: 1.7, chime: .95, back: 7, drop: 1 };
+export const SHADE = { w: 16, h: 44, hp: 16, speed: 240, dmg: 10, stand: 1.7, chime: .95, drop: 1 };
 export const GATEMAN = { w: 22, h: 50, hp: 62, walk: 38, sight: 250, near: 92, red: 1.25, green: .5, stuck: 1.15, turn: .5, dmg: 14, drop: 8 };
 export const SIGNAL = { w: 18, h: 52, hp: 46, walk: 40, sight: 300, near: 66, far: 185, wind: .72, load: .46, reach: 58, rest: .8, cool: 1.7, hop: 1.5, dmg: 11, drop: 7 };
 export const FLARE = { g: 900, dmg: 11, back: 26, fire: 1.7, burn: 8 };      // 신호수가 던지는 불씨. back: 되받아쳤을 때 주는 피해, fire: 바닥에 불이 남는 시간
@@ -40,7 +40,7 @@ export const TRAIN = { every: 5.2, warn: 1.9, speed: 820, dmg: 22, foe: 40, nich
 export const SIGN = 1;                  // 몹이 나오기 전에 나올 자리를 알려 주는 시간
 // 2스테이지
 export const GURNEY = { w: 56, h: 23, hp: 52, shell: .45, roll: 24, sight: 236, snap: .82, dash: 345, reach: 620, dmg: 14, open: 2.3, drop: 7 };      // shell: 바퀴로 서 있을 때 피해가 들어가는 비율
-export const STITCH = { w: 44, h: 40, hp: 48, sight: 130, rail: 84, slide: 150, track: .55, aim: .95, grip: 1.7, hold: .7, cool: 1.1, lift: 24.7, dmg: 11, drop: 7 };
+export const STITCH = { w: 44, h: 40, hp: 48, sight: 130, rail: 84, slide: 150, track: .55, aim: .95, grip: 1.7, hold: .7, cool: 1.1, lift: 24.7, dmg: 11, drop: 7, hang: 4 };
 export const DRIP = { w: 18, h: 74, hp: 34, walk: 34, sight: 270, seek: 330, gap: 44, feed: 2, wind: .42, reach: 48, cool: 1.5, dmg: 9, drop: 7 };
 export const VIPER = { w: 8, h: 8, hp: 30, sight: 210, step: .24, peek: .42, reach: 92, taut: 1.15, pulled: 1.7, cool: .9, dmg: 11, drop: 6 };
 export const ASCLEPIUS = { hp: 560, knots: 4, fang: 13, taut: 1.45, expose: 2.1 };

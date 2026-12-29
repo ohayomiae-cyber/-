@@ -1,4 +1,4 @@
-// ③ 간호사실. 싸움은 없다. 중앙 감시판과 인계 노트를 보고 나서야 왜 모두 같은 박자로 뛰는지 알게 된다
+// ③ 간호사실. 싸움은 없다. 중앙 감시판과 인계 노트, 환자 상태표를 보고 나서야 위층의 목숨이 어디로 가는지 알게 된다
 import { F, T, BAND, corridor, mine, show } from './common.js';
 import { addHeart, drawEcg, goldTube } from '../../game/hospital.js';
 import { propSize } from '../../core/assets.js';
@@ -13,13 +13,14 @@ function* watch(s) {
   yield* pull(s); yield* s.say(h, '그때마다 지하 1번만 차. 차자마자 다 새고.', 1.8); s.flags.pulse = 49; yield* pull(s); yield* s.say(h, '저 침대 하나가 위층 전부를 끌어다 쓰고 있어.', 1.7); yield* s.say(h, '지하에서 가까운 방부터 바닥이 보이네. 그래서 불도 그 순서로 꺼진 거야.', 2.2); s.photo = null; s.flags.board = 1; yield .3;
 }
 function* note(s) {
-  const h = s.player; h.auto = { x: 24.6 * T, v: 80 }; yield () => !h.auto; h.face = 1; h.pose = ['use', 0]; yield .3; yield* show(s, 'docMemo', 9); h.pose = null; yield* s.say(h, '전지를 한 줄로 이어 놓은 거랑 똑같네.', 1.5); yield* s.say(h, '한 곳이 계속 당겨 쓰면 나머지가 같이 꺼져.', 1.7); yield* s.say(h, '의사까지 자기 목숨을 부어 넣고 있어. …저러다 본인이 먼저 가겠는데.', 2.2); s.photo = null; yield .4;
-  yield* s.say(h, '위에서 관을 뽑으면 이 사람들이 멎어. 지하 1번만 줄에서 빼야 해.', 2.1); yield* oxygen(s); s.focus = { x: 50 * T, foot: F * T }; yield .8; s.prop('exit').n = 'swingO1'; sfx('doors'); yield .6; yield* s.say(h, '지하로 가려면 수술 준비실을 지나야 되네.', 1.4); s.focus = null; s.flags.known = 1; s.saved = true;
+  const h = s.player; h.auto = { x: 24.6 * T, v: 80 }; yield () => !h.auto; h.face = 1; h.pose = ['use', 0]; yield .3; yield* show(s, 'docMemo', 9); h.pose = null; yield* s.say(h, '관을 뽑으면 그대로 심장이 멎는다…. 함부로 뽑으면 안 되겠네.', 1.9); yield* s.say(h, '의사까지 자기 목숨을 부어 넣고 있어. …저러다 본인이 먼저 가겠는데.', 2.2);
+  yield* show(s, 'docState', 10); yield* s.say(h, '전신 감전에 심장마비, 골절만 서른두 곳….', 1.8); yield* s.say(h, '지하 1번은 살릴 수 있는 몸이 아니야.', 1.7); yield* s.say(h, '위층은 다들 나아 가는 사람들인데, 그 목숨을 여기에 쏟아붓고 있어.', 2.2); s.photo = null; yield .4;
+  yield* s.say(h, '위에서 관을 뽑으면 이 사람들 심장이 멎어. 끊으려면 지하 1번 쪽에서 끊어야 해.', 2.3); yield* oxygen(s); s.focus = { x: 50 * T, foot: F * T }; yield .8; s.prop('exit').n = 'swingO1'; sfx('doors'); yield .6; yield* s.say(h, '지하로 가려면 수술 준비실을 지나야 되네.', 1.4); s.focus = null; s.flags.known = 1; s.saved = true;
 }
 /** 산소 압력계의 바늘이 바닥까지 떨어진다. 지하에서 배관을 고쳐야 하는 까닭 */
 function* oxygen(s) {
   const h = s.player; sfx('wrong'); yield .5; h.auto = { x: 26 * T, v: 80 }; yield () => !h.auto; h.face = 1; s.photo = { n: 'oxy0', t: 0 }; sfx('gauge'); yield 1; for (const n of [1, 2, 3]) { s.photo.n = 'oxy' + n; sfx(n === 3 ? 'wrong' : 'steam', .5); yield .5; }
-  yield 1; yield* s.say(h, '산소가 바닥이야. 배관이 어디서 끊어진 거야.', 1.7); yield* s.say(h, '1번을 줄에서 빼면, 위층 사람들은 자기 힘으로 숨을 쉬어야 하는데.', 2.1); yield* s.say(h, '내려가서 산소부터 살려 놓자. 배관 때우는 건 내가 할 수 있는 일이니까.', 2.1); s.photo = null; yield .3;
+  yield 1; yield* s.say(h, '산소가 바닥이야. 배관이 어디서 끊어진 거야.', 1.7); yield* s.say(h, '1번 쪽 관을 끊고 나면, 위층 사람들은 자기 힘으로 숨을 쉬어야 하는데.', 2.1); yield* s.say(h, '내려가서 산소부터 살려 놓자. 배관 때우는 건 내가 할 수 있는 일이니까.', 2.1); s.photo = null; yield .3;
 }
 export default {
   id: 'station', theme: 'ward', skin: 'x', amb: 'ward', floor: F, rows: p.rows, band: BAND, aura: '#2a4a48', pool: '#4f7a6a', start: [3.4, F],

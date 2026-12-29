@@ -11,7 +11,7 @@ export default {
   props: [['swingN1', .8, F], ['posterH0', 9, 12.6], ['scrub', 12, F], ['tray', 20, F], ['cabinet', 29, F], ['curtain0', 33.6, F - .4], ['vent', 45, 10], ['cabinet', 51, F], ['curtain1', 55, F - .4], ['tray', 62, F], ['scrub', 71, F], ['vent', 77, 10], ['swingO0', 97.6, F], ['oplamp', 98.2, 10, { glow: [39, 12, 50, '#c4432f', .8] }],
     ['step', 89, F - 3 + .8, { id: 'step0', hide: true }], ['step', 89, F - 6 + .8, { id: 'step1', hide: true }], ['vent', 97, 5], ['crates', 104, 8], ['vent', 110, 5], ['cabinet', 118.6, F], ['curtain0', 124, F - .4], ['tray', 136, F], ['signArch', 144.6, 9.9], ['swingR0', 150, F, { id: 'exit' }]],
   lamps: [[9, 8, 1], [16, 8, .6], [31, 8, 1], [46, 8, 1], [59, 8, 1], [73, 8, 1], [95.8, 9, .6], [101, 2, 1], [114, 2, 1], [122, 8, 1], [141, 8, 1], [153, 8, 1]],
-  cps: [[6.4, F], [69, F], [98, 8]], foes: [['c', 24, F], ['c', 85, F], ['b', 98, F, -1], ['c', 131, F]],
+  cps: [[6.4, F], [69, F], [98, 8]], foes: [['c', 24, F], ['c', 85, F], ['b', 93, F, -1], ['c', 131, F]],
   shutters: [['L', 40, 8, 16, true], ['R', 66, 8, 16, true], ['M', 119, 8, 16, true], ['N', 145, 8, 16, true]],
   arenas: [{ x0: 41, x1: 66, floor: F, L: 'L', R: 'R', waves: [[['b', 56, F, -1], ['i', 62, F, -1]]] }, { x0: 119, x1: 145, floor: F, L: 'M', R: 'N', waves: [[['b', 141, F, -1], ['i', 137, F, -1]], [['b', 122, F, 1], ['b', 142, F, -1], ['i', 131, F, -1]]] }],
   hints: [{ x: 53, y: 9.4, far: 9, label: '팽팽해진 관을 케우스로 끊는다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', when: s => !s.flags.cutTube && s.hooks.some(h => h.kind === 'tube' && h.on()) }],
@@ -24,7 +24,7 @@ export default {
   tick(s) {
     if (s.cutscene) return; const h = s.player, x = h.cx / T; if (x > 18.6 && x < 30) s.once('sees', () => s.mutter('수술등이… 따라온다.', 2)); if (x > 90 && x < 103 && h.foot > 15 * T) s.once('locked', () => s.mutter('수술실은 잠겼어. 위로 넘어가야겠다.', 2.4));
     const [c, b] = s.big; if (c.alive && b.alive && c.st !== 'hold') {                                   // 천장 팔이 겨누기 시작하면 침대도 바퀴를 돌린다. 제때 옆으로 빠지면 둘이 부딪친다
-      if (Math.abs(h.cx - c.X) < c.c.sight) b.cd = Math.max(b.cd, .3); if (c.st === 'aim' && c.stT < .06 && (b.st === 'roll' || b.st === 'rest')) b.wake();
+      if (Math.abs(h.cx - c.X) < c.c.sight) b.cd = Math.max(b.cd, .3); if (c.st === 'aim' && c.stT < .06 && (b.st === 'roll' || b.st === 'rest') && !b.spawning) b.wake();
     }
     if (!s.flags.ladder && s.cp < 2 && s.big.every(f => !f.alive)) ladder(s); const k = s.hooks.find(q => q.kind === 'tube'); if (k) this.hints[0].x = k.x / T; if (x > 153.2 && !s.arena) { s.fadeTo = 1; s.prop('exit').n = 'swingR1'; s.leave('archive'); }
   },

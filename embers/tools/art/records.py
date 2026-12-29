@@ -28,11 +28,24 @@ def ecgline(c, x, y, w, col, flat=0, back=0):
 def chart(num, at, back):
     """병실 차트: 이 사람도 한 번 멎었다가 돌아왔다"""
     c = paper(268, 200, True, int(num)); c.tx(f'환자 기록  {num}호', 24, 26, IK, 'Galmuri9', False); rule(c, 22, 246, 48, IK)
-    lines(c, [(f'{at}   심장 멎음', RED), f'{back}   금빛 관을 이음', f'{back}   맥박 돌아옴  54'], 24, 58, 24); rule(c, 22, 246, 134); ecgline(c, 24, 158, 220, RED, 64, 132); c.r(88, 170, 68, 1, RED); c.tx('멎음', 122, 173, RED); return c
+    lines(c, [(f'{at}   심장 멎음', RED), f'{back}   금빛 관을 이음', f'{back}   맥박 돌아옴  54'], 24, 58, 24); rule(c, 22, 246, 134); ecgline(c, 24, 158, 220, RED, 64, 132); c.r(88, 170, 68, 1, RED); c.tx('심장 멎음', 122, 173, RED); return c
 def memo():
     """간호사실의 인계 노트"""
-    c = paper(330, 214, False, 5); [c.ds(x, 7, 3, OUT) for x in range(20, 320, 22)]; c.tx('야간 인계 사항', 20, 18, IK, 'Galmuri9', False); rule(c, 18, 312, 40, IK)
-    lines(c, ['· 선생님이 환자들을 금빛 관 한 줄로 이으심.', '· 한 사람이 멎으면 나머지가 나눠 주는 방식.', ('· 관을 뽑으면 그 사람은 그대로 멎음. 절대 금지.', RED), '· 지하 1번 침대는 받기만 함.', '· 우리가 오기 훨씬 전부터 있던 환자라고 함.', ('· 선생님 자신의 생명도 1번에게 불어넣고 계심.', RED)], 20, 49, 23); c.r(18, 133, 230, 2, RED); [rule(c, 18, 312, 65 + i * 23, PP[2]) for i in range(6)]; c.tx('지하 1번이 누구길래?', 176, 191, BLUE, mid=False); return c
+    c = paper(330, 170, False, 5); [c.ds(x, 7, 3, OUT) for x in range(20, 320, 22)]; c.tx('야간 인계 사항', 20, 18, IK, 'Galmuri9', False); rule(c, 18, 312, 40, IK)
+    lines(c, [('· 관을 뽑으면 그대로 심장이 멎는다. 절대 금지.', RED), '· 지하 1번은 우리가 오기 훨씬 전부터 있던 환자.', ('· 선생님 자신의 생명도 1번에게 불어넣고 계심.', RED)], 20, 51, 26); [rule(c, 18, 312, 69 + i * 26, PP[2]) for i in range(3)]; c.tx('지하 1번이 누구길래?', 176, 138, BLUE, mid=False); return c
+def state():
+    """병실 환자 상태표. 위층은 다들 나아 가는데 지하 1번만 살릴 수 없는 몸이라는 것이 한눈에 보이게 한다"""
+    c = paper(384, 252, False, 17); c.tx('병실 환자 상태표', 20, 14, IK, 'Galmuri9', False); rule(c, 18, 366, 36, IK); [c.tx(t, x, 42, '#6a5a3a', mid=False) for t, x in (('병실', 20), ('상태', 82), ('맥박', 254), ('판정', 312))]; rule(c, 18, 366, 58, PP[1]); GRN = '#2f7a4a'
+    for i, (n, a, z, col) in enumerate((('301호', '폐렴. 열이 내림.', '회복 중', GRN), ('302호', '갈비뼈 골절 1곳. 붙는 중.', '회복 중', GRN), ('303호', '심부전. 약이 잘 들음.', '치료 중', '#a8741f'), ('305호', '맹장 수술 마침.', '퇴원 예정', GRN))):
+        y = 64 + i * 20; c.tx(n, 20, y, IK, mid=False); c.tx(a, 82, y, IK, mid=False); ecgline(c, 254, y + 8, 48, col); c.tx(z, 312, y, col, mid=False); rule(c, 18, 366, y + 15, PP[2])
+    c.r(12, 148, 360, 94, RED); c.r(14, 150, 356, 90, '#e6c3ac'); c.r(14, 150, 356, 1, '#f3dcc8'); c.tx('지하 1번', 20, 158, RED, 'Galmuri9', False)
+    lines(c, [('전신 감전', IK), ('심장마비', IK), ('골절 32곳', IK), ('자발 호흡 · 뇌파 없음', IK)], 96, 158, 20); ecgline(c, 20, 224, 62, RED, 0, 99); c.r(20, 225, 62, 1, RED)
+    x, y, w, h = 258, 155, 106, 80; [c.r(x + k, y + k, w - 2 * k, h - 2 * k, q) for k, q in ((0, RED), (3, '#f0d8c4'), (5, RED), (6, '#f0d8c4'))]; stamp(c, '소생', x + w // 2, y + 11); stamp(c, '불가', x + w // 2, y + 42); return c
+def stamp(c, t, x, y):
+    """두 배로 키우되 모서리를 다듬은 굵은 도장 글자"""
+    g = text(t, 'Galmuri9').m; g = np.pad(g, 1); n, s, w, e = np.roll(g, 1, 0), np.roll(g, -1, 0), np.roll(g, 1, 1), np.roll(g, -1, 1); o = np.zeros((g.shape[0] * 2, g.shape[1] * 2), bool)
+    o[0::2, 0::2] = np.where((w == n) & (w != s) & (n != e), w, g); o[0::2, 1::2] = np.where((n == e) & (n != w) & (e != s), e, g); o[1::2, 0::2] = np.where((w == s) & (w != n) & (s != e), w, g); o[1::2, 1::2] = np.where((s == e) & (w != s) & (n != e), e, g)
+    o |= np.roll(o, 1, 1); ys, xs = np.nonzero(o); ys, xs = ys - ys.min(), xs - xs.min(); c.a[ys + y, xs + x - (xs.max() + 1) // 2] = (*rgb(RED), 255)
 def age(c, k, seed=3):
     """종이를 묵힌다. k = 1 누렇게 바램, 2 가장자리가 삭고 귀퉁이가 떨어져 나감"""
     r = np.random.default_rng(seed); H, W = c.a.shape[:2]; Y, X = np.mgrid[:H, :W]; e = np.minimum(np.minimum(X, W - 1 - X), np.minimum(Y, H - 1 - Y)) + 0.
@@ -52,7 +65,7 @@ def record(k=0):
     c.tx('내일 한 번만 더 해 보자.', 26, y + 130, BLUE, mid=False); c.ln(24, y + 146, 176, y + 144, BLUE); c.tx('아스클레피오스', 214, y + 152, '#6a5a3a', mid=False); return age(c, k, 5 + k) if k else c
 def log(k):
     """처음 숨이 멎은 밤의 근무 일지. k 줄까지 보인다"""
-    c = paper(336, 214, False, 11); c.tx('근무 일지', 20, 14, IK, 'Galmuri9', False); rule(c, 18, 318, 36, IK); rows_ = [(('04시 02분', RED), '1번 침대 환자, 숨이 멎음.', ''), (('04시 03분', IK), '선생님이 손으로 숨을 불어넣으심.', '교대를 거부하심.'), (('04시 17분', RED), '맥박 없음.', '환자가 아직 손을 쥐고 있다고 하심.')]
+    c = paper(336, 214, False, 11); c.tx('근무 일지', 20, 14, IK, 'Galmuri9', False); rule(c, 18, 318, 36, IK); rows_ = [(('04시 02분', RED), '1번 침대 환자, 숨이 멎음.', ''), (('04시 03분', IK), '선생님이 손으로 숨을 불어넣으심.', '교대를 거부하심.'), (('04시 17분', RED), '심장이 멎음.', '환자가 아직 손을 쥐고 있다고 하심.')]
     for i, (a, b, d) in enumerate(rows_[:k]): y = 46 + i * 56; c.tx(a[0], 20, y, a[1], mid=False); c.tx(b, 88, y, IK, mid=False); d and c.tx(d, 88, y + 22, IK, mid=False); rule(c, 18, 318, y + 44, PP[2])
     return age(c, 2, 8)
 def death():
@@ -162,7 +175,7 @@ def grip(k):
 
 def items():
     import hospital as h
-    o = dict(clip=clip(), chart301=chart('301', '02:40', '02:41'), chart302=chart('302', '23:15', '23:16'), docMemo=memo(), docRecord=record(), docRecord2=record(1), docRecord3=record(2), docLog1=log(1), docLog2=log(2), docLog3=log(3), docDeath=death(), board=board(), boardBig=board(True), station=station(), cork=cork(),
+    o = dict(clip=clip(), chart301=chart('301', '02:40', '02:41'), chart302=chart('302', '23:15', '23:16'), docMemo=memo(), docState=state(), docRecord=record(), docRecord2=record(1), docRecord3=record(2), docLog1=log(1), docLog2=log(2), docLog3=log(3), docDeath=death(), board=board(), boardBig=board(True), station=station(), cork=cork(),
              shelf0=shelf(1), shelf1=shelf(2), shelf2=shelf(5, 72), mover=mover(), archdesk=cage(), stacks=stacks(), night0=night(0), night1=night(1), grip0=grip(0), grip1=grip(1), signNurse=dir_sign('간호사실'), signArch=dir_sign('기록 보관실'),
              swingN0=swing(0, '간호사실'), swingN1=swing(1, '간호사실'), swingR0=swing(0, '기록 보관실'), swingR1=swing(1, '기록 보관실'), elevU1=h.elevator(1, '3F'), bay300=h.bay(True, '300', 3), swingE1=swing(1, '응급실'), signEr=dir_sign('응급실'))
     return o

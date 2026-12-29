@@ -24,7 +24,7 @@ export const er3 = {
   setup(s) { setup(s); sit(s); s.focus = { x: BED * T, foot: F * T }; },
   *enter(s) {
     const h = s.player, a = bedOf(s), who = inBed(a); s.fadeTo = 0; yield 2.4; a.pose('mOpen', 0); yield .9; a.pose('mTalk', -1, 8); yield* s.say(who, '저기 천 덮어 둔 사람은 누구야?', 1.5); a.pose('mUp', -1, 1.4); s.focus = { x: (SON - 5) * T, foot: F * T }; yield 1.9;                   // 이불 밖으로 손 하나가 늘어져 있다
-    yield* s.say(h, '여기 의사. 지하에서 환자 하나를 오래 붙들고 있었어.', 1.8); s.focus = { x: BED * T, foot: F * T }; yield .6; a.pose('mTalk', -1, 8); yield* s.say(who, '…숨은.', 1.1); a.pose('mUp', -1, 1.4); yield .7; yield* s.say(h, '데리고 올라오는 길에 멎었어.', 1.7); yield .8;
+    yield* s.say(h, '여기 의사. 지하에서 환자 하나를 오래 붙들고 있었어.', 1.8); s.focus = { x: BED * T, foot: F * T }; yield .6; a.pose('mTalk', -1, 8); yield* s.say(who, '…숨은.', 1.1); a.pose('mUp', -1, 1.4); yield .7; yield* s.say(h, '데리고 올라오는 길에 심장이 멎었어.', 1.7); yield .8;
     a.pose('mTalk', -1, 8); yield* s.say(who, '가족은 있대?', 1.2); a.pose('mUp', -1, 1.4); yield .5; yield* s.say(h, '모르겠어. 물어볼 틈이 없었어.', 1.5); yield .8; sfx('caw', .4); yield 1.1; a.pose('mTalk', -1, 8); yield* s.say(who, '이 시간에 웬 까마귀야.', 1); a.pose('mUp', -1, 1.4); s.leave('dawn3'); yield 9;
   },
   tick(s) { doze(s); },

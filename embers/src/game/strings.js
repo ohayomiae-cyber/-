@@ -1,5 +1,5 @@
 // 3스테이지의 몹: 전령 까마귀 · 심벌즈 악사 · 현악 인형
-import { CROW, CYMBAL, PUPPET, TILE as T } from './tuning.js';
+import { CROW, CYMBAL, PUPPET, SIGN, TILE as T } from './tuning.js';
 import { Foe, FOES } from './foes.js';
 import { anchor, drawChar, glow } from '../core/assets.js';
 import { cord, crosses, drawCord, drawPlan, lay, peg, shine, CORD } from './thread.js';
@@ -74,8 +74,8 @@ export class Cymbalist extends Retinue {
   constructor(x, y) { super(x, y, CYMBAL); this.set('guard'); }
   shape() { return ['cymbal', 'guard', 0, this.face]; }
   /** 아직 깨어나지 않은 동상 */
-  sleep() { this.set('off'); return this; }
-  wake(stage) { if (this.st !== 'off') return; this.set('wake'); this.lost = 0; sfx('wind'); stage.fx.sparks(this.cx, this.foot - 66, CORD[3], 12, 120); }
+  sleep() { this.set('off'); return this; } get asleep() { return this.st === 'off'; }
+  wake(stage) { if (this.st !== 'off') return; this.set('wake'); this.stir(); this.lost = 0; sfx('wind'); stage.fx.sparks(this.cx, this.foot - 66, CORD[3], 12, 120); }
   canHook() { return super.canHook() && this.st !== 'off'; }
   get guarded() { return this.st === 'guard' || this.st === 'lock'; }
   blocks(from) { return this.st === 'off' || (this.guarded || this.st === 'wake') && sign(from - this.cx) === this.face; }
@@ -85,7 +85,7 @@ export class Cymbalist extends Retinue {
   think(dt, stage, p) {
     this.tell = Math.max(0, (this.tell || 0) - dt); const c = this.c, s = this.st, dx = p.cx - this.cx, dist = abs(dx), lvl = abs(p.foot - this.foot) < 100; this.box = null;
     if (s === 'off') { this.vx = 0; return; }
-    if (s === 'wake') { this.vx = 0; if (this.stT > .75) { this.set('guard'); this.face = sign(dx) || this.face; } return; }
+    if (s === 'wake') { this.vx = 0; if (this.stT > SIGN) { this.set('guard'); this.face = sign(dx) || this.face; } return; }
     if (s === 'hurt') { this.vx *= 1 - 7 * dt; if (this.stT > .26) this.set('guard'); return; }
     if (s === 'stun') { this.vx = 0; if (this.stT > .85) this.set('guard'); return; }
     if (s === 'wind') { this.vx *= 1 - 9 * dt; if (this.stT > c.wind) { this.set('clash'); this.did = false; this.vx = this.edge(stage, this.face) ? 0 : this.face * 150; sfx('cymbals'); this.ring = 0; } return; }
@@ -117,8 +117,8 @@ export class Puppet extends Retinue {
   constructor(x, y) { super(x, y, PUPPET); this.set('idle'); this.fy = y; this.cd = .9; this.line = null; this.n = 0; }
   shape() { return ['puppet', 'idle', 0, this.face]; }
   set(s) { super.set(s === 'guard' ? 'idle' : s); }
-  sleep() { this.set('limp'); return this; }
-  wake() { if (this.st === 'limp') { this.set('wake'); sfx('rattle'); } }
+  sleep() { this.set('limp'); return this; } get asleep() { return this.st === 'limp'; }
+  wake() { if (this.st === 'limp') { this.set('wake'); this.stir(); sfx('rattle'); } }
   canHook() { return super.canHook() && this.st !== 'limp'; }
   onHook() { this.drop(); this.set('stun'); return 'zip'; }
   hurt(n, kx, ky, o) { return this.st === 'limp' ? '' : super.hurt(n, kx, ky, o); }

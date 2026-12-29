@@ -1,4 +1,5 @@
 // 1스테이지의 몹. 새 몹은 Foe 를 상속해 think() 와 draw() 만 채우면 됩니다.
+// 몹은 모두 소환진에서 나옵니다. 방에 놓인 몹은 Stage 가 숨겨 두었다가 화면에 들어오면 부르고(summon), 서 있던 것이 깨어날 때는 stir() 가 발밑에 소환진을 띄웁니다.
 import { SHADE, GATEMAN, SIGNAL, FLARE, STRAP, SIGN, TILE as T } from './tuning.js';
 import { anchor, drawChar, drawFx, drawProp, glow } from '../core/assets.js';
 import { U } from '../core/view.js';
@@ -7,29 +8,46 @@ import { sfx } from '../core/audio.js';
 const sign = Math.sign, abs = Math.abs;
 export const LAMP = { red: '#ff5a3c', green: '#39f0a0' };
 
-// ───────── 나올 자리 ─────────
+// ───────── 소환진 ─────────
+const hueOf = h => h === 'R' ? '#ff5a3c' : h === 'G' ? '#f0b040' : '#8f7fe0';
+/** 전투 구간에서 아직 화면 밖에 있는 소환진 쪽을 화면 가장자리에 가리킨다(좁은 화면). d: -1 왼쪽, 1 오른쪽 */
+export function drawPoint(ctx, x, y, d, t, hue) {
+  const c = hueOf(hue), o = Math.floor(t * 3) % 2 * 2; ctx.globalCompositeOperation = 'lighter'; glow(ctx, x, y, 22, c, .5 + .2 * Math.sin(t * 6)); ctx.globalCompositeOperation = 'source-over';
+  for (const [w, q] of [[1, '#120e18'], [0, c]]) { ctx.fillStyle = q; for (let i = -7; i <= 7; i++) { const a = 7 - abs(i); ctx.dots(x, y, d > 0 ? a - 4 + o - w : -a - o - w, i - w, 4 + w * 2, 1 + w * 2); } }
+}
+/** 소환진과 빛기둥. k 0..1 */
+export function drawRune(ctx, cam, x, foot, k, t, hue) {
+  if (k <= 0) return; const X = x - cam.x, Y = foot - cam.y, late = k > .93, c = hueOf(hue);
+  drawFx(ctx, 'sign' + hue, late ? 7 : k < .16 ? Math.floor(k / .054) : 3 + Math.floor(t * 12) % 4, X, Y);
+  if (k > .1) drawFx(ctx, 'beam' + hue, late ? 6 : k < .22 ? Math.floor((k - .1) / .06) : 2 + Math.floor(t * 16) % 4, X, Y + 4 - 56 / U);
+  ctx.globalCompositeOperation = 'lighter'; glow(ctx, X, Y - 4, 46, c, .25 + .45 * k); if (late) glow(ctx, X, Y - 30, 60, c, .8); ctx.globalCompositeOperation = 'source-over'; return c;
+}
 /** 몹이 나오기 전에 뜨는 표시. k 0..1: 도장이 펴지고 → 빛기둥 속에서 발끝부터 모습이 차오르고 → 하얗게 번쩍이며 터진다.
  *  who = [그림, 동작, 장면, 방향], hue: R(개찰원) | V(그림자) */
 export function drawSign(ctx, cam, x, foot, k, t, who, hue, tall = 74) {
-  if (k <= 0) return; const X = x - cam.x, Y = foot - cam.y, late = k > .93, [sheet, a, f, face] = who, c = hue === 'R' ? '#ff5a3c' : hue === 'G' ? '#f0b040' : '#8f7fe0';
-  drawFx(ctx, 'sign' + hue, late ? 7 : k < .16 ? Math.floor(k / .054) : 3 + Math.floor(t * 12) % 4, X, Y);
-  if (k > .1) drawFx(ctx, 'beam' + hue, late ? 6 : k < .22 ? Math.floor((k - .1) / .06) : 2 + Math.floor(t * 16) % 4, X, Y + 4 - 56 / U);
+  const c = drawRune(ctx, cam, x, foot, k, t, hue); if (!c) return; const X = x - cam.x, Y = foot - cam.y, [sheet, a, f, face] = who;
   const up = Math.max(0, Math.min(1, (k - .24) / .5)); if (up > 0) {
     const h = Math.round(tall * up * U) / U; ctx.save(); ctx.beginPath(); ctx.rect(X - 60, Y - h, 120, h + 6); ctx.clip(); drawChar(ctx, sheet, a, f, X, Y, face, { sheet: k > .9 ? '_white' : '_sign' }); ctx.restore();
     if (up < 1) { const w = hue === 'V' ? 15 : 21; ctx.fillStyle = hue === 'V' ? '#f0eaff' : '#ffe1b0'; ctx.dots(X, Y - h, 4 - w, 0, w * 2 - 8, 1); ctx.fillStyle = c; ctx.dots(X, Y - h, -w, 1, w * 2, 1); }
   }
-  ctx.globalCompositeOperation = 'lighter'; glow(ctx, X, Y - 4, 46, c, .25 + .45 * k); if (late) glow(ctx, X, Y - 30, 60, c, .8); ctx.globalCompositeOperation = 'source-over';
 }
 
 export class Foe {
-  vx = 0; vy = 0; face = -1; t = 0; st = 'idle'; stT = 0; flash = 0; barT = 0; alive = true; spawning = 0; cd = .6;
+  vx = 0; vy = 0; face = -1; t = 0; st = 'idle'; stT = 0; flash = 0; barT = 0; alive = true; spawning = 0; cd = .6; id = ''; rune = 9;          // id: 방 안에서의 이름(잡은 몹을 기억하는 데 쓴다), rune: 발밑의 소환진이 뜬 지 몇 초
   constructor(x, y, cfg) { this.c = cfg; this.w = cfg.w; this.h = cfg.h; this.x = x - cfg.w / 2; this.y = y - cfg.h; this.hp = cfg.hp; this.home = x; }
   get cx() { return this.x + this.w / 2; } get cy() { return this.y + this.h / 2; } get foot() { return this.y + this.h; }
   set(s) { this.st = s; this.stT = 0; }
+  /** 아직 불려 나오지 않은 몹 */
+  hide() { this.spawning = 1e9; return this; } get due() { return this.spawning > 1e8; }
+  /** 배경처럼 서 있거나 매달려 있는가. 깨어날 때 stir() 를 부른다 */
+  get asleep() { return false; }
+  /** 이미 보이던 것이 몹으로 깨어난다 */
+  stir() { this.rune = 0; sfx('arrive'); }
   /** 표시를 먼저 띄우고 SIGN 초 뒤에 나온다. delay: 여럿일 때 차례로 */
   arrive(stage, delay = 0) { this.spawning = SIGN + delay; this.barT = this.flash = 0; if (abs(this.cx - stage.player.cx) < 330 && stage.t - (stage.signT ?? -1) > .1) { stage.signT = stage.t; sfx('arrive'); } return this; }
   appear(stage) { this.set(this.st); this.vy = 0; stage.fx.smoke(this.cx, this.cy, 18, { R: ['#3d0f16', '#7c1a1e', '#c5341f'], G: ['#604c2a', '#a8803c', '#f0c45e'] }[this.hue]); stage.fx.sparks(this.cx, this.cy, { R: '#ff6a44', G: '#f0c45e' }[this.hue] || '#a99be0', 12, 170); if (abs(this.cx - stage.player.cx) < 330) sfx('appear'); }
-  waiting(dt, stage) { if (this.spawning <= 0) return false; this.spawning -= dt; if (this.spawning <= 0) { this.spawning = 0; this.appear(stage); } return true; }
+  /** 소환진이 화면 밖으로 벗어나면 다시 보일 때까지 멈춰 있는다 */
+  waiting(dt, stage) { if (this.spawning <= 0) return false; if (this.due || !stage.cutscene && !stage.sees(this)) return true; this.spawning -= dt; if (this.spawning <= 0) { this.spawning = 0; this.appear(stage); } return true; }
   drawSign(ctx, cam) { drawSign(ctx, cam, this.cx, this.foot, 1 - this.spawning / SIGN, this.t, this.shape(), this.hue, this.c.tall); }
   // 케우스가 물 수 있는가 / 어디를 무는가 / 물렸을 때: 'zip' 이면 주인공이 끌려가 강타한다
   canHook() { return this.alive && !this.spawning; }
@@ -66,7 +84,7 @@ export class Squad {
   near(p) { return p.cx > this.x0 - 90 && p.cx < this.x1 + 90 && abs(p.foot - this.y) < 150; }
   update(dt, stage) {
     const p = stage.player; this.t += dt;
-    for (const m of this.m) if (!m.alive && (m.back -= dt) <= 0 && this.st === 'stand' && abs(m.home - p.cx) > 34) { m.revive(); m.arrive(stage); stage.foes.push(m); stage.once('back', () => stage.mutter('…다시 섰다. 아까 그 자리에, 그대로.')); }
+    if (this.m.some(m => m.alive && m.spawning > 0)) this.t = Math.min(this.t, SHADE.stand - .8);          // 소환진에서 나온 다음에야 알림음이 울린다
     if (this.st === 'stand') { if (this.t > SHADE.stand && this.near(p) && !stage.cutscene && this.m.some(m => m.alive)) { this.st = 'chime'; this.t = 0; this.dir = this.fix || sign(p.cx - this.home) || 1; sfx('chime'); } }
     else if (this.st === 'chime') { if (this.t > SHADE.chime) { this.st = 'run'; this.t = 0; for (const m of this.m) m.go = m.alive && !m.spawning ? 1 : 0; sfx('crowd'); } }
     else if (!this.m.some(m => m.alive && m.go)) { this.st = 'stand'; this.t = 0; }
@@ -74,11 +92,10 @@ export class Squad {
 }
 export class Shade extends Foe {
   constructor(squad, i, x) { super(x, squad.y, SHADE); this.q = squad; this.i = i; this.go = 0; this.a = 0; this.face = i % 2 ? 1 : -1; }
-  revive() { this.alive = true; this.hp = this.c.hp; this.x = this.home - this.w / 2; this.a = 0; this.go = 0; this.set('idle'); }
   hue = 'V'; shape() { return ['shade', 'stand' + this.i % 3, this.t * 4 + this.i, this.face]; }
   onHook() { this.held = .5; return 'zip'; }
   onHurt(kx) { this.held = .16; this.push = kx * .5; }
-  die(stage) { this.alive = false; this.back = SHADE.back; stage.fx.smoke(this.cx, this.cy, 26); stage.fx.spark(this.cx, this.cy); stage.fx.charge(this.cx, this.cy, this.c.drop); stage.freeze(.04); sfx('crack'); }
+  die(stage) { this.alive = false; stage.kills++; stage.fx.smoke(this.cx, this.cy, 26); stage.fx.spark(this.cx, this.cy); stage.fx.charge(this.cx, this.cy, this.c.drop); stage.freeze(.04); sfx('crack'); }
   update(dt, stage) {
     this.t += dt; this.flash = Math.max(0, this.flash - dt); this.barT = Math.max(0, this.barT - dt); const q = this.q; if (this.waiting(dt, stage)) { this.a = 1; return; } this.a = Math.min(1, this.a + dt * 2.5);
     if (this.held > 0) { this.held -= dt; this.x += (this.push || 0) * dt; return; } this.push = 0; this.y = q.y - this.h;
@@ -209,12 +226,15 @@ export class Flare {
 export class Strap extends Foe {
   constructor(x, y, stage) { super(x, y, { ...STRAP, w: 14, h: 40 }); let j = Math.floor(y / T) - 1; while (j > 0 && !stage.map.solid(Math.floor(x / T), j)) j--; this.top = (j + 1) * T; this.floor = y; this.len = 26; this.ax = x; }
   get ring() { return this.top + this.len; }
+  hue = 'V'; shape() { return ['shade', 'stand2', this.t * 3, 1]; }
+  drawSign(ctx, cam) { drawStrap(ctx, this.ax - cam.x, this.top - cam.y, 26, Math.sin(this.t * 1.4 + this.ax) * 1.5); drawSign(ctx, cam, this.ax, this.floor, 1 - this.spawning / SIGN, this.t, this.shape(), this.hue); }          // 손잡이는 처음부터 매달려 있고, 그 밑의 그림자가 소환진에서 일어선다
+  appear(stage) { const y = this.y; this.y = this.floor - this.h; super.appear(stage); this.y = y; }
   canHook() { return this.alive && this.st === 'out'; }
   hookAt() { return { x: this.ax, y: this.ring - 6 }; }
   onHook(stage) { this.hp = 0; stage.fx.pop(this.ax, this.ring - 20, '뽑았다', '#7fe8d6'); this.die(stage, stage.player.face); return 'back'; }
   blocks() { return false; }
   update(dt, stage) {
-    this.t += dt; this.stT += dt; this.flash = Math.max(0, this.flash - dt); this.barT = Math.max(0, this.barT - dt); const p = stage.player, c = this.c, full = this.floor - this.top - 4; this.show = Math.max(0, Math.min(1, 1.9 - abs(p.cx - this.ax) / 74));
+    this.t += dt; this.stT += dt; this.flash = Math.max(0, this.flash - dt); this.barT = Math.max(0, this.barT - dt); const p = stage.player, c = this.c, full = this.floor - this.top - 4; if (this.waiting(dt, stage)) return; this.show = Math.max(.4, Math.min(1, 1.9 - abs(p.cx - this.ax) / 74));
     if (this.st === 'idle') { this.len = 26; if (this.demo && !stage.cutscene && abs(p.cx - this.ax) < 118) { this.demo = false; this.set('warn'); sfx('strap'); } else if (!stage.cutscene && !p.dead && abs(p.cx - this.ax) < c.reach && abs(p.foot - this.floor) < 40) { this.set('warn'); sfx('strap'); } }
     else if (this.st === 'warn') { this.len = 26 - Math.min(6, this.stT * 30); if (this.stT > c.warn) { this.set('lash'); this.done = false; } }
     else if (this.st === 'lash') { this.len = 26 + (full - 26) * Math.min(1, this.stT / c.lash); if (!this.done && stage.overlap({ x: this.ax - 13, y: this.top, w: 26, h: this.len }, p) && p.damage(c.dmg, sign(p.cx - this.ax) || 1, stage)) this.done = true; if (this.stT > c.lash) { this.set('out'); stage.shake(3); sfx('lash'); stage.fx.dust(this.ax, this.floor); } }

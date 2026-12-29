@@ -26,16 +26,16 @@ function* first(s) {                                                   // 첫 �
 }
 function* omen(s) {                                                    // 병원 지붕에 앉아 있던 까마귀가 앞질러 가 정류장에 내려앉는다
   const H = s.hunter, c = s.crow; H.on = false; c.gone = false; c.x = s.cam.x - 40; c.y = 7 * T; s.focus = { x: 69 * T, foot: 14.6 * T }; yield* flyTo(c, PERCH[0] * T, PERCH[1] * T, 1.25, 20); c.face = -1; c.pose('back', 0); yield .5; c.pose('look', 0); yield .35; sfx('caw'); s.bright = 1; for (const f of [0, 1, 2, 1, 2, 1]) { c.pose('spread', f); yield .13; } yield .3; s.bright = 0;         // 날개 안쪽의 금빛 깃
-  c.gone = true; s.flags.omen = 1; const f = s.foes.find(f => f.lead); if (f) { f.spawning = 0; f.face = -1; f.cd = .5; } s.focus = null; H.on = true; H.cool = 1.4;
+  s.flags.omen = 1; const f = s.foes.find(f => f.lead); if (f) { f.lead = 0; f.arrive(s); c.pose('back', 0); yield () => !f.spawning; f.face = -1; f.cd = .5; } c.gone = true; s.focus = null; H.on = true; H.cool = 1.4;
 }
 export const shops = {
   id: 'shops', theme: 'dawn', skin: 'street', amb: 'chase', floor: F, rows: p.rows, start: [9, F], air: { sky: 0, layers: ['far', 'mid', 'row'] }, aura: '#4a3a66', pool: '#7a5a86', bare: [[29, 38, F - 5], [39, 48, F - 5], [70, 78, F - 5], [89, 98, F - 5], [109, 115, F - 5], [OVER[0], OVER[1] + 1, OVER[2]], [152, 160, F - 5], [161, 167, F - 5]], props,
   cps: [[50.6, F], [86.4, F], [127.4, F]], foes: [['w', PERCH[0], PERCH[1], -1], ['w', 104, F - 8.4, -1], ['w', 123.4, F - 8.4, -1], ['w', 131.6, F - 8.4, -1], ['w', 144, F - 6.7, -1], ['w', 157.4, F - 6.7, -1], ['w', 164, F - 6.7, -1]],
   perches: [[PERCH[0], PERCH[1]], [64.8, F - 6.7], [83.4, F - 6.7], [92, F - 6.7], [104, F - 8.4], [112, F - 5], [123.4, F - 8.4], [131.6, F - 8.4], [144, F - 6.7], [157.4, F - 6.7], [164, F - 6.7], [172, F - 8.6], [57, F - 2.6, true], [59.8, F - 3, true], [68, F, true], [79, F, true], [85, F, true], [98.4, F - 2, true], [109, F - 2, true], [117, F, true], [126, F, true], [137, F, true], [146.6, F - 1.6, true], [150, F, true], [160, F - 3, true], [169.6, F - 4.1, true], [175, F, true]],
   setup(s) {
-    s.hunter = new Hunter(s, 420); s.crow = s.addActor('crow', CANOPY[0], CANOPY[1], { fixed: true }); s.crow.pose('perch', 0); s.foes[0].lead = 1;
+    s.hunter = new Hunter(s, 420); s.crow = s.addActor('crow', CANOPY[0], CANOPY[1], { fixed: true }); s.crow.pose('perch', 0); s.foes[0].lead = s.flags.omen ? 0 : 1;
     folk(s, [['vendor', 1, 34.6, -1], ['vendor', 0, 44, -1], ['soul', 1, 47.2, -1], ['vendor', 2, 56, -1], ['soul', 3, 66.6, 1], ['soul', 0, 82, -1], ['soul', 4, 91, 1], ['soul', 2, 148, -1], ['vendor', 0, 163.6, -1]]);
-    if (s.flags.first) { s.shots.push(firstShaft()); s.hunter.on = true; for (const a of s.folk) if (a.x < 60 * T) duck(a); } else s.hunter.gone = true; if (s.cp >= 0) { s.crow.gone = true; s.foes = s.foes.filter(f => f.cx > s.cps[s.cp].x - 60 && !(s.flags.omen && f.lead)); } if (!s.flags.omen && s.cp < 1) { const f = s.foes.find(f => f.lead); if (f) f.spawning = 1e9; }
+    if (s.flags.first) { s.shots.push(firstShaft()); s.hunter.on = true; for (const a of s.folk) if (a.x < 60 * T) duck(a); } else s.hunter.gone = true; if (s.cp >= 0) { s.crow.gone = true; s.foes = s.foes.filter(f => f.cx > s.cps[s.cp].x - 60); }
   },
   *enter(s) {
     const h = s.player, d = s.prop('door'); s.fadeTo = 0; if (s.flags.first) { yield .2; return; } d.n = 'hDoor1'; sfx('doors'); h.auto = { x: 13.4 * T, v: 162 }; yield .5; s.crow.pose('look', 0); yield () => !h.auto; aside(s, function* () { d.n = 'hDoor0'; sfx('doors', .4); yield .3; yield* flyTo(s.crow, 40 * T, 2 * T, 1.6, 10); s.crow.gone = true; }());

@@ -41,7 +41,8 @@ export class Snake {
     if (Math.abs(d.x) < .3 && Math.abs(d.y) < .3) want = Math.atan2(-.85, f * .6); else if (Math.abs(d.y) < .3) want = Math.atan2(-.55, Math.sign(d.x)); else want = Math.atan2(d.y, d.x);
     const ahead = Math.abs(d.y) < .3 && (Math.abs(d.x) >= .3 || this.p.ground) ? Math.atan2(.1, Math.sign(d.x) && Math.abs(d.x) >= .3 ? d.x : f) : want;          // 눈앞의 적은 머리 위 천장보다 먼저 물린다
     let best = null, bs = .95;
-    for (const t of points) { const q = Math.atan2(t.y - o.y, t.x - o.x), s = Math.min(angDiff(q, want), t.foe ? angDiff(q, ahead) : 9) - (t.thing ? .4 : shut(t.foe, stage) ? -.3 : .2) + Math.hypot(t.x - o.x, t.y - o.y) / SNAKE.range * .12; if (s < bs) { bs = s; best = t; } }
+    const face = t => Math.atan2(Math.max(t.foe.y, Math.min(t.foe.y + t.foe.h, o.y)) - o.y || 0, t.x - o.x);          // 몸을 접은 바퀴처럼 낮은 적도 눈앞에 있으면 눈앞의 적이다
+    for (const t of points) { const q = Math.atan2(t.y - o.y, t.x - o.x), s = Math.min(angDiff(q, want), t.foe ? angDiff(t.foe === stage.boss ? q : face(t), ahead) : 9) - (t.thing ? .4 : shut(t.foe, stage) ? -.3 : .2) + Math.hypot(t.x - o.x, t.y - o.y) / SNAKE.range * .12; if (s < bs) { bs = s; best = t; } }
     for (let i = -8; i <= 8; i++) { const h = wall(want + i * .1); if (!h || (h.ny < 0 && d.y < .5)) continue; const s = Math.abs(i) * .1 + (h.ny > 0 ? 0 : .12); if (s < bs) { bs = s; best = h; } }
     return best;
   }

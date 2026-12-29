@@ -38,7 +38,7 @@ class Hoop {
     if (!p.dead && abs(this.vx) > 50 && stage.overlap({ x: this.x + 4, y: this.y + 3, w: 16, h: 20 }, p)) p.damage(A.wheel, sign(this.vx), stage); if (this.wake ? abs(this.vx) < 26 && this.down && !this.vy : this.t > 3.6) this.wake ? this.rise(stage) : this.burst(stage);
   }
   /** 구르다 멈춘 바퀴 밑에 소환진이 뜨고, 몸을 편다 */
-  rise(stage) { this.alive = false; const f = new Wheelbot(this.px, this.py); f.face = sign(stage.player.cx - this.px) || 1; f.set('daze'); f.stT = .25; f.roll = this.roll; f.id = 'b' + (stage.botN = (stage.botN || 0) + 1); f.stir(); stage.foes.push(f); }
+  rise(stage) { this.alive = false; const f = new Wheelbot(this.px, this.py); f.c = { ...f.c, hp: A.bot }; f.hp = A.bot; f.face = sign(stage.player.cx - this.px) || 1; f.set('daze'); f.stT = .25; f.roll = this.roll; f.id = 'b' + (stage.botN = (stage.botN || 0) + 1); f.stir(); stage.foes.push(f); }
   draw(ctx, cam) { drawChar(ctx, 'wheelbot', 'roll', ((Math.floor(this.roll) % 8) + 8) % 8, this.px - cam.x, this.py - cam.y, sign(this.vx) || this.dir); }
 }
 /** 바닥을 타고 번지는 흔들림. 낟알과 널빤지가 차례로 튀어 오른다. 뛰어서 넘긴다 */
@@ -67,7 +67,8 @@ export class Sifter {
   set(s) { this.st = s; this.stT = 0; this.n = 0; this.box = null; }
   bots(stage) { return stage.foes.filter(f => f instanceof Wheelbot && f.alive && !(f.spawning > 0)); }
 
-  canHook() { return this.alive && this.bit <= 0 && !['still', 'rage', 'cut'].includes(this.st) && !(this.st === 'wind' && this.n > 0 && !this.gape); }
+  /** 체가 바닥에 내려와 있는 동안에는 선별통이 가려 걸리지 않는다. 그때 던진 케우스는 천장을 문다 */
+  canHook() { return this.alive && this.bit <= 0 && !['still', 'rage', 'cut', 'gather', 'sweep'].includes(this.st) && !(this.st === 'wind' && this.n > 0 && !this.gape); }
   hookAt() { return { x: this.px, y: this.cy }; }
   onHook() { this.bit = this.gape ? 1.2 : A.bite; return 'zip'; }
   hurt(n, kx, ky, { heavy = false, stage }) {
@@ -111,12 +112,12 @@ export class Sifter {
       }
       case 'beat': {                                                   // 기계가 통째로 들썩이며 바닥을 친다
         const gap = two ? .78 : 1, up = .42, k = this.stT; if (k < up) this.hop = -13 * ease(k / up); else if (k < up + .07) this.hop = -13 * (1 - (k - up) / .07); else if (!this.did) { this.did = 1; this.hop = 0; this.pound(stage); }
-        if (k > gap) { this.did = 0; this.n++; if (this.n >= this.beats) { this.set('gather'); this.from = this.trays.map(r => [r.x, r.y]); sfx('creak', .9); for (const h of stage.hooks) if (h.kind === 'ring') h.hit = 1.4; } else this.stT = 0; } return;
+        if (k > gap) { this.did = 0; this.n++; if (this.n >= this.beats) { this.set('gather'); this.from = this.trays.map(r => [r.x, r.y]); sfx('creak', .9); } else this.stT = 0; } return;
       }
       case 'gather': {                                                 // 체 석 장이 벽 쪽으로 밀려가 바닥까지 내려앉는다
         this.low = true; const e = (this.dir > 0 ? this.a.x1 - HALF - 2 : this.a.x0 + HALF + 2) - C, k1 = ease(clamp(this.stT / .55, 0, 1)), k2 = clamp((this.stT - .6) / .16, 0, 1) ** 2; this.trays.forEach((r, i) => { const [x0, y0] = this.from[i]; r.x = x0 + (e - x0) * k1; r.y = y0 + (STACK[i] - y0) * k2; }); if (k2 > .4 && k2 < 1) this.crush(stage, p); if (k2 >= 1 && !this.did) { this.did = 1; sfx('thud'); sfx('sieve'); stage.shake(5); for (let i = -4; i < 5; i++) stage.fx.dust(C + e + i * 26, Y); } this.leanTo = this.dir * .4; if (this.stT > (two ? 1.12 : 1.3)) { this.did = 0; this.set('sweep'); sfx('sweep'); this.v = 0; } return;
       }
-      case 'sweep': {                                                  // 바닥을 통째로 훑고 지나간다. 천장 고리에 매달려 넘긴다
+      case 'sweep': {                                                  // 바닥을 통째로 훑고 지나간다. 케우스로 천장에 매달려 넘긴다
         const e = (this.dir > 0 ? this.a.x0 + HALF + 2 : this.a.x1 - HALF - 2) - C, d = -this.dir; this.v = Math.min(two ? 470 : 410, this.v + 1500 * dt); let x = this.trays[2].x + d * this.v * dt; if ((x - e) * d >= 0) x = e; this.trays.forEach((r, i) => { r.x = x + Math.sin(this.t * 40 + i * 2) * 1.6; r.y = STACK[i]; }); this.crush(stage, p); if (Math.random() < dt * 60) { chaff(stage, C + x + d * (HALF - 6), Y - 4, 2, d, 110); stage.fx.dust(C + x - d * R(0, HALF), Y); } for (const f of this.bots(stage)) if (f.welded <= 0 && abs(f.cx - C - x) < HALF && f.ground) { f.vx = 0; f.vy = -260; f.y -= 2; f.set('tumble'); f.vx = -d * 40; }
         if (x === e) { stage.shake(5); sfx('thud'); sfx('sieve'); if (two && !this.twice) { this.twice = 1; this.dir = d; this.set('gather'); this.from = this.trays.map(r => [r.x, r.y]); this.stT = .78; return; } this.twice = 0; this.set('haulUp'); this.from = this.trays.map(r => [r.x, r.y]); sfx('servo', .8, .7); } return;
       }
@@ -154,7 +155,7 @@ export class Sifter {
     if (!this.n) { this.n = 1; sfx('gust'); sfx('wind', .6); stage.shake(2); for (const f of bots) f.grind = 0; } const t = this.stT - W, end = this.two ? 4.6 : 5.2; this.gust = Math.min(1, t * 1.6); if (t - (this.q || 0) > 1 || t < (this.q || 0)) { this.q = t; sfx('gust', .55); }
     const d = sign(ix - p.cx), far = abs(ix - p.cx); if (!p.dead && far > 5 && !p.snake.busy && p.dashT <= 0) stage.map.move(p, d * Math.min(far, A.pull * (this.two ? 1.28 : 1) * this.gust * dt * (p.ground ? 1 : 1.15)), 0); if (!p.dead && far < 22 && p.foot > Y - 96 && p.damage(A.fan, -d || -1, stage)) { p.vx = -(d || 1) * 330; p.vy = -230; sfx('clang', .7); }
     for (const f of bots) {
-      if (f.welded > 0) { if (abs(f.cx - ix) < A.near && f.ground) { this.choke(stage, f); return; } continue; } if (f === stage.caught) continue; const q = ix - f.cx, a = abs(q); if (f.st !== 'haul') f.set('haul');
+      if (f.welded > 0) { if (abs(f.cx - ix) < A.near && f.ground) { this.choke(stage, f); return; } continue; } if (f === stage.caught) { f.grind = 0; continue; } const q = ix - f.cx, a = abs(q); if (f.st !== 'haul') f.set('haul');
       if (a > 7) { f.pull = sign(q) * clamp(a * .55, 54, 132) * this.gust; f.face = sign(q) || 1; } else { f.pull = 0; f.grind = (f.grind || 0) + dt; f.roll += dt * 14; f.flash = Math.floor(f.grind * 14) % 3 ? 0 : .02; if (Math.random() < dt * 40) stage.fx.sparks(f.cx + R(-8, 8), f.cy, '#ffb84a', 2, 170); if (f.grind > A.grind) this.shred(stage, f); }
     }
     if (t > end) { this.gust = 0; for (const f of bots) if (f.st === 'haul') { f.pull = 0; f.set('daze'); } this.rest(this.two ? .7 : 1.1); }

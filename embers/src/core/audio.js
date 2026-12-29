@@ -132,6 +132,7 @@ const SFX = {
   thunk: () => { noise('lowpass', 1100, 110, .7, .1, .7); tone('triangle', 200, 80, .13, .3); tone('sine', 236, 228, .4, .07, .03); },
   slack: () => { tone('triangle', 392, 180, .8, .16); tone('sine', 784, 350, .5, .05); },
   wings: () => { for (const d of [0, .2]) noise('lowpass', 620, 130, .6, .26, .6, d); },
+  cloth: () => { noise('bandpass', 900, 500, .8, .22, .16); noise('bandpass', 1400, 700, .9, .18, .1, .12); },
   roof: () => { noise('lowpass', 420, 80, .7, .16, .5); tone('triangle', 120, 60, .12, .2); },
   clang: () => { tone('triangle', 420, 380, .7, .2); tone('square', 1130, 1110, .25, .05); noise('bandpass', 1500, 700, 2, .2, .4); },
   chirp: () => { for (const [d, f] of [[0, 2300], [.11, 2700], [.2, 2450]]) tone('sine', f, f * 1.12, .07, .035, d); },

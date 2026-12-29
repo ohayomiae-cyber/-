@@ -10,7 +10,7 @@ export function aimed(dx, dy, n = ANG.length) { const d = Math.atan2(-dy, Math.m
 export function tipOf(sheet, anim, frame, x, y, face, key = 'tip') { const q = anchor(sheet, anim, frame, key) || [24, -74]; return [x + q[0] * face, y + q[1]]; }
 /** 조준선. k: 얼마나 당겼는가 0..1, fixed: 방향이 굳었는가 */
 export function sight(ctx, cam, a, b, k, fixed, t) {
-  const n = Math.floor(Math.hypot(b[0] - a[0], b[1] - a[1]) / 7); for (let i = 2; i < n; i++) { const u = i / n; if (!fixed && (i + Math.floor(t * 20)) % 3) continue; ctx.globalAlpha = fixed ? .9 : .25 + k * .4; ctx.fillStyle = fixed ? CORD[4] : CORD[3]; const w = fixed ? 2 : 1; ctx.dots(a[0] + (b[0] - a[0]) * u - cam.x, a[1] + (b[1] - a[1]) * u - cam.y, 0, 0, w, w); }
+  const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.floor(d / 6); for (let i = 1; i < n; i++) { const u = i / n, on = fixed || (i - Math.floor(t * 24)) % 5 === 0; ctx.globalAlpha = on ? .95 : .3 + k * .4; ctx.fillStyle = on ? CORD[4] : CORD[3]; const w = fixed ? 3 : on ? 3 : 2; ctx.dots(a[0] + (b[0] - a[0]) * u - cam.x, a[1] + (b[1] - a[1]) * u - cam.y, -1, -1, w, w); }
   ctx.globalAlpha = 1; mark(ctx, b[0] - cam.x, b[1] - cam.y, fixed ? 3 : 15 - k * 9, fixed);
 }
 /** 좁아 드는 과녁. 한 점으로 모이면 방향이 굳은 것이다 */

@@ -4,14 +4,15 @@ import { GOLD, addHeart, along, cutPath, goldBody, goldHead, goldTube, lengthOf,
 import { drawChar, drawProp, propSize } from '../../core/assets.js';
 import { sfx } from '../../core/audio.js';
 
-const W = 74, BED = 39, HAND = BED * T, SEAT = BED * T - 14, STOOL = SEAT - 12.7, p = corridor(W);
-const props = back => [
+export const BED = 39, SEAT = BED * T - 14;
+const W = 74, HAND = BED * T, STOOL = SEAT - 12.7, p = corridor(W);
+export const props = back => [
   ['erDoor0', 1.2, F, { id: 'door', glow: [56, 10, 60, '#c4432f', .6] }], ['hseats', 9.2, F], ['posterH0', 10, 12.4], ['clockW', 14, 11], ['recep', 17.4, F, { glow: [96, 10, 40, '#2f8f6a', .5] }], ['posterH1', 27, 12.4], ['signTreat', 32, 9.9], ['cabinet', 33.4, F],
   ['curtain1', 44, F - .4], ['monitor', 41.6, F, { id: 'mMate' }], ...bay('300', 47), ['cabinet', 57, F], ['tray', 60.8, F], ['signWard', 62.6, 9.9], [back ? 'swing1' : 'swing0', 65.2, F, { id: 'exit' }]];
-const lamps = [[6, 8, 1], [15, 8, 1], [25, 8, 1], [36, 8, 1], [43, 8, 1], [59, 8, 1], [67, 8, 1]];
-const bedOf = s => s.actors.find(a => a.mate), room = { theme: 'ward', skin: 'x', amb: 'ward', floor: F, rows: p.rows, band: BAND, aura: '#2a4a48', pool: '#4f7a6a' };
+export const lamps = [[6, 8, 1], [15, 8, 1], [25, 8, 1], [36, 8, 1], [43, 8, 1], [59, 8, 1], [67, 8, 1]];
+export const bedOf = s => s.actors.find(a => a.mate), room = { theme: 'ward', skin: 'x', amb: 'ward', floor: F, rows: p.rows, band: BAND, aura: '#2a4a48', pool: '#4f7a6a' };
 /** 동료의 침대 위에 겹쳐 그리는 것: 발치에 올려 온 용접면, 손목을 감은 금빛 뱀, 침대 앞의 보조 의자 */
-function fore(ctx, cam, s) {
+export function fore(ctx, cam, s) {
   const b = bedOf(s); if (!b) return; if (s.mask === 'bed') drawProp(ctx, 'maskHang', b.x - 22 - cam.x, b.y - 31 - cam.y);
   if (s.stool) drawProp(ctx, s.mask === 'stool' ? 'stoolMask' : 'stool', STOOL - cam.x, F * T - propSize('stool')[1] - cam.y);
   const g = s.gold; if (g) { if (g.k < 1) { const L = lengthOf(g.pts), d = L * g.k, body = cutPath(g.pts, d), [x, y] = along(g.pts, d), [u, v] = along(g.pts, Math.max(0, d - 8)); goldBody(ctx, cam, body, 3); goldHead(ctx, cam, x, y, [x - u, y - v], 's'); } else if (g.tail > 0) goldBody(ctx, cam, cutPath([...g.pts].reverse(), lengthOf(g.pts) * g.tail), 3); }

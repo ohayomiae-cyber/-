@@ -12,6 +12,7 @@ import { Train } from './train.js';
 import { drawEyes } from './janus.js';
 import { drawHusks, runWrecks } from './instruments.js';
 import './strings.js';
+import { drawFence } from './thread.js';
 import { beatHearts, drawHearts, drawPipe } from './hospital.js';
 import { view, U } from '../core/view.js';
 import { Pen } from '../core/pen.js';
@@ -51,8 +52,8 @@ export class Stage {
   addActor(sheet, x, row, o) { const a = new Actor(this, sheet, x * T, row * T, o); this.actors.push(a); return a; }
   frames(sheet, a) { return frames(sheet, a); }
   light(g, on) { for (const l of this.lights) if (l.g === g) l.on = on; }
-  shut(id, now = false) { const s = this.shutters[id]; if (!s || !s.open) return; s.open = false; if (now) s.k = 1; else sfx('shutter'); for (let y = s.y0; y <= s.y1; y++) { s.was ??= []; s.was[y] = this.map.at(s.x, y); this.map.set(s.x, y, 'S'); } }
-  open(id) { const s = this.shutters[id]; if (!s || s.open) return; s.open = true; sfx('shutter'); for (let y = s.y0; y <= s.y1; y++) this.map.set(s.x, y, s.was[y]); }
+  shut(id, now = false) { const s = this.shutters[id]; if (!s || !s.open) return; s.open = false; if (now) s.k = 1; else sfx(this.def.fence ? 'pluck' : 'shutter'); for (let y = s.y0; y <= s.y1; y++) { s.was ??= []; s.was[y] = this.map.at(s.x, y); this.map.set(s.x, y, 'S'); } }
+  open(id) { const s = this.shutters[id]; if (!s || s.open) return; s.open = true; sfx(this.def.fence ? 'slack' : 'shutter'); for (let y = s.y0; y <= s.y1; y++) this.map.set(s.x, y, s.was[y]); }
   leave(room, flags = {}) { Object.assign(this.flags, flags); this.exit ??= { ...this.keep, room, cp: -1, cleared: [] }; }
   gateLamp(side, on) { for (const p of this.props) if (p.gate) p.n = side && p.gate === side ? 'turn1' : 'turn0'; }
   /** 보스전의 두 출입문: 한쪽으로 들어간 것이 다른 쪽에서 나온다 */
@@ -186,6 +187,7 @@ export class Stage {
   drawFade(ctx) { wipe(ctx, this.fade); }
 
   drawShutter(ctx, cam, s) {
+    if (this.def.fence) { drawFence(ctx, cam, s.x * T + 8, s.y0 * T, (s.y1 + 1) * T, s.k, this.t); return; }                    // 3스테이지에서는 금빛 현이 길을 막는다
     const x = s.x * T - 4 - cam.x, y0 = s.y0 * T - cam.y, H = (s.y1 - s.y0 + 1) * T, h = Math.round(Math.max(s.min, s.k) * H), [w, ih] = propSize('shutter'); ctx.save(); ctx.beginPath(); ctx.rect(x, y0, w, h); ctx.clip(); for (let i = Math.ceil(h / (ih - 12)) - 1; i >= 0; i--) drawProp(ctx, 'shutter', x, y0 + h - i * (ih - 12) - ih); ctx.restore(); drawProp(ctx, 'shutbox', x - 5, y0 - 6);
   }
   /** 벽처럼 보이던 유리: k 가 1 이 되면 건너편이 비친다 */

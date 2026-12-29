@@ -35,3 +35,8 @@ export function crosses(a, b, r, pad = 0) {
   let t0 = 0, t1 = 1; const dx = b[0] - a[0], dy = b[1] - a[1];
   for (const [p, q] of [[-dx, a[0] - r.x + pad], [dx, r.x + r.w + pad - a[0]], [-dy, a[1] - r.y + pad], [dy, r.y + r.h + pad - a[1]]]) { if (!p) { if (q < 0) return false; continue; } const t = q / p; if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; } } return true;
 }
+/** 길을 막는 현 세 줄. 위에서 내려와 바닥에 박힌다. k: 내려온 정도 0..1 */
+export function drawFence(ctx, cam, x, y0, y1, k, t) {
+  if (k < .02) return; const y = y0 + (y1 - y0) * k, on = k > .98; for (const [i, o] of [-6, 0, 6].entries()) { const w = on ? .5 + .4 * Math.sin(t * 2.4 + i) : 2.4; drawCord(ctx, cam, cord([x + o, y0], [x + o, y], 0, w, t * (60 + i * 17)), on ? .9 : .6); if (on) peg(ctx, cam, [x + o, y1 - 1], .5); else shine(ctx, () => glow(ctx, x + o - cam.x, y - cam.y, 16, '#ffd66b', .9)); }
+  shine(ctx, () => { for (let i = 0; i < 4; i++) glow(ctx, x - cam.x, y1 - 12 - i * 34 - cam.y, 30, '#d9992b', k * (.32 + .1 * Math.sin(t * 5 + i))); });
+}

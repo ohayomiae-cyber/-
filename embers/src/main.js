@@ -18,22 +18,23 @@ import story from './data/story/index.js';
 const KEY = 'embers', DEFAULTS = { sfx: 8, amb: 7, shake: true };
 const STAGES = [stage1, stage2, stage3], ROOMS = Object.assign({}, story, ...STAGES.map(s => s.rooms)), BEST = ['best', 'best2', 'best3'];
 /** 이 방이 몇 번째 스테이지의 것인가 (0부터. 스테이지 바깥은 -1) */
+STAGES.forEach((s, i) => { for (const d of Object.values(s.rooms)) d.no = i + 1; });          // 방마다 몇 번째 스테이지인지 적어 둔다
 const stageOf = room => STAGES.findIndex(s => room in s.rooms);
 /** 이 방의 연출을 건너뛸 수 있는가. 건너뛴 자리가 지금 이 자리면 건너뛸 것이 없다 */
 const skips = ({ def: d, flags }) => d.next && !(d.next === d.id && Object.keys(d.nextFlags || {}).every(k => flags[k]));
-const KEEP = ['sfx', 'amb', 'shake', 'best', 'best2', 'best3', 'run', 'seen', 'cleared', 'unplug', 'call', 'used', 'key', 'mods', 'sun'];         // 저장하는 값
+const KEEP = ['sfx', 'amb', 'shake', 'best', 'best2', 'best3', 'run', 'seen', 'cleared', 'unplug', 'call', 'used', 'key', 'mods'];         // 저장하는 값
 const PLAIN = { god: 0, skip: 0, power: 1 }, POWER = [1, 3, 10];                       // 치트를 끈 상태, 고를 수 있는 공격력 배수
 /** 치트로 바로 갈 수 있는 곳. met 류의 진행 표시를 켜 두면 보스와 마주 선 자리에서 시작한다 */
 const JUMPS = [['1스테이지 처음부터', { room: 'start1' }], ['보스전 · 야누스', { room: 'gates', flags: { met: 1 } }], ['2스테이지 처음부터', { room: 'start2' }], ['보스전 · 아스클레피오스', { room: 'icu', flags: { met: 1 } }], ['3스테이지 처음부터', { room: 'start3' }], ['보스전 · 뤼키오스', { room: 'loft', flags: { lmet: 1 } }], ['보스전 · 아폴론', { room: 'theater', flags: { met: 1, saw: 1 } }]];
 const save = {
-  // run: 하던 스테이지, seen: 오프닝을 봤는가, cleared: 마친 스테이지, unplug: 죽은 동료의 충전기를 뽑았는가, call: 다친 동료를 병원에 데려가라는 말을 들었는가, used: 한 번 해 본 조작, key: 오락기에서 얻은 열쇠(맞는 코드로만 만들어진다), mods: 켜 둔 치트, sun: 태양 용접을 얻었는가(아폴론)
-  ...DEFAULTS, best: 0, best2: 0, best3: 0, run: null, seen: 0, cleared: 0, unplug: 0, call: 0, used: {}, sun: 0, key: '', mods: { ...PLAIN }, open: false,
+  // run: 하던 스테이지, seen: 오프닝을 봤는가, cleared: 마친 스테이지, unplug: 죽은 동료의 충전기를 뽑았는가, call: 다친 동료를 병원에 데려가라는 말을 들었는가, used: 한 번 해 본 조작, key: 오락기에서 얻은 열쇠(맞는 코드로만 만들어진다), mods: 켜 둔 치트
+  ...DEFAULTS, best: 0, best2: 0, best3: 0, run: null, seen: 0, cleared: 0, unplug: 0, call: 0, used: {}, key: '', mods: { ...PLAIN }, open: false,
   /** 지금 듣는 치트. 열쇠가 맞지 않으면 아무것도 켜지지 않는다 */
   get cheats() { return this.open ? this.mods : PLAIN; },
-  load() { try { const o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('fallen-olympus') || '{}'); if (o.sound === false) o.sfx = o.amb = 0; for (const k of KEEP) if (k in o) this[k] = o[k]; if (this.run && !ROOMS[this.run.room]) this.run = null; if (this.best || this.run) this.seen = 1; if (this.best) this.cleared ||= 1; if (this.cleared > 2) this.sun = 1; this.mods = { ...PLAIN, ...this.mods }; this.open = fits(this.key); } catch { } },
+  load() { try { const o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('fallen-olympus') || '{}'); if (o.sound === false) o.sfx = o.amb = 0; for (const k of KEEP) if (k in o) this[k] = o[k]; if (this.run && !ROOMS[this.run.room]) this.run = null; if (this.best || this.run) this.seen = 1; if (this.best) this.cleared ||= 1; this.mods = { ...PLAIN, ...this.mods }; this.open = fits(this.key); } catch { } },
   store() { try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(KEEP.map(k => [k, this[k]])))); } catch { } },
 };
-const CONTROLS = [['', '키보드 · 마우스', '게임패드'], ['이동', '방향키 또는 A D', '왼쪽 스틱'], ['점프 / 공중 점프', 'Space 또는 C', 'A'], ['공격', '왼쪽 클릭 또는 X', 'X'], ['케우스 던지기', '오른쪽 클릭 또는 V', 'RB'], ['매달렸을 때', 'V 놓기 · W S 길이', 'RB 놓기 · 스틱'], ['적을 걸었을 때', 'V 돌진 · ↓ V 용접', 'RB / ↓ RB'], ['돌진', 'Shift 또는 Z', 'B'], ['발판 내려가기', 'S + Space', '스틱 아래 + A'], ['조사', 'E', 'Y'], ['멈춤', 'Esc', 'Start']];
+const CONTROLS = [['', '키보드 · 마우스', '게임패드'], ['이동', '방향키 또는 A D', '왼쪽 스틱'], ['점프 / 공중 점프', 'Space 또는 C', 'A'], ['공격', '왼쪽 클릭 또는 X', 'X'], ['케우스 던지기', '오른쪽 클릭 또는 V', 'RB'], ['매달렸을 때', 'V 놓기 · W S 길이', 'RB 놓기 · 스틱'], ['적을 물었을 때', 'V 돌진 · ↑ ↓ 용접', 'RB 돌진 · ↑ ↓ 용접'], ['돌진', 'Shift 또는 Z', 'B'], ['발판 내려가기', 'S + Space', '스틱 아래 + A'], ['조사', 'E', 'Y'], ['멈춤', 'Esc', 'Start']];
 
 const game = {
   scene: 'title', stage: null, menu: null, paused: false, t: 0, cardT: 9, next: null,
@@ -113,7 +114,7 @@ const game = {
   drawPanel(ctx, w, h) {
     ctx.globalAlpha = .6; ctx.fillStyle = '#05070b'; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; const m = this.menu, extra = m.keys ? CONTROLS.length * 19 + 10 : 0, pw = m.keys ? 420 : 270, ph = m.height + 74 + extra, x = Math.round((w - pw) / 2), y = Math.round((h - ph) / 2);
     panel(ctx, x, y, pw, ph); text(ctx, m.title, w / 2, y + 12, { font: 'Galmuri11B', align: 'center', color: '#ffb84a', scale: 2 });
-    if (m.keys) CONTROLS.forEach((r, i) => r.forEach((c, k) => text(ctx, c, x + [24, 150, 316][k], y + 52 + i * 19, { font: i && k ? 'Galmuri11' : 'Galmuri11B', color: !i ? '#8fa9a6' : k ? '#e4e7df' : '#ffb84a' })));
+    if (m.keys) CONTROLS.forEach((r, i) => r.forEach((c, k) => text(ctx, c, x + [24, 140, 282][k], y + 52 + i * 19, { font: i && k ? 'Galmuri11' : 'Galmuri11B', color: !i ? '#8fa9a6' : k ? '#e4e7df' : '#ffb84a' })));
     m.draw(ctx, w / 2, y + 54 + extra, this.t, 'center');
   },
   drawClear(ctx, w, h) {

@@ -1,5 +1,5 @@
 // 헤르메스의 지팡이에서 풀려난 쇠뱀 케우스: 조준 → 발사 → 매달리기 / 적을 걸고 → 당겨 들이받기 · 점용접 / 두 지점을 잇기 / 문 너머로 보내기
-// 지형에 닿으면 손을 떼도 매달려 있고, 적에게 닿으면 걸린 채로 있는다. 다음 한 번은 player.js 의 hook() 이 정한다
+// 지형에 닿으면 손을 떼도 매달려 있고, 적에게 닿으면 물고 있는다. 그때 케우스 버튼은 돌진, 위나 아래는 점용접이다
 import { SNAKE, TILE } from './tuning.js';
 import { input } from '../core/input.js';
 import { sfx } from '../core/audio.js';
@@ -11,7 +11,8 @@ const angDiff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)))
 
 export class Snake {
   state = 'idle';            // idle | fly | hold(지형에 매달림) | grip(적을 걸고 있음) | zip | back | door(문 너머로 뻗는 중)
-  next = null;               // 날아가는 동안 미리 누른 다음 동작 { y: 위아래로 누른 방향 }
+  next = null;               // 날아가는 동안 미리 누른 다음 동작: 'zip' | 'weld'
+  mute = 0;                  // 막 용접하고 케우스를 거둔 직후. 위아래와 케우스 버튼을 함께 눌러도 다시 던지지 않는다
   link = null;               // 물고 있는 단자. 꼬리가 거기 물린 채로도 머리는 자유롭게 쓴다
   tip = { x: 0, y: 0 }; target = null; len = 0; t = 0; boosted = false; preview = null;
   constructor(player) { this.p = player; }
@@ -53,19 +54,19 @@ export class Snake {
   /** 적에게 닿았다. 보스가 막고 있거나 손잡이처럼 바로 뽑히는 것이 아니면 걸어 둔다 */
   bite(stage) {
     const f = this.target.foe; if (f.quick || shut(f, stage)) return this.yank(stage);
-    this.state = 'grip'; this.t = this.cut = 0; stage.shake(1); if (this.next) this.act(stage, this.next.y);
+    this.state = 'grip'; this.t = this.cut = 0; stage.shake(1); const k = this.next; this.next = null; if (k === 'zip') this.yank(stage); else if (k) this.seal(stage);
   }
   /** 걸린 적 쪽으로 끌려가 들이받는다 */
   yank(stage) { if (this.target.foe.welded > 0 || this.target.foe.onHook(stage, this) === 'zip') { this.p.refresh(); this.state = 'zip'; this.t = 0; stage.shake(1.5); } else this.release(); }
-  /** 적을 건 채 한 번 더 눌렀다. y: 위아래로 누르고 있는 방향(1 아래, -1 위) */
-  act(stage, y) {
-    const f = this.target.foe; this.next = null; if (y && f.weldable?.(stage)) { f.weld(stage); this.release(); return; }
-    if (y > 0) { const q = f.hookAt(); sfx('deny'); stage.fx.sparks(q.x, q.y, '#8a94a3', 5, 90); stage.fx.pop(f.cx, f.y, !f.seams ? '붙일 쇠가 없다' : f.sear > 0 ? '아직 뜨겁다' : f.aloft ? '떠 있어서 붙일 데가 없다' : '이미 붙었다', '#b8c4cc'); return; }
-    this.yank(stage);
+  /** 물고 있는 동안(또는 날아가는 동안 미리) 위나 아래를 새로 눌렀다: 그 자리에 붙인다. 붙였으면 true */
+  seal(stage) {
+    const f = this.target?.foe; if (!f) return false; if (this.state === 'fly') { this.next = 'weld'; return false; } if (this.state !== 'grip') return false;
+    if (f.weldable?.(stage)) { f.weld(stage); this.release(); this.mute = .25; return true; }
+    const q = f.hookAt(); sfx('deny'); stage.fx.sparks(q.x, q.y, '#8a94a3', 5, 90); if (f !== stage.boss) stage.fx.pop(f.cx, f.y, f.welded > 0 ? '이미 붙었다' : f.sear > 0 ? '아직 뜨겁다' : !f.seams && !stage.sun ? '붙일 쇠가 없다' : '떠 있어서 붙일 데가 없다', '#b8c4cc'); return false;
   }
 
   update(dt, stage) {
-    this.gold = stage.env.sun; const p = this.p, o = this.origin; this.t += dt;
+    this.gold = stage.sun; const p = this.p, o = this.origin; this.t += dt; this.mute = Math.max(0, this.mute - dt);
     if (this.state === 'fly') {
       const q = this.target?.foe; if (q) { if (!q.alive || q.hidden) return this.release(); this.end = q.hookAt(); }                  // 날아가는 사이 사라진 적
       const dx = this.end.x - this.tip.x, dy = this.end.y - this.tip.y, d = Math.hypot(dx, dy), s = SNAKE.speed * dt;

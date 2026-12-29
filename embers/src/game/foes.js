@@ -56,30 +56,34 @@ export class Foe {
   onHook() { this.set('stun'); this.vx = 0; return 'zip'; }
 
   // ── 점용접(weld.js) ──
-  seams = null; welded = 0; sear = 0; hung = null;          // seams: 금속 장비가 바닥에 붙는 자리(보는 쪽이 +). 없으면 금속 장비가 없는 몹. welded: 남은 시간, sear: 떨어진 뒤 다시 붙일 수 있을 때까지
+  seams = null; melts = null; welded = 0; sear = 0; hung = null;          // seams: 금속 장비가 바닥에 붙는 자리(보는 쪽이 +). melts: 금속 장비가 없는 몹의 몸이 녹아 붙는 자리(태양 용접). welded: 남은 시간, sear: 떨어진 뒤 다시 붙일 수 있을 때까지
+  get joins() { return this.seams || this.melts || [0]; }
   /** 불꽃이 튀는 자리 */
-  get metal() { return { x: this.cx + this.face * this.seams[0], y: this.foot - 3 }; }
-  /** 발붙일 데 없이 떠 있는가. 태양 용접을 얻어야 붙일 수 있다 */
+  get metal() { return { x: this.cx + this.face * this.joins[0], y: this.foot - 3 }; }
+  /** 발붙일 데 없이 떠 있는가. 태양 용접이 있어야 붙일 수 있다 */
   get aloft() { return false; }
   /** 스스로 떠 있어서 떨어지지 않는 몹 */
   get floats() { return false; }
-  weldable(stage) { return !!this.seams && this.welded <= 0 && this.sear <= 0 && (!this.aloft || !!stage.env.sun); }
+  /** 금속 장비를 들고 땅에 있으면 언제나, 태양 용접이 있으면 쇠붙이가 없거나 떠 있어도 */
+  weldable(stage) { return this.welded <= 0 && this.sear <= 0 && (stage.sun ? !!(this.seams || this.melts) : !!this.seams && !this.aloft); }
   clock(dt) { this.t += dt; this.flash = Math.max(0, this.flash - dt); this.barT = Math.max(0, this.barT - dt); this.tell = Math.max(0, (this.tell || 0) - dt); this.vx = 0; this.box = null; }
   sink(dt, stage) { if (this.floats) return; this.vy = Math.min(430, this.vy + 920 * dt); const r = stage.map.move(this, 0, this.vy * dt); this.ground = r.down; if (r.down || r.up) this.vy = 0; }
   /** 케우스에 걸려 있는 동안: 하던 일을 멈추고 버둥거린다 */
   strain(dt, stage) { this.clock(dt); this.sink(dt, stage); if (this.weldable(stage) && Math.random() < dt * 26) { const m = this.metal; stage.fx.sparks(m.x, m.y, Math.random() < .5 ? '#ffb84a' : '#fff3b8', 2, 120); } }
   /** 장비를 그 자리에 붙인다 */
   weld(stage) {
-    this.welded = SNAKE.weld; this.vx = 0; this.seat = 0; this.quit?.(); this.set('weld'); const m = this.metal; sfx('weld'); sfx('clamp', .6); stage.fx.sparks(m.x, m.y, '#ffb84a', 24, 220); stage.fx.sparks(m.x, m.y, '#fff3b8', 12, 150); stage.fx.spark(m.x, m.y); stage.freeze(.06); stage.shake(3); stage.welds = (stage.welds || 0) + 1;
+    this.welded = SNAKE.weld; this.vx = 0; this.seat = 0; this.quit?.(); this.set('weld'); const m = this.metal; sfx('weld'); sfx('clamp', .6); stage.fx.sparks(m.x, m.y, '#ffb84a', 24, 220); stage.fx.sparks(m.x, m.y, '#fff3b8', 12, 150); stage.fx.spark(m.x, m.y); stage.freeze(.06); stage.shake(3); const k = this.seams ? 'welds' : 'melts'; stage[k] = (stage[k] || 0) + 1;
   }
   /** 붙을 바닥이 없는 낭떠러지 끝이나 벽 속이면 장비가 바닥에 닿을 때까지 물러선다 */
-  settleOn(stage) { const m = stage.map, o = this.face * this.seams[0]; for (let i = 0; i < 16; i++) { const x = this.cx + o; if (abs(m.floor(x, this.foot - 6) - this.foot) < 6 && !m.solidPx(x + sign(o) * 3, this.foot - 8)) return; m.move(this, -sign(o) * 2, 0); } }
+  settleOn(stage) { const m = stage.map, o = this.face * this.joins[0]; for (let i = 0; i < 16; i++) { const x = this.cx + o; if (abs(m.floor(x, this.foot - 6) - this.foot) < 6 && !m.solidPx(x + sign(o) * 3, this.foot - 8)) return; m.move(this, -sign(o) * 2, 0); } }
   /** 붙어 있는 동안 */
   fixed(dt, stage) {
-    this.clock(dt); this.stT += dt; this.sink(dt, stage); if (!this.seat && (this.floats || this.ground)) { this.seat = 1; if (!this.floats) this.settleOn(stage); } this.welded -= dt; const m = this.hung ? this.metal : { x: this.cx + this.face * this.seams[Math.random() * this.seams.length | 0], y: this.foot - 3 };
+    this.clock(dt); this.stT += dt; this.sink(dt, stage); if (!this.seat && (this.floats || this.ground)) { this.seat = 1; this.landT = this.stT; if (this.landT > .1) { sfx('weld', .7); stage.fx.sparks(this.cx, this.foot - 3, '#ffb84a', 16, 170); } if (!this.floats) this.settleOn(stage); } this.welded -= dt; const m = this.hung ? this.metal : { x: this.cx + this.face * this.joins[Math.random() * this.joins.length | 0], y: this.foot - 3 };
     if (Math.random() < dt * (this.welded < .7 ? 34 : this.stT < 1 ? 14 : 5)) stage.fx.sparks(m.x, m.y, Math.random() < .5 ? '#ffb84a' : '#ff7e36', 2, this.welded < .7 ? 130 : 80);
     if (this.welded <= 0) { this.welded = 0; this.sear = SNAKE.sear; sfx('snap', .7); stage.fx.sparks(m.x, m.y, '#ffb84a', 14, 190); this.loose(stage); }
   }
+  /** 용접한 자리가 아직 달아 있는가. 떨어지기 직전에는 다시 달아올라 깜박인다 */
+  get hot() { return this.welded < .7 ? Math.floor(this.t * 18) % 2 : this.stT - (this.landT || 0) < 2.6; }
   /** 떨어졌다: 잠깐 휘청거린다 */
   loose() { this.set('stun'); this.stT = .4; }
 
@@ -123,6 +127,8 @@ export class Shade extends Foe {
   constructor(squad, i, x) { super(x, squad.y, SHADE); this.q = squad; this.i = i; this.go = 0; this.a = 0; this.face = i % 2 ? 1 : -1; }
   hue = 'V'; shape() { return ['shade', 'stand' + this.i % 3, this.t * 4 + this.i, this.face]; }
   onHook() { this.held = .5; return 'zip'; } get floats() { return true; }
+  melts = [0]; ash = ['#1c1a30', '#38345c', '#4a427a']; strain(dt, stage) { super.strain(dt, stage); this.held = .1; } loose() { this.held = .4; }
+  weld(stage) { for (let i = 0; i < 12 && abs(stage.map.floor(this.cx, this.foot - 6) - this.foot) > 2; i++) this.x += sign(this.q.home - this.cx) * 2; super.weld(stage); }          // 두 발이 바닥에 녹아 붙는다. 줄의 끝(계단참)에서는 바닥이 있는 쪽으로
   onHurt(kx) { this.held = .16; this.push = kx * .5; }
   die(stage) { this.alive = false; stage.kills++; stage.fx.smoke(this.cx, this.cy, 26); stage.fx.spark(this.cx, this.cy); stage.fx.charge(this.cx, this.cy, this.c.drop); stage.freeze(.04); sfx('crack'); }
   update(dt, stage) {
@@ -136,6 +142,7 @@ export class Shade extends Foe {
   }
   draw(ctx, cam) {
     const q = this.q, x = this.cx - cam.x, y = this.foot - cam.y, k = this.i % 3, a = Math.min(this.a, Math.max(.12, Math.min(1, (this.cx - q.x0) / 26, (q.x1 - this.cx) / 26))), run = this.go && !(this.held > 0), ch = q.st === 'chime' && !this.go;
+    if (this.welded > 0) return drawChar(ctx, 'shade', 'weld' + k + (this.hot ? 'h' : 'c'), [0, 0, 1, 3, 2, 2, 3, 1][Math.floor(this.t * 7 + this.i * 3) % 8], x, y, this.face, { sheet: this.flash > 0 ? '_white' : '' });
     if (this.flash > 0) return drawChar(ctx, 'shade', 'stand' + k, 0, x, y, this.face, { sheet: '_white' });
     drawChar(ctx, 'shade', (run ? 'run' : 'stand') + k, run ? this.t * 15 + this.i * 3 : this.t * 4 + this.i, x + (ch ? Math.round(Math.sin(this.t * 50)) * .67 : 0), y, this.face, { alpha: a });
     if (ch) { ctx.fillStyle = '#d9ceff'; for (const o of [0, 5, 10]) if (q.t * 14 > o / 5 + 2) ctx.dots(x + q.dir * (12 + o), y, -2, -4, 4, 3); }      // 발끝이 가리키는 쪽

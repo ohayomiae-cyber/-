@@ -40,10 +40,10 @@ class shade(Mob):
     W, H, OX, OY = 124, 118, 60, 108; looks = SHADOW
     @classmethod
     def draw(c, o):
-        q = {**dict(kind=0, lean=6, nod=1, tN=-4, kN=4, tF=7, kF=5, sN=-2, eN=8, sF=4, eF=8, up=0, bag=0, br=0, blow=0), **o}; f = c.frame(); k = q['kind']; L = c.looks[k]; g = np.tan(np.radians(q['lean'])); T_, S_ = 22.6, 21.
+        q = {**dict(kind=0, lean=6, nod=1, tN=-4, kN=4, tF=7, kF=5, sN=-2, eN=8, sF=4, eF=8, up=0, bag=0, br=0, blow=0, sink=0, heat=0), **o}; f = c.frame(); k = q['kind']; L = c.looks[k]; g = np.tan(np.radians(q['lean'])); T_, S_ = 22.6, 21.
         hips = {'N': A_([-2.5, 0.]), 'F': A_([3., 0.])}; pos = {}
         for s in 'NF': kn = hips[s] + D(q['t' + s]) * T_; an = kn + D(q['t' + s] - q['k' + s]) * S_; pos[s] = (kn, an, np.clip((q['t' + s] - q['k' + s]) * .8, -58, 22))
-        low = max(p[1][1] + max(0, -np.sin(np.radians(p[2])) * -1) * 0 + 4.4 + max(0, np.sin(np.radians(-p[2])) * 7) for p in pos.values()); hy = -low - q['up']
+        low = max(p[1][1] + max(0, -np.sin(np.radians(p[2])) * -1) * 0 + 4.4 + max(0, np.sin(np.radians(-p[2])) * 7) for p in pos.values()); hy = -low - q['up'] + q['sink']                                       # sink: 발이 녹아 바닥에 잠긴 깊이
         P = lambda x, y: (x * .88 + max(0, -y - 40) * g, y + hy + 41.5 + (q['br'] if y < -48 else 0))                                        # 숙인 만큼 위가 앞으로
         sh = {'N': A_(P(-6, -65)), 'F': A_(P(6, -65))}
         def leg(s):
@@ -59,14 +59,26 @@ class shade(Mob):
         hx, hy_ = P(-5 + q['nod'], -83 + q['nod'] * .8); grid(f, HEADS[k], L['head'], hx, hy_, T[2]); hN = arm('N')
         if k == 0: x, y = hN; b = q['bag']; shape(f, [(x - 9 + b * .2, y + 2), (x + 9 + b * .2, y + 2), (x + 10 + b * .3, y + 15), (x - 10 + b * .3, y + 15)], L['bag'], (L['bag'][1], (x - 12, y + 10), (x + 14, y + 10), (x + 14, y + 20), (x - 12, y + 20)), (hi, (x - 1 + b * .2, y + 6), (x + 2 + b * .2, y + 6), (x + 2 + b * .2, y + 9), (x - 1 + b * .2, y + 9)))                # 서류 가방
         if k == 1: a, x = P(-5, -68), A_(P(3, -45)); w = q['bag'] * .25; f.over(_strap(f, a, x + (w, 0), L['bag'][1])); shape(f, [tuple(x + (-7 + w, 0)), tuple(x + (7 + w, 0)), tuple(x + (8 + w, 12)), tuple(x + (-8 + w, 12))], L['bag'], (L['bag'][1], tuple(x + (-12 + w, 0)), tuple(x + (12 + w, 0)), tuple(x + (2 + w, 6)), tuple(x + (-2 + w, 6))))
-        f.rim(T[2]); return f.a, {}
+        f.rim(T[2])
+        if q['sink']: f.a[f.Y:] = 0; f.a = np.roll(f.a, -int(round((pos['N'][1][0] + pos['F'][1][0]) / 2)), 1)          # 붙은 두 발은 장면이 바뀌어도 그 자리다
+        if q['heat']:                                                                                      # 달아오른 정강이: 아래로 갈수록 밝고, 녹은 살이 골골이 흘러내린다
+            for x in range(f.W):
+                j = int(round(1.6 * np.sin(x * 1.9) + 1.3 * np.sin(x * .83 + 1)))
+                for y0, y1, c, d in ((17, 13, (74, 36, 66), (52, 24, 50)), (13, 9, (138, 52, 52), (100, 36, 48)), (9, 5, (206, 98, 42), (160, 66, 42)), (5, 0, (245, 168, 62), (214, 122, 46))):
+                    for y in range(f.Y - y0 - j, f.Y - (y1 + j if y1 else 0)):
+                        if f.a[y, x, 3] and f.a[y, x, :3].sum() > 60: f.a[y, x, :3] = c if f.a[y, x, 2] > 60 else d
+        return f.a, {}
     @classmethod
     def anims(c):
         A = {}
         for k in range(3):
+            for h in 'c', 'h': A[f'weld{k}{h}'] = [dict(kind=k, sink=11, heat=int(h == 'h'), **p) for p in _STUCK]                                    # 두 발이 바닥에 녹아 붙었다. 앞으로 뽑아 보고, 뒤로 뽑아 본다
             A[f'stand{k}'] = [dict(kind=k, br=int(i > 1), nod=[2, 2, 3, 3][i]) for i in range(4)]
             A[f'run{k}'] = [dict(kind=k, lean=22, nod=3, up=f['up'], blow=[10, 16, 20, 16][i % 4], bag=[-10, -16, -6, 8][i % 4], **{x: f[x] for x in ('tN', 'kN', 'tF', 'kF')}, sN=[-46, -20, 24, 46][i % 4] if i < 4 else [42, 20, -16, -44][i % 4], eN=46, sF=[44, 20, -16, -44][i % 4] if i < 4 else [-46, -20, 24, 46][i % 4], eF=50) for i, f in enumerate(_gait(_RUN))]
         return A
+
+_STUCK = [dict(lean=17, nod=4, br=2, tN=22, kN=36, tF=34, kF=36, sN=30, eN=26, sF=44, eF=30, bag=-6, blow=4), dict(lean=8, nod=3, br=1, tN=12, kN=26, tF=24, kF=26, sN=-34, eN=34, sF=24, eF=40, bag=8, blow=0),
+          dict(lean=-9, nod=-1, tN=-4, kN=14, tF=8, kF=12, sN=-58, eN=30, sF=58, eF=52, bag=12, blow=-4), dict(lean=2, nod=1, br=1, tN=4, kN=20, tF=16, kF=20, sN=-18, eN=44, sF=66, eF=40, bag=2, blow=2)]
 
 def _strap(f, a, b, c): q = f.layer(); f.poly(q, [tuple(A_(a) + (-1, 0)), tuple(A_(a) + (1.4, 0)), tuple(A_(b) + (1.4, 1)), tuple(A_(b) + (-1, 1))], c); return q
 def _gait(G):

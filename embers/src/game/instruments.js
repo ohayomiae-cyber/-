@@ -2,7 +2,7 @@
 import { GURNEY, STITCH, DRIP, VIPER, SIGN, TILE as T } from './tuning.js';
 import { Foe, FOES, drawRune, drawSign } from './foes.js';
 import { anchor, drawChar, glow } from '../core/assets.js';
-import { bend, drawJoint, goldBody, goldHead, wriggle, GOLD } from './hospital.js';
+import { bend, drawJoint, goldBody, goldHead, smooth, wriggle, GOLD } from './hospital.js';
 import { U } from '../core/view.js';
 import { sfx } from '../core/audio.js';
 
@@ -160,11 +160,17 @@ export class Drip extends Instrument {
 // ───────── 배관뱀 ─────────
 /** 벽의 배관 속에 산다. 이음새가 차례로 빛나고, 마지막으로 빛난 틈에서 뻗어 문다. 뻗은 머리를 때리면 몸통까지 딸려 나온다. 방의 pipes 에서 가장 가까운 배관을 쓴다 */
 export class PipeViper extends Instrument {
-  kind = 'n'; hidden = true; seen = 0;
+  kind = 'n'; seen = 0;
   constructor(x, y, stage) { super(x, y, VIPER); this.set('wait'); this.cd = .8; let best = 1e9; for (const q of stage.def.pipes || []) for (const j of q.joints) { const d = abs(j[0] * T - x) + abs(j[1] * T - y); if (d < best) { best = d; this.pipe = q; this.nest = [j[0] * T, j[1] * T]; } } this.J = this.pipe.joints.map(([a, b, c, d]) => [a * T, b * T, c, d]); this.i = 0; this.lit = this.J.map(() => 0); this.head = [...this.J[0]]; this.X = x; }
   shape() { return ['viper', 'so', 0, this.face]; }
-  get out() { return ['taut', 'pulled', 'lunge'].includes(this.st); }
-  get floats() { return true; }
+  get out() { return ['taut', 'pulled', 'lunge', 'weld'].includes(this.st); }
+  get floats() { return this.st !== 'weld' || this.fall.y > this.fall.foot - 7; }          // 끌려 나와 떨어지는 동안에는 아직 붙은 것이 아니다
+  melts = [6, -18]; get metal() { return this.st === 'weld' ? super.metal : { x: this.head[0], y: this.head[1] }; } ash = ['#5a4526', '#8a6a38', '#b8924a'];                    // 배와 꼬리가 바닥에 녹아 붙고, 목과 꼬리 끝만 요동친다
+  weld(stage) { this.pull(stage); this.face = this.fall.dir; this.h = 19; super.weld(stage); }
+  sink(dt) { if (this.st === 'pulled' || this.st === 'weld') this.settle(dt); }
+  loose() { this.set('pulled'); this.stT = this.c.pulled - .4; }
+  /** 끌려 나온 몸이 바닥까지 떨어진다 */
+  settle(dt) { const f = this.fall; f.vy += 700 * dt; f.y = Math.min(f.foot - 6, f.y + f.vy * dt); this.head = [f.x, f.y]; this.x = f.x - f.dir * 22 - 26; this.y = f.y - 13; this.w = 52; this.h = this.st === 'weld' ? 19 : 20; }
   canHook() { return this.alive && !this.spawning && this.st !== 'lunge' && this.out; } hookAt() { return { x: this.head[0], y: this.head[1] }; }
   onHook(stage) { this.pull(stage); return 'zip'; }
   hurt(n, kx, ky, o) { if (!this.out || this.st === 'lunge') return ''; const r = super.hurt(n, 0, 0, o); if (this.alive && this.st === 'taut') this.pull(o.stage); return r; }
@@ -178,22 +184,24 @@ export class PipeViper extends Instrument {
     if (s === 'wait') {
       if (!see || this.cd > 0) { this.fit(null); return; } const J = this.J, want = J.map((j, i) => [abs(j[0] - p.cx) + (i === this.i ? 40 : 0) + Math.random() * 30, i]).sort((a, b) => a[0] - b[0])[0][1], n = Math.min(J.length - 1, 2 + Math.floor(Math.random() * 2)), dir = want - n >= 0 ? 1 : want + n < J.length ? -1 : want > J.length / 2 ? 1 : -1; this.run = []; for (let k = n; k >= 0; k--) { const q = want - dir * k; if (q >= 0 && q < J.length) this.run.push(q); } this.k = -1; this.set('trace'); this.nx = 0; return;
     }
-    if (s === 'trace') { this.fit(null); if ((this.nx -= dt) <= 0) { this.k++; if (this.k >= this.run.length) { this.i = this.run.at(-1); this.set('peek'); sfx('rattle'); return; } this.nx = c.step; this.lit[this.run[this.k]] = 1; if (near(stage, this.J[this.run[this.k]][0], 280)) sfx('seam', 1, 1 + this.k * .12); } return; }
-    if (s === 'peek') { const j = this.J[this.i]; this.lit[this.i] = 1; this.head = [j[0], j[1]]; if (this.stT < c.peek - .1) { let a = Math.atan2(p.cy + 4 - j[1], p.cx - j[0]); this.aim = [Math.cos(a), Math.sin(a)]; } this.fit(null); if (this.stT > c.peek) { this.set('lunge'); this.did = false; sfx('bite'); } return; }
+    if (s === 'trace') { this.fit(null); if ((this.nx -= dt) <= 0) { this.k++; if (this.k >= this.run.length) { this.i = this.run.at(-1); this.set('peek'); this.look(p); sfx('rattle'); return; } this.nx = c.step; this.lit[this.run[this.k]] = 1; if (near(stage, this.J[this.run[this.k]][0], 280)) sfx('seam', 1, 1 + this.k * .12); } return; }
+    if (s === 'peek') { const j = this.J[this.i]; this.lit[this.i] = 1; this.head = [j[0], j[1]]; if (this.stT < c.peek - .1) this.look(p); this.fit(null); if (this.stT > c.peek) { this.set('lunge'); this.did = false; sfx('bite'); } return; }
     if (s === 'lunge') {
       const j = this.J[this.i], k = Math.min(1, this.stT / .13), d = c.reach * (1 - (1 - k) ** 2), x = j[0] + this.aim[0] * d, y = j[1] + this.aim[1] * d; if (stage.map.solidPx(x, y + 5)) this.wallK = 1; else this.head = [x, y]; this.fit(8); if (!this.did && stage.overlap({ x: this.head[0] - 8, y: this.head[1] - 7, w: 16, h: 14 }, p) && p.damage(c.dmg, sign(this.aim[0]) || 1, stage)) { this.did = true; this.set('back'); return; }
       if (k >= 1) this.set('taut'); return;
     }
     if (s === 'taut') { this.fit(13); if (this.stT > c.taut) { this.set('back'); } return; }
     if (s === 'back') { const j = this.J[this.i], k = Math.min(1, this.stT / .2); this.head = [this.head[0] + (j[0] - this.head[0]) * k, this.head[1] + (j[1] - this.head[1]) * k]; this.fit(null); if (k >= 1) { this.set('wait'); this.cd = c.cool; } return; }
-    if (s === 'pulled') { const f = this.fall; f.vy += 700 * dt; f.y = Math.min(f.foot - 6, f.y + f.vy * dt); this.head = [f.x, f.y]; this.x = f.x - f.dir * 22 - 26; this.y = f.y - 13; this.w = 52; this.h = 20; if (this.stT > c.pulled) { this.set('wait'); this.cd = c.cool + .5; stage.fx.smoke(f.x - f.dir * 20, f.y, 12, GOLD.slice(1, 4)); } }
+    if (s === 'pulled') { this.settle(dt); const f = this.fall; if (this.stT > c.pulled) { this.set('wait'); this.cd = c.cool + .5; stage.fx.smoke(f.x - f.dir * 20, f.y, 12, GOLD.slice(1, 4)); } }
   }
+  look(p) { const j = this.J[this.i], a = Math.atan2(p.cy + 4 - j[1], p.cx - j[0]); this.aim = [Math.cos(a), Math.sin(a)]; }
   /** 때릴 수 있는 자리: 뻗은 머리와 목 */
   fit(r) { if (r === null) { const j = this.J[this.i]; this.w = this.h = 8; this.x = j[0] - 4; this.y = j[1] - 4; return; } const j = this.J[this.i], a = [this.head[0] - (this.aim?.[0] || 0) * 26, this.head[1] - (this.aim?.[1] || 0) * 26], x0 = Math.min(a[0], this.head[0]) - r, y0 = Math.min(a[1], this.head[1]) - r; this.x = x0; this.y = y0; this.w = abs(a[0] - this.head[0]) + r * 2; this.h = abs(a[1] - this.head[1]) + r * 2; }
   update(dt, stage) { if (this.spawning > 0 || !this.alive) return super.update(dt, stage); this.t += dt; this.stT += dt; this.flash = Math.max(0, this.flash - dt); this.barT = Math.max(0, this.barT - dt); this.cd -= dt; this.think(dt, stage, stage.player); }
   draw(ctx, cam) {
     const J = this.J, white = this.flash > 0, s = this.st; J.forEach((j, i) => drawJoint(ctx, cam, j, this.lit[i], s === 'peek' && i === this.i, this.t)); const j = J[this.i]; if (s === 'wait' || s === 'trace') return;
     if (s === 'peek') { const o = 3 + Math.min(1, this.stT / .15) * 5; goldHead(ctx, cam, j[0] + this.aim[0] * o, j[1] + this.aim[1] * o, this.aim, 's', this.stT > .2); return; }
+    if (s === 'weld') { const f = this.fall, d = f.dir, y = f.y, a = Math.sin(this.t * 11), b = Math.sin(this.t * 7 + 1), P = [[f.x + d * (3 + 5 * b), y - 14 - 5 * a], [f.x - d * 4, y - 9 - 2 * a], [f.x - d * 11, y], [f.x - d * 16, y + 2], [f.x - d * 28, y - 4 - 2 * b], [f.x - d * 40, y + 2], [f.x - d * 49, y - 2 + 2 * a], [f.x - d * 56, y - 8 + 5 * a]]; goldBody(ctx, cam, smooth(P), 4, white); goldHead(ctx, cam, ...P[0], [d, 0], 's', true, white); return; }
     if (s === 'pulled') { const f = this.fall, d = f.dir, b = Math.sin(this.t * 10) * (this.stT > 1 ? 2 : .6), k = Math.min(1, this.stT * 3), up = f.y; goldBody(ctx, cam, [[f.x, up], [f.x - d * 12, up + 3 - b], [f.x - d * 24, up - 2 + b], [f.x - d * 38, up + 3], [f.x - d * 52 * k - (1 - k) * 20 * d, up + 1]], 4, white); goldHead(ctx, cam, f.x, up, [d, 0], 's', true, white); return; }
     goldBody(ctx, cam, s === 'taut' ? wriggle(j, this.head, .8, 3, this.t * 60, 14) : [j, this.head], 4, white); goldHead(ctx, cam, this.head[0], this.head[1], this.aim, 's', s !== 'back', white); if (s === 'taut') drawJoint(ctx, cam, j, .5);
   }

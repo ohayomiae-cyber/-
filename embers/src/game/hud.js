@@ -9,7 +9,7 @@ export function wipe(ctx, fade) { if (fade < .02) return; const n = 20, { w, h }
 
 export function drawHud(ctx, st) {
   const p = st.player, x = 12, y = 10, W = view.w, f = (c, X, Y, w, h) => { if (w > 0) { ctx.fillStyle = c; ctx.fillRect(X, Y, w, h); } };
-  if (st.bars < .5 && (!st.def.calm || st.fight)) {
+  if (st.bars < .5 && !st.def.calm) {
     drawProp(ctx, 'hud', x, y); const w = Math.round(148 * p.hp / 100), lag = Math.round(148 * p.hpLag / 100), low = p.hp <= 30 && Math.floor(st.t * 5) % 2, ch = st.env.cheats, god = ch?.god, bx = x + 44, by = y + 14;
     f('#f3ead2', bx, by, lag, 8); f(god ? '#8a5a16' : low ? '#a8321f' : '#17756f', bx, by, w, 8); f(god ? '#dca233' : low ? '#e2572f' : '#2fc9b4', bx, by, w, 5); f(god ? '#fff3b8' : low ? '#ffa14a' : '#8ff2e0', bx, by, w, 1); if (god || ch?.power > 1) text(ctx, [god && '무적', ch.power > 1 && `공격력 ${ch.power}배`].filter(Boolean).join(' · '), bx + 160, by - 1, { font: 'Galmuri9', color: '#ffe19a' }); for (let i = 1; i < 5; i++) f('#0b1417', bx + i * 30 - 1, by, 1, 8);
     for (let i = 0; i < 3; i++) f(p.hp > i * 33 ? low ? '#ffa14a' : '#3fe0cb' : '#1c3a3e', x + 16 + i * 6, y + 21, 3, 3);                 // 가면 속 불빛 세 칸

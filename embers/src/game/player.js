@@ -37,6 +37,7 @@ export class Player {
     this.mx = mx; if (push) this.buffer = this.atkBuf = 0; else if (ctl) {
       if (input.pressed.jump) this.buffer = P.buffer;
       if (input.pressed.attack) this.atkBuf = .22;
+      if ((input.pressed.up || input.pressed.down) && Math.abs(input.dir.y) >= Math.abs(input.dir.x) * .8) ch.seal(stage);
       if (input.pressed.hook) this.hook(stage);
       if (input.pressed.dash) this.dash(mx, stage);
     }
@@ -113,10 +114,10 @@ export class Player {
   get cy() { return this.y + this.h / 2; }
   jump(v) { this.brake = 0; this.vy = v; this.cut = true; this.buffer = this.coyote = 0; this.ground = false; this.land = 0; if (this.atk && !this.atk.air) this.atk = null; }
 
-  /** 케우스 버튼 하나로: 빈손이면 던지고, 매달려 있으면 놓고(겨눈 쪽에 다른 고리나 적이 있으면 그리로 갈아탄다), 적을 걸고 있으면 당기거나(그냥) 점용접한다(↓ 또는 ↑) */
+  /** 케우스 버튼 하나로: 빈손이면 던지고, 매달려 있으면 놓고(겨눈 쪽에 다른 고리나 적이 있으면 그리로 갈아탄다), 적을 물고 있으면 끌려가 들이받는다. 점용접은 버튼 없이 위나 아래(snake.seal) */
   hook(stage) {
-    const c = this.snake; if (c.state === 'zip') return; if (c.state === 'hold') { const t = c.find(stage, c.target?.ring); this.letGo(false); if (t?.foe || t?.thing) c.fire(stage, t); return; } if (c.state === 'grip') return c.act(stage, input.y);
-    if (c.state === 'fly' && c.target) { if (c.target.foe) c.next = { y: input.y }; return; } if (this.dashT > 0) this.dashT = 0; c.fire(stage);
+    const c = this.snake; if (c.state === 'zip' || c.mute > 0) return; if (c.state === 'hold') { const t = c.find(stage, c.target?.ring); this.letGo(false); if (t?.foe || t?.thing) c.fire(stage, t); return; } if (c.state === 'grip') return c.yank(stage);
+    if (c.state === 'fly' && c.target) { if (c.target.foe) c.next = 'zip'; return; } if (this.dashT > 0) this.dashT = 0; c.fire(stage);
   }
   /** 매달린 채 발이 땅에 닿으면 줄을 감아 다시 띄운다. 아래를 누르고 있으면 내려선다 */
   reel(dt) { const c = this.snake; if (!this.ground) { this.touch = 0; return; } if (input.y <= 0 && c.tip.y < this.y) { c.len = Math.max(SNAKE.minLen, c.len - SNAKE.windUp * dt); return; } if ((this.touch = (this.touch || 0) + dt) > .16) this.letGo(false); }

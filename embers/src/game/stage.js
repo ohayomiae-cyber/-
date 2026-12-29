@@ -1,5 +1,5 @@
 // 방 하나의 모든 것: 지도 · 사물 · 몹 · 카메라 · 판정 · 대본
-import { SIGN, TILE as T } from './tuning.js';
+import { SIGN, SNAKE, TILE as T } from './tuning.js';
 import { TileMap } from '../core/tilemap.js';
 import { TileArt } from './tiles.js';
 import { Backdrop, Metro } from './backdrop.js';
@@ -50,6 +50,8 @@ export class Stage {
   /** 케우스가 걸고 있는 적 */
   get caught() { const c = this.player.snake; return c.state === 'grip' ? c.target.foe : null; }
   /** 공격력 배수. 치트로만 1보다 커진다 */
+  /** 태양 용접을 쓸 수 있는가. 아폴론에게서 얻고, 다음인 4스테이지부터 쓴다 */
+  get sun() { return this.def.no >= SNAKE.sun; }
   get might() { return this.env.cheats?.power || 1; }
 
   // ── 사물 ──
@@ -110,7 +112,7 @@ export class Stage {
 
   update(dt) {
     this.t += dt; this.fade += (this.fadeTo - this.fade) * Math.min(1, dt * 7); this.quake = Math.max(0, this.quake - dt * 16); this.hurtFx = Math.max(0, this.hurtFx - dt); this.back.update(dt); this.bars += ((this.cutscene && !this.manual ? 1 : 0) - this.bars) * Math.min(1, dt * 7);
-    if (this.hold > 0) { this.hold -= dt; return; }
+    if (this.hold > 0) { this.hold -= dt; Object.assign(this.kept ??= {}, input.pressed); return; } if (this.kept) { input.pressed = { ...this.kept, ...input.pressed }; this.kept = null; }          // 타격으로 멈춘 사이에 누른 것도 버리지 않는다
     const p = this.player; if (!this.done && !this.cutscene && !this.def.calm) this.time += dt; if (this.aside && ((this.aside.t += dt) > this.aside.end + this.aside.hold || this.cutscene || p.dead)) this.aside = null; this.runWire(); this.learn(dt, p); if (this.dead > 0) this.dead -= dt; if (this.talk) this.talk.t += dt; if (this.cast) this.cast.t += dt; if (this.photo) this.photo.t += dt; if (this.orders) this.orders.t += dt;
     this.runScript(dt); p.update(dt, this); p.snake.preview = p.snake.state === 'idle' && !p.dead && !this.cutscene ? p.snake.find(this) : null;
     this.summon(); for (const q of this.squads) q.update(dt, this); const held = this.caught; for (const f of this.foes) { if (f.st === 'wake' && !this.cutscene && !this.sees(f)) continue; f.rune += dt; if (f.sear > 0) f.sear -= dt; if (f.alive && abs(f.cx - p.cx) < 620) f.welded > 0 ? f.fixed(dt, this) : f === held ? f.strain(dt, this) : f.update(dt, this); } this.foes = this.foes.filter(f => f.alive || this.slay(f)); for (const q of this.shots) q.update(dt, this); this.shots = this.shots.filter(q => q.alive); this.boss?.update(dt, this); for (const r of this.trains) r.update(dt, this); if (this.wrecks.length) runWrecks(this, dt); if (this.hearts.length) beatHearts(this, dt); if (this.flags.pulse) this.pulseV = (this.pulseV ?? this.flags.pulse) + clamp(this.flags.pulse - (this.pulseV ?? this.flags.pulse), -dt * 5, dt * 5);
@@ -127,7 +129,7 @@ export class Stage {
   /** 한 번 해 본 조작은 다시 안내하지 않는다 */
   learn(dt, p) {
     if (this.cutscene || p.dead) return; const on = (k, v) => { if (v && !this.used[k]) { this.used[k] = 1; this.usedAt[k] = this.t; this.saved ||= 'used'; } }, i = input.pressed;
-    this.moved = (this.moved || 0) + (Math.abs(p.vx) > 90 && p.ground ? dt : 0); on('move', this.moved > .5); on('jump', p.airJumps < 1); on('attack', p.atk?.name === 'atk3'); on('dash', p.dashT > 0); on('hook', p.snake.state === 'hold' && p.snake.t > .25); on('zip', p.snake.state === 'zip'); on('weld', this.welds > 0); on('sun', this.foes.some(f => f.hung)); on('drop', p.drop > 0);
+    this.moved = (this.moved || 0) + (Math.abs(p.vx) > 90 && p.ground ? dt : 0); on('move', this.moved > .5); on('jump', p.airJumps < 1); on('attack', p.atk?.name === 'atk3'); on('dash', p.dashT > 0); on('hook', p.snake.state === 'hold' && p.snake.t > .25); on('zip', p.snake.state === 'zip'); on('weld', this.welds > 0); on('melt', this.melts > 0); on('sun', this.foes.some(f => f.hung)); on('drop', p.drop > 0);
   }
   /** 몹은 자리가 화면에 들어왔을 때 소환진에서 나온다. 연출이 도는 동안에는 기다린다. lead: 대본이 직접 부르는 몹 */
   summon() { if (this.cutscene || this.player.dead || this.fade > .4) return; let n = 0; for (const f of this.foes) if (f.due && !f.lead && this.sees(f)) f.arrive(this, n++ * .14); }
@@ -222,7 +224,7 @@ export class Stage {
   /** 적을 걸었을 때 다음에 누를 것. 한 번씩 해 볼 때까지만 적의 머리 위에 띄운다. 보스에게는 띄우지 않는다 */
   drawNext(ctx, cam) {
     const f = this.caught; if (!f || f === this.boss) return; const u = this.used, name = (kb, pad, touch) => this.keyName({ kb, pad, touch }), mouse = input.aimMode === 'mouse', key = name(mouse ? '우클릭' : 'V', 'RB', '케우스'), rows = [];
-    if (f.weldable(this) && (f.aloft ? !u.sun : !u.weld)) rows.push([mouse && input.device === 'keyboard' ? 'S + ' + key : '↓ + ' + key, f.aloft ? '금빛 실로 허공에 묶는다' : '장비를 그 자리에 용접한다']); if (!u.zip) rows.push([key, '당겨서 들이받는다']);
+    const [used, say] = f.aloft ? [u.sun, '금빛 실로 허공에 묶는다'] : f.seams ? [u.weld, '장비를 그 자리에 용접한다'] : [u.melt, '몸을 조금 녹여 바닥에 붙인다']; if (f.weldable(this) && !used) rows.push([mouse && input.device === 'keyboard' ? 'W / S' : '↑ / ↓', say]); if (!u.zip) rows.push([key, '당겨서 들이받는다']);
     const y = Math.round(((f.aloft ? f.y : f.foot - (f.c.tall || 66)) - cam.y) * U) - 14; rows.reverse().forEach(([k, l], i) => this.keycap(ctx, k, l, (f.cx - cam.x) * U, Math.max(58, y - (rows.length - i) * 30)));
   }
   /** 다음에 갈 곳 위에 떠 있는 불씨. def.mark(stage) 가 자리를 돌려준다 */

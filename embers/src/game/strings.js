@@ -23,7 +23,7 @@ export class Crow extends Retinue {
   set(s) { super.set(s === 'guard' ? 'perch' : s); }
   /** 전투 구간에서 나올 때: 앉을 데가 없으면 그 자리에 떠 있는다 */
   arrive(stage, delay) { super.arrive(stage, delay); const y = stage.map.floor(this.cx, this.foot - 2); if (y - this.foot > 6 && !(stage.def.perches || []).some(([x, r]) => abs(x * T - this.cx) < 10 && abs(r * T - this.foot) < 6)) { this.goal = [this.cx, this.foot]; this.set('hover'); } return this; }
-  canHook(stage) { return super.canHook() && (this.st !== 'dive' && this.st !== 'skim' || !!stage?.env.sun); }          // 태양 용접을 얻으면 내리꽂히는 것도 물 수 있다
+  canHook(stage) { return super.canHook() && (this.st !== 'dive' && this.st !== 'skim' || !!stage?.sun); }          // 태양 용접을 쓸 수 있으면 내리꽂히는 것도 물 수 있다
   // 발목의 금속 고리를 붙인다. 앉아 있을 때는 앉은 자리에, 떠 있을 때는 금빛 실로 머리 위에
   seams = [.7]; get floats() { return true; }
   get aloft() { return ['hover', 'fly', 'dive', 'skim', 'stun', 'fall'].includes(this.st) || this.st === 'spread' && this.air; }

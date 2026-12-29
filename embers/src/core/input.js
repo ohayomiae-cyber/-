@@ -65,7 +65,7 @@ class Input {
 
   setStick(x, y) {
     this.stick.x = x; this.stick.y = y;
-    for (const [act, on] of [['left', x < -.35], ['right', x > .35], ['up', y < -.5], ['down', y > .5]]) on ? this.down('s' + act, act) : this.up('s' + act);
+    for (const [act, v, at] of [['left', -x, .35], ['right', x, .35], ['up', -y, .5], ['down', y, .5]]) v > (this.sources['s' + act] ? at - .12 : at) ? this.down('s' + act, act) : this.up('s' + act);          // 경계에서 떨려도 새로 누른 것으로 치지 않는다
   }
 
   /** 물리 한 스텝마다 호출. 쌓인 입력을 이번 스텝의 pressed/released 로 바꾼다. */

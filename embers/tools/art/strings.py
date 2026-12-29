@@ -1,5 +1,5 @@
-"""3스테이지의 몹: 전령 까마귀 · 심벌즈 악사 · 현악 인형. 아폴론과 같은 그림체(검은 그늘 · 평평한 색면 · 한 칸 외곽선)로 찍는다.
-좌표는 발 중앙이 (0, 0), 위가 음수, 오른쪽을 본다. 까마귀의 날개는 src/apollo/ref2.png 의 날개 도트에 색만 새로 입혔다."""
+"""3스테이지의 몹: 심벌즈 악사 · 현악 인형(전령 까마귀는 crow.py). 아폴론과 같은 그림체(검은 그늘 · 평평한 색면 · 한 칸 외곽선)로 찍는다.
+좌표는 발 중앙이 (0, 0), 위가 음수, 오른쪽을 본다."""
 from functools import lru_cache
 import numpy as np
 from apollo import Part, Sheet, V, D, hx, cut, grow, ik, inside, limb, rim, seg, solid, two, yx
@@ -15,73 +15,6 @@ def disc(s, a, c, x, y, r, ry=None): m = ((s.gx - x) / r) ** 2 + ((s.gy - y) / (
 class Mob:
     @classmethod
     def sheet(k): return Sheet(k.W, k.H, k.OX, k.OY, (0, 0))
-
-# ───────── 전령 까마귀 ─────────
-CK = '0b0a12'; INDIGO = dict(zip('0e080d 2a0e0c 2f1c34 38233d 3f161c 50190d 5f2223 7d3327 9b442a a4550d b85b29 ca721c df8c1e e47e0a eda328 f3b011 f9c31e fad847 fbea74 fcf396 fdfac2'.split(), '0b0a12 100e1a 15131f 15131f 191728 1f1c31 262340 322e50 423d66 4a4570 4a4570 565080 625c8f 625c8f 6f699f 7a74aa 7a74aa 8883b6 9a95c6 aeaad4 c9c6e8'.split()))
-GILD = {**INDIGO, **dict(zip('3f161c 50190d 5f2223 7d3327 9b442a a4550d b85b29 ca721c df8c1e e47e0a eda328 f3b011 f9c31e fad847 fbea74 fcf396 fdfac2'.split(), '4a230c 5c2c0c 7a3d10 a4550d ca721c ca721c df8c1e eda328 f3b011 f3b011 f9c31e fad847 fad847 fbea74 fbea74 fcf396 fdfac2'.split()))}
-def dye(a, table): o = a.copy(); c = a[..., :3].astype(int); k = c[..., 0] << 16 | c[..., 1] << 8 | c[..., 2]; [o.__setitem__((k == int(p, 16)) & (a[..., 3] > 0), (*hx(q), 255)) for p, q in table.items()]; return o
-ROOT = (65., 44.)
-@lru_cache(None)
-def quills(kind, half=0):
-    """날개 한 장. kind: dark = 겉깃, gold = 안쪽 금빛 깃이 드러난 쪽, far = 뒤쪽 날개. half = 접어 넘긴 날개(위의 깃 네 장만)"""
-    a = cut(two()['wingN'], two()['wingN'][..., 3] > 0); y, x = yx(a); a[x > 74] = 0; d = np.hypot(x - ROOT[0], y - ROOT[1]); k = dye(a, INDIGO)
-    if kind == 'gold': g = dye(a, GILD); m = (d < 47) | (d > 58); k[m] = g[m]; k = np.where((d < 15)[..., None], dye(a, INDIGO), k)
-    if kind == 'far': k = dye(a, {p: INDIGO[q] for p, q in zip(list(INDIGO)[4:], list(INDIGO)[2:])}); g = dye(a, GILD); m = (d > 24) & (d < 44); k[m] = g[m]
-    if half: k[y > ROOT[1] + 2 + (ROOT[0] - x) * (.42 if half == 1 else .05)] = 0
-    return Part(solid(k.astype(np.uint8)), ROOT)
-def wing(s, at, deg, kind='dark', half=0, flip=False, amp=0.):
-    """날개를 어깨 at 에 달아 deg 만큼 돌려 찍는다. flip = 반대쪽 날개"""
-    p = quills(kind, half); t = np.radians(-deg); X, Y = s.gx - at[0], s.gy - at[1]
-    if flip: X = -X
-    s.over(p.at(X * np.cos(t) + Y * np.sin(t), -X * np.sin(t) + Y * np.cos(t)))
-C0, C1, C2, C3, C4 = '15131f', '1f1c31', '322e50', '565080', '9a95c6'
-def crowhead(s, at, open_=0, look=1, eye='f9c31e'):
-    """머리와 부리. look = -1 이면 뒤를 돌아본다"""
-    x, y = at; P = lambda *q: tuple((x + look * a, y + b) for a, b in q)
-    if open_: layer(s, CK, ('2a2636', *P((5, 1), (14, 3.4), (18, 7), (11, 5.6), (4, 5))), ('8a2f38', *P((4, .6), (12, 2.6), (14, 4), (5, 3))))
-    layer(s, CK, ('2f2b3d', *P((4, -5.5), (10, -5.4), (15, -3), (19.6, 1.6), (13, 1.2), (4, 1.6))), ('6b6484', *P((3, -6), (10, -6), (15, -3.4), (18, -.6), (11, -2.6), (4, -3))), ('16131d', *P((4, .2), (12, .2), (18, 2), (4, 2))))
-    layer(s, CK, (C1, *P((-7.6, -2), (-6, -6.8), (-1.6, -9.4), (3.4, -8.6), (6.6, -5), (6.4, -.6), (3, 3), (4, 6.4), (-1, 8.6), (-6.4, 7), (-8.4, 2.6))), (C2, *P((-8, -2), (-6, -7), (-1.6, -9.8), (4, -9), (5, -6.4), (-1, -6.2), (-4.6, -1))), (C3, *P((-5.6, -6.2), (-1.6, -9.8), (3, -9), (-1, -7.8))), (C0, *P((-2, 4), (3, 1.4), (5, 6), (0, 9))))
-    a = s.new(); X, Y = int(np.floor(x + look * 2)), int(np.floor(y - 3)); [s.line(a, CK, (X + i, Y + j), (X + i, Y + j)) for i in range(-1, 3) for j in range(-1, 3)]; [s.line(a, eye, (X + i, Y + j), (X + i, Y + j)) for i in (0, 1) for j in (0, 1)]; s.line(a, 'fdfac2', (X + (1 if look > 0 else 0), Y), (X + (1 if look > 0 else 0), Y)); s.over(a)
-def crowlegs(s, x=0, y=0, w=3.6):
-    for d in (w, -w): a = s.new(); s.line(a, '3a3348', (x + d, y - 8), (x + d + .6, y - 1)); s.line(a, '3a3348', (x + d - 2, y - 1), (x + d + 4, y - 1)); s.over(rim(a, CK)); strokes(s, '6b6484', ((x + d, y - 8), (x + d, y - 5)))
-def crowbody(s, dy=0, fold=1):
-    """앉아 있는 몸통: 꼬리, 가슴, 접은 날개"""
-    P = lambda *q: tuple((a, b + dy) for a, b in q)
-    layer(s, CK, (C0, *P((-12, -15), (-30, -5), (-38, 1.4), (-34, 3), (-26, .6), (-10, -6))), (C1, *P((-12, -16), (-30, -6), (-39, 1), (-33, 0), (-14, -9))), (C2, *P((-14, -14.6), (-30, -5.6), (-38, .8), (-29, -3.4))))
-    layer(s, CK, (C1, *P((10, -31), (3, -31), (-5, -26), (-14, -17), (-17, -10), (-11, -6), (-1, -5), (7, -9), (12.6, -17), (13.6, -25))), (C0, *P((-17, -9), (0, -9), (8, -14), (12, -24), (15, -24), (12, -14), (6, -7), (-4, -4), (-14, -5))), (C2, *P((4, -31), (-5, -26), (-10, -21), (-2, -23), (6, -27))))
-    for i in range(3): strokes(s, C2, *[((8.5 - i * 1.6 - j * 3, -20 + i * 4 + j), (9.8 - i * 1.6 - j * 3, -18 + i * 4 + j)) for j in range(2)])
-    if fold:
-        layer(s, CK, (C1, *P((3, -27), (-3, -27.4), (-12, -19), (-24, -8), (-31, -1.6), (-24, -2.4), (-14, -6), (-3, -10), (4, -17))), (C2, *P((2, -27.6), (-3, -28), (-12, -20), (-16, -15), (-6, -17), (2, -22))), (C0, *P((-10, -9), (-22, -4), (-31, -1), (-22, -6), (-12, -12))))
-        strokes(s, C3, P((0, -27), (-3, -26.6), (-12, -18.6), (-19, -12)), P((-6, -15), (-14, -10))); strokes(s, CK, P((3, -19), (-6, -14), (-16, -8.6), (-23, -5)), P((-1, -13), (-10, -8.6), (-18, -5))); strokes(s, 'ca721c', P((-9, -11.6), (-14, -9)), P((-15, -7.6), (-20, -5))); strokes(s, 'f3b011', P((-11, -10.6), (-13, -9.6)))
-@lru_cache(None)
-def flier():
-    """날 때의 몸통: 다리를 접고 곧게 뻗었다. 축은 어깨"""
-    s = Sheet(110, 60, 60, 30, (0, 0)); layer(s, CK, (C0, (-14, -3), (-32, -6), (-44, -9), (-46, -4), (-44, 2), (-32, 4), (-14, 6)), (C1, (-14, -3), (-32, -6), (-44, -9), (-45, -4), (-30, -1), (-14, 0)), (C2, (-16, -3), (-32, -5.6), (-43, -8.4), (-34, -3.4)))
-    for y0, y1 in ((-1, -3), (2, .6)): strokes(s, CK, ((-22, y0), (-44, y1)))
-    layer(s, CK, (C1, (16, -7), (6, -9), (-6, -8), (-17, -4), (-20, 1), (-12, 6), (2, 9), (12, 7), (18, 2)), (C0, (-18, 3), (0, 4), (12, 2), (18, -1), (18, 4), (10, 9), (-4, 9)), (C2, (14, -7.6), (6, -9.6), (-6, -8.4), (-15, -5), (-4, -5.4), (8, -5)))
-    strokes(s, C3, ((10, -7.6), (6, -8.4), (-5, -7.6), (-12, -5.4))); crowhead(s, (20, -4)); return Part(s.a, (60, 30))
-def flying(s, at, deg, near, far, kn='dark', kf='far', half=0, claws=0):
-    """near, far = 날개의 각도"""
-    f, d = D(deg); at = V(*at); wing(s, tuple(at + f * 3 - d * 5), far, kf, half, flip=near is None); s.over(s.turn(flier(), tuple(at), deg))
-    if claws: a = s.new(); [s.line(a, '6b6484', tuple(at + f * x + d * 7), tuple(at + f * (x + 5) + d * 13), tuple(at + f * (x + 9) + d * 12)) for x in (0, 6)]; s.over(rim(a, CK))
-    if near is not None: wing(s, tuple(at - d * 4), near, kn, half)
-class crow(Mob):
-    W, H, OX, OY = 190, 190, 95, 130
-    @classmethod
-    def draw(k, o):
-        s = k.sheet(); q = dict(o); w = q.pop('do'); g = q.get
-        if w == 'perch': b = g('b', 0); crowlegs(s); crowbody(s, b); crowhead(s, (11 + g('hx', 0), -33 + b + g('hy', 0)), g('open', 0), g('look', 1))
-        elif w == 'spread': i = g('i', 0); y = [0, -2, -3][i]; a = [30, 6, -8][i]; wing(s, (5, -24 + y), a, 'gold', flip=True); wing(s, (-6, -24 + y), a, 'gold'); crowlegs(s); crowbody(s, y, 0); crowhead(s, (9, -35 + y), 1 if i else 0, eye='fdfac2' if i else 'f9c31e')
-        elif w == 'dive': i = g('i', 0); flying(s, (0, -22), -36, -52 - i * 5, -40 - i * 5, 'dark', 'gold', 1)
-        elif w == 'fly': i = g('i', 0); n = (-64, -30, 14, 48, 30, -20)[i]; f = (-84, -52, -10, 30, 12, -44)[i]; flying(s, (0, -24 + (0, 1, 3, 2, -1, -2)[i]), 4, n, f, 'dark', 'gold')
-        elif w == 'land': i = g('i', 0); wing(s, (4, -24), [-40, -14][i], 'gold'); crowlegs(s); crowbody(s, 0, 0); crowhead(s, (12, -31), 1); wing(s, (-3, -23), [-24, 6][i], 'dark')
-        elif w == 'tired': i = g('i', 0); crowlegs(s); wing(s, (3, -22), 20 + i, 'far', 1); crowbody(s, 3 + i, 0); crowhead(s, (13, -25 + i), 1); wing(s, (-3, -20 + i), 7 + i * 2, 'dark', 1)
-        elif w == 'hurt': wing(s, (4, -26), -10, 'gold', flip=True); crowbody(s, -3, 0); crowhead(s, (4, -36), 1, eye='ffffff'); wing(s, (-6, -24), 18, 'dark')
-        return s.a, {}
-    @staticmethod
-    def anims():
-        p = lambda **k: dict(do='perch', **k); d = lambda w, n: [dict(do=w, i=i) for i in range(n)]
-        return dict(perch=[p(), p(b=1), p(), p(look=-1, hx=-4)], look=[p(hy=-1), p(hy=-2)], back=[p(look=-1, hx=-4), p(look=-1, hx=-4, b=1)], caw=[p(hx=1, open=1), p(hx=2, b=1, open=1)], spread=d('spread', 3), dive=d('dive', 2), fly=d('fly', 6), land=d('land', 2), tired=d('tired', 2), hurt=[dict(do='hurt')])
 
 # ───────── 심벌즈 악사 ─────────
 K, M, H_, WHITE, GREY = '1d0f1f', '473159', '7c6fa5', 'fbeee5', 'b0a09f'

@@ -19,7 +19,7 @@ const scatter = (s, list, go) => { for (const [i, c] of list.entries()) if (!c.b
 function* meet(s) {
   const h = s.player, k = s.big; h.vx = 0; s.focus = { x: (C - 6.4) * T, foot: FY }; h.auto = { x: (C - 8) * T, v: 80 }; yield () => !h.auto; h.face = 1; yield .7; for (const c of s.flock) if (!c.busy) { c.face = sign(C * T - c.x) || 1; c.pose('look', -1, 1); } yield 1;          // 철봉의 까마귀들이 모두 한곳을 본다
   k.pose('still', 1); s.lit = 1; sfx('lock', .8, .7); yield 1.1; h.pose = ['land', 0]; yield .12; h.pose = null; k.pose('perch', 4); yield .5; k.pose('caw', 0); yield .34; k.pose('caw', 1); sfx('croak'); s.shake(5); plume(s, k.x, k.y - 40, 18, 50); scatter(s, s.flock, c => [c.x < C * T ? ARENA.x0 - 60 : ARENA.x1 + 60, FY - 120]); yield .3; k.pose('caw', 2); s.close = 1; sfx('cloth'); yield .55; sfx('pluck');
-  k.pose('spread', 0); yield .09; k.pose('spread', 1); sfx('wings'); yield .09; k.pose('spread', -1, 11); k.anim = 'spread'; s.beat = 1; s.shake(4); plume(s, k.x, k.y - 50, 34, 120); s.title = { t: 0, zone: ZONE, name: NAME }; yield 2.1; begin(s);
+  k.pose('spread', 0); yield .09; k.pose('spread', 1); sfx('wings'); yield .09; k.pose('spread', -1, 11); k.anim = 'spread'; s.beat = 1; s.shake(4); plume(s, k.x, k.y - 50, 34, 120); s.title = { t: 0, zone: ZONE, name: NAME }; yield 3.3; begin(s);
 }
 function begin(s) { const b = s.boss = new Lykeios(ARENA, PERCH); if (s.big) s.big.gone = true; s.big = null; s.lit = s.beat = 0; s.flags.lmet = 1; s.close = 1; s.bounds = [ARENA.x0, ARENA.x1]; b.face = sign(s.player.cx - b.px) || -1; b.set('hover'); b.vy = -90; b.cd = 1.2; s.focus = null; s.saved = true; }
 
@@ -48,11 +48,11 @@ export const loft = {
     if (!f.lmet && !f.lover) { const k = s.big = s.addActor('lykeios', PERCH[0] / T, PERCH[1] / T, { fixed: true }); k.face = -1; k.pose('still', 0); } else if (f.lover) { s.white = { x: C * T, y: FY, t: 9, on: 1 }; s.player.place(56 * T, FY); } else { s.player.place(36 * T, FY); s.close = s.shutK = 1; }
     s.actors.push({ front: true, sheet: '', update() {}, draw: (ctx, cam) => { for (const [x, n, d] of CUR) { drawProp(ctx, n, Math.round((x + d * 30 * (1 - s.shutK)) * 1.5) / 1.5 - cam.x, FY - 270 / 1.5 - cam.y); drawFence(ctx, cam, d < 0 ? ARENA.x0 - 8 : ARENA.x1 + 8, FY - 176, FY, Math.max(0, s.shutK * 1.6 - .6), s.t); } } });
   },
-  *enter(s) { s.fadeTo = 0; if (s.flags.lmet && !s.flags.lover) { yield .5; s.title = { t: 0, zone: ZONE, name: NAME }; begin(s); return; } yield .3; },
+  *enter(s) { s.fadeTo = 0; if (s.flags.lmet && !s.flags.lover) { yield .5; begin(s); return; } yield .3; },
   tick(s, dt) {
     const h = s.player, x = h.cx / T, f = s.flags, k = s.big, w = s.white; steps(s, dt); s.shutK += clamp(s.close - s.shutK, -dt * 1.6, dt * 3.4); if (s.beat && k) k.frame = 2 + Math.floor(s.t * 11) % 2;
     for (const c of [...s.watch, ...s.flock]) if (!c.busy && !s.cutscene) { const near = Math.abs(h.cx - c.x) < 210, a = near ? 'look' : 'perch', d = sign(h.cx - c.x); if (near && Math.abs(h.cx - c.x) > 12) c.face = d; if (c.anim !== a) c.pose(a, -1, near ? 1.4 : 1.1); }                    // 지나가는 동안 고개가 따라온다
-    if (w && !w.on) { w.t += dt; w.y += (22 + 14 * Math.sin(w.t * 2.6) ** 2) * dt; w.x += Math.cos(w.t * 2.6) * 34 * dt; if (w.y >= FY) { w.y = FY; w.on = 1; } }
+    if (w && !w.on) { w.t += dt; w.y += (32 + 20 * Math.sin(w.t * 2.6) ** 2) * dt; w.x += Math.cos(w.t * 2.6) * 34 * dt; if (w.y >= FY) { w.y = FY; w.on = 1; } }
     if (s.cutscene || h.dead) return; if (x > 13.6 && !f.lmet && !f.lover) s.once('quill', () => s.mutter('까마귀 깃털인데… 팔뚝만 하네.', 2)); if (x > 19.6 && !s.gone) { s.gone = 1; scatter(s, s.watch, () => [27.4 * T, 13 * T]); sfx('caw', .7); } if (!f.lmet && !f.lover && x > 33) s.run(meet(s));
   },
   mid(ctx, cam, s) {

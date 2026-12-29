@@ -1,7 +1,7 @@
 // 타일 충돌과 광선 검사
 import { TILE } from '../game/tuning.js';
 
-const SOLID = new Set(['#', 'C', 'c', 'E', 'S']);     // 콘크리트 · 객차 지붕/바닥/끝벽 · 내려온 셔터
+const SOLID = new Set(['#', 'C', 'c', 'E', 'S', 'D']);     // 콘크리트 · 객차 지붕/바닥/끝벽 · 내려온 셔터 · 그림이 따로 있는 열차의 갑판
 
 export class TileMap {
   /** ramps: 계단 [{x0, y0, x1, y1}] (px). 위에서만 밟힌다. */

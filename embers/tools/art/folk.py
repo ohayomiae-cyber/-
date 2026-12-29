@@ -266,7 +266,10 @@ class vendor(soul):
         if 'cower' in o: return crouch(c, o, VWHO[o['kind']], vendor_wear(o['kind']))
         k = o.get('kind', 0); w_ = VWHO[k]; q, f, P = c.setup({**{i: v for i, v in w_.items() if i in ('hip', 'l1', 'l2')}, **o}); s = q['sway']; pal = {**SKIN, **w_['hair']}; hd = blink(w_['head']) if q['face'] else w_['head']; hx, hy = V(*P(0, -62)) + (-5.2 + q['head'][0], -15.4 - (k != 1) * 1 + q['head'][1]); C, A = w_['C'], AP[k]; X = (-10.8, 10.2) if k != 1 else (-9.4, 9.2)
         arm = lambda S: c.arm(f, P(X[S == 'F'], -56.4), q['a' + S], C, hand(SK, 'rest', .88), rad=(4., 4.6, 4.) if k != 1 else (3.7, 4.2, 3.7), l=(13.8, 12), far=S == 'F', cuff=(C[1], C[2]), cl=2.)
-        arm('F'); c.legs(f, q, (CH, TG, JN)[k], (low_shoe((92, 72, 66), (62, 46, 50), (142, 114, 98), (34, 24, 34)), low_shoe((190, 92, 78), (134, 58, 62), (226, 136, 108), (240, 234, 222)), low_shoe((74, 80, 104), (48, 50, 76), (118, 126, 148), (28, 24, 40)))[k], 5, (6., 5.1, 4.6), None)
+        def hold(S, u):
+            sh = V(*P(X[S == 'F'], -56.4)); w = g0 + (g1 - g0) * u; el = ik(sh, w, 12.6, 14.6, 1); an = lambda v: np.degrees(np.arctan2(v[0], v[1])); s1 = an(el - sh); c.arm(f, sh, (s1, an(w - el) - s1), C, hand(SK, 'rest', .88), rad=(3.7, 4.2, 3.7), l=(12.6, 11), far=S == 'F', cuff=(C[1], C[2]), cl=2.)
+        if 'broom' in o: g0, g1 = V(o['broom'][1], -58), V(o['broom'][0], -13)
+        'broom' in o or arm('F'); 'up' in o and arm('N'); c.legs(f, q, (CH, TG, JN)[k], (low_shoe((92, 72, 66), (62, 46, 50), (142, 114, 98), (34, 24, 34)), low_shoe((190, 92, 78), (134, 58, 62), (226, 136, 108), (240, 234, 222)), low_shoe((74, 80, 104), (48, 50, 76), (118, 126, 148), (28, 24, 40)))[k], 5, (6., 5.1, 4.6), None)
         shape(f, [P(-1, -67), P(5.6, -67), P(6.2, -59), P(-1.4, -59)], (SKIN['s'], INK), (SKIN['d'], P(-3, -69), P(8, -69), P(8, -65.4), P(-3, -66)))
         shape(f, [P(X[0] - .8, -56), P(-8.4, -59.8), P(-3, -61.4), P(7, -61.4), P(X[1] - .2, -59.4), P(X[1] + 1.8, -55.6), P(X[1] + 1.8, -45), P(X[1] + 2 + s * .2, -34), P(X[0] - 1.8 - s * .5, -34), P(X[0] - 1.4, -45)], (C[1], C[3]), (C[2], P(-18, -62), P(-8, -62), P(-7.4, -48), P(-8.4, -32), P(-18, -32)), (C[2], P(X[1], -60), P(16, -60), P(16, -32), P(X[1], -32)))
         if k == 2:
@@ -275,9 +278,63 @@ class vendor(soul):
         # 앞치마: 가슴에서 무릎까지, 목끈과 허리끈
         for a, b in ((-4.4, -2.6), (8.2, 7.2)): shape(f, [P(b, -62), P(b + 1.4, -62), P(a + 1.6, -53), P(a, -53)], (A[1], A[3]))
         shape(f, [P(-5, -54), P(9.4, -54), P(9.8, -45), P(X[1] + 2.2, -42), P(X[1] + 3.4 + s * .4, -23), P(-10.6 - s * .8, -22.4), P(X[0] - 1, -42), P(-6, -45)], (A[1], A[3]), (A[2], P(-20, -46), P(-6.6, -46), P(-6.4 - s * .3, -18), P(-20, -18)), (A[0], P(5.6, -54), P(8.6, -54), P(9, -43), P(6.4, -43)), (A[0], P(7.4, -40), P(9.4, -40), P(11 + s * .3, -24), P(8.6 + s * .3, -24)), (A[2], P(-20, -43.4), P(20, -43.4), P(20, -41.6), P(-20, -41.6)), (A[2], P(-4, -36), P(8, -36), P(8, -35), P(-4, -35)), (A[2], P(-4, -36), P(-3, -36), P(-3, -29), P(-4, -29)), (A[2], P(7, -36), P(8, -36), P(8, -29), P(7, -29)))
-        grid(f, hd, pal, hx, hy); arm('N'); f.rim(INK); return f.a, {}
+        grid(f, hd, pal, hx, hy)
+        'broom' in o or 'up' in o or arm('N')
+        if 'broom' in o:                                              # 두 손으로 쥔 빗자루: 두 손이 모두 자루 위에 온다
+            a, b = g0, g1; n = V(-(b - a)[1], (b - a)[0]); n /= np.hypot(*n); s_ = o.get('bend', 0); shape(f, [tuple(a + n * 1.2), tuple(a - n * 1.2), tuple(b - n * 1.2), tuple(b + n * 1.2)], ((176, 122, 78), INK))
+            shape(f, [tuple(b + V(-4, -1)), tuple(b + V(4, -1)), tuple(b + V(8 + s_, 12.4)), tuple(b + V(-8 + s_, 12.4))], ((222, 178, 96), INK), ((168, 116, 66), *[tuple(b + V(*p)) for p in ((-9, -2), (-2, -2), (-3 + s_, 13), (-12 + s_, 13))]), ((168, 70, 60), *[tuple(b + V(*p)) for p in ((-9, 1), (9, 1), (9, 3), (-9, 3))])); hold('F', .16); hold('N', .48)
+        f.rim(INK); return f.a, {}
     @classmethod
-    def anims(c): return {k: v for k, v in super().anims().items() if not k.startswith('fall')}
+    def anims(c):
+        A = {k: v for k, v in super().anims().items() if not k.startswith('fall')}; w = dict(kind=1, lean=6, F=(9, 0, 0), N=(-8, 0, 0))
+        A['sweep1'] = [dict(w, broom=(b, h), bend=s, aN=(a, 40), aF=(a + 16, 34), sway=v, tw=.5 * (i % 2), face=0) for i, (b, h, s, a, v) in enumerate([(18, 15, -5, 22, 1), (26, 16, -6, 28, 2), (34, 17, -3, 34, 2), (33, 17, 4, 32, 1), (25, 16, 5, 26, 0), (18, 15, 3, 22, 0)])]
+        A['raise1'] = [dict(kind=1, lean=8, dy=5, aN=(30, 6), aF=(36, 6), F=(10, 0, 0), N=(-7, 0, 0)), dict(kind=1, lean=4, aN=(78, 12), aF=(86, 10), F=(8, 0, 0)), dict(kind=1, lean=0, aN=(138, 8), aF=(146, 8), head=(0, -1), up=1), dict(kind=1, lean=-1, aN=(158, 6), aF=(164, 6), N=(-7, 0, 0), head=(0, -1), up=1)]; return A
+
+# ── 4스테이지의 작업자들: 0 승강기에서 올라온 사람, 1·2 먼저 올라간 정비반, 3 마지막까지 선로에 있던 사람 ──
+CV = ((138, 166, 172), (94, 122, 136), (62, 82, 104), (22, 24, 42)); UV = ((242, 238, 226), (212, 204, 194), (164, 152, 156), (46, 36, 48))
+HELM = lambda q: dict(y=q[1], Y=q[0], W=(255, 252, 236), o=q[2], L=(62, 66, 80), l=(255, 238, 170), b=(92, 62, 58), t=(70, 58, 62), g=SKIN['f'])
+bare = lambda rows: [r.replace('mmmm', 'fmmf').replace('gg', 'ff').replace('g', 'f') for r in rows]
+CWHO = [dict(head=CAPM, at=(-5.2, -16.4), pal={**SKIN, **hair((112, 84, 76), (74, 52, 56), (48, 34, 44)), 'u': (74, 52, 56), 'b': (62, 108, 84), 'B': (104, 152, 112), 'c': (40, 70, 68)}),
+        dict(head=bare(MATE), at=(-7.6, -20.6), pal={**SKIN, **hair((92, 78, 88), (52, 42, 54), (34, 26, 38)), **HELM(((240, 236, 220), (206, 198, 184), (148, 138, 138)))}),
+        dict(head=bare(MATE), at=(-7.6, -20.6), pal={**SKIN, **hair((156, 92, 66), (108, 58, 52), (70, 36, 42)), **HELM(((122, 172, 124), (80, 126, 98), (48, 82, 76)))}),
+        dict(head=MATE, at=(-7.6, -20.6), pal={**SKIN, **hair((150, 140, 140), (106, 96, 104), (70, 62, 76)), **HELM(((240, 236, 220), (206, 198, 184), (148, 138, 138))), 'g': (176, 134, 116)})]
+class crew(Folk):
+    """선로 정비반. 위아래가 붙은 작업복에 허리띠를 맸다. off=1 이면 작업복 윗도리를 벗은 속옷 차림"""
+    @classmethod
+    def draw(c, o):
+        q, f, P = c.setup(o); w_ = CWHO[q['kind']]; s = q['sway']; T = UV if q.get('off') else CV; R = SK if q.get('off') else CV
+        arm = lambda S, x, y=-57.4: c.arm(f, P(x, y), q['a' + S], T if 0 else R, hand(GL, q['h' + S], .96), rad=(4.3, 5., 4.6) if not q.get('off') else (4., 4.4, 3.8), far=S == 'F', cuff=None if q.get('off') else (CV[2], CV[2]))
+        arm('F', 11.2); one_knee(f, q, CV, work_boot) if 'knee' in q else c.legs(f, q, CV, work_boot, x=5.2, rad=(6.8, 6., 5.6))
+        shape(f, [P(-1, -68), P(6, -68), P(6.6, -59), P(-1.4, -59)], (SKIN['s'], INK), (SKIN['d'], P(-3, -70), P(9, -70), P(9, -66), P(-3, -67)))
+        shape(f, [P(-12, -56), P(-8.8, -60), P(-3, -62), P(7.4, -62), P(10.6, -59.8), P(12.8, -55.6), P(12.8, -45), P(12.2 + s * .2, -34), P(-12.6 - s * .4, -34), P(-12.8, -45)], (T[1], T[3]), (T[2], P(-18, -63), P(-8.6, -63), P(-8, -48), P(-9, -32), P(-20, -32)), (T[2], P(10.6, -60), P(16, -60), P(16, -32), P(11, -32)),
+              *([(T[2], P(-4, -44), P(8, -42), P(8, -41), P(-4, -42.6)), (SKIN['f'], P(-1, -63), P(7, -63), P(3.4, -56.6))] if q.get('off') else [(CV[0], P(-6.4, -54), P(.6, -54), P(.6, -47.6), P(-6.4, -47.6)), (CV[2], P(-6.4, -54), P(.6, -54), P(.6, -52.6), P(-6.4, -52.6)), (CV[3], P(3.8, -60), P(4.8, -60), P(4.8, -34), P(3.8, -34)), (RF, P(8.4, -62), P(10.4, -61), P(10.6, -40), P(8.6, -40)), (RS, P(-9, -62), P(-7, -62), P(-7.4, -40), P(-9.6, -40))]))
+        if q.get('off'): shape(f, [P(-13.4 - s * .3, -38), P(12.8, -38), P(13.6, -33), P(9, -31.4), P(-14.4 - s * .5, -31.6)], (CV[1], CV[3]), (CV[2], P(-20, -39), P(-8, -39), P(-8, -30), P(-20, -30)), (CV[0], P(2, -38), P(9, -38), P(9, -36.6), P(2, -36.6)))        # 허리에 걸친 윗도리
+        else:
+            shape(f, [P(-13, -39), P(12.6, -39), P(12.8, -35.6), P(-13.4, -35.6)], (BD, BK), (BR, P(-9, -40), P(12, -40), P(12, -38), P(-9, -38)), ((222, 178, 84), P(3, -40), P(7, -40), P(7, -34), P(3, -34)))
+            shape(f, [P(-4.4, -61.6), P(-2.6, -65.4), P(3.8, -58.4), P(8, -65), P(9.6, -61.6), P(4.4, -55.6)], (CV[0], CV[3]), (CV[2], P(-6, -62), P(1, -61), P(4.2, -57.4), P(10, -62), P(10, -54), P(-6, -54)))
+        hx, hy = V(*P(0, -62)) + (w_['at'][0] + q['head'][0], w_['at'][1] + q['head'][1]); rows = blink(w_['head']) if q['face'] == 1 else w_['head']; head = lambda: grid(f, rows, w_['pal'], hx, hy)
+        def coat():
+            """벗은 작업복: 두 손에 들려 늘어진다"""
+            if 'coat' not in q: return
+            x, y, w, h = q['coat']; z = lambda *Q: [(x + a * w, y + b * h) for a, b in Q]; shape(f, z((.02, .06), (-.16, .3), (-.2, .86), (-.02, .9), (.1, .4)), (CV[2], CV[3]))
+            shape(f, z((0, 0), (.3, .1), (.62, .04), (1, 0), (1.02, .4), (.94, .74), (1.04, .94), (.8, 1), (.6, .9), (.4, 1.02), (.2, .92), (.02, .98), (.08, .5)), (CV[1], CV[3]), (CV[2], *z((-.1, 0), (.18, 0), (.26, .5), (.16, 1.1), (-.1, 1.1))), (CV[2], *z((.44, .2), (.5, .2), (.6, 1.1), (.48, 1.1))), (CV[0], *z((.7, 0), (.84, 0), (.8, .8), (.7, .8))), (RF, *z((.9, -.1), (.98, -.1), (.94, .5), (1, 1.1), (.92, 1.1), (.86, .5)))); shape(f, z((.98, .02), (1.16, .24), (1.24, .8), (1.08, .84), (.96, .36)), (CV[1], CV[3]))
+        near = lambda: arm('N', -11.6)
+        if q['over']: head(); coat(); near()
+        else: near(); head(); coat()
+        f.rim(INK); return f.a, {}
+    @staticmethod
+    def anims():
+        A = {}
+        for k in range(4):
+            b = dict(kind=k, aN=(-3, 10), aF=(6, 14)); A[f'stand{k}'] = [dict(b, br=int(i % 6 > 2), face=int(i == 9)) for i in range(12)]
+            A[f'walk{k}'] = [dict(p, kind=k) for p in walk(lean=3)]; A[f'run{k}'] = [dict(p, kind=k) for p in jog()]
+            # 사다리: 한 손과 반대쪽 발이 함께 올라간다. 몸은 사다리에 붙고 고개는 위를 본다
+            up, lo = (150, 8), (112, 34); A[f'climb{k}'] = [dict(kind=k, lean=3, aN=a, aF=d, N=n, F=m, head=(0, -1), hN='flat', hF='flat', dy=y) for a, d, n, m, y in ((up, lo, (-3, 0, 10), (9, 15, 4), 0), ((138, 18), (128, 26), (-2, 5, 6), (8, 9, 4), -1), (lo, up, (0, 15, 4), (6, 0, 10), 0), ((128, 26), (138, 18), (-1, 9, 4), (7, 5, 6), -1))]
+            kn = dict(kind=k, knee=1, hip=-24, over=1); A[f'reach{k}'] = [dict(kn, lean=16, aF=(56, 4), aN=(24, 40), hF='flat', head=(1, 1)), dict(kn, lean=20, aF=(50, 2), aN=(24, 40), hF='flat', head=(1, 2)), dict(kn, lean=18, aF=(58, 6), aN=(24, 40), hF='flat', head=(1, 1))]
+        b = dict(kind=0, aN=(-3, 10)); A['talk0'] = [dict(b, aF=(30, 58), hF='flat', lean=2), dict(b, aF=(40, 50), hF='flat', lean=3, tw=.5), dict(b, aF=(34, 62), hF='flat', lean=2, head=(0, 1)), dict(b, aF=(44, 46), hF='flat', lean=3)]; A['pant0'] = [dict(kind=0, lean=15, dy=3, aN=(16, 30), aF=(22, 26), F=(9, 0, 0), N=(-8, 0, 0), head=(1, 2 + i), br=i) for i in (0, 1)]
+        k = dict(kind=3, N=(-8, 0, 0), F=(8, 0, 0)); A['strip3'] = [dict(k, lean=4, aN=(28, 118), aF=(34, 112), head=(0, 1)), dict(k, off=1, lean=2, aN=(-58, -10), aF=(48, 46), coat=(-30, -50, 16, 34), over=1), dict(k, off=1, lean=8, aN=(44, 26), aF=(58, 16), coat=(12, -46, 26, 34), over=1), dict(k, off=1, lean=16, dy=6, aN=(38, 12), aF=(48, 8), coat=(16, -30, 32, 26), over=1, head=(1, 1))]
+        n = dict(kind=3, off=1, knee=1, hip=-22, over=1); A['pick3'] = [dict(n, lean=17, aF=(46, 6), aN=(38, 10), head=(1, 1)), dict(n, lean=22, aF=(34, 2), aN=(26, 6), head=(1, 2)), dict(n, lean=22, aF=(38, 2), aN=(30, 4), head=(1, 2), br=1), dict(n, lean=18, aF=(50, 26), aN=(38, 40), head=(1, 1)), dict(n, lean=16, aF=(62, 14), aN=(50, 24), head=(1, 1)), dict(n, lean=16, aF=(58, 10), aN=(46, 20), head=(1, 1), br=1)]
+        A['gone3'] = [dict(kind=3, off=1, br=int(i % 6 > 2), face=int(i == 4), aN=(-3, 10), aF=(6, 14)) for i in range(8)]; return A
 
 # ── 정비반장: 희끗한 짧은 머리, 이마 위로 올린 돋보기, 콧수염, 남색 작업 점퍼, 한 손에 커피 ──
 CHIEF = ['....hhhhhhh...', '..hhHHhhhHhh..', '.hhHHhhhhhhhh.', '.hHhhhhhhhhhh.', '.hhhffffffffh.', '.hhGGGGfGGGGG.', '.hhGLLGGGLLGf.', '.hosfbbbffbbb.', '.osdsfweffwef.', '..ossfffFFff..', '..osffMMMMMM..', '...ssMMmmmMM..', '...sssffffff..', '....ssssff....', '.....dsss.....']

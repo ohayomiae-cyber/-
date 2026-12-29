@@ -17,8 +17,8 @@ export function unlockAudio() {
     for (const [f, k] of [[146.8, 'sawtooth'], [147.7, 'sawtooth'], [220.3, 'triangle']]) { const v = ac.createOscillator(); v.type = k; v.frequency.value = f; v.connect(veil); v.start(); } veil.connect(q).connect(drone).connect(bed); ambience(place);
   } catch { ac = null; }
 }
-/** 배경 소리: rain(빗소리) | metro(변압기 울림과 터널 바람) | room(난로가 있는 대기실) | ward(병원 환기구) | dawn(새벽 거리의 바람) | chase(쫓기는 동안: 바람과 떨리는 현) | dock(벽 너머로 들리는 추격) | none(아무 소리도 없음) */
-const PLACE = { rain: [1900, .05, 0], metro: [260, .05, .05], room: [420, .05, .018], ward: [620, .022, .014], dawn: [900, .026, 0], chase: [1300, .036, 0, .05, 1000], dock: [330, .034, .02, .042, 240], none: [260, 0, 0] };
+/** 배경 소리: rain(빗소리) | metro(변압기 울림과 터널 바람) | room(난로가 있는 대기실) | ward(병원 환기구) | dawn(새벽 거리의 바람) | chase(쫓기는 동안: 바람과 떨리는 현) | dock(벽 너머로 들리는 추격) | farm(지하 밀밭의 바람) | mill(선별동의 기계 울림) | rail(달리는 열차) | vault(종자 보관고) | none(아무 소리도 없음) */
+const PLACE = { rain: [1900, .05, 0], metro: [260, .05, .05], room: [420, .05, .018], ward: [620, .022, .014], dawn: [900, .026, 0], chase: [1300, .036, 0, .05, 1000], dock: [330, .034, .02, .042, 240], farm: [760, .03, .012], mill: [300, .04, .045], rail: [460, .085, .034], vault: [520, .02, .006], none: [260, 0, 0] };
 export function ambience(p) { place = p; if (!ac) return; const t = ac.currentTime, [f, w, h, d = 0, v = 900] = PLACE[p] || PLACE.metro; air.frequency.setTargetAtTime(f, t, .4); wind.gain.setTargetAtTime(w, t, p === 'none' ? .12 : .8); hum.gain.setTargetAtTime(h, t, p === 'none' ? .12 : .6); drone.gain.setTargetAtTime(d, t, p === 'none' ? .08 : .7); veil.frequency.setTargetAtTime(v, t, .3); }
 export function setVolume(sfx, amb) { audio.sfx = sfx; audio.amb = amb; if (master) { master.gain.setTargetAtTime(sfx * .62, ac.currentTime, .02); bed.gain.setTargetAtTime(amb * .72, ac.currentTime, .05); } }
 
@@ -142,6 +142,29 @@ const SFX = {
   clang: () => { tone('triangle', 420, 380, .7, .2); tone('square', 1130, 1110, .25, .05); noise('bandpass', 1500, 700, 2, .2, .4); },
   chirp: () => { for (const [d, f] of [[0, 2300], [.11, 2700], [.2, 2450]]) tone('sine', f, f * 1.12, .07, .035, d); },
   heavydoor: () => { noise('lowpass', 260, 60, .6, .9, .6); tone('sawtooth', 62, 44, .8, .09); tone('triangle', 180, 90, .2, .2, .75); },
+  // 4스테이지
+  rustle: () => { for (let i = 0; i < 6; i++) noise('highpass', 2600 + Math.random() * 1600, 3600, .7, .12, .1 + (i % 2) * .05, i * .07); },
+  scrape: () => { noise('bandpass', 1300, 480, 1.6, .16, .5); noise('lowpass', 420, 120, .7, .12, .4, .03); },
+  snarl: () => { tone('sawtooth', 92, 70, .42, .16); tone('sawtooth', 138, 98, .36, .08); noise('bandpass', 620, 320, 2, .4, .24); },
+  pounce: () => { noise('bandpass', 500, 2200, .8, .26, .42); tone('sawtooth', 150, 58, .22, .12); },
+  scythe: () => { noise('bandpass', 1200, 3800, 1.6, .16, .42); tone('triangle', 2900, 2300, .22, .1, .03); noise('bandpass', 2600, 600, 1.1, .16, .24, .09); },
+  flutter: () => { for (let i = 0; i < 9; i++) noise('bandpass', 700 + (i % 2) * 260, 380, 1.4, .045, .3, i * .055); },
+  straw: () => { noise('highpass', 1500, 3200, .8, .16, .36); for (let i = 0; i < 6; i++) noise('bandpass', 1500 + Math.random() * 1500, 900, 3, .035, .36, i * .026); noise('lowpass', 520, 110, .7, .14, .4); },
+  thud: () => { noise('lowpass', 380, 60, .7, .2, .8); tone('sine', 96, 44, .22, .4); },
+  creak: () => { for (let i = 0; i < 7; i++) tone('sawtooth', 210 + i * 18 + Math.random() * 30, 170 + i * 16, .1, .05, i * .075); noise('bandpass', 700, 460, 6, .5, .2); },
+  sieve: () => { noise('lowpass', 460, 70, .6, .26, .9); tone('triangle', 130, 56, .2, .3); for (let i = 0; i < 6; i++) noise('highpass', 2400, 3600, 1, .03, .22, .05 + i * .03); },
+  latch: () => { tone('square', 1100, 520, .05, .12); noise('bandpass', 1700, 700, 1.5, .1, .4); tone('triangle', 260, 140, .12, .18, .04); },
+  gust: () => { noise('bandpass', 260, 900, .6, 1.1, .5); noise('lowpass', 200, 420, .6, 1.2, .5); },
+  brass: () => { tone('triangle', 330, 322, 1.1, .28); tone('sine', 661, 655, .9, .13); tone('square', 1320, 1300, .16, .05); noise('bandpass', 2200, 900, 1.6, .12, .4); },
+  toll: () => { for (const d of [0, .42, .84]) { tone('triangle', 1245, 1238, .4, .2, d); tone('sine', 2490, 2470, .26, .08, d); tone('square', 1660, 1650, .05, .05, d); } },
+  liftbell: () => { tone('sine', 1319, 1316, .8, .2); tone('triangle', 2637, 2630, .3, .05); tone('sine', 1047, 1044, .9, .18, .26); },
+  brake: () => { noise('highpass', 2400, 3800, 1.4, 1.5, .4); for (let i = 0; i < 3; i++) tone('sawtooth', 2100 - i * 260, 1500 - i * 240, 1.4, .035); noise('lowpass', 300, 70, .6, 1.4, .5); },
+  clack: () => { for (const d of [0, .1]) { noise('lowpass', 620, 130, .8, .06, .34, d); tone('triangle', 190, 90, .06, .12, d); } },
+  grain: () => { for (let i = 0; i < 16; i++) noise('highpass', 2800 + Math.random() * 2600, 4400, 2.4, .018, .1 + Math.random() * .1, i * .036 + Math.random() * .02); },
+  seed: () => { noise('bandpass', 2600 + Math.random() * 1500, 2000, 4, .022, .34); tone('triangle', 900 + Math.random() * 500, 620, .03, .05); },
+  glass: () => { noise('highpass', 2200, 5200, .8, .5, .6); for (let i = 0; i < 14; i++) tone('triangle', 2000 + Math.random() * 3600, 1500, .16, .06, i * .035 + Math.random() * .03); noise('lowpass', 900, 60, .5, .6, .8); },
+  giant: () => { tone('sawtooth', 74, 38, 1.1, .3); tone('sawtooth', 111, 58, 1, .16); noise('lowpass', 700, 90, .5, 1.1, .6); for (let i = 0; i < 9; i++) noise('bandpass', 1400, 800, 2, .05, .2, i * .08); },
+  quake: () => { noise('lowpass', 520, 40, .5, .6, 1); tone('sine', 78, 28, .5, .6); tone('triangle', 150, 50, .2, .3); },
   ui: () => { tone('triangle', 620, 760, .05, .12); },
   start: () => { noise('lowpass', 1600, 60, .5, 1, .7); tone('sawtooth', 110, 55, .8, .16); tone('triangle', 660, 220, .5, .1); },
 };

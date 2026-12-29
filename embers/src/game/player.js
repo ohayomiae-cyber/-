@@ -4,6 +4,7 @@ import { anchor, drawChar, frames } from '../core/assets.js';
 import { U } from '../core/view.js';
 import { sfx } from '../core/audio.js';
 import { Snake } from './snake.js';
+import { gather, start as reap } from './gather.js';
 
 const LIFT = [-90, -45], RISE = TILE / 2;                  // RISE: 계단 한 칸의 높이와 깊이
 const toward = (v, to, d) => v < to ? Math.min(to, v + d) : Math.max(to, v - d);
@@ -12,7 +13,7 @@ export class Player {
   w = P.w; h = P.h; vx = 0; vy = 0; face = 1; hp = P.hp; hpLag = P.hp;
   ground = false; wall = 0; airJumps = P.airJumps; dashes = 1; dead = false;
   coyote = 0; wallT = 0; wallSide = 0; buffer = 0; lock = 0; inv = 0; blink = 0; hurtT = 0; dashT = 0; dashCd = 0; dashDir = 1; drop = 0; land = 0; brake = 0; flip = 0; run = 0; still = 0; deadT = 0;
-  atk = null; atkBuf = 0; comboT = 0; combo = 'atk1'; ghosts = []; t = 0; anim = ['idle', 0]; safe = null;
+  atk = null; reap = null; atkBuf = 0; comboT = 0; combo = 'atk1'; ghosts = []; t = 0; anim = ['idle', 0]; safe = null;
   snake = new Snake(this);
   duo = null;                       // 'aid' 다친 동료를 부축하는 중, 'carry' 업고 가는 중. 두 사람을 한 장으로 그린다
   climb = null;                      // 업고 계단을 오르는 중 { x, y, dir, k, v }. startClimb 을 부른다
@@ -95,7 +96,7 @@ export class Player {
       else if (this.airJumps > 0) { this.airJumps--; this.jump(-P.doubleJump); this.flip = .3; sfx('jump2'); stage.fx.ring(this.cx, this.foot); }
     }
     // 가속
-    const slow = this.atk && this.ground, max = slow ? 26 : this.auto ? this.auto.v : stage.pace || P.run;
+    const slow = (this.atk || this.reap) && this.ground, max = slow ? 26 : this.auto ? this.auto.v : stage.pace || P.run;
     if (slow && !stage.map.solidPx(this.cx + this.face * 9, this.foot + 2) && !stage.onPlatform(this)) this.vx = 0;      // 베면서 낭떠러지로 밀려나지 않게
     if (swing && !this.ground) {
       this.vx += mx * SNAKE.swingAccel * dt * (this.cy > ch.tip.y ? 1 : .2);
@@ -104,7 +105,7 @@ export class Player {
       if (mx && Math.abs(this.vx) > max && Math.sign(this.vx) === mx && !this.ground) this.vx = toward(this.vx, mx * max, 130 * dt);     // 사슬로 얻은 속도는 천천히 줄어든다
       else this.vx = toward(this.vx, mx * max, a * dt);
     }
-    if (mx && !this.atk && !swing) this.face = mx;
+    if (mx && !this.atk && !this.reap && !swing) this.face = mx;
     // 중력
     let g = P.gravity; if (this.vy > 0) g *= P.fallMul; else if (!input.held.jump && this.cut) g *= P.cutMul; else if (Math.abs(this.vy) < 45 && !swing) g *= .62;
     if (this.atk && !this.ground && this.vy > 0 && this.airHits < 2) g *= .55;      // 첫 공중 베기만 살짝 천천히 떨어진다
@@ -146,6 +147,7 @@ export class Player {
   }
 
   attack(dt, stage) {
+    if (this.reap) { if (this.dashT > 0 || this.hurtT > 0 || !this.ground || stage.cutscene) this.reap = null; else { this.atkBuf = 0; gather(dt, this, stage); return; } }
     if (this.atkBuf > 0 && !this.dead && this.dashT <= 0 && this.snake.state !== 'zip' && this.hurtT <= 0) {
       const a = this.atk; if (this.snake.state === 'grip') this.snake.release(); if (!a || a.f > a.d.hit + (a.air ? 1 : 0)) {          // 공중 베기는 끝까지 휘둘러야 다음으로 이어진다
         const name = this.ground ? (this.comboT > 0 && this.combo !== 'air' ? this.combo : 'atk1') : 'air', d = ATTACKS[name];
@@ -155,7 +157,7 @@ export class Player {
     }
     const a = this.atk; if (!a) return; if (a.air && this.ground) { this.atk = null; return; }
     a.t += dt;
-    while (a.t >= a.d.t[a.f]) { a.t -= a.d.t[a.f]; a.f++; if (a.f === a.d.hit) { a.live = true; if (this.ground) this.vx = this.face * a.d.lunge; else { this.airHits++; if (this.vy > 0 && this.airHits === 1) this.vy *= .5; } stage.fx.slash(a.d.fx, this); sfx(a.d.heavy ? 'heavy' : 'slash'); this.combo = a.d.next; this.comboT = .5; } if (a.f >= a.d.t.length) { this.atk = null; return; } }
+    while (a.t >= a.d.t[a.f]) { a.t -= a.d.t[a.f]; a.f++; if (a.f === a.d.hit) { a.live = true; if (this.ground) this.vx = this.face * a.d.lunge; else { this.airHits++; if (this.vy > 0 && this.airHits === 1) this.vy *= .5; } stage.fx.slash(a.d.fx, this); sfx(a.d.heavy ? 'heavy' : 'slash'); this.combo = a.d.next; this.comboT = .5; } if (a.f === a.d.hit + 1 && a.name === 'atk3' && stage.reaps && this.ground && input.held.attack) { reap(this); return; } if (a.f >= a.d.t.length) { this.atk = null; return; } }
     if (a.live && a.f <= a.d.hit + 1) {
       const [bx, by, bw, bh] = a.d.box, box = { x: this.face > 0 ? this.cx + bx : this.cx - bx - bw, y: this.foot + by, w: bw, h: bh }; this.box = box;
       const r = stage.strike(box, a, this); if (r) {
@@ -183,7 +185,7 @@ export class Player {
     this.anim = this.pickAnim(dt);
   }
   pickAnim(dt) {
-    const c = this.snake; if (this.pose) return this.pose; if (this.duo) { const go = Math.abs(this.vx) > 6; if (go) this.run += dt * Math.abs(this.vx) / 8.5; return go ? [this.duo + 'Walk', Math.floor(this.run) % 8] : [this.duo, Math.floor(this.t * 5) % frames('duo', this.duo)]; } if (this.dead) return ['down', this.deadT > .25 && this.ground ? 1 : 0]; if (this.hurtT > 0) return ['hurt', 0]; if (this.atk) return [this.atk.name, this.atk.f];
+    const c = this.snake; if (this.pose) return this.pose; if (this.duo) { const go = Math.abs(this.vx) > 6; if (go) this.run += dt * Math.abs(this.vx) / 8.5; return go ? [this.duo + 'Walk', Math.floor(this.run) % 8] : [this.duo, Math.floor(this.t * 5) % frames('duo', this.duo)]; } if (this.dead) return ['down', this.deadT > .25 && this.ground ? 1 : 0]; if (this.hurtT > 0) return ['hurt', 0]; if (this.reap) return ['atk3', this.reap.t < .4 ? 3 : 4]; if (this.atk) return [this.atk.name, this.atk.f];
     if (c.state === 'zip') return ['zip', Math.floor(this.t * 12) % 2]; if (this.dashT > 0) return ['dash', this.dashT > P.dashTime - .035 ? 0 : 1 + Math.floor(this.dashT * 20) % 2]; if (c.state === 'fly' && this.ground) return ['throw', 0]; if (c.state === 'grip' && this.ground && Math.abs(this.vx) < 24) { this.face = Math.sign(c.tip.x - this.cx) || this.face; return ['throw', 0]; }
     if (c.state === 'hold' && !this.ground) { const d = this.vx * this.face; return ['swing', d > 90 ? 2 : d < -90 ? 0 : 1]; }
     if (this.wall) return ['wall', 0]; if (!this.ground) { if (this.flip > 0) return ['flip', 0]; return this.vy < -70 ? ['jump', 0] : this.vy < 60 ? ['jump', 1] : ['fall', Math.floor(this.t * 9) % 2]; }

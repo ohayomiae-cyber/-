@@ -1,5 +1,6 @@
 // 헤르메스의 지팡이에서 풀려난 쇠뱀 케우스: 조준 → 발사 → 매달리기 / 적을 걸고 → 당겨 들이받기 · 점용접 / 두 지점을 잇기 / 문 너머로 보내기
 // 지형에 닿으면 손을 떼도 매달려 있고, 적에게 닿으면 물고 있는다. 그때 케우스 버튼은 돌진, 위나 아래는 점용접이다
+import { drawReap, TIME } from './gather.js';
 import { SNAKE, TILE } from './tuning.js';
 import { input } from '../core/input.js';
 import { sfx } from '../core/audio.js';
@@ -116,7 +117,7 @@ export class Snake {
   }
   draw(ctx, cam, time) {
     const h = this.p.hand(); if (this.link) { const l = this.link; this.body(ctx, cam, l, h, (t, d) => -Math.sin(t * Math.PI) * Math.min(34, 260 / (d / 40 + 1)) * Math.sign(h.x - l.x || 1)); }
-    if (this.state === 'idle') return;
+    if (this.p.reap) { drawReap(ctx, cam, this.p, this.p.reap.t / TIME); return; } if (this.state === 'idle') return;
     const amp = this.state === 'fly' ? 5 : this.state === 'back' ? 7 : this.state === 'hold' ? Math.max(0, this.len - Math.hypot(this.tip.x - h.x, this.tip.y - h.y)) * .3 : 2;
     this.body(ctx, cam, h, this.tip, t => Math.sin(t * Math.PI) * Math.sin(t * 12 - time * 40) * amp * .7, this.state !== 'door');
     if (this.state === 'door' && this.far) this.body(ctx, cam, this.door.other, this.far, t => Math.sin(t * 14 - time * 40) * 4 * t, 1);

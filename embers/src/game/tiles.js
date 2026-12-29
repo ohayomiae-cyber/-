@@ -36,18 +36,18 @@ export class TileArt {
     }
     for (const r of m.ramps) this.stairs(g, r, x0 * T);
   }
-  /** 3스테이지. o.skin: 'street' 상가 | 'plaza' 광장 | 'stage' 무대 | 'dock' 하역장. o.bare: 그림(차양, 짐차 …)이 대신하는 발판 [[x0, x1, 줄]] */
+  /** 3스테이지. o.skin: 'street' 상가 | 'plaza' 광장 | 'stage' 무대 | 'dock' 하역장. 4스테이지: 'farm' 지하 밀밭 | 'sift' 선별동 | 'vault' 종자 보관고. o.bare: 그림(차양, 짐차 …)이 대신하는 발판 [[x0, x1, 줄]] */
   dawnPaint(g, x0, n) {
-    const m = this.map, o = this.o, F = o.floor, wall = (x, y) => y >= m.h || x < 0 || x >= m.w || '#'.includes(m.at(x, y)), [T0, T1, T2] = { street: ['dt', 'dc', 'df'], plaza: ['pt', 'pc', 'df'], stage: ['st', 'sc', 'sf'], dock: ['kt', 'kf', 'kf'] }[o.skin], rnd = pick;
+    const m = this.map, o = this.o, F = o.floor, wall = (x, y) => y >= m.h || x < 0 || x >= m.w || '#'.includes(m.at(x, y)), [T0, T1, T2] = { street: ['dt', 'dc', 'df'], plaza: ['pt', 'pc', 'df'], stage: ['st', 'sc', 'sf'], dock: ['kt', 'kf', 'kf'], farm: ['gt', 'gc', 'gf'], sift: ['ht', 'hc', 'hf'], vault: ['vt', 'hc', 'hf'] }[o.skin], barn = ['farm', 'sift', 'vault'].includes(o.skin), rim = barn ? 'gk' : 'dk', rnd = pick;
     for (let y = 0; y < m.h; y++) for (let x = Math.max(0, x0); x < Math.min(m.w, x0 + n); x++) {
       const c = m.at(x, y), X = (x - x0) * T, Y = y * T, p = k => this.put(g, k, X, Y); if (c === '.') continue;
-      if (c === ':' || c === '=' && o.skin === 'dock') { p(x % 9 === 4 ? 'kb' : 'kw' + (y === o.band ? 1 : rnd(x, y, 31) ? 0 : 2)); if (wall(x, y - 1)) { g.fillStyle = 'rgba(10,7,20,.45)'; g.fillRect(X, Y, T, 5); g.fillStyle = 'rgba(10,7,20,.22)'; g.fillRect(X, Y + 5, T, 6); } if (c === ':') continue; }
+      if (c === ':' || c === '=' && (o.skin === 'dock' || barn && m.at(x, y - 1) === ':')) { p(o.skin === 'vault' ? 'vw' + (y === o.band ? 3 : rnd(x, y, 9) ? 0 : 1 + rnd(x, y + 5, 2)) : barn ? 'gw' + (x % 9 === 4 ? 4 : y === o.band ? 3 : rnd(x, y, 9) ? 0 : 1 + rnd(x, y + 5, 2)) : x % 9 === 4 ? 'kb' : 'kw' + (y === o.band ? 1 : rnd(x, y, 31) ? 0 : 2)); if (wall(x, y - 1)) { g.fillStyle = 'rgba(10,7,20,.45)'; g.fillRect(X, Y, T, 5); g.fillStyle = 'rgba(10,7,20,.22)'; g.fillRect(X, Y + 5, T, 6); } if (c === ':') continue; }
       if (c === 'r') { p(y === o.dado ? 'rr' : y > o.dado ? 'rd' + (wall(x, y + 1) ? 1 : 0) : 'rw' + (rnd(x, y, 11) ? 0 : 1)); if (wall(x, y - 1)) { g.fillStyle = 'rgba(10,7,20,.4)'; g.fillRect(X, Y, T, 6); } continue; }                    // 분장실 복도의 벽지. o.dado: 허리띠가 지나는 줄
-      if (c === '=') { if (!o.bare?.some(([a, b, r]) => r === y && x >= a && x < b)) p(m.at(x - 1, y) !== '=' ? 'bdL' : m.at(x + 1, y) !== '=' ? 'bdR' : 'bdM'); continue; }
+      if (c === '=') { if (!o.bare?.some(([a, b, r]) => r === y && x >= a && x < b)) p((barn ? 'gd' : 'bd') + (m.at(x - 1, y) !== '=' ? 'L' : m.at(x + 1, y) !== '=' ? 'R' : 'M')); continue; }
       if (c === 'C') { p('tr' + ((x & 1) + (m.at(x, y - 1) === 'C' ? 2 : 0))); continue; }                                        // 무대 지붕의 뼈대
       if (c !== '#') continue; const top = !wall(x, y - 1) && y > 0, second = !top && !wall(x, y - 2) && y > 1;
       if (o.skin === 'stage' && y < F) p('sw' + (y % 6 === 2 ? 1 : 0)); else if (top) p(T0 + rnd(x, y, 4)); else if (o.skin === 'dock') p('kf' + (rnd(x, y, 7) ? 0 : 1 + rnd(x, y + 9, 2))); else if (second) p(T1 + (o.skin === 'street' ? [0, 1, 2, 0, 0, 0][x % 6] : x & 1)); else p(T2);
-      if (!wall(x - 1, y)) p('dkL'); if (!wall(x + 1, y)) p('dkR'); if (!wall(x, y + 1)) p('dkB');
+      if (!wall(x - 1, y)) p(rim + 'L'); if (!wall(x + 1, y)) p(rim + 'R'); if (!wall(x, y + 1)) p(rim + 'B');
     }
     for (const r of m.ramps) this.stairs(g, r, x0 * T);
   }

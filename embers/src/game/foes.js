@@ -52,6 +52,8 @@ export class Foe {
   drawSign(ctx, cam) { drawSign(ctx, cam, this.cx, this.foot, 1 - this.spawning / SIGN, this.t, this.shape(), this.hue, this.c.tall); }
   // 케우스가 물 수 있는가 / 어디를 무는가 / 걸린 채 당겨졌을 때: 'zip' 이면 주인공이 끌려가 강타한다
   canHook() { return this.alive && !this.spawning; }
+  /** 거두기에 딸려 오는 작은 몹인가 */
+  get light() { return this.h < 42 || this.w * this.h < 1000; }
   hookAt() { return { x: this.cx, y: this.cy }; }
   onHook() { this.set('stun'); this.vx = 0; return 'zip'; }
 
@@ -260,6 +262,7 @@ export class Flare {
 // ───────── 막차 손잡이 ─────────
 /** 평범한 손잡이인데 그 아래에만 사람 그림자가 서 있다. 밟으면 바닥을 후려치고, 늘어진 동안 케우스로 뽑을 수 있다. */
 export class Strap extends Foe {
+  get light() { return false; }
   constructor(x, y, stage) { super(x, y, { ...STRAP, w: 14, h: 40 }); let j = Math.floor(y / T) - 1; while (j > 0 && !stage.map.solid(Math.floor(x / T), j)) j--; this.top = (j + 1) * T; this.floor = y; this.len = 26; this.ax = x; }
   get ring() { return this.top + this.len; }
   hue = 'V'; shape() { return ['shade', 'stand2', this.t * 3, 1]; }
@@ -297,6 +300,7 @@ export function drawStrap(ctx, x, y, len, sway = 0, hot = 0, white = false) {
 
 // ───────── 연습용 허수아비 ─────────
 export class Dummy extends Foe {
+  get light() { return false; }
   constructor(x, y) { super(x, y, { w: 22, h: 50, hp: 1e9, drop: 0 }); this.wob = 0; this.face = -1; }
   hurt(n, kx, ky, { heavy = false, stage }) { this.flash = .08; this.wob = 1; this.push = sign(kx); stage.fx.pop(this.cx, this.y, n, heavy ? '#7fe8d6' : '#eafff6'); sfx('hit'); return 'hit'; }
   onHook() { this.wob = 1; return 'zip'; } bar() { }

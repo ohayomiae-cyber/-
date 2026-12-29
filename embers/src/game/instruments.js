@@ -73,6 +73,7 @@ export class Gurney extends Instrument {
 // ───────── 천장 봉합기 ─────────
 /** 수술등 아래 접힌 두 팔. 바닥에 가느다란 두 그림자가 모인 자리를 양쪽에서 집어 붙든다. 바닥을 집고 있는 동안만 손이 닿는다. 달려오던 이송침대도 붙잡는다 */
 export class Stitcher extends Instrument {
+  get light() { return false; }
   kind = 'c'; seams = [5, -5]; get floats() { return true; } dock = 0;                                             // dock: 붙잡은 침대를 레일을 따라 옮겨 놓는 자리(없으면 그 자리)
   constructor(x, y) { super(x, y, STITCH); this.set('fold'); this.cd = 1; this.foot0 = y; this.rail = x; this.X = x; }
   shape() { return ['stitch', 'fold', 0, 1]; }
@@ -160,6 +161,7 @@ export class Drip extends Instrument {
 // ───────── 배관뱀 ─────────
 /** 벽의 배관 속에 산다. 이음새가 차례로 빛나고, 마지막으로 빛난 틈에서 뻗어 문다. 뻗은 머리를 때리면 몸통까지 딸려 나온다. 방의 pipes 에서 가장 가까운 배관을 쓴다 */
 export class PipeViper extends Instrument {
+  get light() { return false; }
   kind = 'n'; seen = 0;
   constructor(x, y, stage) { super(x, y, VIPER); this.set('wait'); this.cd = .8; let best = 1e9; for (const q of stage.def.pipes || []) for (const j of q.joints) { const d = abs(j[0] * T - x) + abs(j[1] * T - y); if (d < best) { best = d; this.pipe = q; this.nest = [j[0] * T, j[1] * T]; } } this.J = this.pipe.joints.map(([a, b, c, d]) => [a * T, b * T, c, d]); this.i = 0; this.lit = this.J.map(() => 0); this.head = [...this.J[0]]; this.X = x; }
   shape() { return ['viper', 'so', 0, this.face]; }

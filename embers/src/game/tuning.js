@@ -22,6 +22,7 @@ export const SNAKE = {
   grip: 2.4, gripBoss: 1.5, slack: 1.3,       // 적을 걸어 둘 수 있는 시간(잡몹, 보스)과, 사거리의 몇 배까지 끌려가 주는가
   weld: 4, sear: 2,      // 점용접이 버티는 시간, 떨어진 장비를 다시 붙일 수 있을 때까지
   sun: 4,                // 태양 용접을 쓸 수 있는 첫 스테이지
+  reap: 5, reapDamage: 6,          // 거두기를 쓸 수 있는 첫 스테이지, 걸어 올 때 주는 피해
   linkRange: 330,        // 단자에 물린 채 끌고 갈 수 있는 거리
   doorReach: 420,        // 보스전: 반대편 문에서 튀어나와 뻗는 거리
 };
@@ -54,3 +55,10 @@ export const CYMBAL = { w: 30, h: 76, hp: 74, tall: 92, walk: 36, sight: 300, ne
 export const PUPPET = { w: 24, h: 66, hp: 46, tall: 80, sight: 340, reach: 430, cast: .42, hold: .95, snap: .13, rest: 1.15, dmg: 12, drop: 8 };
 export const APOLLO = { w: 26, h: 92, hp: 1040, shot: 14, bow: 16, speed: 780, near: 72, aim: 1.02, lock: .32, turned: 1.2, grab: 1.25, tired: 3.4, bite: 5, poise: 40, keep: 6, harp: 15, burn: 9, shade: 36, nova: 40, swell: 1.3, alt: 56, spike: 18, ripple: 10, stuck: 1.5 };      // lock: 방향이 굳고 나서 쏠 때까지, turned: 헛쳐서 등이 드러나는 시간, grab: 돌아온 화살을 받는 시간, tired: 세 줄을 다 튕기고 활을 내린 시간, bite: 케우스가 다시 물 수 있을 때까지, poise: 이만큼 맞으면 훌쩍 물러난다, keep: 무대에 남는 화살 수, harp: 리라의 현에 닿았을 때, burn: 해에 데었을 때, shade: 달 그늘의 반폭, nova: 해가 터질 때 그늘 밖에 있으면, swell: 해가 하얗게 죄어드는 시간, alt: 날아오른 높이, spike: 내리꽂을 때, ripple: 바닥의 현을 타고 달리는 떨림, stuck: 박은 화살에 매달려 있는 시간
 export const LYKEIOS = { hp: 640, dive: 15, skim: 13, plume: 9, slap: 14, crow: 10, stuck: 1.75, daze: 1.35, bite: 7, poise: 46, home: 62 };          // stuck: 부리가 바닥에 박혀 있는 시간, daze: 케우스에 끌려 내려와 정신이 없는 시간, bite: 케우스가 다시 물 수 있을 때까지, poise: 이만큼 맞으면 자리를 옮긴다, home: 떠 있을 때의 높이
+// 4스테이지
+export const HOUND = { w: 34, h: 34, hp: 36, tall: 52, sight: 260, near: 60, warn: .84, walk: 92, dash: 410, reach: 262, tired: 1.15, cool: .8, dmg: 12, drop: 6 };      // reach: 한 번에 내달리는 거리
+export const FARMER = { w: 30, h: 62, hp: 54, tall: 74, sight: 210, reach: 72, low: 15, near: 60, warn: .46, wind: .34, plant: 1.35, walk: 46, cool: .9, dmg: 12, drop: 7 };      // low: 바닥을 훑는 낫의 높이, plant: 바닥에 박힌 낫을 뽑는 데 걸리는 시간
+export const MOTH = { w: 26, h: 24, hp: 24, tall: 62, body: 18.7, sight: 250, shed: .8, aim: .24, dive: 430, tired: 1.45, fly: 150, cool: 1.2, up: 112, dmg: 10, drop: 5 };      // body: 몸통 아래에서 그림의 바닥까지
+export const WHEEL = { w: 20, h: 40, low: 24, hp: 20, tall: 46, sight: 220, near: 34, walk: 40, lie: .52, gap: .16, roll: 236, reach: 300, tired: .95, cool: 1.5, knock: 12, dmg: 9, drop: 3 };      // low: 바퀴로 접었을 때의 높이, gap: 뒤따르는 바퀴가 늦게 구르는 시간, knock: 붙은 것에 부딪혔을 때 다치는 값
+export const SIFTER = { hp: 800, quake: 11, sweep: 16, stone: 9, wheel: 10, fan: 12, steam: 10, shut: .4, ajar: .8, open: 1.1, gap: 2.1, choke: 5.6, bite: 5, bots: 3, near: 34, pull: 74, grind: 1.25 };          // shut · ajar · open: 선별통이 닫혔을 때, 틈이 났을 때, 활짝 열렸을 때 피해가 들어가는 비율, gap: 체를 끌어올리는 동안 틈이 나 있는 시간, choke: 흡입구가 막혀 활짝 열려 있는 시간, near: 흡입구로 치는 거리, grind: 흡입구에 닿은 바퀴 로봇이 갈려 나갈 때까지
+export const DEMETER = { hp: 1400, w: 26, h: 86, w2: 46, h2: 100, reap: 15, hook: 14, swath: 11, wheel: 10, sweep: 16, thresh: 18, kick: 18, harvest: 20, wave: 12, bite: 5, poise: 46, reel: 3.6, slip: 1.5, spent: .57, tired: 2.4, haul: 210, alt: 94, weak: 1.25 };          // reel: 끌던 바퀴 로봇 하나가 바닥에 붙어 낫을 놓칠 때 휘청이는 시간, slip: 끌던 것이 다 부서졌을 때, poise: 가만히 서서 이만큼 맞으면 곧바로 되받아친다, spent: 마지막 수확 뒤의 빈틈, tired: 세 번 이어 내리꽂은 뒤의 빈틈, haul: 바퀴를 끄는 속도, alt: 도약 높이, weak: 빈틈에 들어가는 피해

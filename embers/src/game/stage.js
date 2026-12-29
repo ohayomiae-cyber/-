@@ -12,6 +12,8 @@ import { Train } from './train.js';
 import { drawEyes } from './janus.js';
 import { drawHusks, runWrecks } from './instruments.js';
 import './strings.js';
+import './harvest.js';
+import { Wheat } from './wheat.js';
 import { drawFence } from './thread.js';
 import { drawCue, drawSeam } from './weld.js';
 import { beatHearts, drawHearts, drawPipe } from './hospital.js';
@@ -39,6 +41,7 @@ export class Stage {
     for (const [x, row, on = 1, g = ''] of def.lamps || []) this.lights.push({ x: x * T, y: row * T, on, g, ph: Math.random() * 9, k: on ? 1 : 0 });
     for (const [x, y] of def.rings || []) this.hooks.push({ kind: 'ring', x: x * T + 8, y: y * T + 16, hit: 0, on: () => true });
     for (const [id, x, y0, y1, open] of def.shutters || []) { this.shutters[id] = { x, y0, y1, open: true, k: 0, min: open === 'half' ? .5 : .16 }; if (!open) this.shut(id, true); if (open === 'half') for (let y = y0; y < (y0 + y1) >> 1; y++) this.map.set(x, y, 'S'); }
+    this.wheat = def.wheat ? new Wheat(this, def.wheat) : null;
     for (const [k, x, row, face] of def.foes || []) { const f = new FOES[k](x * T, row * T, this); if (face) f.face = face; f.id = 'f' + this.foes.length; this.foes.push(f); }
     (def.squads || []).forEach((q, i) => { const g = new Squad(this, q); g.m.forEach((m, j) => { m.id = `s${i}.${j}`; }); this.squads.push(g); });
     for (const d of def.trains || []) this.trains.push(new Train(this, d));
@@ -51,7 +54,7 @@ export class Stage {
   get caught() { const c = this.player.snake; return c.state === 'grip' ? c.target.foe : null; }
   /** 공격력 배수. 치트로만 1보다 커진다 */
   /** 태양 용접을 쓸 수 있는가. 아폴론에게서 얻고, 다음인 4스테이지부터 쓴다 */
-  get sun() { return this.def.no >= SNAKE.sun; }
+  get sun() { return this.def.no >= SNAKE.sun; } get reaps() { return this.def.no >= SNAKE.reap; }
   get might() { return this.env.cheats?.power || 1; }
 
   // ── 사물 ──
@@ -116,7 +119,7 @@ export class Stage {
     const p = this.player; if (!this.done && !this.cutscene && !this.def.calm) this.time += dt; if (this.aside && ((this.aside.t += dt) > this.aside.end + this.aside.hold || this.cutscene || p.dead)) this.aside = null; this.runWire(); this.learn(dt, p); if (this.dead > 0) this.dead -= dt; if (this.talk) this.talk.t += dt; if (this.cast) this.cast.t += dt; if (this.photo) this.photo.t += dt; if (this.orders) this.orders.t += dt;
     this.runScript(dt); p.update(dt, this); p.snake.preview = p.snake.state === 'idle' && !p.dead && !this.cutscene ? p.snake.find(this) : null;
     this.summon(); for (const q of this.squads) q.update(dt, this); const held = this.caught; for (const f of this.foes) { if (f.st === 'wake' && !this.cutscene && !this.sees(f)) continue; f.rune += dt; if (f.sear > 0) f.sear -= dt; if (f.alive && abs(f.cx - p.cx) < 620) f.welded > 0 ? f.fixed(dt, this) : f === held ? f.strain(dt, this) : f.update(dt, this); } this.foes = this.foes.filter(f => f.alive || this.slay(f)); for (const q of this.shots) q.update(dt, this); this.shots = this.shots.filter(q => q.alive); this.boss?.update(dt, this); for (const r of this.trains) r.update(dt, this); if (this.wrecks.length) runWrecks(this, dt); if (this.hearts.length) beatHearts(this, dt); if (this.flags.pulse) this.pulseV = (this.pulseV ?? this.flags.pulse) + clamp(this.flags.pulse - (this.pulseV ?? this.flags.pulse), -dt * 5, dt * 5);
-    for (const a of this.actors) a.update(dt); this.actors = this.actors.filter(a => !a.gone);
+    this.wheat?.update(dt); for (const a of this.actors) a.update(dt); this.actors = this.actors.filter(a => !a.gone);
     this.fx.update(dt); for (const r of this.hooks) if (r.hit) r.hit = Math.max(0, r.hit - dt * 2); for (const s of Object.values(this.shutters)) s.k += clamp((s.open ? 0 : 1) - s.k, -dt * 2.2, dt * 5);
     for (const l of this.lights) { l.k += (l.on - l.k) * Math.min(1, dt * 14); if (l.on && l.on < 1 && Math.random() < dt * 3) l.k = .1; }
     this.cps.forEach((c, i) => { c.t += dt; if (!c.lit && !p.dead && abs(p.cx - c.x) < 18 && abs(p.foot - c.y) < 34) { c.lit = true; c.t = 0; this.cp = Math.max(this.cp, i); p.hp = 100; sfx('lamp'); this.fx.sparks(c.x, c.y - 28, '#fff3c4', 22, 170); this.say2('비상등을 켰다', 2); this.saved = true; } });
@@ -177,7 +180,7 @@ export class Stage {
   world(ctx, cam) {
     const W = view.ww, on = (x, w) => x + w > cam.x && x < cam.x + W, hint = !this.cutscene; this.back.draw(ctx, cam); for (const a of this.actors) if (a.behind) a.draw(ctx, cam); if (this.def.glass) this.drawGlass(ctx, cam, this.def.glass);
     const put = far => { for (const p of this.props) if (!p.hide && !p.far === !far && on(p.x, propSize(p.n)[0])) drawProp(ctx, p.n, p.x - cam.x, p.y - cam.y, p.flip); };
-    put(true); this.art.draw(ctx, cam, W, this.t); for (const q of this.pipes) drawPipe(ctx, cam, q.pts, q.joints); this.def.under?.(ctx, cam, this); put(false); if (this.hearts.length) drawHearts(ctx, cam, this); this.def.mid?.(ctx, cam, this);
+    put(true); this.art.draw(ctx, cam, W, this.t); for (const q of this.pipes) drawPipe(ctx, cam, q.pts, q.joints); this.def.under?.(ctx, cam, this); put(false); if (this.hearts.length) drawHearts(ctx, cam, this); this.def.mid?.(ctx, cam, this); this.wheat?.draw(ctx, cam, true);
     for (const [x, row, n, gap] of this.def.straps || []) for (let i = 0; i < n; i++) { const X = (x + i * gap) * T; if (on(X - 10, 20)) drawStrap(ctx, X - cam.x, row * T - cam.y, 26, Math.sin(this.t * 1.4 + X) * 1.5); }
     for (const l of this.lights) if (on(l.x - 26, 52)) drawProp(ctx, l.k > .5 ? 'fluor1' : 'fluor0', l.x - 26 - cam.x, l.y - cam.y);
     for (const c of this.cps) if (on(c.x - 12, 24)) drawProp(ctx, c.lit ? 'em1' : 'em0', c.x - 12 - cam.x, c.y - 35 - cam.y);
@@ -186,7 +189,7 @@ export class Stage {
     if (hint) { this.drawHints(ctx.g, cam); this.drawNext(ctx.g, cam); } for (const a of this.actors) if (!a.behind && !a.front) { a.draw(ctx, cam); if (a.sheet === 'janus' && a.alpha > .9 && a.to === null) drawEyes(ctx, cam, a.x, a.y, a.face, a.anim, Math.max(0, a.frame), a.eye || 0); }
     this.def.fore?.(ctx, cam, this); if (this.husks.length) drawHusks(ctx, cam, this); for (const w of this.wrecks) if (on(w.x - 50, 100)) w.draw(ctx, cam);
     const held = this.caught; for (const f of this.foes) if (on(f.cx - (f.line ? 500 : 90), f.line ? 1000 : 180)) { if (f.spawning > 0) f.drawSign(ctx, cam); else { if (f.rune < SIGN) drawRune(ctx, cam, f.cx, f.foot, f.rune / SIGN, f.t, f.hue); if (f === held) { f.draw(ctx, { ...cam, x: cam.x + Math.floor(this.t * 30) % 2 / U }, this); drawCue(ctx, cam, this, f, this.player.snake.t); } else f.draw(ctx, cam, this); if (f.welded > 0) drawSeam(ctx, cam, f); } } for (const q of this.shots) if (on(q.cx - 60, 120)) q.draw(ctx, cam); this.boss?.draw(ctx, cam);
-    this.player.snake.draw(ctx, cam, this.t); if (!this.player.hide) this.player.draw(ctx, cam); this.def.last?.(ctx, cam, this); for (const a of this.actors) if (a.front) a.draw(ctx, cam); for (const r of this.trains) r.draw(ctx, cam); this.fx.draw(ctx, cam);
+    this.player.snake.draw(ctx, cam, this.t); if (!this.player.hide) this.player.draw(ctx, cam); this.wheat?.draw(ctx, cam, false); this.def.last?.(ctx, cam, this); for (const a of this.actors) if (a.front) a.draw(ctx, cam); for (const r of this.trains) r.draw(ctx, cam); this.fx.draw(ctx, cam);
 
     ctx.globalCompositeOperation = 'lighter';                      // 빛
     for (const l of this.lights) if (l.k > .06 && on(l.x - 110, 220)) { glow(ctx, l.x - cam.x, l.y + 10 - cam.y, 40, LIT, l.k * .55); glow(ctx, l.x - cam.x, l.y + 78 - cam.y, 96, this.def.pool || '#41685c', l.k * .75); }

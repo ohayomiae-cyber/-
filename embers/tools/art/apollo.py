@@ -112,13 +112,25 @@ def one():
     legs = (y > 77) & ~inside(x, y, [(20, 70), (47, 70), (48, 80), (46, 87), (43, 92), (39.4, 100), (37, 104), (35, 111), (31, 119), (29, 134), (5, 136), (5, 100), (30, 74)]) & ((x < 66) | (y > 150)) & (y > 78)
     R['far'] = cut(a, on & ((x > 52) & (y > 20) & (y < 140)) & ~(head | hand | legs) & ~((x < 66) & ~far)); sh = (y > 156) & (x < 47); R['shoeN'], R['shoeF'] = Part(cut(a, on & sh), (34.5, 156.5)), Part(cut(a, on & (y > 157) & (x > 50)), (57, 157))
     q = cut(R['far'], ~string); R['bare'] = fill(q, string & grow(far) & np.roll(q[..., 3] > 0, 1, 1) & np.roll(q[..., 3] > 0, -1, 1))
-    R['whole'] = a; R['legs'] = cut(a, on & legs & ~far & ((x < 62) | (y > 150))); R['hip'] = cut(R['legs'], y < 97 - np.abs(x - 51.5) * .9); q = R['legs'][..., 3] > 0; nl = x < 50.4 - np.clip(y - 90, 0, 60) * .24; nw = x < np.where(y < 112, 56.5 - np.clip(y - 90, 0, 60) * .5, 50.4 - np.clip(y - 90, 0, 60) * .24); R['skinN'], R['skinF'] = Skin(solid(cut(a, q & nw & (y < 158))), ((47.5, 86), (39, 121), (34, 156)), K1), Skin(solid(cut(a, q & ~nl & (y < 157) & ((x > 45) | (y < 100)))), ((53, 86), (54, 121), (56.5, 156)), K1); t = cut(a, on & ~(head | hand | sleeve | far | legs | bow | block | string)); t[(x > 62) & (y < 150)] = 0; t[(y < 42) & (x > 44)] = 0; R['torsoRaw'] = t
+    R['whole'] = a; R['legs'] = cut(a, on & legs & ~far & ((x < 62) | (y > 150))); R['hip'] = cut(R['legs'], y < 97 - np.abs(x - 51.5) * .9); q = R['legs'][..., 3] > 0; nl = x < 50.4 - np.clip(y - 90, 0, 60) * .24; nw = x < np.where(y < 112, 56.5 - np.clip(y - 90, 0, 60) * .5, 50.4 - np.clip(y - 90, 0, 60) * .24); R['skinN'], R['skinF'] = Skin(solid(cut(a, q & nw & (y < 158))), ((47.5, 86), (39, 121), (34, 156)), K1), Skin(solid(cut(a, q & ~nl & (y < 157) & ((x > 45) | (y < 100)))), ((53, 86), (54, 121), (56.5, 156)), K1); t = cut(a, on & ~(head | hand | sleeve | far | legs | bow | block | string)); t[(x > 62) & (y < 150)] = 0; t[(y < 42) & (x > 44)] = 0; t[(y < 39) & (x < 34)] = 0; R['torsoRaw'] = t
+    # 받은 그림을 게임 크기로 옮길 때 커졌던 머리·손을 2페이즈와 같은 비율로 다시 찍은 것(mend1.png). 자리는 원본 눈금 그대로다
+    n = load('mend1'); no = n[..., 3] > 0; R['head'] = cut(n, no & (y < 43) & (x < 64)); hd = no & (y > 49) & (x < 62); R['nearHand'] = cut(n, hd); R['open'] = Part(R['nearHand'], (45, 63)); f = cut(n, no & (x > 68)); R['fist'] = Part(f, (79.5, 80.5))
+    s = Sheet(99, 175, 0, 0, (0, 0)); g = cut(a, bow); s.poly(g, 'dba65c', (77, 72), (81, 72), (81, 90), (77, 90)); s.poly(g, 'a16833', (80, 72), (81, 72), (81, 90), (80, 90)); R['bow'] = Part(g, (79.5, 80.5), 1); g = rim(g, K1)
+    b = cut(q0 := R['far'], (q0[..., 3] > 0) & (x < 57)); s.poly(b, K1, (56, 69), (69, 75), (69, 87), (62, 86), (56, 82)); s.poly(b, M1, (56, 71), (69, 77), (69, 82.6), (63, 81), (59, 76.6), (56, 76)); s.line(b, H1, (56.5, 70.5), (68.5, 76.5))
+    def join(string_): o = b.copy(); [o.__setitem__(l[..., 3] > 0, l[l[..., 3] > 0]) for l in ([cut(a, string)] if string_ else []) + [g, f]]; return o
+    R['far'], R['bare'] = join(True), join(False)
     return R
+@lru_cache(None)
+def upper1():
+    """서 있는 그림에서 다리를 뺀 윗몸 한 장"""
+    R = one(); o = np.zeros_like(R['legs'])
+    for l in (torso1(), R['far'], R['head'], R['near'], R['nearHand']): m = l[..., 3] > 0; o[m] = l[m]
+    return o
 @lru_cache(None)
 def torso1():
     """팔을 걷어 낸 몸통. 팔에 가려 있던 옆구리만 원본의 색면으로 채운다"""
     R = one(); a = R['torsoRaw'].copy(); s = Sheet(a.shape[1], a.shape[0], 0, 0, (0, 0)); b = s.new()
-    s.poly(b, K1, (33, 40), (29, 43), (25, 47), (24, 53), (25, 60), (28, 67), (32, 74), (36, 79), (50, 80), (57, 80), (56, 72), (54.5, 62), (53, 55), (50, 48), (46, 41))
+    s.poly(b, K1, (33, 40), (29, 43), (25, 47), (24, 53), (25, 60), (28, 67), (32, 74), (36, 79), (50, 80), (57, 80), (56, 72), (54.5, 62), (52.4, 55), (48.6, 48), (45, 42), (43, 41))
     s.poly(b, M1, (32.5, 43), (28.5, 45.5), (27.5, 52), (29.5, 58), (33.5, 61), (35.5, 55), (38.5, 51), (36, 46)); s.poly(b, M1, (41, 56), (45, 57), (48, 63), (47, 69), (44, 64)); s.poly(b, M1, (31, 64), (35.5, 63), (40.5, 70), (39, 75), (35, 74.5))
     s.line(b, H1, (30.5, 42.5), (26.5, 46.5), (25.5, 48.5), (25.5, 53.5), (26.5, 59.5), (29.5, 66.5), (33.5, 73.5), (36.5, 77.5)); m = a[..., 3] > 0; b[m] = a[m]; return b
 def limb(s, a, J, w, K, flat, edge=None, cap=False, tip=.5, front=False):
@@ -145,25 +157,25 @@ def fill(a, hole):
     return a
 @lru_cache(None)
 def two():
-    a = load('ref2'); y, x = yx(a); on = a[..., 3] > 0; R = {}; iy, ix = y.astype(int), x.astype(int)
+    a = load('ref2'); b = load('clean2'); y, x = yx(a); on = a[..., 3] > 0; R = {}; iy, ix = y.astype(int), x.astype(int)
     skin, white, dark = col(a, 'fcc59f', 'f8d4b6', 'e6a179', 'bd755a'), col(a, 'fcf3dc', 'c59996'), col(a, '0e080d', '2a0e0c'); edge = on & grow(~on)
     bow = np.zeros_like(on)
     for r, (p, q) in BOW2.items(): bow[r, p:q] = on[r, p:q]
     bow |= on & (y > 83) & (x > 139) & ~((y < 89) & (x < 146)) & (y < 153); bow |= on & (y > 130) & (y < 153) & (x > 133.5) & (x < 140); out = grow(~bow) & bow; bow_in = bow & ~(dark & out)
     fist = inside(x, y, [(143, 70), (157, 70), (157, 84), (146, 84), (146, 87), (139, 87), (139, 73)]) & on & ~(bow_in & (y < 72)) & (col(a, 'fcc59f', 'f8d4b6', 'e6a179', 'bd755a', 'fcf3dc', 'c59996') | dark)
-    fist &= ~((x > 146) & (y > 83)); bow_in &= ~fist; R['bow'], R['fist'] = Part(cut(a, bow_in), (149.5, 77.5), 1), Part(cut(a, fist), (149.5, 77.5))
+    fist &= ~((x > 146) & (y > 83)); bow_in &= ~fist; R['bow'], R['fist'] = Part(cut(b, bow_in), (149.5, 77.5), 1), Part(cut(b, fist), (149.5, 77.5))
     string = (x > 135) & (x < 137) & (y > 17) & (y < 134) & ~((x > 136) & col(a, 'a4550d', 'ca721c') & False)
-    hand = grow8((skin | white) & (x > 66) & (x < 80) & (y > 44) & (y < 73)) & on & (x < 80) & ~col(a, 'df8c1e', 'f3b011'); hand &= ~((y > 70) & (x < 67)); R['nearHand'] = cut(a, hand); R['open'] = Part(R['nearHand'], (71.5, 66))
-    sleeve = inside(x, y, [(69, 72), (72, 70), (75.4, 66), (78, 66), (79, 72), (83, 76), (84, 70), (83, 62), (85, 59), (92, 57), (95, 60), (97, 64), (97, 70), (95, 77), (91, 84), (87, 89), (83, 92), (79, 86), (74, 78), (69, 75)]) & on & ~hand; R['near'] = cut(a, sleeve)
-    head = on & inside(x, y, [(76, 10), (122, 10), (122, 35), (121.2, 47), (116, 52), (110.6, 50.4), (107, 50), (106, 52.4), (100, 51), (94, 49.6), (91, 56), (86, 56), (82, 52), (77, 47)]); R['head'] = cut(a, head)
-    wn = on & ~hand & ~sleeve & ~head & ((x < 68) | ((x < 88) & (y < 96) & (y > 44))) & (y < 96) & ~((y > 88) & (x > 80)); R['wingN'] = solid(cut(a, wn))
+    hand = grow8((skin | white) & (x > 66) & (x < 80) & (y > 44) & (y < 73)) & on & (x < 80) & ~col(a, 'df8c1e', 'f3b011'); hand &= ~((y > 70) & (x < 67)); R['nearHand'] = cut(b, hand); R['open'] = Part(R['nearHand'], (71.5, 66))
+    sleeve = inside(x, y, [(69, 72), (72, 70), (75.4, 66), (78, 66), (79, 72), (83, 76), (84, 70), (83, 62), (85, 59), (92, 57), (95, 60), (97, 64), (97, 70), (95, 77), (91, 84), (87, 89), (83, 92), (79, 86), (74, 78), (69, 75)]) & on & ~hand; R['near'] = cut(b, sleeve)
+    head = on & inside(x, y, [(76, 10), (122, 10), (122, 35), (121.2, 47), (116, 52), (110.6, 50.4), (107, 50), (106, 52.4), (100, 51), (94, 49.6), (91, 56), (86, 56), (82, 52), (77, 47)]); R['head'] = cut(b, head)
+    wn = on & ~hand & ~sleeve & ~head & ((x < 68) | ((x < 88) & (y < 96) & (y > 44))) & (y < 96) & ~((y > 88) & (x > 80)); R['wingN'] = solid(cut(b, wn))
     farm = on & inside(x, y, [(118, 58), (125, 61), (133, 72), (140, 73), (146, 73), (146, 88), (138, 88), (126, 84), (119.4, 76)]) & ~bow & (x > 119)
     wf = on & (x > 115) & (y < 73) & ~head & ~farm & ~fist & ~bow & ~string & ~inside(x, y, [(100, 52), (114, 52), (120, 59), (121, 73), (100, 73)]); hole = (bow | (string & (y < 73)) | (farm & (y < 70)) | (fist & (y < 70))) & inside(x, y, [(121, 36), (134, 26), (139, 24), (147, 22), (158, 14), (159, 24), (154, 45), (147, 54), (141, 64), (138, 70), (122, 70), (118, 56)])
-    R['wingF'] = solid(fill(solid(cut(a, wf & ~hole)), hole & ~(wf & ~hole)))
+    R['wingF'] = solid(fill(solid(cut(b, wf & ~hole)), hole & ~(wf & ~hole)))
     rest = on & ~(bow | fist | (string & ((y < 60) | (y > 73))) | hand | sleeve | head | wn | farm | wf) & ((x < 134) | (y > 155))
     tail = rest & inside(x, y, [(40, 95), (78, 92), (90, 88), (96, 83), (101, 83), (104, 90), (101, 97), (98.4, 103), (96, 112), (94, 124), (93, 134), (88, 137), (70, 146), (50, 162), (40, 162)])
-    legs = rest & (y > 87) & ~tail & ~inside(x, y, [(118, 80), (122, 88), (134, 88), (134, 124), (126, 118), (123, 104), (120, 94)]); R['tail'], R['legs'] = cut(a, tail), cut(a, legs); R['torsoRaw'] = cut(a, rest & ~tail & ~legs)
-    R['whole'] = cut(a, on & ~wn & ~(wf & ~hole)); R['far'] = cut(a, (farm | fist | bow | string) & on & (y < 153)); q = cut(R['far'], ~((x > 134) & (x < 138) & (y > 17) & (y < 134) & ~bow)); g2 = np.zeros_like(on); g2[73:88, 134:138] = True; R['bare'] = fill(q, g2 & (q[..., 3] == 0) & (a[..., 3] > 0)); sh = legs & (y > 158); R['shoeN'], R['shoeF'] = Part(cut(a, sh & (x < 100)), (91, 163)), Part(cut(a, sh & (x > 110)), (124, 163)); R['hip'] = cut(a, legs & (y < 112 - np.abs(x - 110) * .9)); nl = x < 109.5 - np.clip(y - 100, 0, 60) * .1; red = (a[..., 0].astype(int) - a[..., 2] > 55) & (y < 158); lg = legs & ~red & (y < 165) & (y > 92); R['skinN'], R['skinF'] = Skin(solid(cut(a, lg & nl)), ((104, 99), (98, 131), (92, 163)), K2), Skin(solid(cut(a, lg & ~nl & ((x > 113.5) | (y < 108)))), ((115, 99), (120, 131), (124, 163)), K2); return R
+    legs = rest & (y > 87) & ~tail & ~inside(x, y, [(118, 80), (122, 88), (134, 88), (134, 124), (126, 118), (123, 104), (120, 94)]); R['tail'], R['legs'] = cut(b, tail), cut(b, legs); R['torsoRaw'] = cut(b, rest & ~tail & ~legs)
+    R['whole'] = cut(b, on & ~wn & ~(wf & ~hole)); R['far'] = cut(b, (farm | fist | bow | string) & on & (y < 153)); q = cut(R['far'], ~((x > 134) & (x < 138) & (y > 17) & (y < 134) & ~bow)); g2 = np.zeros_like(on); g2[73:88, 134:138] = True; R['bare'] = fill(q, g2 & (q[..., 3] == 0) & (a[..., 3] > 0)); sh = legs & (y > 158); R['shoeN'], R['shoeF'] = Part(cut(b, sh & (x < 100)), (91, 163)), Part(cut(b, sh & (x > 110)), (124, 163)); R['hip'] = cut(b, legs & (y < 112 - np.abs(x - 110) * .9)); nl = x < 109.5 - np.clip(y - 100, 0, 60) * .1; red = (a[..., 0].astype(int) - a[..., 2] > 55) & (y < 158); lg = legs & ~red & (y < 165) & (y > 92); R['skinN'], R['skinF'] = Skin(solid(cut(b, lg & nl)), ((104, 99), (98, 131), (92, 163)), K2), Skin(solid(cut(b, lg & ~nl & ((x > 113.5) | (y < 108)))), ((115, 99), (120, 131), (124, 163)), K2); return R
 
 @lru_cache(None)
 def torso2():
@@ -184,8 +196,8 @@ def flats(M, H, trim=None, tk=(.3, 1)):
 def trousers(P):
     return [(0, P, (0, -.1), (0, .72), (.6, .78), (1, .4), (1, -.15), (.8, -.4), (.4, -.15)), (1, P, (.1, .3), (.34, .3), (.62, .02), (1, .08), (1, -.74), (.5, -.72), (.12, -.55))], [(0, P, (0, .05), (0, .8), (1, .8), (1, .15), (.72, .32), (.4, 0)), (1, P, (.02, .1), (.02, .8), (.5, .78), (1, .78), (1, -.1), (.66, -.2), (.36, .2), (.2, -.25))]
 def phase(n):
-    if n == 1: return Look(n=1, R=one(), body=torso1(), foot=(53, 169), K=K1, M=M1, SN=(31, 51), SF=(53, 54), PV=(46, 51.5), wy=80, hip=(48, 86), sole=(169, 168), pants=trousers(P1), sl=flats(M1, H1), open=((45, 63), 35), nock=(-13, 50), line='f0c76d', arrow=('fbeee5', 'f0c76d', 'cb914e'), tip=(63.5, 51.5), tw=(88, 42), pel=(46, 80), neck=(42, 41))
-    return Look(n=2, R=two(), body=torso2(), foot=(113, 183), K=K2, M=M2, SN=(91.5, 65), SF=(116, 67), PV=(107, 65), wy=90, hip=(110, 99), sole=(183, 182), pants=trousers(M2), sl=flats(M2, M2, O2), open=((71.5, 66), 98), nock=(-14, 58), line='fbea74', arrow=('fdfac2', 'fad847', 'd60c1e'), tip=(79.5, 50.5), tw=(96, 60), pel=(107, 91), neck=(102, 52))
+    if n == 1: return Look(n=1, gr=10, op=14, wf=(7.2, 6.6, 5.6), wn=(7.4, 6.6, 5.5), R=one(), body=torso1(), foot=(53, 169), K=K1, M=M1, SN=(31, 51), SF=(53, 54), PV=(46, 51.5), wy=80, hip=(48, 86), sole=(169, 168), pants=trousers(P1), sl=flats(M1, H1), open=((45, 63), 35), nock=(-13, 50), line='f0c76d', arrow=('fbeee5', 'f0c76d', 'cb914e'), tip=(63.5, 51.5), tw=(88, 42), pel=(46, 80), neck=(42, 41))
+    return Look(n=2, gr=12, op=20, wf=(7.2, 6.9, 6.3), wn=(7.4, 6.8, 6.2), R=two(), body=torso2(), foot=(113, 183), K=K2, M=M2, SN=(91.5, 65), SF=(116, 67), PV=(107, 65), wy=90, hip=(110, 99), sole=(183, 182), pants=trousers(M2), sl=flats(M2, M2, O2), open=((71.5, 66), 98), nock=(-14, 58), line='fbea74', arrow=('fdfac2', 'fad847', 'd60c1e'), tip=(79.5, 50.5), tw=(96, 60), pel=(107, 91), neck=(102, 52))
 LOOK = lru_cache(None)(phase)
 
 # ── 활 ──
@@ -209,6 +221,9 @@ def arrow(s, c, a, n, deg, L, feather=True):
     s.line(b, C[1], P(0, 0), P(L, 0)); rim(b, c.K); m = b[..., 3] > 0; a[m] = b[m]
 
 # ── 몸 ──
+def pivot(c, ang):
+    """겨눌 때 당긴 손이 오는 중심. 1페이즈는 높이 겨눌수록 가슴 쪽으로 내려서 손이 턱과 입을 가리지 않는다"""
+    u = max(0., ang - 6) / 40 if c.n == 1 else 0; return V(*c.PV) + V(1.5 * u, 6.5 * u)
 def ik(a, b, l1, l2, side=1):
     a, b = V(*a), V(*b); d = b - a; L = min(np.hypot(*d), l1 + l2 - .05); d /= np.hypot(*d) + 1e-6; h = (l1 * l1 - l2 * l2 + L * L) / (2 * L); return tuple(a + d * h + V(d[1], -d[0]) * side * np.sqrt(max(0, l1 * l1 - h * h)))
 def leg(s, c, hip, foot, deg=0, near=True, side=1):
@@ -221,7 +236,7 @@ def step(c, x, lift, deg, near):
     g = c.sole[0 if near else 1]; f, d = D(deg); lo = max((f * a + d * (12 if c.n == 1 else 18))[1] for a in ((-6, 19) if c.n == 2 else (-6, 8) if near else (-6, 15))); return (c.hip[0] + x, g - lift - lo)
 def hand(s, c, at, deg, kind='fist'):
     """at = 소매 끝. 주먹(fist)이나 편 손(open)을 그 각도로"""
-    f, _ = D(deg); b = s.turn(c.R['fist'], tuple(V(*at) + f * 12), deg) if kind == 'fist' else s.turn(c.R['open'], tuple(V(*at) + f * 3), deg - c.open[1]); s.over(b)
+    f, _ = D(deg); b = s.turn(c.R['fist'], tuple(V(*at) + f * c.gr), deg) if kind == 'fist' else s.turn(c.R['open'], tuple(V(*at) + f * 3), deg - c.open[1]); s.over(b)
 FLY = dict(rise=((-9, 62, -58), (-1, 64, -50)), trail=((-34, 53, -86), (-27, 58, -78)), reach=((-15, 58, -30), (6, 61, -16)))
 def fly(s, c, dx=0, dy=0, kind='rise'):
     """날개로 떠 있을 때의 다리. 날개가 어깨를 들어 올리므로 몸은 어깨에 매달리고, 힘을 뺀 두 다리는 모인 채 곧게 늘어진다.
@@ -244,7 +259,7 @@ def body(s, c, dx=0, dy=0, lean=0, sway=0, far='orig', near='orig', legs='orig',
     if far in ('orig', 'bare'): s.stamp(s.a, R['bare' if far == 'bare' else 'far'], dx + L(c.SF[1] + 14), dy)
     elif far:
         if len(far) > 3: SF = SF + V(*far[3])                                                               # 등 뒤로 돌린 팔은 어깨도 뒤로 간다
-        E, W, deg = V(*far[0]) + SF, V(*far[1]) + SF, far[2]; f, _ = D(deg); g = W + f * 12; a = s.new(); limb(s, a, [tuple(SF), tuple(E), tuple(W)], (7.2, 6.9, 6.3), c.K, **c.sl['two']); s.over(a); P['grip'] = tuple(g)
+        E, W, deg = V(*far[0]) + SF, V(*far[1]) + SF, far[2]; f, _ = D(deg); g = W + f * c.gr; a = s.new(); q = E - SF; h = max(0., q[1] / np.hypot(*q)) ** 3 if c.n == 1 else 0; limb(s, a, [tuple(SF + V(-5, 1.5) * h), tuple(E), tuple(W)], c.wf, c.K, **c.sl['two']); s.over(a); P['grip'] = tuple(g)          # 늘어뜨린 먼 팔은 가슴 뒤에서 나온다
     if bow and not bow.get('front'): draw_bow(s, c, g, **{k: v for k, v in bow.items() if k != 'front'})
     if far and far not in ('orig', 'bare'): s.over(s.turn(R['fist'], tuple(g), far[2]))
     if feet: (n, a_), (fr, b_) = feet; h = V(*c.hip) + o; leg(s, c, tuple(h + V(3.6, -1)), fr, b_, False); s.stamp(s.a, R['hip'], dx, dy); leg(s, c, tuple(h + V(-1.6, 1)), n, a_, True)
@@ -256,7 +271,7 @@ def body(s, c, dx=0, dy=0, lean=0, sway=0, far='orig', near='orig', legs='orig',
     if arc: smear(s, c, SF, *arc)
     if near == 'orig': k = dx + L(c.SN[1]); s.stamp(s.a, R['near'], k, dy); s.stamp(s.a, R['nearHand'], k + hands[0], dy + hands[1]); P['hand'] = tuple(V(*c.tip) + V(k + hands[0], dy + hands[1]))
     elif near:
-        E, W = V(*near[0]) + SN, V(*near[1]) + SN; a = s.new(); limb(s, a, [tuple(SN), tuple(E), tuple(W)], (7.4, 6.8, 6.2), c.K, **c.sl['two']); s.over(a); hand(s, c, tuple(W), near[2], near[3]); P['hand'] = tuple(W + D(near[2])[0] * (14 if near[3] == 'fist' else 20))
+        E, W = V(*near[0]) + SN, V(*near[1]) + SN; a = s.new(); limb(s, a, [tuple(SN), tuple(E), tuple(W)], c.wn, c.K, **c.sl['two']); s.over(a); hand(s, c, tuple(W), near[2], near[3]); P['hand'] = tuple(W + D(near[2])[0] * (c.gr + 2 if near[3] == 'fist' else c.op))
     return P
 def draw_bow(s, c, g, deg=0, k=0., nock=None, line=True):
     a = s.new()
@@ -265,7 +280,7 @@ def draw_bow(s, c, g, deg=0, k=0., nock=None, line=True):
 
 def do_idle(s, c, i=0):
     """서 있기. 원본 그림 그대로이고, 숨 쉴 때 허리 위만 한 칸 내려온다"""
-    q, w = [(0, 0), (1, 0), (1, -1), (0, -1)][i]; a = c.R['whole']; y, x = yx(a); up = cut(a, (a[..., 3] > 0) & (c.R['legs'][..., 3] == 0)); t = c.R['tail'][..., 3] > 0 if c.n == 2 else (y > c.tw[0]) & (x < 46)
+    q, w = [(0, 0), (1, 0), (1, -1), (0, -1)][i]; a = c.R['whole'] if c.n == 2 else upper1(); y, x = yx(a); up = cut(a, (a[..., 3] > 0) & (c.R['legs'][..., 3] == 0)) if c.n == 2 else a; t = c.R['tail'][..., 3] > 0 if c.n == 2 else (y > c.tw[0]) & (x < 46)
     if c.n == 2: s.stamp(s.a, cut(up, t), 0, q, lambda r: w * (max(0., r - c.tw[0]) / c.tw[1]) ** 1.2); s.stamp(s.a, c.R['legs']); up = cut(up, (up[..., 3] > 0) & ~t)
     else:
         s.stamp(s.a, c.R['legs'])
@@ -302,22 +317,22 @@ def do_run(s, c, i=0):
     return body(s, c, dy=[3, 5, 1, -3][i % 4], lean=13, sway=[-15, -19, -22, -18][i % 4], far=((12, 15), (27, 22 + [0, 1, 0, -1][i % 4]), -16), bow=dict(deg=-24), near=(tuple(E), tuple(W), -30 - t, 'fist'), legs=((n[0] - 2, n[1], n[2]), (r[0] + 2, r[1], r[2])))
 def do_aim(s, c, ang=0, k=1., arr=True, loose=0, air=0, i=0):
     """겨누기. ang = 위로 +, k = 당긴 정도 0..1. loose = 놓은 뒤의 장면, air = 공중에서(2 는 앞으로 날면서: 다리와 옷자락이 뒤로 흐른다)"""
-    R = c.R; f, d = D(ang); le = -ang * .06 - (1.5 if loose == 1 else 0); H_ = lambda y: le * max(0., (c.wy - y) / 40.); SF_, SN_ = V(*c.SF) + V(H_(c.SF[1]), 0), V(*c.SN) + V(H_(c.SN[1]), 0); P = V(*c.PV) + V(H_(c.PV[1]), 0); g = P + f * 38 - d * 5; n = g + f * (c.nock[0] - 26 * k); hd = P - f * (5 * loose - 1) - d * (5 - 2 * loose) if loose else n; bk = 0 if loose else k
+    R = c.R; f, d = D(ang); le = -ang * .06 - (1.5 if loose == 1 else 0); H_ = lambda y: le * max(0., (c.wy - y) / 40.); SF_, SN_ = V(*c.SF) + V(H_(c.SF[1]), 0), V(*c.SN) + V(H_(c.SN[1]), 0); P = pivot(c, ang) + V(H_(c.PV[1]), 0); g = P + f * 38 - d * 5; n = g + f * (c.nock[0] - 26 * k); hd = P - f * (5 * loose - 1) - d * (5 - 2 * loose) if loose else n; bk = 0 if loose else k
     lo = ang * .62 if ang < 0 else ang * .8; ff, dd = D(lo); st = None if loose else tuple(n)
     if air == 2: s.over(rim(s.turn(skirt(2), (99, 96), -34 - 6 * i), c.K))
     elif c.n == 2: s.stamp(s.a, R['tail'])
-    a = s.new(); limb(s, a, [tuple(SF_), tuple(g - f * 12.4)], (7.4, 6.6), c.K, **c.sl['one']); s.over(a)                               # 먼 팔
+    a = s.new(); limb(s, a, [tuple(SF_), tuple(g - f * (c.gr + .4))], (7.4, c.wf[2] + .3), c.K, **c.sl['one']); s.over(a)                               # 먼 팔
     if air and c.n == 2: fly(s, c, kind='rise' if air == 1 else 'trail')
     elif air: h = V(*c.hip); q = 2 if loose else 0; leg(s, c, tuple(h + V(3.6, -1)), step(c, 14, 15 - q, -20, False), -20, False); s.stamp(s.a, R['hip']); leg(s, c, tuple(h + V(-1.6, 1)), step(c, -19, 21 - q, -48, True), -48, True)
     else: s.stamp(s.a, R['legs'])
     s.stamp(s.a, c.body, 0, 0, H_); b = s.new(); string(s, c, b, tuple(g), ang, bk, st); s.over(b); s.stamp(s.a, R['head'], H_(c.PV[1] - 14))         # 시위는 얼굴 뒤로 지난다
     b = s.new(); stave(s, c, b, tuple(g), ang, bk); s.over(b)
     if arr and not loose: b = s.new(); arrow(s, c, b, tuple(n), ang, np.hypot(*(g - n)) + 7); s.over(b)
-    s.over(s.turn(R['fist'], tuple(g), ang)); W = hd - ff * 12; E = hd - ff * 30 + dd * (1 + 2 * (1 - k)); a = s.new()                   # 가까운 팔: 위팔을 먼저, 접힌 팔뚝을 그 앞에
-    limb(s, a, [tuple(SN_), tuple(E + ff * 2)], (7.6, 6.6), c.K, c.sl['up']); limb(s, a, [tuple(E), tuple(W)], (6.8, 6.4), c.K, **c.sl['fold']); s.over(a); s.over(s.turn(R['fist'], tuple(hd), lo)); return dict(tip=tuple(g + f * 13), grip=tuple(g), hand=tuple(hd), back=tuple(SN_))
+    s.over(s.turn(R['fist'], tuple(g), ang)); W = hd - ff * c.gr; E = hd - ff * 30 + dd * (1 + 2 * (1 - k)); a = s.new()                   # 가까운 팔: 위팔을 먼저, 접힌 팔뚝을 그 앞에
+    limb(s, a, [tuple(SN_), tuple(E + ff * 2)], (7.6, 6.6), c.K, c.sl['up']); limb(s, a, [tuple(E), tuple(W)], (6.8, c.wn[2] + .2), c.K, **c.sl['fold']); s.over(a); s.over(s.turn(R['fist'], tuple(hd), lo)); return dict(tip=tuple(g + f * 13), grip=tuple(g), hand=tuple(hd), back=tuple(SN_))
 def do_raise(s, c, ang=0, u=.5, back=0):
     """활을 들어 올리는(내리는) 도중. 서 있을 때의 자리와 겨눌 때의 자리 사이"""
-    f, d = D(ang); le = -ang * .06; SF = V(*c.SF); g1 = V(*c.PV) + f * 38 - d * 5 + V(le, 0); g0 = V(c.foot[0] + 26.5, 80.5) if c.n == 1 else V(149.5, 77.5); g = g0 + (g1 - g0) * u; dg = ang * u; f2, _ = D(dg); W = g - f2 * 12; E = ik(tuple(SF), tuple(W), 23, 17.5, -1)
+    f, d = D(ang); le = -ang * .06; SF = V(*c.SF); g1 = pivot(c, ang) + f * 38 - d * 5 + V(le, 0); g0 = V(c.foot[0] + 26.5, 80.5) if c.n == 1 else V(149.5, 77.5); g = g0 + (g1 - g0) * u; dg = ang * u; f2, _ = D(dg); W = g - f2 * c.gr; E = ik(tuple(SF), tuple(W), 23, 17.5, -1)
     return body(s, c, lean=le * u, sway=-1 - 2 * back, far=(tuple(V(*E) - SF), tuple(W - SF), dg), bow=dict(deg=dg), near=('orig' if not back else ((-9, 18), (-1, 34), -58, 'open')), hands=(1, 0) if not back else (0, 0))
 LUNGE = ((-23, 0, -26), (22, 0, 0))
 def do_sweep(s, c, i=0):
@@ -352,7 +367,7 @@ def do_glide(s, c, i=0):
 REACH = 28                                                                              # 편 손이 소매 끝에서 손가락 끝까지
 def strum(s, c, y, k=0, deg=-8, lean=0, dy=0, sway=0, grip=0, buzz=0):
     """시위에 손끝을 건다. y = 원본에서 손끝의 높이, k = 시위를 당긴 칸 수"""
-    X = (66.5 if c.n == 1 else 136) + lean * .5; hd = V(X - k - 2, y + dy); f, _ = D(deg); SN = V(*c.SN) + V(lean * max(0., (c.wy - c.SN[1]) / 40.), dy); W = hd - f * 21; E = ik(tuple(SN), tuple(W), 23, 17.5, -1)
+    X = (66.5 if c.n == 1 else 136) + lean * .5; hd = V(X - k - 2, y + dy); f, _ = D(deg); SN = V(*c.SN) + V(lean * max(0., (c.wy - c.SN[1]) / 40.), dy); W = hd - f * (c.op + 1); E = ik(tuple(SN), tuple(W), 23, 17.5, -1)
     P = body(s, c, dy=dy, lean=lean, sway=sway, far='bare', near=(tuple(V(*E) - SN), tuple(W - SN), deg, 'open')); P['pull'] = tuple(hd)
     b = s.new(); T, B = ((66, 31), (66, 131)) if c.n == 1 else ((135.5, 18), (135.5, 134)); o = V(lean * max(0., (c.wy - c.SF[1] - 14) / 40.), dy); s.line(b, c.line, tuple(V(*T) + o), tuple(hd) if k else tuple(V(X, y + dy)), tuple(V(*B) + o))
     if buzz:
@@ -381,7 +396,7 @@ def do_call(s, c, i=0):
 def do_sky(s, c, i=0):
     """해를 겨눈다: 0 활을 든다 · 1 당긴다 · 2 가득 당긴다 · 3 놓는다"""
     if i == 0: return body(s, c, dy=1, lean=-2, sway=2, far=((14, 2), (27, -9), 44), bow=dict(deg=42), near='orig')
-    k = [0, .5, 1, 0][i]; dg = 72; f, d = D(dg); SF = V(*c.SF) + V([-3, -4, -5, -6][i], 0); W = V(*c.SF) + V(21, -29); g = W + f * 12; n = g + f * (c.nock[0] - 26 * k); SN = V(*c.SN) + V(-4, 0); w = n - V(11, -4); E = ik(tuple(SN), tuple(w), 23, 17.5, -1)
+    k = [0, .5, 1, 0][i]; dg = 72; f, d = D(dg); SF = V(*c.SF) + V([-3, -4, -5, -6][i], 0); W = V(*c.SF) + V(21, -29); g = W + f * c.gr; n = g + f * (c.nock[0] - 26 * k); SN = V(*c.SN) + V(-4, 0); w = n - V(11, -4); E = ik(tuple(SN), tuple(w), 23, 17.5, -1)
     P = body(s, c, lean=-5, sway=[0, 3, 5, -9][i], far=((13, -13), (21, -29), dg), bow=dict(deg=dg, k=k, nock=tuple(n) if k else None), near=(tuple(V(*E) - SN), tuple(w - SN), 20, 'fist') if i < 3 else ((-15, 12), (-30, 20), -150, 'open'))
     if i < 3: b = s.new(); arrow(s, c, b, tuple(n), dg, np.hypot(*(g - n)) + 7); s.under(b)
     P['tip'] = tuple(g + f * 13); return P
@@ -427,12 +442,12 @@ def slump(s, c, at, deg, far, near, legs, tail, chin=(0, 0), bow=None):
     for col_, q in tail[1]: s.poly(a, col_, *q)
     s.line(a, H1 if c.n == 1 else O2, *tail[2]); s.over(rim(a, c.K))
     if far:
-        E, W, dg = V(*far[0]), V(*far[1]), far[2]; F, _ = D(dg); g = W + F * 12; a = s.new(); limb(s, a, [tuple(SF), tuple(E), tuple(W)], (7.2, 6.9, 6.3), c.K, **c.sl['two']); s.over(a)
+        E, W, dg = V(*far[0]), V(*far[1]), far[2]; F, _ = D(dg); g = W + F * c.gr; a = s.new(); limb(s, a, [tuple(SF), tuple(E), tuple(W)], c.wf, c.K, **c.sl['two']); s.over(a)
         if bow is not None: draw_bow(s, c, g, bow)
         hand(s, c, tuple(W), dg, far[3])
     for nr in (False, True): hip, kn, an, dg = legs[1 if not nr else 0]; s.over(rim(s.turn(c.R['shoeN' if nr and c.n == 1 else 'shoeF'], an, dg), c.K)); s.over(rim(c.R['skinN' if nr else 'skinF'].put(s, [hip, kn, an]), c.K))
     s.over(s.turn(chest(c.n), tuple(at), deg)); o = N - V(*c.neck); s.stamp(s.a, c.R['head'], o[0] + chin[0], o[1] + chin[1])
-    E, W = V(*near[0]), V(*near[1]); a = s.new(); limb(s, a, [tuple(SN), tuple(E), tuple(W)], (7.4, 6.8, 6.2), c.K, **c.sl['two']); s.over(a); hand(s, c, tuple(W), near[2], near[3]); P['hand'] = tuple(W + D(near[2])[0] * (14 if near[3] == 'fist' else 20)); P['back'] = tuple(SN); return P
+    E, W = V(*near[0]), V(*near[1]); a = s.new(); limb(s, a, [tuple(SN), tuple(E), tuple(W)], c.wn, c.K, **c.sl['two']); s.over(a); hand(s, c, tuple(W), near[2], near[3]); P['hand'] = tuple(W + D(near[2])[0] * (c.gr + 2 if near[3] == 'fist' else c.op)); P['back'] = tuple(SN); return P
 def do_kneel(s, c, i=0, near=((44, 119), (56, 136), -58, 'open'), dy=0, bow=0, deg=-9):
     """한쪽 무릎을 꿇고 활을 바닥에 세워 짚는다"""
     q = [0, 1, 1, 0][i] + dy; o = V(0, 0) if c.n == 1 else V(61, 14); T = lambda *p: tuple(V(*p) + o); L = lambda t: tuple(T(*v) if isinstance(v, tuple) else v for v in t)
@@ -443,8 +458,8 @@ def do_tired(s, c, i=0):
     """지쳤다: 0 다리가 풀린다 · 1~4 활을 짚고 무릎을 꿇은 채 숨을 몰아쉰다"""
     if i == 0: return body(s, c, dy=14, lean=8, sway=4, far=((13, 17), (28, 25), -18), bow=dict(deg=-2), near=((-8, 19), (-4, 36), -76, 'open'), legs=((-18, 0, -8), (16, 0, 0)))
     return do_kneel(s, c, i - 1, near=((43, 119), (52, 137), -62, 'fist'), deg=-14)
-def do_touch(s, c, i=0): return do_kneel(s, c, i % 4, near=((44, 117), (62, 134), -34, 'open'))
-def do_lift(s, c, i=0): return do_kneel(s, c, 0, near=[((46, 116), (65, 129), -26, 'open'), ((47, 113), (67, 121), -14, 'open'), ((47, 114), (66, 124), -20, 'open')][i])
+def do_touch(s, c, i=0): return do_kneel(s, c, i % 4, near=((45, 117), (66.5, 136.5), -34, 'open'))
+def do_lift(s, c, i=0): return do_kneel(s, c, 0, near=[((47, 116), (70, 131), -26, 'open'), ((48, 113), (72, 122), -14, 'open'), ((48, 114), (71, 126), -20, 'open')][i])
 def do_sit(s, c, i=0):
     """바닥에 주저앉은 뒤. 한 팔은 바닥에 늘어져 있다"""
     q = [0, 1, 1, 0][i]; tail = [[(34, 141 + q), (24, 149), (9, 158), (-7, 168), (34, 168), (48, 162), (48, 148)], [(M1, [(33, 146 + q), (22, 154), (8, 162), (26, 162), (38, 154)]), (B1, [(0, 165), (-4, 168), (24, 168), (20, 164)])], [(32.5, 144 + q), (22.5, 152), (8.5, 160)]]
@@ -461,12 +476,12 @@ def tumble(s, c, at, deg, far, near, legs, wind, chin=(0, 0), bow=0, over=None, 
     far, near = (팔꿈치, 소매 끝, 손의 각도, 손 모양), legs = (가까운, 먼) × (엉덩이, 무릎, 발목, 발끝 각도), over = 손보다 먼저 그릴 것, ground = 바닥을 디딘 자세(2페이즈의 구두는 굽이 높아 발목이 여덟 칸 위에 있다)"""
     o = V(0, 0) if c.n == 1 else V(61, 14); T = lambda p: tuple(V(*p) + o); at = V(*at) + o; f, d = D(deg); J = lambda p: at + f * (p[0] - c.pel[0]) + d * (p[1] - c.pel[1]); SN, SF, N = J(c.SN), J(c.SF), J(c.neck); P = dict(back=tuple(SN))
     s.over(rim(s.turn(skirt(c.n), tuple(J((41, 86) if c.n == 1 else (99, 96))), wind), c.K))
-    E, W, dg = T(far[0]), T(far[1]), far[2]; g = V(*W) + D(dg)[0] * 12; a = s.new(); limb(s, a, [tuple(SF), E, W], (7.2, 6.9, 6.3), c.K, **c.sl['two']); s.over(a); draw_bow(s, c, g, bow); hand(s, c, W, dg, far[3]); P['grip'] = tuple(g)
+    E, W, dg = T(far[0]), T(far[1]), far[2]; g = V(*W) + D(dg)[0] * c.gr; a = s.new(); limb(s, a, [tuple(SF), E, W], c.wf, c.K, **c.sl['two']); s.over(a); draw_bow(s, c, g, bow); hand(s, c, W, dg, far[3]); P['grip'] = tuple(g)
     for nr in (False, True): h, k, an, dg = legs[0 if nr else 1]; an = (an[0], an[1] - 8 * (ground and c.n == 2)); s.over(rim(s.turn(c.R['shoeN' if nr and c.n == 1 else 'shoeF'], T(an), dg), c.K)); s.over(rim(c.R['skinN' if nr else 'skinF'].put(s, [T(h), T(k), T(an)]), c.K))
     s.over(s.turn(chest(c.n), tuple(at), deg)); q = N - V(*c.neck); s.stamp(s.a, c.R['head'], q[0] + chin[0], q[1] + chin[1])
-    E, W = T(near[0]), T(near[1]); hd = V(*W) + D(near[2])[0] * (14 if near[3] == 'fist' else 20); P['hand'] = tuple(hd)
+    E, W = T(near[0]), T(near[1]); hd = V(*W) + D(near[2])[0] * (c.gr + 2 if near[3] == 'fist' else c.op); P['hand'] = tuple(hd)
     if over: over(tuple(hd))
-    a = s.new(); limb(s, a, [tuple(SN), E, W], (7.4, 6.8, 6.2), c.K, **c.sl['two']); s.over(a); hand(s, c, W, near[2], near[3]); return P
+    a = s.new(); limb(s, a, [tuple(SN), E, W], c.wn, c.K, **c.sl['two']); s.over(a); hand(s, c, W, near[2], near[3]); return P
 def do_fall(s, c, i=0):
     """위에서 떨어진다. 바람이 아래에서 불어 옷자락과 빈팔이 들리고, 한 무릎은 접히고 다른 다리는 늘어진다"""
     q = [0, 1][i]; return tumble(s, c, (47, 92), -7, ((72, 58), (84, 44 - q), 42, 'fist'), ((10, 58 - q), (0, 42 - q * 2), 118, 'open'), (((44, 97), (52, 131), (39, 163), -40), ((50, 96), (78, 113), (72, 145), -24)), -88 - 8 * i, bow=52)

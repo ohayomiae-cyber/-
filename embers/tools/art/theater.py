@@ -79,12 +79,15 @@ def bossbar():
     """아폴론의 체력 막대 틀. 얼굴과 활은 원본 도트를 그대로 떼어 쓴다. 가운데는 해를 등진 머리, 양 끝은 막대를 감싸 쥔 활 끝. 2 는 두 번째 줄이 시작된 뒤"""
     import apollo as A; o = {}; G = [K0, '#8a4a1c', '#cb8a34', '#f0c76d', '#fff3b8']; crop = lambda a: a[np.nonzero(a[..., 3])[0].min():np.nonzero(a[..., 3])[0].max() + 1, np.nonzero(a[..., 3])[1].min():np.nonzero(a[..., 3])[1].max() + 1]
     for k in (1, 2):
-        L = A.LOOK(k); W = 105 if k == 1 else 149; H = W // 2; f = D(W, 42); Y, X = np.mgrid[:42, :W].astype(float); X -= H; Y -= 23; d = np.hypot(X, Y); an = np.degrees(np.arctan2(-Y, X)); R = (G if k == 1 else [K0, '#5c0f16', '#a81f24', '#f0a02c', '#fff0a0'])
+        L = A.LOOK(k); W = 105 if k == 1 else 149; H = W // 2; N = 42 if k == 1 else 46; f = D(W, N); Y, X = np.mgrid[:N, :W].astype(float); X -= H; Y -= 23; d = np.hypot(X, Y); an = np.degrees(np.arctan2(-Y, X)); R = (G if k == 1 else [K0, '#5c0f16', '#a81f24', '#f0a02c', '#fff0a0'])          # 아래 8줄은 막대 뒤로 들어간다
         for w, c, z in ((3.2, R[0], 0), (1.6, R[2], 1.4), (.6, R[4], 2.4)): q = np.abs((an + 7.5) % 15 - 7.5) * np.pi / 180 * d; ln = np.where(np.round(an / 15) % 2 == 0, 33, 27); f.mask((Y < 14) & (d > 18) & (d < ln - z) & (q < w * np.clip((ln - z - d) / 9, 0, 1) + (.5 if z == 0 else 0)), c)
         for r, c in ((21.6, R[0]), (20.4, R[2]), (18.6, R[3]), (16.4, R[1])): f.mask(d < r, c)
         f.mask((d > 18.6) & (d < 20.4) & (X - Y * 1.4 > 8), R[4])
         if k == 2: w = crop(L.R['wingF'])[:38]; w = crop(w); f.put(w, W - w.shape[1], 1); f.put(w[:, ::-1], 0, 1)
-        h = crop(L.R['head']); h = h[:40]; y, x = 42 - h.shape[0] - (0 if k == 1 else 0), H - h.shape[1] // 2 + (1 if k == 1 else 0); m = h[..., 3] > 0; e = np.pad(m, 1); e = e | np.roll(e, 1, 0) | np.roll(e, -1, 0) | np.roll(e, 1, 1) | np.roll(e, -1, 1); ys, xs = np.nonzero(e); ys, xs = ys + y - 1, xs + x - 1; g = (ys >= 0) & (ys < 42); f.a[ys[g], xs[g]] = (*rgb(K0), 255); f.put(h, x, y); o['bossFaceP' + ('' if k == 1 else '2')] = f
+        h = crop(L.R['head']); y, x = -2, H - h.shape[1] // 2                                                    # 2페이즈: 턱이 막대에 가리지 않는 높이
+        if k == 1:                                                                                             # 턱이 잘리지 않게 옷깃과 어깨까지 담고, 어깨는 해의 테 안에 넣는다
+            h, t = L.R['head'].copy(), L.body; q = (h[..., 3] == 0) & (t[..., 3] > 0); h[q] = t[q]; y, x = 6 - 17, H - 45; gy, gx = np.mgrid[:h.shape[0], :h.shape[1]]; h[(gy > 38) & (np.hypot(gx + x - H, gy + y - 23) > 18.4) | (gy + y > 41)] = 0; ys, xs = np.nonzero(h[..., 3]); y, x, h = y + ys.min(), x + xs.min(), crop(h)
+        m = h[..., 3] > 0; e = np.pad(m, 1); e = e | np.roll(e, 1, 0) | np.roll(e, -1, 0) | np.roll(e, 1, 1) | np.roll(e, -1, 1); ys, xs = np.nonzero(e); ys, xs = ys + y - 1, xs + x - 1; g = (ys >= 0) & (ys < N); f.a[ys[g], xs[g]] = (*rgb(K0), 255); q = slice(max(0, -y), N - y); f.put(h[q], x, max(0, y)); o['bossFaceP' + ('' if k == 1 else '2')] = f
         B = L.R['bow']; gy, gx = np.mgrid[:B.i.shape[0] // 8, :B.i.shape[1] // 8] + .5; b = A.rim(np.pad(crop(B.at(gx - B.p[0], gy - B.p[1])), ((1, 1), (1, 1), (0, 0))), L.K); b = np.rot90(b[:34]).copy(); b[b[..., 3] == 0] = 0; b = crop(b); j = D(34, 32); q = b if k == 2 else b[::-1]; j.put(q[::-1], 0, 32 - b.shape[0]); j.put(q, 0, 0); o['bossJawP' + ('' if k == 1 else '2')] = j
     return o
 TILES = [(f'tr{k}', truss(k)) for k in range(4)]

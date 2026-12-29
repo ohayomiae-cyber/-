@@ -1,6 +1,6 @@
 # Embers
 
-버전 0.224
+버전 0.225
 
 타락한 신과 괴물이 숨어든 현대 도시를 배경으로 한 도트 액션 플랫포머입니다. 주인공은 철제 용접면을 쓴 흰 머리의 지하철 야간 전기 정비공, 헤파이스토스의 후예입니다.
 빌드 과정이나 외부 라이브러리 없이 브라우저에서 바로 돕니다.
@@ -165,10 +165,11 @@ tools/art/src/janus/snip_0.png …
 - 사람은 주인공과 같은 축척(머리 13칸 안팎, 다리가 키의 절반)으로 그립니다. 다른 비율이 섞이면 혼자 짜리몽땅해 보입니다.
 - 팔다리는 조각마다 검은 외곽선을 두르지 않습니다. `Frame.put` 으로 몸에 이어 얹고(맞닿는 자리는 밑색을 어둡게 한 그늘), 다 그린 뒤 `Frame.rim` 으로 몸 전체에 한 번만 두릅니다. 조각마다 두르면 관절이 끊겨 보입니다.
 - 확대해서 저장한 그림이나 배경이 붙은 그림은 `tools/art/dots.py` 로 원래 도트 크기로 되돌릴 수 있습니다.
+- 메인보스도 주인공, 중간보스와 같은 그림체를 씁니다. 검은 외곽선, 서른 가지 안팎의 색, 넓은 색면이 기준이고, 혼자 튀는 도트는 열에 하나 안팎으로 둡니다. 받은 원본이 더 자잘하면 `tools/art/tidy.py` 로 주름과 머리카락, 볏짚의 결을 따라 정리한 그림(`clean*.png`, `*_c.png`)을 만들어 쓰고 원본 파일은 그대로 둡니다. 얼굴, 관, 손, 무기는 원본 도트를 지킵니다. scipy 가 필요하며, 원본을 바꿨을 때만 `python3 tools/art/tidy.py demeter apollo` 를 돌립니다.
 
 ## 그림 다시 만들기
 
-주인공은 `tools/art/people.py`, 죽은 동료, 반장, 승객은 `folk.py`(어깨 너비와 기울기는 `slope`, `NECK`), 머리를 감싸고 웅크린 사람들은 `cower.py`, 다친 동료와 두 사람이 함께 나오는 그림은 `pal.py`(계단을 한 칸씩 딛는 자세는 `poses.py` 의 `CLIMB`, `CLIMB8`, `TOP8`), 떨어진 밤의 그림은 `fall.py`(쓰러진 주인공은 원본 도트를 그대로 돌려 쓰고 천만 덮습니다), 몹은 `mobs.py`(신호수는 사람 몸을 쓰므로 `folk.Folk` 를 상속), 보스는 `janus.py` `asclepius.py`(원본 도트는 `src/asclepius/`) `apollo.py`(원본 도트는 `src/apollo/`. 얼굴과 머리, 몸통은 모든 장면에서 원본 픽셀 그대로이고 움직이는 팔다리만 새로 찍습니다. 옥상의 먼 그림자는 `hunter.py`) `demeter.py`(원본 도트는 `src/demeter/`. 1페이즈는 원본을 줄 단위로 옮겨 찍고 팔만 새로 그리며, 2페이즈의 공격 스물네 장은 받은 그림 그대로입니다. 새로 찍는 볏짚은 `straw.py`, 낫과 갈퀴의 궤적은 `swathe.py`), 3스테이지의 몹은 `strings.py`(까마귀는 `crow.py`), 4스테이지의 몹은 `harvest.py`(볏짚)와 `robots.py`(로봇), 중간보스는 `lykeios.py`, 병원 기구는 `instruments.py`, 배경과 소품은 `metro.py`(역) `waiting.py`(대합실) `lobby.py`(대기실) `deep.py`(선로와 계단) `hospital.py`(병원) `records.py`(차트와 문서, 간호사실, 기록 보관실, 그날 밤 그림) `street.py`(상가) `plaza.py`(매표소 광장) `dock.py`(하역장) `loft.py`(무대 뒤) `wing.py`(분장실과 무대 탑) `arcade.py`(대기실 오락기) `theater.py`(야외무대) `dawn.py`(새벽 하늘과 먼 도시) `farm.py`(지하 재배단지) `farmyard.py`(화물 승강기와 수확 열차) `mill.py`(선별동과 종자 보관고) `crash.py`(분기기를 돌린 뒤의 사고), 주인공의 손과 앉기, 돌진 같은 통짜 동작은 `poses.py`, 컷씬의 확대 그림은 `story.py`(확대 그림에 나오는 손은 모두 `hands.py` 로 그립니다. 손뼈의 길이와 굽힘을 정하면 색면과 외곽선으로 옮겨 줍니다), 시작 화면은 `title.py` 에 있습니다. 원본 도트는 `tools/art/src/` 에 있습니다.
+주인공은 `tools/art/people.py`, 죽은 동료, 반장, 승객은 `folk.py`(어깨 너비와 기울기는 `slope`, `NECK`), 머리를 감싸고 웅크린 사람들은 `cower.py`, 다친 동료와 두 사람이 함께 나오는 그림은 `pal.py`(계단을 한 칸씩 딛는 자세는 `poses.py` 의 `CLIMB`, `CLIMB8`, `TOP8`), 떨어진 밤의 그림은 `fall.py`(쓰러진 주인공은 원본 도트를 그대로 돌려 쓰고 천만 덮습니다), 몹은 `mobs.py`(신호수는 사람 몸을 쓰므로 `folk.Folk` 를 상속), 보스는 `janus.py` `asclepius.py`(원본 도트는 `src/asclepius/`) `apollo.py`(원본 도트는 `src/apollo/`. 1페이즈의 머리는 원본 그림과 같은 비율로 찍은 `mend1.png`, 2페이즈의 얼굴과 머리는 원본 픽셀 그대로입니다. 몸통은 원본을 따르고 움직이는 팔다리만 새로 찍습니다. 옥상의 먼 그림자는 `hunter.py`) `demeter.py`(원본 도트는 `src/demeter/`. 1페이즈는 원본을 줄 단위로 옮겨 찍고 팔만 새로 그리며, 2페이즈의 공격 스물네 장은 받은 그림의 자세를 그대로 두고 잔점만 정리했습니다. 새로 찍는 볏짚은 `straw.py`, 낫과 갈퀴의 궤적은 `swathe.py`), 3스테이지의 몹은 `strings.py`(까마귀는 `crow.py`), 4스테이지의 몹은 `harvest.py`(볏짚)와 `robots.py`(로봇), 중간보스는 `lykeios.py`, 병원 기구는 `instruments.py`, 배경과 소품은 `metro.py`(역) `waiting.py`(대합실) `lobby.py`(대기실) `deep.py`(선로와 계단) `hospital.py`(병원) `records.py`(차트와 문서, 간호사실, 기록 보관실, 그날 밤 그림) `street.py`(상가) `plaza.py`(매표소 광장) `dock.py`(하역장) `loft.py`(무대 뒤) `wing.py`(분장실과 무대 탑) `arcade.py`(대기실 오락기) `theater.py`(야외무대) `dawn.py`(새벽 하늘과 먼 도시) `farm.py`(지하 재배단지) `farmyard.py`(화물 승강기와 수확 열차) `mill.py`(선별동과 종자 보관고) `crash.py`(분기기를 돌린 뒤의 사고), 주인공의 손과 앉기, 돌진 같은 통짜 동작은 `poses.py`, 컷씬의 확대 그림은 `story.py`(확대 그림에 나오는 손은 모두 `hands.py` 로 그립니다. 손뼈의 길이와 굽힘을 정하면 색면과 외곽선으로 옮겨 줍니다), 시작 화면은 `title.py` 에 있습니다. 원본 도트는 `tools/art/src/` 에 있습니다.
 
 ```
 pip install pillow numpy

@@ -1,4 +1,4 @@
-"""데메테르. 원본 도트(src/demeter/)를 그대로 쓴다. 얼굴·머리카락·몸통·옷자락·손·낫은 원본의 도트를 옮겨 찍기만 하고, 움직이는 팔만 원본의 색으로 새로 그린다.
+"""데메테르. 원본 도트(src/demeter/ref*.png)를 tidy.py 로 정리한 그림(clean*.png, *_c.png)을 쓴다. 얼굴·관·손·낫의 도트는 원본 그대로이고, 옷과 머리카락과 볏짚은 결을 따라 잔점만 걷어 냈다. 얼굴·머리카락·몸통·옷자락·손·낫은 원본의 도트를 옮겨 찍기만 하고, 움직이는 팔만 원본의 색으로 새로 그린다.
 몸을 숙이거나 낮출 때는 줄을 통째로 옆으로 옮기거나 덜어 낸다. 그래서 선이 번지거나 끊기지 않는다. 얼굴이 있는 줄은 언제나 한 덩어리로만 움직인다.
 2페이즈의 공격 스물네 장은 받은 그림 그대로다."""
 import os
@@ -9,24 +9,24 @@ from straw import band, claw, ear, wisp, wound
 from apollo import Part, Sheet, V, D, col, cut, fill, grow, grow8, hx, inside, limb, rim, solid, yx
 HERE = os.path.dirname(os.path.abspath(__file__))
 def load(n): return np.array(Image.open(f'{HERE}/src/demeter/{n}.png').convert('RGBA'))
-INK = '271e2c'; HAIR = ('533129', '67372f', '714032', '8b5039', 'a06543', 'b57e3e', 'bd7046', '9d4d39', '79512f', '986733', '5d402d'); WHITE = ('fef0c9', 'ecd8b6', 'd2bea2', 'bba58c', '977c65', '796253', 'f5d2a8', 'ffefcc', '77606a')
+INK = '271e2c'; OUT = '170f1a'; HAIR = ('533129', '67372f', '714032', '8b5039', 'a06543', 'b57e3e', 'bd7046', '9d4d39', '79512f', '986733', '5d402d'); WHITE = ('fef0c9', 'ecd8b6', 'd2bea2', 'bba58c', '977c65', '796253', 'f5d2a8', 'ffefcc', '77606a')
 FOOT = (48, 145); WAIST = 56; NECK = 30                                           # WAIST 위로는 숙이는 만큼 줄이 밀리고, NECK 위(얼굴)는 한 덩어리다
 poly = lambda x, y, *p: inside(x, y, p)
 
 @lru_cache(None)
 def one():
-    a = load('ref1'); y, x = yx(a); on = a[..., 3] > 0; R = {'whole': a}
+    a = load('ref1'); b = load('clean1'); y, x = yx(a); on = b[..., 3] > 0; edge = on & (a[..., 3] == 0); R = {'whole': b}          # 자리는 원본(a)의 색으로 가르고, 찍는 도트는 정리한 그림(b)에서 가져온다. edge = 원본 바깥에 두른 외곽선
     # 낫을 쥔 먼 팔
-    sick = on & (x > 69.9) & (y > 42) & (y < 71); far = on & (x > 60.9) & (y > 53) & (y < 64) & (x < 72) & ~poly(x, y, (60, 50), (61.5, 54), (62, 57), (61.9, 60), (65, 64), (60, 66)); R['sickle'] = Part(cut(a, sick), (74.5, 61), 1); R['sick'] = cut(a, sick)
+    sick = on & ((x > 69.9) | edge & (x > 66) & (y > 63)) & (y > 41) & (y < 71); far = on & (x > 60.9) & (y > 53) & (y < 64) & (x < 72) & ~poly(x, y, (60, 50), (61.5, 54), (62, 57), (61.9, 60), (65, 64), (60, 66)); R['sickle'] = Part(cut(b, sick & ~edge), (74.5, 61), 1); R['sick'] = cut(b, sick)
     # 가까운 팔: 어깨 · 흰 천 · 팔 보호대 · 손
-    arm = on & (poly(x, y, (33, 33), (35, 30.9), (39, 30.9), (40, 34), (40, 45), (39.1, 48), (38, 55), (36.1, 61), (35, 62), (33.1, 74), (33.1, 88), (31, 89), (26, 84), (26, 78), (27, 74), (28, 66), (29.9, 60), (27, 58), (28, 53), (30, 47), (33, 42))) & ~(col(a, INK) & (x > 36)); R['arm'] = cut(a, arm)
-    R['hand'] = Part(cut(a, arm & (y > 74) & (y < 89)), (30, 74.5))
+    arm = on & (poly(x, y, (33, 33), (35, 30.9), (39, 30.9), (40, 34), (40, 45), (39.1, 48), (38, 55), (36.1, 61), (35, 62), (33.1, 74), (33.1, 88), (31, 89), (26, 84), (26, 78), (27, 74), (28, 66), (29.9, 60), (27, 58), (28, 53), (30, 47), (33, 42))) & ~(col(a, INK) & (x > 36)); R['arm'] = cut(b, arm)
+    R['hand'] = Part(cut(b, arm & (y > 74) & (y < 89)), (30, 74.5))
     # 머리와 머리카락
-    brown = col(a, *HAIR, '3b2a34', INK); hair = on & ~arm & ((y < 25.9) | (poly(x, y, (30, 20), (45, 20), (41, 30.5), (38, 30.5), (35, 31), (33, 34), (33, 41), (30, 46), (27.5, 53), (27, 58), (24, 62), (22, 70), (18, 82), (18, 98), (0, 98), (0, 50), (20, 30)) & brown) | (x < 18) & (y < 98) & brown); R['hair'] = cut(a, hair)
-    body = on & ~arm & ~hair & ~sick & ~far; b = cut(a, body); s = np.zeros_like(a)
+    brown = col(a, *HAIR, '3b2a34', INK); hair = on & ~arm & ((y < 25.9) | (poly(x, y, (30, 20), (45, 20), (41, 30.5), (38, 30.5), (35, 31), (33, 34), (33, 41), (30, 46), (27.5, 53), (27, 58), (24, 62), (22, 70), (18, 82), (18, 98), (0, 98), (0, 50), (20, 30)) & brown) | (x < 18) & (y < 98) & brown | edge & (y < 30)); R['hair'] = cut(b, hair)
+    body = on & ~arm & ~hair & ~sick & ~far; e = cut(a, body); b = cut(b, body); s = np.zeros_like(a)
     # 팔과 머리카락에 가려 있던 등과 망토. 원본의 그늘색과 주름을 잇는다
     m = poly(x, y, (40, 30), (34, 32), (29, 40), (25, 50), (22, 60), (18.5, 72), (17, 86), (14, 100), (26, 100), (34, 90), (40, 70), (42, 50)); s[m] = (*hx('3b2a34'), 255); s[poly(x, y, (40, 34), (35, 46), (31, 62), (27, 80), (27, 92), (36, 92), (39, 74), (41, 52))] = (*hx(INK), 255)
-    s[poly(x, y, (27, 54), (22.6, 72), (18.6, 90), (17, 98), (18.6, 98), (21, 90), (25, 74), (29, 56))] = (*hx('30433f'), 255); s[poly(x, y, (31, 64), (26.6, 82), (24, 99), (26, 99), (29.5, 84), (33.4, 66))] = (*hx('373036'), 255); q = (b[..., 3] > 0) & ~((x < 35) & (y < 78) & (y > 26) & col(b, *HAIR)); q = solid(cut(b, q), 30)[..., 3] > 0; s[q] = b[q]; R['body'] = s
+    s[poly(x, y, (27, 54), (22.6, 72), (18.6, 90), (17, 98), (18.6, 98), (21, 90), (25, 74), (29, 56))] = (*hx('30433f'), 255); s[poly(x, y, (31, 64), (26.6, 82), (24, 99), (26, 99), (29.5, 84), (33.4, 66))] = (*hx('373036'), 255); q = (b[..., 3] > 0) & ~((x < 35) & (y < 78) & (y > 26) & col(e, *HAIR)); q = solid(cut(b, q), 30)[..., 3] > 0; s[q] = b[q]; R['body'] = s
     # 이마부터 턱까지: 어느 장면에서도 줄이 밀리지 않는 자리인지 확인할 때 쓴다
     R['face'] = cut(a, on & (y > 10) & (y < 27) & (x > 42) & (x < 58)); return R
 
@@ -82,6 +82,7 @@ class Pose:
         p.rows(s, a, src, sh)
         if p.drop > 38:                                                          # 깊이 앉으면 망토의 어깨선이 둥글게 흘러내린다
             top = p.at[57] + p.dy; x, y = s.gx, s.gy; q = (x < 40) & (y > top) & (x < p.dx + p.back + 26 - 27 * np.sqrt(np.clip((y - top) / 34, 0, 1))); e = (a[..., 3] > 0) & ~q & grow(q); a[q] = 0; a[e] = (*hx(INK), 255)
+        w = col(a, 'ecd8b6', 'bba58c', '977c65', 'edbd70', 'ce954c'); a[w & (solid(cut(a, w), 6)[..., 3] == 0)] = (*hx(INK), 255)                    # 옷자락이 겹치며 남은 외톨이 흰 점
         s.over(a)
     def hair(p, s): a = s.new(); p.rows(s, a, one()['hair'], lambda y, X: np.full(len(X), p.top(min(y, 40)) if y >= WAIST else p.top(y)) + np.where((X < 31) & (y > 40), int(round(p.wind * np.clip((y - 40) / 45, 0, 1.2))), 0)); s.over(a)
     def rest(p, s): a = s.new(); p.rows(s, a, one()['arm'], lambda y, X: np.full(len(X), p.top(y))); s.over(a)
@@ -93,9 +94,9 @@ def bare_arm(s, S, E, W, dg, near=True, band=True):
     limb(s, a, [tuple(S), tuple(E), tuple(W)], w, c[2], [(0, c[1], (0, 1), (1, 1), (1, -.45), (0, -.45)), (0, c[0], (0, .75), (.95, .75), (.95, .05), (0, .05)), (1, CUFF[1], (0, 1), (1, 1), (1, -1), (0, -1)), (1, CUFF[0], (.05, .8), (1, .8), (1, .1), (.05, .1)), (1, CUFF[2], (0, -.4), (1, -.4), (1, -1), (0, -1)), (1, CUFF[2], (0, 1), (.14, 1), (.14, -1), (0, -1)), (1, CUFF[2], (.42, 1), (.52, 1), (.52, -1), (.42, -1))], cap=near)
     if near and band:                                                            # 위팔에 비스듬히 감긴 천
         S_, E_ = V(*S), V(*E); d = E_ - S_; L = np.hypot(*d); d /= L; n = V(d[1], -d[0]); q = lambda u, v: tuple(S_ + d * L * u + n * v); s.poly(a, 'bba58c', q(.34, 5), q(.34, -5), q(1.02, -5), q(.86, 5)); s.poly(a, 'ecd8b6', q(.38, 5), q(.38, -3.2), q(.96, -3.4), q(.8, 5)); s.poly(a, 'fef0c9', q(.44, 4), q(.44, .4), q(.72, .2), q(.66, 4)); s.line(a, '977c65', q(.62, 5), q(.74, -4)); s.line(a, '977c65', q(.46, 4), q(.54, -4))
-    s.over(rim(a, INK))
-def sickle(s, W, dg): s.over(rim(s.turn(one()['sickle'], tuple(W), dg), INK))
-def palm(s, W, dg): s.over(rim(s.turn(one()['hand'], tuple(W), dg), INK))
+    s.over(rim(a, OUT))
+def sickle(s, W, dg): s.over(rim(s.turn(one()['sickle'], tuple(W), dg), OUT))
+def palm(s, W, dg): s.over(rim(s.turn(one()['hand'], tuple(W), dg), OUT))
 def reach(S, H, l1, l2, up=1):
     """어깨 S 에서 손 H 까지 굽힌 팔의 팔꿈치. up: 팔꿈치가 꺾이는 쪽"""
     S, H = V(*S), V(*H); d = H - S; L = min(np.hypot(*d), l1 + l2 - .5); d /= np.hypot(*d) + 1e-6; k = (l1 * l1 - l2 * l2 + L * L) / (2 * L); h = np.sqrt(max(0, l1 * l1 - k * k)); return S + d * k + V(-d[1], d[0]) * h * up, S + d * L
@@ -112,7 +113,7 @@ def orig(s, breath=0, wind=0, hem=0):
     """원본 그대로 선 모습. breath: 숨을 쉬며 낮아진 줄 수"""
     p = Pose(drop=breath, wind=wind, hem=hem); s.stamp(s.a, np.zeros_like(one()['whole']) if 0 else fararm(), 0, breath); p.body(s); p.hair(s); p.rest(s); return {'sick': (90, 52 + breath)}
 @lru_cache(None)
-def fararm(): a = one()['whole'].copy(); y, x = yx(a); m = (a[..., 3] > 0) & (x > 58) & (y > 42) & (y < 71) & ((x > 60.9) & (y > 53) & (y < 64) | (x > 69.9)); return cut(a, m)
+def fararm(): a = one()['whole'].copy(); y, x = yx(a); m = (a[..., 3] > 0) & (x > 58) & (y > 41) & (y < 71) & ((x > 60.9) & (y > 53) & (y < 64) | (x > 69.9) | (x > 66) & (y > 63)); return cut(a, m)
 
 def do_idle(s, i=0): return orig(s, [0, 0, 1, 1, 1, 0][i], [0, -1, -1, 0, 1, 1][i], [0, 0, -1, -1, 0, 0][i])
 def do_step(s, i=0):
@@ -156,18 +157,18 @@ def do_skid(s, i=0):
     return figure(s, [dict(lean=.12, drop=39, squash=2, front=18, back=-9, wind=-7, hem=-6), dict(lean=.3, drop=42, squash=4, front=14, back=-9, wind=-2, hem=-2), dict(lean=.12, drop=42, squash=1, front=12, back=-9)][i], [((90, 124), 20, 1), ((88, 127), 14, 1), ((88, 127), 14, 1)][i], [((18, 84), -150, -1), ((56, 128), -66, 1), ((54, 124), -70, 1)][i])
 def crest():
     """2페이즈 원본의 머리: 이삭이 얼굴을 덮은 모습"""
-    a = load('ref2'); y, x = yx(a); m = inside(x, y, [(100, 26), (104, 10), (128, 0), (147, -1), (150, 14), (142, 41), (138, 41), (128, 33), (112, 34), (104, 32)]) & (a[..., 3] > 0); return cut(a, m)
+    a = load('clean2'); y, x = yx(a); m = inside(x, y, [(100, 26), (104, 10), (128, 0), (147, -1), (150, 14), (142, 41), (138, 41), (128, 33), (112, 34), (104, 32)]) & (a[..., 3] > 0); return cut(a, m)
 @lru_cache(None)
 def grown():
     """2페이즈 원본에서 볏짚이 자라나는 차례. 0 → 1: 두 발에서 다리를 타고 올라와 가슴에서 엇갈리고, 어깨를 지나 두 손끝에서 끝난다"""
-    a = load('ref2'); y, x = yx(a); on = a[..., 3] > 0; r = np.random.default_rng(5); K = np.full(on.shape, 9.)
+    a = load('clean2'); y, x = yx(a); on = a[..., 3] > 0; r = np.random.default_rng(5); K = np.full(on.shape, 9.)
     parts = [([(10, 184), (45, 150), (80, 120), (112, 88)], 26, 0, .34), ([(225, 184), (185, 150), (180, 118), (138, 84)], 34, .04, .36), ([(112, 100), (122, 62), (120, 40)], 30, .3, .52), ([(112, 46), (80, 52), (55, 76), (28, 110), (15, 148)], 30, .5, .86), ([(140, 60), (165, 74), (200, 70), (245, 60)], 40, .54, .9), ([(118, 40), (130, 22), (145, 0)], 34, .46, .62)]
     from straw import field
     for pts, w, t0, t1 in parts: u, v, m, _ = field(x, y, pts, [(0, w), (1, w)]); k = t0 + (t1 - t0) * u + (r.random(14)[np.clip(((v + 1) * 7).astype(int), 0, 13)] - .5) * .05; K = np.where(m & (k < K), k, K)
     K[K > 8] = .8; K[(y < 46 - np.abs(x - 126) * .35) & (x > 100) & (x < 152)] = .45; K[~on] = 9; return a, K
 def sprout(s, k, at):
     """k 까지 자란 볏짚을 찍는다. at = 원본의 발 가운데가 놓일 자리. 자라는 끝은 어둡고 들쭉날쭉하다"""
-    a, K = grown(); m = K < k; q = cut(a, m); e = m & grow(~m) & (a[..., 3] > 0) & grow(K < 8); q[e] = (*hx('533129'), 255); s.stamp(s.a, solid(q, 90) if k < 1 else q, at[0] - 131, at[1] - 185)
+    a, K = grown(); m = K < k; q = cut(a, m); e = m & grow(~m) & (a[..., 3] > 0) & grow(K < 8); q[e] = (*hx(OUT), 255); s.stamp(s.a, solid(q, 90) if k < 1 else q, at[0] - 131, at[1] - 185)
 def do_shift(s, i=0):
     """거신이 된다: 0 고개를 숙이고 관이 꿈틀한다 · 1 이삭이 눈을 덮는다 · 2 턱까지 덮는다 · 3~7 볏짚이 다리에서 가슴, 두 팔로 감겨 오르며 몸을 들어 올린다"""
     j = min(i, 3); B = [dict(lean=.2, drop=16, squash=2, front=6, back=-3, wind=1), dict(lean=.26, drop=20, squash=3, front=8, back=-5), dict(lean=.02, drop=12, front=10, back=-8, wind=-4, hem=-3), dict(lean=-.12, drop=9, front=13, back=-11, wind=4, hem=-4)][j]; up = [0, 0, 0, 0, 4, 9, 13, 16][i]
@@ -197,7 +198,7 @@ class demeter:
 # ── 2페이즈 ──
 MID, SOLE = 145, 218                                                             # 받은 그림 한 칸(300x240)에서 두 발의 가운데와 바닥
 @lru_cache(None)
-def strip(n, i): return load(n)[:, i * 300:i * 300 + 300]
+def strip(n, i): return load(n + '_c')[:, i * 300:i * 300 + 300]
 def lower(a, n, y0=150):
     """y0 줄 언저리에서 n 줄을 덜어 내 몸을 그만큼 가라앉힌다"""
     a = a.copy()
@@ -218,7 +219,9 @@ def do2_frame(src, i=0, drop=0, dx=0):
     return a
 def do2_melt(i=0):
     """X 자 짚단이 느슨해지고 거대한 팔다리가 바닥에 풀어진다"""
-    if i == 0: return strip('harvest', 4)
+    return strip('harvest', 4) if i == 0 else strip('melt', i)
+def do2_loose(i):
+    """tidy.py 가 정리하기 전의 풀어진 짚단"""
     if i == 1: a = lower(strip('harvest', 4), 16, 196); s = heap(300, 3, 40, 16, 104); m = s.a[..., 3] > 0; a = a.copy(); a[m] = s.a[m]; return a
     s = heap(300, 3 + (i == 3), [0, 0, 90, 80][i], [0, 0, 46, 28][i], [0, 0, 104, 118][i]); return s.a
 class demeter2:

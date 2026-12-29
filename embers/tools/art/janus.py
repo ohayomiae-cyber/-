@@ -3,11 +3,43 @@
 원본의 색과 모양을 꼭짓점으로 적어 두고 장면마다 그 각도로 새로 그린다(그림을 돌리지 않으므로 선이 끊기지 않는다).
 한 동작은 '중요한 자세' 몇 개와 그 사이를 잇는 장면으로 되어 있다. 좌표는 원본 그림 안의 (열, 행), 각도는 0 = 앞, 90 = 위, -90 = 아래."""
 import numpy as np
-from draw import Frame, load
+from draw import Frame, load, ring
 
 K, T, N, G, g_, C, L_, I, J = (18, 21, 29), (44, 67, 72), (32, 43, 54), (169, 134, 68), (110, 87, 46), (236, 211, 164), (176, 140, 71), (252, 243, 210), (60, 57, 46)
-CX, FLOOR, WAIST = 58, 103, 52
+OUT = (23, 15, 26); CX, FLOOR, WAIST = 58, 103, 52
+D, H, GL, CS = (29, 42, 50), (68, 99, 100), (212, 180, 104), (196, 164, 118)          # 그늘과 빛 사이, 빛 받는 모서리, 금의 모서리, 흰 소맷부리의 그늘
+def run(m, dx, dy, n):
+    """그 방향으로 같은 면이 몇 칸 이어지는가 (n 까지)"""
+    c = np.zeros(m.shape, int); go = m.copy()
+    for i in range(1, n + 1): q = np.zeros_like(m); q[max(0, -dy * i):m.shape[0] - max(0, dy * i), max(0, -dx * i):m.shape[1] - max(0, dx * i)] = m[max(0, dy * i):m.shape[0] - max(0, -dy * i), max(0, dx * i):m.shape[1] - max(0, -dx * i)]; go &= q; c += go
+    return c
+def big(m, n):
+    """이어진 칸이 n 보다 적은 토막은 버린다"""
+    o = np.zeros_like(m); left = m.copy()
+    while left.any():
+        s = np.zeros_like(m); s[tuple(np.argwhere(left)[0])] = 1
+        while 1:
+            t = np.pad(s, 1); t = t[1:-1, 1:-1] | t[:-2, 1:-1] | t[2:, 1:-1] | t[1:-1, :-2] | t[1:-1, 2:] | t[:-2, :-2] | t[:-2, 2:] | t[2:, :-2] | t[2:, 2:]; t &= left
+            if (t == s).all(): break
+            s = t
+        left &= ~s
+        if s.sum() >= n: o |= s
+    return o
+def tone(a, keep=None):
+    """두 색뿐이던 옷에 두 단계를 더한다. 빛은 앞쪽 위에서 온다: 빛 받는 면의 앞 · 위 모서리에 한 줄, 그 뒤쪽 그늘에 중간색 두 칸"""
+    b = a.copy(); is_ = lambda c: (a[..., :3] == c).all(-1) & (a[..., 3] > 0); t, k, g, c = is_(T), is_(K), is_(G), is_(C); ok = np.ones(t.shape, bool) if keep is None else ~keep
+    edge = t & ((run(t, 1, 0, 1) == 0) | (run(t, 0, -1, 1) == 0)) & (run(t, -1, 0, 4) + run(t, 0, 1, 4) >= 6); b[big(edge & ok, 4)] = (*H, 255)
+    for n in (1, 2):
+        for dx, dy, need in ((1, 0, 5), (0, -1, 4)):
+            q = np.zeros_like(t); q[max(0, -dy * n):t.shape[0] - max(0, dy * n), max(0, -dx * n):t.shape[1] - max(0, dx * n)] = (t & (run(t, dx, dy, 3) >= 2))[max(0, dy * n):t.shape[0] - max(0, -dy * n), max(0, dx * n):t.shape[1] - max(0, -dx * n)]; b[big(k & q & (run(k, dx, dy, 2) >= n - 1) & (run(k, -dx, -dy, need) >= need - n) & ok, 3)] = (*D, 255)
+    b[big(g & (run(g, 0, -1, 1) == 0) & (run(g, 0, 1, 2) >= 1) & (run(g, 1, 0, 2) + run(g, -1, 0, 2) >= 2) & ok, 3)] = (*GL, 255); w = c | is_(g_); b[big(c & (run(w, 0, 1, 2) < 2) & (run(w, 0, -1, 5) >= 5) & ok, 3)] = (*CS, 255); return b
+def fold(a, *L):
+    """빛 받는 옷감 위에 주름 하나. (x0, y0, x1, y1, 끝 굵기)"""
+    y, x = np.indices(a.shape[:2])
+    for x0, y0, x1, y1, w in L: t = np.clip(((x + .5 - x0) * (x1 - x0) + (y + .5 - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1); a[(np.hypot(x + .5 - x0 - (x1 - x0) * t, y + .5 - y0 - (y1 - y0) * t) < .55 + w * t) & (a[..., :3] == T).all(-1) & (a[..., 3] > 0)] = (*D, 255)
+    return a
 REF = load('janus/ref'); hh, ww = REF.shape[:2]; gy, gx = np.mgrid[:hh, :ww]
+_f = np.mgrid[:hh, :ww][0] < 23; _f[:, 80:] = 0; REF = fold(tone(REF, _f), (50, 70, 37, 89, 1), (67, 66, 83, 79, .8), (47, 60, 28, 66, .5), (57, 41, 65, 50, .3))                                 # 모자와 두 얼굴은 원본 그대로
 cut = lambda m: np.where(m[..., None], REF, 0).astype(np.uint8)
 ARM = (gx >= 70) & (gy >= 29) | (gx >= 67) & (gy >= 34) & (gy < 42); BACK = (gy >= 41) & (gx <= 40) & (gy < 55)
 HEAD = cut((gy <= 22) & (gx < 80)); TORSO = cut((gy >= 23) & (gy <= WAIST) & ~ARM & ~BACK & (gx < 80)); LOWER = cut((gy > WAIST) & ~BACK); HIP = cut(BACK & (gx >= 25))
@@ -16,7 +48,7 @@ HAND = REF[23:51, 85:137].copy(); HAND[HAND[..., 3] == 0] = 0; SLEEVE = cut(ARM 
 V = lambda *a: np.array(a, float)
 
 # ── 2페이즈: 빨간불. 같은 도트에 색만 갈고, 깨진 앞얼굴 · 눈을 뜬 뒷얼굴 · 타들어 간 자리를 덧찍는다 ──
-RED = {K: (22, 12, 22), T: (112, 32, 44), N: (64, 24, 40), G: (228, 150, 62), g_: (140, 70, 40), L_: (246, 176, 82), J: (84, 40, 36), (107, 235, 153): (255, 92, 60), (222, 64, 46): (255, 92, 60), (140, 113, 61): (180, 100, 50), (82, 76, 60): (110, 60, 46)}
+RED = {D: (58, 20, 34), H: (164, 52, 54), GL: (255, 198, 104), CS: (206, 150, 104), K: (22, 12, 22), T: (112, 32, 44), N: (64, 24, 40), G: (228, 150, 62), g_: (140, 70, 40), L_: (246, 176, 82), J: (84, 40, 36), (107, 235, 153): (255, 92, 60), (222, 64, 46): (255, 92, 60), (140, 113, 61): (180, 100, 50), (82, 76, 60): (110, 60, 46)}
 E1, E2, E3, B1, B2 = (255, 206, 112), (255, 126, 54), (198, 54, 40), (238, 222, 190), (176, 150, 130)                                                    # 불씨 세 단계, 뼈처럼 드러난 뒷얼굴
 BACKFACE = (38, 12, ['..bbbbbbb.', '..BBBBBBk.', '..BkkkkBB.', '..kkRRkBB.', '.BBkkkBBB.', 'BBBBBBBBB.', '.kBBbBBBb.', '..kwkwkwk.', '..kkwkwkk.', '..bbkkkbb.', '...bbbbb..', '....bbb...'])
 CRACK = [(51, 13, K), (52, 14, K), (52, 15, E2), (53, 16, K), (53, 17, E2), (54, 17, K), (55, 18, E1), (55, 19, E2), (56, 20, K), (55, 21, E2), (56, 22, K), (57, 23, E3), (58, 18, K), (59, 17, K), (54, 20, K), (47, 4, E3), (48, 4, E2), (49, 3, E1), (50, 3, E2), (51, 2, E3), (48, 5, K), (49, 4, K), (50, 4, K), (46, 5, E2), (45, 6, E3), (45, 7, E2), (44, 8, E3)]
@@ -48,12 +80,18 @@ def recolor(a):
     return b
 def axes(deg): t = np.radians(deg); return V(np.cos(t), -np.sin(t)), V(np.sin(t), np.cos(t))         # (뻗는 쪽, 그 오른쪽)
 
+def lined(a):
+    """검은 바탕이 없는 가장자리(옷감 · 금 · 소맷부리)에 다른 메인보스와 같은 검은 외곽선을 두른다"""
+    m = np.zeros(a.shape[:2], bool); s = a[..., 3] > 0
+    for c in (T, H, D, G, g_, C, CS, GL, N): m |= s & (a[..., :3] == c).all(-1)
+    a[ring(m) & ~s] = (*OUT, 255); return a
+
 class JF(Frame):
     hot = False
     def __init__(s): super().__init__(janus.W, janus.H, janus.OX, janus.OY, CX, FLOOR)
 
 # ── 원본에서 본뜬 손과 집게. 소매가 닿는 점 (85, 36) 에서 앞으로 뻗은 모양 ──
-CUFF = [([(84, 30), (97, 29), (99, 30), (99, 45), (97, 47), (88, 47), (84, 45)], K), ([(84, 30.4), (89, 30), (89, 41), (84, 41)], T), ([(86, 31), (88, 30.4), (88, 43), (86, 43)], C), ([(89, 30), (97, 29), (96, 46), (89, 46)], C), ([(90, 41), (93, 41), (93, 44), (90, 44)], g_)]
+CUFF = [([(84, 30), (97, 29), (99, 30), (99, 45), (97, 47), (88, 47), (84, 45)], K), ([(84, 30.4), (89, 30), (89, 41), (84, 41)], T), ([(86, 31), (88, 30.4), (88, 43), (86, 43)], C), ([(89, 30), (97, 29), (96, 46), (89, 46)], C), ([(94, 29.4), (97, 29), (96, 46), (94, 46)], CS), ([(90, 41), (93, 41), (93, 44), (90, 44)], g_)]
 PALM = [([(96, 29), (98, 29), (99, 31), (102, 29), (106, 29), (110, 31.5), (110, 44), (109, 46.4), (107, 49), (102, 49), (100, 46), (96, 46)], K), ([(99, 35), (102, 31), (105.4, 31), (102.6, 34), (101.8, 38), (99, 38)], T), ([(104.4, 32), (107, 31), (107.2, 36), (105.4, 36)], T), ([(101.6, 39), (109, 39.4), (109, 41), (104, 41)], T), ([(103, 42), (108, 42), (108, 44), (103, 45)], T), ([(102, 46), (106, 46), (106, 48), (102, 48)], T), ([(99, 42), (101, 42), (101, 45), (99, 45)], G)]
 UP = [([(110, 32), (109.4, 30.6), (112, 29), (112, 25), (114, 23), (131, 23), (135, 24), (136, 25), (136, 30), (120, 30), (117, 33), (117, 38.4), (113, 38.4), (113, 34)], g_), ([(113, 34), (113.4, 31), (116, 28), (118, 25.4), (120.6, 24), (129, 24), (129, 25.6), (121.4, 26), (118.6, 28.6), (116.8, 31.4), (116, 34)], G), ([(128, 26), (135, 26), (135, 29), (129.4, 29), (128, 28)], G)]
 LO = [([(113, 37), (117, 37), (117, 41), (120, 43.4), (125, 44), (125.4, 42.8), (137, 42), (137, 47), (115, 47), (112.6, 44.6), (112, 41)], g_), ([(114, 39.6), (116, 39.6), (118, 43), (120.4, 44), (125, 44), (125, 45.6), (119, 46), (116.4, 44)], G), ([(126, 43), (136, 42.6), (136, 45), (126, 45)], G)]
@@ -70,6 +108,7 @@ def claw(f, p, deg, open_=0, kind=1):
         f.poly(t, put([(129.6, 30), (131.4, 30), (131.2, 34.6), (130, 34.6)], s), G); f.poly(t, put(TL[0], -s), I); f.line(t, ink=K)
         for S, sp in ((UP, s), (LO, -s)):
             for P, col in S: f.poly(c, put(P, sp), col)
+        gm = (c[..., :3] == G).all(-1) & (c[..., 3] > 0); c[big(gm & (run(gm, 0, -1, 1) == 0) & (run(gm, 0, 1, 1) >= 1), 4)] = (*GL, 255)
         m = c[..., 3] > 0; e = np.zeros_like(m); e[1:] |= m[:-1]; e[:, 1:] |= m[:, :-1]; f.over(t); f.fill(f.a, e & ~m, K); f.over(c)
         o = p + ex * (PIV[0] - 85) + ey * (PIV[1] - 36); d = np.hypot(f.gx - o[0], f.gy - o[1]); f.fill(f.a, d < 4.3, K); f.fill(f.a, d < 3.3, L_); f.fill(f.a, d < 1.3, g_)
     for P, col in PALM + CUFF: f.poly(f.a, put(P), col)
@@ -84,7 +123,7 @@ def tidy(m, on):
 
 def limb(f, pts, rad, light=(.5, -.86), th=-.12, folds=(), col=T, bend=5):
     """검은 바탕에 빛 받는 면 하나, 그 위에 검은 주름"""
-    a = f.layer(); m, u, v, nx, ny = f.tube(pts, rad, bend); f.fill(a, m, K); s = nx * light[0] + ny * light[1]; f.fill(a, tidy(m & (s > th), m), col)
+    a = f.layer(); m, u, v, nx, ny = f.tube(pts, rad, bend); f.fill(a, m, K); s = nx * light[0] + ny * light[1]; f.fill(a, tidy(m & (s > th - .34), m), D if col == T else K); f.fill(a, tidy(m & (s > th), m), col); f.fill(a, tidy(m & (s > max(th + .5, .74)), m), H if col == T else col)
     for u0, u1, v0, v1 in folds: f.fill(a, m & (np.abs(u - u0 - (u1 - u0) * (v - v0) / (v1 - v0)) < .05 * (1.25 - np.abs(v))) & (v > min(v0, v1)) & (v < max(v0, v1)), K)
     f.over(a)
 
@@ -120,6 +159,7 @@ def skirt(f, dx, dy, L=0, R=0, tail=0, short=0, kick=0, wave=0):
     f.poly(f.a, P((52, 58), (46, 60), (40, 72), (35, 88), (40, 91), (47, 91), (50, 78)), T); f.poly(f.a, P((61, 48), (68, 48), (74, 63), (77, 76), (80, 89), (70, 91), (67, 76), (62, 62)), T)
     e = P((61, 60), (64, 68), (66, 76), (68, 84), (69.6, 91)); f.poly(f.a, e + [(x + 2.2, y) for x, y in e[::-1]], G); s = P((57, 53), (57, 66), (57, 84)); f.poly(f.a, s + [(x + 3, y) for x, y in s[::-1]], T)
     for x, y, h in ((53, 59, 3), (53, 67, 3), (52, 75, 3), (61, 55, 4)): (X, Y), = P((x, y)); X, Y = round(X), round(Y); f.poly(f.a, [(X, Y), (X + 3, Y), (X + 3, Y + h), (X, Y + h)], G)
+    o = V(f.X, f.Y); f.a = fold(tone(f.a), *[(*(V(*P((x0, y0))[0]) + o), *(V(*P((x1, y1))[0]) + o), w) for x0, y0, x1, y1, w in ((68, 58, 74, 91, 1.1), (47.4, 62, 41, 91, 1.1))])
     if f.hot:                                                                  # 타서 찢어진 밑단과 뒷자락
         o = V(f.X, f.Y); cutout = [[tuple(V(*v) + o) for v in P(*t)] for t in (((36, 95), (42, 95), (40, 81)), ((49, 95), (56, 95), (51, 76)), ((63, 95), (68, 95), (66, 82)), ((73, 95), (79, 95), (75, 80)))]; e = c[-1] + (c[-1] - c[-4]); cutout += [[tuple(v + o) for v in t] for t in ((e + nrm[-1] * 5, e - nrm[-1] * 1, c[-9] + nrm[-9] * 1), (e - nrm[-1] * 7, e - nrm[-1] * 14, c[-7] - nrm[-7] * 6))]; f.a = notch(f.a, *cutout)
     a, f.a = f.a, under; f.over(a)
@@ -144,7 +184,7 @@ class janus:
     def paint(c, o):
         REF, HEAD, TORSO, LOWER = c.kit.values(); q = {**BASE, **o}; f = JF(); f.hot = c.hot; lunge = q['ref']; dy, dx, br = (0, 0, q['br']) if lunge else (int(round(q['dy'])), int(round(q['dx'])), int(round(q['br']))); k = np.tan(np.radians(q['lean'])); sh = lambda y: int(round((WAIST - y) * k)); pts = {}; A, B = q['A'], q['B']; S = lambda x, y: V(x + dx + sh(y), y + dy + br); hx, hy = (int(round(v)) for v in q['head'])
         e = lambda x: V(dx + hx + sh(15) + (x if not q['flip'] else 108 - x) + .5, dy + br + hy + 15.5); ends = lambda: {k_: [round(float(v[0] - CX), 1), round(float(v[1] - FLOOR), 1)] for k_, v in pts.items()}; pts['eyeF'], pts['eyeB'] = e(58.5), e(43)
-        if lunge == 2: f.stamp(f.a, REF, 0, 0); pts['tip'] = V(131, 37); pts['hand'] = V(30, 47); return f.a, ends()                                                     # 원본 그대로
+        if lunge == 2: f.stamp(f.a, REF, 0, 0); pts['tip'] = V(131, 37); pts['hand'] = V(30, 47); return lined(f.a), ends()                                                     # 원본 그대로
         if lunge: f.stamp(f.a, LOWER, 0, 0)
         else:
             y = 57 + dy
@@ -162,7 +202,7 @@ class janus:
             f.stamp(f.a, PAD, dx, dy + br, sh)
         pts['tip'] = S(*A[:2]) + axes(A[2])[0] * 46
         if B: near(); pts['hand'] = S(*B[:2]) + axes(B[2])[0] * 8
-        return f.a, ends()
+        return lined(f.a), ends()
 
     @staticmethod
     def anims():

@@ -26,7 +26,7 @@ export class Apollo {
   }
   get sheet() { return this.look === 2 ? 'apollo2' : 'apollo'; }
   get two() { return this.phase === 2; }
-  set(s) { this.st = s; this.stT = 0; }
+  set(s) { if (s === 'idle') this.was = ['idle', 'walk', 'shift'].includes(this.st) || this.pose_ ? null : this.pose(); this.st = s; this.stT = 0; }                    // was: 다음 행동으로 곧장 이어질 때 선 자세가 한 장 끼어들지 않게 잇는 그림
   inside(x) { return clamp(x, this.a.x0 + 30, this.a.x1 - 30); }
   /** 그림에 딸린 자리(세계) */
   at(k) { const [a, f] = this.pose(), q = anchor(this.sheet, a, f, k) || [0, -78]; return [this.px + q[0] * this.face, this.fy + q[1]]; }
@@ -36,9 +36,10 @@ export class Apollo {
   onHook(stage) { this.bit = A.bite; if (['draw', 'pick'].includes(this.st) && !this.fixed || this.st === 'lyre' && this.stT < this.wait - .16) { this.let(); this.set('flinch'); sfx('slack'); } return 'zip'; }
   let() { for (const q of this.quiver) if (q.st === 'lit') q.set('stuck'); this.sel = this.tri = this.harp = this.then = this.gait = null; this.left = 0; this.spun = 0; }
 
+  /** 2페이즈에는 해를 한 번 끌어내리기 전까지 쓰러지지 않는다 */
   hurt(n, kx, ky, { heavy = false, stage }) {
     if (!this.alive || this.st === 'shift') return ''; const back = this.st === 'turned'; if (back) n = Math.round(n * 1.3); this.flash = .08; sfx('hit'); stage.fx.pop(this.px, this.fy - 96, n, back ? '#ffd66b' : heavy ? '#7fe8d6' : '#eafff6'); if (back) stage.fx.sparks(this.px, this.fy - 56, CORD[3], 8, 170);
-    const half = this.max / 2; if (this.phase === 1) { this.hp = Math.max(half, this.hp - n); if (this.hp <= half) { this.let(); this.crowd = 0; this.set('shift'); stage.freeze(.14); stage.shake(5); stage.run(stage.def.shift(stage)); return 'hit'; } } else { this.hp = Math.max(0, this.hp - n); if (!this.hp) { this.fall(stage); return 'hit'; } }
+    const half = this.max / 2; if (this.phase === 1) { this.hp = Math.max(half, this.hp - n); if (this.hp <= half) { this.let(); this.crowd = 0; this.set('shift'); stage.freeze(.14); stage.shake(5); stage.run(stage.def.shift(stage)); return 'hit'; } } else { const low = this.suns ? 0 : this.max * .22; this.hp = Math.max(low, this.hp - n); if (low && this.hp <= low && !['hop', 'vault', 'glide'].includes(this.st)) { this.hurtSum = 0; stage.freeze(.1); stage.shake(4); this.call(stage, stage.player); return 'hit'; } if (!this.hp) { this.fall(stage); return 'hit'; } }
     this.hurtSum += n; if (CALM.includes(this.st) && this.hurtSum >= A.poise) this.away(stage); return 'hit';
   }
   fall(stage) { this.alive = false; this.let(); this.sun = null; this.set('shift'); stage.freeze(.3); stage.shake(8); stage.shots = stage.shots.filter(q => q.stuck); stage.onBossDown(); }
@@ -207,7 +208,7 @@ export class Apollo {
   }
 
   pose() {
-    const s = this.st, t = this.stT; if (this.pose_) return this.pose_; const seq = (...L) => { let k = 0; for (const [until, f] of L) { if (t < until) return f; k = f; } return k; };
+    const s = this.st, t = this.stT; if (this.pose_) return this.pose_; if (s === 'idle' && t < .02 && this.was) return this.was; const seq = (...L) => { let k = 0; for (const [until, f] of L) { if (t < until) return f; k = f; } return k; };
     if (s === 'draw' || s === 'tri') { const q = s === 'tri' ? 2 : 1; return ['draw' + this.ang, t * q < .1 ? 0 : t * q < .2 ? 1 : t * q < .34 ? 2 : t * q < .5 ? 3 : 4]; } if (s === 'loose') return ['loose' + (this.shotAng ?? 5), seq([.07, 0], [.22, 1], [9, 2])];
     if (s === 'wind') return ['sweep', t < .2 ? 0 : 1]; if (s === 'swing') return ['sweep', seq([.05, 2], [.12, 3], [9, 4])]; if (s === 'turned') return t < .1 ? ['sweep', 5] : ['spent', t < .22 ? 0 : t < .4 ? 1 : 2 + Math.floor(t * 3.4) % 4]; if (s === 'flinch') return ['hurt', seq([.12, 0], [.36, 1], [9, 2])];
     if (s === 'hop' || s === 'vault') { const d = s === 'hop' ? this.dur : 1.12, u = t - .1, k = u / d; if (u < 0) return ['hop', 0]; if (k >= 1) return ['hop', u - d < .11 ? 4 : 5]; if (u < .06) return ['hop', 1]; if (s === 'hop') return ['hop', k < .56 ? 2 : 3]; if (this.shot < 0 || u < .2 || u > .96) return ['hop', u < .5 ? 2 : 3]; return ['air' + Math.min(5, this.shot ? this.shotAng : this.ang), this.shot ? (u < .84 ? 3 : 4) : u < .3 ? 0 : u < .44 ? 1 : 2]; }

@@ -35,9 +35,10 @@ export class Junk {
 /** 마디가 진 공기 호스 */
 const RUB = ['#1a0d10', '#4a1f1f', '#7c3b30', '#a85c42', '#d08a5e'];
 export function hose(ctx, cam, P, w = 7) {
-  const g = ctx.g, q = []; let s = 0; for (let k = 0; k + 1 < P.length; k++) { const ax = (P[k][0] - cam.x) * U, ay = (P[k][1] - cam.y) * U, bx = (P[k + 1][0] - cam.x) * U, by = (P[k + 1][1] - cam.y) * U, l = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(l)); for (let i = 0; i < n; i++) q.push([ax + (bx - ax) * i / n, ay + (by - ay) * i / n, -(by - ay) / (l || 1), (bx - ax) / (l || 1), s++]); }
-  const r = w / 2; g.fillStyle = RUB[0]; for (const [x, y] of q) if (x > -9 && x < view.w + 9) g.fillRect(Math.round(x - r) - 1, Math.round(y - r) - 1, w + 2, w + 2);
-  for (const [x, y, nx, ny, d] of q) { if (x < -9 || x > view.w + 9) continue; const up = ny > 0 ? -1 : 1; for (let v = -r + .5; v < r; v++) { const u = v * up, ring = d % 5 < 1.4; g.fillStyle = RUB[u > r * .35 ? ring ? 3 : 4 : u > -r * .3 ? ring ? 1 : 3 : ring ? 1 : 2]; g.fillRect(Math.round(x + nx * v - .5), Math.round(y + ny * v - .5), 1, 1); } }
+  const g = ctx.g, q = [], r = w / 2; for (let k = 0; k + 1 < P.length; k++) { const ax = (P[k][0] - cam.x) * U, ay = (P[k][1] - cam.y) * U, bx = (P[k + 1][0] - cam.x) * U, by = (P[k + 1][1] - cam.y) * U, n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay))); for (let i = 0; i < n; i++) q.push([ax + (bx - ax) * i / n, ay + (by - ay) * i / n]); }
+  const N = q.length, on = x => x > -9 && x < view.w + 9; g.fillStyle = RUB[0]; for (const [x, y] of q) if (on(x)) g.fillRect(Math.round(x - r) - 1, Math.round(y - r) - 1, w + 2, w + 2);
+  // 비스듬한 곳은 두 도트씩 겹쳐 찍어 빈틈이 생기지 않게 한다. 빛은 왼쪽 위에서 온다
+  for (let i = 0; i < N; i++) { const [x, y] = q[i]; if (!on(x)) continue; const a = q[Math.max(0, i - 4)], b = q[Math.min(N - 1, i + 4)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; if (nx * .4 + ny > 0) { nx = -nx; ny = -ny; } const z = abs(nx) > .16 && abs(ny) > .16 ? 2 : 1, ring = i % 5 < 2; for (let v = -r + .5; v < r - z + 1; v++) { const u = v + (z - 1) / 2; g.fillStyle = RUB[u > r * .35 ? ring ? 3 : 4 : u > -r * .3 ? ring ? 1 : 3 : ring ? 1 : 2]; g.fillRect(Math.round(x + nx * u - z / 2), Math.round(y + ny * u - z / 2), z, z); } }
 }
 
 export class Diver {

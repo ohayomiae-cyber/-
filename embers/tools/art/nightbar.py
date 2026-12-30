@@ -1,6 +1,7 @@
 """5스테이지 두 보스의 체력 막대 틀(잠수부 D, 카론 C. 2 는 절반이 닳은 뒤)과 잠수부가 던지는 갈고리, 따로 올라오는 납 신발."""
 import numpy as np
 from figure import *
+from cel import Cel
 from hospital import D
 import diver as V_, charon as Ch, dragon as Dr
 from wharf import IR, OW, RS, YP
@@ -14,7 +15,7 @@ def paste(c, a, x, y):
 def hooks():
     o = {}
     for i, a in enumerate((0, -24, 24)): p = Paper(64, 64, 32, 32); V_.hook(p, V(*(U(a) * -13)), a, .92); p.rim('170f1a'); c = D(64, 64); c.a = p.a; o[f'qHook{i}'] = c
-    p = Paper(56, 44, 20, 24); V_.boot(p, (0, 0), 0); p.rim('170f1a'); a = crop(p.a); c = D(a.shape[1], a.shape[0]); c.a = a.copy(); o['qShoe'] = c; return o
+    p = V_.Cel(56, 44, 20, 24); V_.boot(p, (0, 0), 0); p.rim('170f1a'); a = crop(p.a); c = D(a.shape[1], a.shape[0]); c.a = a.copy(); o['qShoe'] = c; return o
 def diverbar(hot):
     """황동 잠수모와 어깨판, 양쪽으로 흘러내리는 공기 호스. 절반이 닳으면 유리창이 달아오르고 압력계의 바늘이 넘어간다"""
     W, H = 132, 62; p = Paper(W, H, 66, 31); R = ('1a0d10', '4a1f1f', '7c3b30', 'a85c42', 'd08a5e')
@@ -42,10 +43,8 @@ def charonbar(hot):
                 for y_ in range(y0, y1): v = (y_ - y0) / max(1, y1 - y0); k = 4 if v < .16 else 3 if v < .44 else 2 if v < .7 else 1; k = max(1, k - ((i * 1 + (y_ - y0) * (1 if (y_ - y0) // 3 % 2 else -1)) % 7 == 0)); c.r(x, y_, 1, 1, S[k])
                 if i % 6 < 4: t = 3 + i % 6; c.r(x, y0 - t, 1, t, M[1 + (i % 6) // 2]); c.r(x, y0 - t - 1, 1, 1, K0)
         for s in (1, -1): [c.r(74 + s * (62 + i) - (i > 6), 53 - i // 3, 2, 2, '#a9d6d4' if i % 2 else '#eafaf2') for i in range(11)]
-    p = Paper(150, 120, 75, 60)
-    if not hot: Ch.head(p, (0, 8), 4, 1.3, blen=30)
-    else: Ch.head(p, (0, 13), 4, 1.22, blen=30, cap=False, long=True, hot=True, beard=(-3, 0), mane=(-6, -2))
-    p.rim('170f1a'); a = crop(p.a); a = a[(4 if not hot else 0):][:H - (0 if not hot else 6)]; paste(c, a, 74 - a.shape[1] // 2 + (2 if not hot else -4), H - a.shape[0]); j = D(38, 36); r = j.r
+    p = Cel(150, 150, 75, 40); Ch.bust(p, (4, 0) if hot else (2, 0), 2 if hot else -2, 1.12, int(hot), blen=22 if hot else 26, b=(-3, 0) if hot else (0, 0), m=(-6, -2)); p.rim('170f1a')      # 두건 속의 뱃사공, 겉옷을 벗은 뒤에는 흰 갈기
+    a = p.a[(8 if hot else 6):][:H]; a[H - 1:] = 0; m = a[..., 3] > 0; X = np.abs(np.arange(150) - 75); a[(np.arange(H)[:, None] > 0) & (X[None] > 40) & m] = 0; paste(c, a, 0, 0); j = D(38, 36); r = j.r
     if not hot:                                                                                                          # 뱃등
         r(14, 3, 10, 5, K0); r(15, 4, 8, 3, IR[4]); r(8, 7, 22, 5, K0); r(9, 8, 20, 3, BR[2]); r(9, 8, 20, 1, BR[4]); r(9, 11, 20, 19, K0); r(11, 12, 16, 17, '#e8a83c'); r(13, 14, 12, 13, '#ffd66b'); r(16, 16, 6, 10, '#fff6d0'); r(10, 11, 2, 19, BR[2]); r(26, 11, 2, 19, BR[2]); r(18, 11, 2, 19, BR[1]); r(7, 29, 24, 6, K0); r(8, 30, 22, 4, BR[2]); r(8, 30, 22, 1, BR[4]); r(30, 16, 8, 6, K0); r(31, 17, 7, 4, IR[3]); r(31, 17, 7, 1, IR[5])
     else:

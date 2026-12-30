@@ -1,18 +1,24 @@
-"""카론이 벗어 던진 것: 바람을 안고 날아가는 겉천 세 장과 펠트 모자. 천과 모자는 카론을 그린 붓(charon.py) 그대로다."""
+"""카론이 벗어 던진 두건 달린 겉옷. 바람을 안고 날아가는 세 장. 천과 동전은 카론을 그린 붓(charon.py) 그대로다."""
 import numpy as np
 from figure import *
-from charon import rag, pilos, RAG, near
+from cel import Cel, path, stroke
+from charon import cloth, coin, RAG, LIN
 class Out:
     def __init__(s, a): ys, xs = np.nonzero(a[..., 3]); s.a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy(); s.H, s.W = s.a.shape[:2]
-POSE = [((-34, -70), (30, -84), [(-66, -20), (-30, -6), (14, -14), (52, -34)], (-10, 4)), ((-46, -58), (20, -86), [(-78, -30), (-44, 0), (6, -4), (44, -46)], (-26, 16)), ((-58, -40), (6, -78), [(-66, -14), (-24, -2), (26, -20), (58, -52)], (10, 26))]
+# 깃의 두 끝, 아랫단이 지나는 점, 가운데가 부푼 정도, 두건이 젖혀진 각도
+POSE = [((-24, -70), (26, -80), [(-62, -24), (-34, -6), (4, -8), (46, -36)], (-12, 6), 10), ((-34, -60), (16, -84), [(-74, -32), (-46, -2), (0, 0), (44, -40)], (-26, 14), 34), ((-44, -44), (2, -78), [(-62, -10), (-22, 2), (24, -14), (56, -48)], (12, 24), 60)]
+HEM = [(0, .95, 1), (.05, 1.03, 1), (.11, .9, 1), (.2, 1.02), (.27, .96), (.32, .84, 1), (.4, 1.), (.5, 1.03, 1), (.56, .9, 1), (.66, 1.01), (.73, .97), (.78, .86, 1), (.86, 1.02, 1), (.93, .95), (1, 1., 1)]
 def cloak(i):
-    def f(): a, b, tips, bow = POSE[i]; p = Paper(200, 140, 100, 110); rag(p, a, b, tips, RAG, n=7, seed=4 + i, fray=.2, bow=bow, dark=((0, .04), (.5, -.02), (1, .1)), side=1, lean=-.1, inner=['120a0e', '241214', '3a1e1a', '4a281f', '4a281f']); p.rim(); return Out(p.a)
-    return f
-def hat(deg):
     def f():
-        p = Paper(80, 80, 40, 52); t = np.radians(deg); c, s = np.cos(t), np.sin(t); Q = lambda x, y: np.array([x * c + y * s, x * s - y * c]) + (0, 0); pilos(p, Q, 1., deg); p.rim(); return Out(p.a)
+        a, b, tips, bow, tilt = POSE[i]; a, b, w = V(*a), V(*b), V(*bow); p = Cel(220, 160, 110, 120); H = path(tips); E = lambda t: H[int(round(t * (len(H) - 1)))]; ribs = lambda dx, dy, g: [[tuple(mix(a, b, t) + V(dx, dy)), tuple(mix(mix(a, b, t), E(t), .5) + w * g + V(dx, dy)), tuple(E(t) + V(dx, dy))] for t in (0, .25, .5, .75, 1)]
+        cloth(p, ribs(9, -5, .6), LIN, HEM, [(.3, .24, .1, 1.1, .14), (.7, .68, .1, 1.1, .12)], 3, lights=[(.9, .92, .1, .95, .1)])
+        cloth(p, ribs(0, 0, 1.), RAG, HEM, [(.14, .1, .05, 1.1, .16), (.42, .33, .15, 1.1, .12), (.7, .78, .05, 1.1, .16)], 2, lights=[(.28, .22, .05, .95, .12), (.56, .5, .04, .96, .16), (.88, .9, .05, .95, .14)], deep=[(.13, .1, .35, 1.1, .08), (.42, .33, .55, 1.1, .05), (.7, .78, .3, 1.1, .08)])
+        c = mix(a, b, .5) + V(0, -3); u = U(ang_(b - a)); n = V(u[1], -u[0]); q = lambda x, y, *r: (*(c + u * x + n * y), *r)
+        p.part([q(-23,-6), q(-21,2), q(-15,6), q(-12,13), q(-5,15), q(-1,20,1), q(4,14), q(12,12), q(18,5), q(15,-7), q(0,-10)], RAG, 2, [(1, [q(-26,-12,1), q(-20,-2), q(-6,-2), q(8,-4), q(20,-6), q(20,-16,1)]), (1, stroke([q(5,11), q(-3,8), q(-9,1), q(-12,-5)], [(0,.6),(.5,3),(1,1)])), (1, stroke([q(-1,18), q(-7,12), q(-14,4)], [(0,.4),(.5,2),(1,.6)])), (3, stroke([q(8,12), q(0,11), q(-6,5), q(-8,-3)], [(0,.6),(.45,3.4),(1,.8)])), (3, stroke([q(-4,13.6), q(-11,9), q(-17,2)], [(0,.6),(.5,2.4),(1,.8)])), (4, stroke([q(10,11.6), q(3,12.2), q(-2,9)], [(0,.4),(.5,1.5),(1,.4)]))], line=0)
+        p.part([q(7,10), q(12,10.4), q(17,4), q(14,-5), q(7,-6), q(9,1)], LIN, 1, [(0, [q(9.6,7.6), q(13.4,6), q(14,-1), q(9.6,-4), q(11,1)])], line=0); coin(p, *q(-13,-3), 3.2, True); p.rim(); return Out(p.a)
     return f
-THINGS = dict(qCloak0=cloak(0), qCloak1=cloak(1), qCloak2=cloak(2), qHat0=hat(0), qHat1=hat(50))
+def ang_(v): return np.degrees(np.arctan2(-v[1], v[0]))
+THINGS = dict(qCloak0=cloak(0), qCloak1=cloak(1), qCloak2=cloak(2))
 def items(): return {k: f() for k, f in THINGS.items()}
 if __name__ == '__main__':
     from farmyard import show; import sys; show(items(), sys.argv[1], W=640)

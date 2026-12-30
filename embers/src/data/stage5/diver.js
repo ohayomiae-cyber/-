@@ -60,7 +60,7 @@ export const diver = {
     steps(s, dt); const h = s.player, b = s.suit; if (s.boss !== b) { b.t += dt; b.ride(); if (b.limp) b.fy = b.deck.top(b.px); } if (s.shoe?.on) { s.shoe.x = s.shoe.on.x + s.shoe.off; s.shoe.y = s.shoe.on.top(s.shoe.x); }
     if (s.cutscene || h.dead) return; if (!s.flags.dmet && !s.flags.dived && h.deck === b.d[0] && h.cx > b.d[0].x - 48) s.run(wake(s)); if (s.flags.dived && h.cx > (W - 2.4) * T) s.leave('ferry');
   },
-  mid(ctx, cam, s) { hose(ctx, cam, [[4.6 * T, FY - 8], [6 * T, FY - 3], [9 * T, FY - 3], [13.4 * T, FY - 3], [14.2 * T, FY + 3], [14.3 * T, FY + 40]], 7); const q = s.shoe; if (q) drawProp(ctx, 'qShoe', q.x - 13.4 - cam.x, q.y - 17 - cam.y); },
+  mid(ctx, cam, s) { hose(ctx, cam, [[4.6 * T, FY - 8], [6 * T, FY - 3], [9 * T, FY - 3], [13.4 * T, FY - 3], [14.2 * T, FY + 3], [14.3 * T, FY + 40]], 7); const q = s.shoe; if (q) drawProp(ctx, 'qShoe', q.x - 12 - cam.x, q.y - 16 - cam.y); },
   fore(ctx, cam, s) { if (s.boss !== s.suit) s.suit.draw(ctx, cam); },
   down,
 };

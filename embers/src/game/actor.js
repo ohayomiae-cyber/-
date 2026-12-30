@@ -9,7 +9,7 @@ const idle = { idle: 'talk' }, TALK = { mate: idle, chief: idle, charon: idle, c
 export class Actor {
   t = 0; alpha = 1; alphaTo = 1; to = null; v = 60; anim = 'idle'; frame = -1; fps = 5; behind = false; skin = ''; walkAnim = 'walk'; stride = 0; steps = 0; hold = false;       // stride: 0 이면 위의 표, hold: 멈춰도 디딘 자세 그대로
   constructor(stage, sheet, x, y, o = {}) { this.stage = stage; this.sheet = sheet; this.x = x; this.y = y; this.face = 1; Object.assign(this, o); }
-  get cx() { return this.x; } get foot() { return this.y; } get top() { return this.y - ({ janus: 100, apollo: { kneel: 84, touch: 84, lift: 84, drop: 84, sit: 68 }[this.anim] || 108, demeter: { kneel: 66, swat: 68 }[this.anim] || 98, crow: 36, lykeios: 84, charon: { bail: 74, halt: 80 }[this.anim] || 112, charon2: { fall: 90, sit: 82, say: 82 }[this.anim] || 126 }[this.sheet] || { floor: 46, seat: 56, radio: 56, lie: 34 }[this.anim] || (/^duck/.test(this.anim) ? 46 : 66)); }
+  get cx() { return this.x; } get foot() { return this.y; } get top() { return this.y - ({ janus: 100, apollo: { kneel: 84, touch: 84, lift: 84, drop: 84, sit: 68 }[this.anim] || 108, demeter: { kneel: 66, swat: 68 }[this.anim] || 98, crow: 36, lykeios: 84, charon: { bail: 88, halt: 78 }[this.anim] || 104, charon2: { fall: 90, sit: 79, say: 79 }[this.anim] || 118 }[this.sheet] || { floor: 46, seat: 56, radio: 56, lie: 34 }[this.anim] || (/^duck/.test(this.anim) ? 46 : 66)); }
   /** 걸어가기. yield* 로 기다리거나 그냥 불러 두고 다른 일을 할 수 있다 */
   walk(x, v = 78) { this.to = x; this.v = v; this.face = Math.sign(x - this.x) || this.face; return () => this.to === null; }
   /** 웅크린 사람: 움찔 무릎이 꺾이고(0) → 머리를 감싼다(1). 가끔 몸을 떤다(1, 2). 일어설 때는 0을 거친다 */

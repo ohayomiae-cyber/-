@@ -57,7 +57,7 @@ export class Hound extends Straw {
     if (s === 'tired') { this.vx = 0; if (this.stT > c.tired) this.rest(.2); return; }
     if (!see) { this.vx = 0; if (s !== 'idle') this.set('idle'); return; }
     if (dist > 6 && this.stT > .1) this.face = sign(dx); if (this.cd <= 0 && dist < c.reach * .86 && dist > 30 && this.ground && stage.map.clear(this.cx, this.foot - 20, p.cx, p.cy)) { this.set('scratch'); this.scrape = 0; if (heard(stage, this.cx)) sfx('snarl'); return; }
-    const go = dist > c.reach * .7 ? 1 : dist < c.near ? -1 : 0, w = this.face * go; if (go && !this.edge(stage, w, 22)) { this.vx = w * c.walk * (go < 0 ? .7 : 1); this.step += abs(this.vx) * dt / 7.4 * go; } else this.vx = 0; if (abs(this.vx) > 4 !== (s === 'run')) this.set(this.vx ? 'run' : 'idle');
+    const go = dist > c.reach * .7 ? 1 : dist < c.near ? -1 : 0, w = this.face * go; if (go && !this.edge(stage, w, 22)) { this.vx = w * c.walk * (go < 0 ? .7 : 1); this.step += abs(this.vx) * dt / 8.3 * go; } else this.vx = 0; if (abs(this.vx) > 4 !== (s === 'run')) this.set(this.vx ? 'run' : 'idle');
   }
   rest(cd = this.c.cool) { this.cd = cd; this.set('idle'); }
   // 앞발이 녹아 붙는 순간 몸이 앞으로 쏠려 한 바퀴 구르고, 앞발이 붙은 자리 너머에 거꾸로 엎어진다
@@ -68,10 +68,10 @@ export class Hound extends Straw {
   }
   loose() { this.flip = 0; this.set('stun'); this.stT = .3; }
   pose() {
-    const s = this.st, t = this.stT; if (s === 'weld') return this.flip ? ['flip', Math.min(3, Math.floor(t / .09))] : ['stuck', this.t * 7 % 4]; if (this.stage?.caught === this) return ['skid', this.t * 14 % 2]; if (s === 'hurt' || s === 'stun' || s === 'daze') return ['hurt', 0];
-    if (s === 'scratch') { const u = t % (HOUND.warn / 2); return ['scratch', u < .14 ? 0 : u < .22 ? 1 : 2]; } if (s === 'dash') return ['dash', this.t * 16 % 2]; if (s === 'skid') return ['skid', t < .16 ? 0 : 1]; if (s === 'run') return ['run', this.step]; return ['idle', this.t * (s === 'tired' ? 11 : 6)];
+    const s = this.st, t = this.stT; if (s === 'weld') return this.flip ? ['flip', Math.min(3, Math.floor(t / .09))] : ['stuck', this.t * 7 % 4]; if (this.stage?.caught === this) return ['skid', this.t * 14 % 2]; if (s === 'hurt') return ['hurt', 0]; if (s === 'stun' || s === 'daze') return t < .12 ? ['hurt', 0] : ['daze', t * 11 % 4]; if (s === 'tired') return ['pant', this.t * 9 % 4];
+    if (s === 'scratch') { const u = t % (HOUND.warn / 2); return ['scratch', u < .14 ? 0 : u < .22 ? 1 : 2]; } if (s === 'dash') return ['dash', this.t * 16 % 4]; if (s === 'skid') return ['skid', t < .16 ? 0 : 1]; if (s === 'run') return ['run', this.step]; return ['idle', this.t * 6];
   }
-  draw(ctx, cam, stage) { this.stage = stage; const [a, f] = this.pose(); this.look(ctx, cam, 'hound', a, f); if (this.st === 'scratch' && this.flash <= 0) shine(ctx, () => glow(ctx, this.cx + this.face * 20 - cam.x, this.foot - 24 - cam.y, 26, '#ff8a3a', .3 + this.stT / HOUND.warn * .6)); }
+  draw(ctx, cam, stage) { this.stage = stage; const [a, f] = this.pose(); this.look(ctx, cam, 'hound', a, f); const e = this.st === 'scratch' && this.flash <= 0 && anchor('hound', a, f, 'eye'); if (e) shine(ctx, () => glow(ctx, this.cx + this.face * e[0] - cam.x, this.foot + e[1] - cam.y, 26, '#ff8a3a', .3 + this.stT / HOUND.warn * .6)); }
 }
 
 // ───────── 농부 로봇 ─────────

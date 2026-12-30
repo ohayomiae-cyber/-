@@ -14,9 +14,9 @@ const man = s => s.actors.find(a => a.sheet === 'asclepius'), bed = s => s.actor
 
 function* meet(s) {
   const h = s.player, m = man(s), b = bed(s), who = MAN(m); s.flags.saw = 1; h.vx = 0; s.shut('L'); h.auto = { x: (C - 9.4) * T, v: 70 }; s.focus = { x: C * T, foot: F * T }; yield 1.5; m.pose('idle', 0); sfx('rattle', .5); yield .5; m.pose('idle', -1, 5); yield () => !h.auto; h.face = 1; yield .8;           // 등 뒤의 금빛 뱀이 먼저 고개를 돌린다
-  yield* s.say(h, '기록 봤어. 이 사람, 오래전에 이미 떠났잖아.', 1.8); yield .5; yield* s.say(who, '아니야. 심장이 멎었을 때도 내 손을 쥐고 있었어.', 2.1); s.focus = { x: (C - 9) * T, foot: F * T }; yield .5; yield* s.say(who, '하루만 더 해 보자고 했지. 그게 여기까지 왔어.', 2); yield 1; s.focus = { x: C * T, foot: F * T }; yield .7;              // 침대 곁에 허리 높이로 쌓인 경과 기록
-  yield* s.say(h, '그래서 위에 있는 사람들 걸 끌어다 쓰는 거야?', 1.6); yield* s.say(who, '나눠 받는 거야. 아무도 안 죽을 만큼만.', 1.8); yield .4;
-  yield* s.say(h, '위에 있는 사람들도 죽어 가. 관을 끊어.', 1.7); yield .7; yield* s.say(who, '잠깐만. 방금 내 손을 잡았어.', 1.9); yield .5;
+  yield* s.say(h, '기록 봤어. 이 사람, 오래전에 이미 떠났잖아.', 1.8); yield .5; yield* s.say(who, '그렇지 않다. 심장이 멎었을 때도 내 손을 쥐고 있었다.', 2.1); s.focus = { x: (C - 9) * T, foot: F * T }; yield .5; yield* s.say(who, '하루만 더 해 보자고 했지. 그게 여기까지 왔다.', 2); yield 1; s.focus = { x: C * T, foot: F * T }; yield .7;              // 침대 곁에 허리 높이로 쌓인 경과 기록
+  yield* s.say(h, '그래서 위에 있는 사람들 걸 끌어다 쓰는 거야?', 1.6); yield* s.say(who, '나누어 받는 것뿐이다. 아무도 죽지 않을 만큼만.', 1.8); yield .4;
+  yield* s.say(h, '위에 있는 사람들도 죽어 가. 관을 끊어.', 1.7); yield .7; yield* s.say(who, '잠깐. 방금 내 손을 잡았다.', 1.9); yield .5;
   b.pose('finger', 0); yield .5; b.pose('finger', 1); yield .2; b.pose('finger', 2); s.flags.pulse = 44; s.showPulse = 1; sfx('beep', 1, .8); yield 1; b.pose('finger', 1); yield .2; b.pose('finger', 0); yield .5;                    // 손가락이 정말로 움직인다. 같은 순간 동료의 숫자가 떨어진다
   h.pose = ['use', 0]; yield 1; h.pose = null; b.pose('old', 0); yield* s.say(h, '…동료가 위에 있어. 여기서 끊어야겠다.', 1.5); s.showPulse = 0; s.title = { t: 0, zone: '의술의 신', name: '아스클레피오스' }; sfx('rattle'); yield 1.9; begin(s);
 }

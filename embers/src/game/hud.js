@@ -27,7 +27,8 @@ export function drawHud(ctx, st) {
 
 /** 구역에 들어설 때 뜨는 이름 */
 export function drawCard(ctx, def, t) {
-  if (t > 3.4) return; const a = Math.min(1, t * 2.5, (3.4 - t) * 2), w = textWidth(def.name, 'Galmuri11B') * 2, cx = view.w >> 1, y = Math.round(view.h * .2), l = Math.round(Math.min(1, t * 1.6) * (w / 2 + 40));
+  if (t > 3.4) return; const a = Math.min(1, t * 2.5, (3.4 - t) * 2), w = textWidth(def.name, 'Galmuri11B') * 2, cx = view.w >> 1, y = Math.round(view.h * .2) - (def.up || 0), l = Math.round(Math.min(1, t * 1.6) * (w / 2 + 40));
+  ctx.fillStyle = '#04070c'; const m = l + 48; for (let x = -m; x < m; x += 8) { ctx.globalAlpha = a * .8 * Math.min(1, Math.ceil((m - Math.abs(x + 4)) / 16) / 6); ctx.fillRect(cx + x, y - 8, 8, 63); }          // 뒤의 간판이나 기계에 글자가 묻히지 않게 어두운 띠를 깐다. 양 끝으로 갈수록 옅다
   ctx.globalAlpha = a; ctx.fillStyle = '#b98f2e'; ctx.fillRect(cx - l, y + 48, l * 2, 2); ctx.fillStyle = '#04070c'; ctx.fillRect(cx - l, y + 50, l * 2, 1); ctx.globalAlpha = 1;
   text(ctx, def.zone, cx, y - 2, { color: '#e6c559', align: 'center', alpha: a }); text(ctx, def.name, cx, y + 15, { font: 'Galmuri11B', align: 'center', alpha: a, scale: 2 });
 }

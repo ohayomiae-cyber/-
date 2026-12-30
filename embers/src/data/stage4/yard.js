@@ -6,7 +6,7 @@ import { U } from '../../core/view.js';
 import { TileMap } from '../../core/tilemap.js';
 import { TileArt } from '../../game/tiles.js';
 
-export const W = 40, FY = F * T, L = 3, R = 36, ZONE = '종자 보관고';
+export const W = 40, FY = F * T, L = 3, R = 36;
 export const SIGN = [129 / U, 127 / U];                                             // 온실 이름판의 왼쪽 끝과 아랫변
 export const LAD = 5.6 * T, TOP = FY - 128, PORT = 7.4 * T, MOUTH = PORT + 125 / U, SW = 16.9 * T, HOUSE = 21.6 * T, POST = 21.2;          // 사다리, 옆 통로의 바닥, 터널 입구와 그 가운데, 분기기, 온실, 데메테르가 서 있는 자리(칸)
 const p = new Plan(W, H).box(0, F, W - 1, H - 1, '#').box(0, 0, L - 1, F - 1, '#').box(R + 1, 0, W - 1, F - 1, '#').box(L, 0, R, 2, '#').box(L, 3, R, F - 1, ':');

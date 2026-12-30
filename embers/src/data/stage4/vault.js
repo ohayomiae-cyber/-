@@ -1,7 +1,7 @@
 // ⑤ 종자 보관고. 왼쪽 선로에는 사다리를 오르는 마지막 작업자, 오른쪽 선로 끝에는 내년에 뿌릴 씨앗, 가운데에는 손으로 당기는 분기기와 데메테르.
 // 손잡이를 당기는 것은 플레이어다. 열차가 온실을 들이받은 이 방에서 그대로 싸우고, 살아 돌아온 작업자가 흩어진 낟알을 줍는 것으로 끝난다
 import { CAVE, F, T, aside, clamp, crew, ease, put, steps, stroll } from './common.js';
-import { FY, HOUSE, L, LAD, MOUTH, PORT, POST, R, SW, THINGS, TOP, ZONE, drawBeds, drawCome, drawPost, rows } from './yard.js';
+import { FY, HOUSE, L, LAD, MOUTH, PORT, POST, R, SW, THINGS, TOP, drawBeds, drawCome, drawPost, rows } from './yard.js';
 import { FORK, PANES, SNAP, Smash, drawFork } from './crash.js';
 import { Demeter } from '../../game/demeter.js';
 import { chaff, powder } from '../../game/harvest.js';
@@ -64,7 +64,7 @@ function* swat(s) {
   yield* s.say(w, '그 한 사람 때문에 내년 밭이 모두 비었다.', 2); yield .4; yield* s.say(w, '밭을 망친 손은 내가 거두겠다.', 1.8); yield .5; yield* rise(s, w);
 }
 /** 낫을 고쳐 쥔다. 여기서 처음으로 체력 막대가 뜬다 */
-function* rise(s, w) { w.pose('grip', 0); sfx('straw', .5); yield .5; w.pose('grip', 1); sfx('clink', .5); yield .4; w.pose('grip', 2); sfx('scythe', .7); s.shake(4); chaff(s, w.x, FY - 8, 30, 0, 150); s.fx.wave(w.x, FY - 40); s.title = { t: 0, zone: ZONE, name: NAME }; ambience('vault'); yield 1.8; begin(s, w.x, w.face); }
+function* rise(s, w) { w.pose('grip', 0); sfx('straw', .5); yield .5; w.pose('grip', 1); sfx('clink', .5); yield .4; w.pose('grip', 2); sfx('scythe', .7); s.shake(4); chaff(s, w.x, FY - 8, 30, 0, 150); s.fx.wave(w.x, FY - 40); s.title = { t: 0, zone: '수확의 여신', name: NAME }; ambience('vault'); yield 1.8; begin(s, w.x, w.face); }
 function begin(s, x = HER, face = -1) { if (s.her) s.actors = s.actors.filter(a => a !== s.her); s.her = null; const b = s.boss ??= new Demeter(ARENA, x); b.face = face; b.set('idle'); b.cd = .7; s.flags.met = 1; s.saved = true; }
 
 /** 체력이 반 남았다. 관의 이삭이 자라 눈과 턱을 덮고, 깨진 온실에서 밀려온 볏짚이 두 다리부터 감아 올라 거신이 된다 */

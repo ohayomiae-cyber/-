@@ -26,7 +26,7 @@ export class Coil {
   look() { if (/^s\d/.test(this.m.k)) this.sel = +this.m.k.slice(1); else if (this.m.k === 'do' && !this.mine) this.m.k = 's' + this.sel; }
   update(dt) { this.look();  if (this.hot && (this.hot.t += dt) > RUN + FLARE) this.hot = null; if (this.hot && !this.hot.rang && this.hot.t > RUN) { this.hot.rang = 1; sfx(this.hot.k === 'sun' ? 'harp' : 'scythe', .7); sfx('clink'); this.m.jolt = .14; const [x, y] = on(HEAD - 10); this.m.spark(SHEET[0] + x, SHEET[1] + y, ['#fffbe0', '#ffd66b', '#d9992b', '#ff9a3c'], 20); } }
   go(k) {
-    const m = this.m, i = k === 'do' ? this.sel : +k.slice(1), b = ORDER[i], e = m.env; if (!b || !won(e, b)) { sfx('deny'); m.say('아직 더할 강화가 없다.'); return; }
+    const m = this.m, i = k === 'do' ? this.sel : +k.slice(1), b = ORDER[i], e = m.env; if (!b || !won(e, b)) { sfx('deny'); m.say('아직 더할 강화가 없습니다.'); return; }
     toggle(e, b); m.change(); m.jolt = .16; if (!added(e, b)) { this.hot = null; sfx('clamp'); sfx('slack', .7); m.say(`〈${BOONS[b].name}〉을 케우스에서 뗐다.`.replace('기〉을', '기〉를')); return; }
     const [x, y] = this.spot('s' + i); this.hot = { k: b, i, t: 0 }; sfx('clink'); sfx('weld'); sfx('thump', .6); m.spark(x, y); m.say(`〈${BOONS[b].name}〉을 케우스에 더했다.`.replace('기〉을', '기〉를'));
   }
@@ -48,10 +48,10 @@ export class Coil {
   /** 고른 자리의 설명 */
   tell(ctx, f, x, y, sel, q, k) {
     const line = (s, X, Y, o = {}) => text(ctx, s, X, Y, { color: '#c9d6d0', ...o }), para = (s, Y, o) => { wrap(s, TW).forEach((l, i) => line(l, x, Y + i * 17, o)); };
-    if (sel < 0) { line('특수 모루', x, y + 14, { font: 'Galmuri11B', color: '#ffe9c2', scale: 2 }); para('올림포스 12신에게서 얻은 강화를 케우스에 더한다. 더한 것은 언제든 다시 뗄 수 있다.', y + 74); return; }
-    if (!q) { line('빈 자리', x, y + 14, { font: 'Galmuri11B', color: '#8fa9a6', scale: 2 }); line('아직 얻지 못했다', x, y + 43, { color: '#5a6c78' }); para('올림포스 12신을 쓰러뜨리면 이 자리에 새 강화를 더할 수 있다.', y + 74, { color: '#8fa9a6' }); return; }
-    const full = added(this.m.env, k); line(q.name, x, y + 14, { font: 'Galmuri11B', color: full ? '#ffd66b' : '#ffe9c2', scale: 2 }); line(q.god, x, y + 43, { color: '#8fa9a6' }); line(full ? '더했다' : '아직 더하지 않았다', x + TW, y + 43, { align: 'right', color: full ? '#ffb84a' : '#ff8a6a' });
-    para(q.does, y + 74); line(`${q.from}스테이지부터 쓴다`, x, y + 132, { font: 'Galmuri9', color: '#7fe8d6' }); line('쓰는 법', x, y + 160, { font: 'Galmuri9', color: '#8fa9a6' }); let X = x; q.use[input.device].forEach((s, i) => { if (!i) { line(s, X, y + 177); X += textWidth(s, 'Galmuri11') + 7; } else X += cap(ctx, keys.fill(s), X, y + 175, 1) + 5; }); line(q.craft, x, y + 201, { font: 'Galmuri9', color: '#8fa9a6' });
+    if (sel < 0) { line('특수 모루', x, y + 14, { font: 'Galmuri11B', color: '#ffe9c2', scale: 2 }); para('올림포스 12신에게서 얻은 강화를 케우스에 더하는 곳입니다. 언제든 다시 뗄 수 있습니다.', y + 74); return; }
+    if (!q) { line('빈 자리', x, y + 14, { font: 'Galmuri11B', color: '#8fa9a6', scale: 2 }); line('아직 얻지 못했습니다', x, y + 43, { color: '#5a6c78' }); para('올림포스 12신을 쓰러뜨리면 이 자리에 새 강화를 더할 수 있습니다.', y + 74, { color: '#8fa9a6' }); return; }
+    const full = added(this.m.env, k); line(q.name, x, y + 14, { font: 'Galmuri11B', color: full ? '#ffd66b' : '#ffe9c2', scale: 2 }); line(q.god, x, y + 43, { color: '#8fa9a6' }); line(full ? '더했습니다' : '더하지 않았습니다', x + TW, y + 43, { align: 'right', color: full ? '#ffb84a' : '#ff8a6a' });
+    para(q.does, y + 74); line(`${q.from}스테이지부터 쓸 수 있습니다`, x, y + 132, { font: 'Galmuri9', color: '#7fe8d6' }); line('쓰는 법', x, y + 160, { font: 'Galmuri9', color: '#8fa9a6' }); let X = x; q.use[input.device].forEach((s, i) => { if (!i) { line(s, X, y + 177); X += textWidth(s, 'Galmuri11') + 7; } else X += cap(ctx, keys.fill(s), X, y + 175, 1) + 5; }); line(q.craft, x, y + 201, { font: 'Galmuri9', color: '#8fa9a6' });
   }
 }
 /** 글로 된 단추. 고르면 앞에 불씨가 붙는다 */

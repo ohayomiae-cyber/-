@@ -158,7 +158,7 @@ export class Stage {
     this.wheat?.update(dt); for (const a of this.actors) a.update(dt); this.actors = this.actors.filter(a => !a.gone);
     this.fx.update(dt); for (const r of this.hooks) if (r.hit) r.hit = Math.max(0, r.hit - dt * 2); for (const s of Object.values(this.shutters)) s.k += clamp((s.open ? 0 : 1) - s.k, -dt * 2.2, dt * 5);
     for (const l of this.lights) { l.k += (l.on - l.k) * Math.min(1, dt * 14); if (l.on && l.on < 1 && Math.random() < dt * 3) l.k = .1; }
-    this.cps.forEach((c, i) => { c.t += dt; if (!c.lit && !p.dead && abs(p.cx - c.x) < 18 && abs(p.foot - c.y) < 34) { c.lit = true; c.t = 0; this.cp = Math.max(this.cp, i); p.hp = p.max; sfx('lamp'); this.fx.sparks(c.x, c.y - 28, '#fff3c4', 22, 170); this.say2('비상등을 켰다', 2); this.saved = true; } });
+    this.cps.forEach((c, i) => { c.t += dt; if (!c.lit && !p.dead && abs(p.cx - c.x) < 18 && abs(p.foot - c.y) < 34) { c.lit = true; c.t = 0; this.cp = Math.max(this.cp, i); p.hp = p.max; sfx('lamp'); this.fx.sparks(c.x, c.y - 28, '#fff3c4', 22, 170); const first = !this.env.lamp; this.env.lamp = 1; this.say2(first ? '비상등을 켰다\n체력이 모두 회복됩니다. 쓰러지면 여기서 다시 시작합니다.' : '비상등을 켰다', first ? 6 : 2); this.saved = true; } });
     for (const q of this.finds) q.update(dt); if (this.finds.some(q => q.got)) this.finds = this.finds.filter(q => !q.got);
     this.near = null; if (!this.cutscene && !p.dead) for (const u of this.uses) if (abs(p.cx - u.x * T) < (u.r || 1.6) * T && abs(p.foot - u.y * T) < 40 && (!u.when || u.when(this)) && (!this.near || abs(p.cx - u.x * T) < abs(p.cx - this.near.x * T))) this.near = u;
     if (this.near && input.pressed.use && p.ground) { p.vx = 0; this.near.act(this); this.near = null; }

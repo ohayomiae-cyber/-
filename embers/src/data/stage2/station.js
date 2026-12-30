@@ -9,18 +9,18 @@ const W = 62, BX = 16.4, p = corridor(W), BEDS = 7;
 /** 위층 일곱에서 한 칸씩 빠지고, 지하 1번만 차오른다. 그리고 곧바로 샌다 */
 function* pull(s) { sfx('sweep', .4); for (let i = 0; i < BEDS; i++) { s.lv[i]--; s.lv[BEDS]++; sfx('drip', .8, 1 - i * .06); yield .13; } yield .7; while (s.lv[BEDS] > 0) { s.lv[BEDS]--; sfx('drip', .4, .6); yield .2; } yield .5; }
 function* watch(s) {
-  const h = s.player; h.auto = { x: 20.6 * T, v: 80 }; yield () => !h.auto; h.face = -1; s.lv = [8, 8, 7, 6, 6, 5, 4, 0]; s.photo = { n: 'boardBig', t: 0 }; sfx('ui'); yield 1.3; yield* s.say(h, '환자들 감시판이 여기 다 모이네.', 1.3); yield* pull(s); yield* s.say(h, '방금 위층이 한꺼번에 한 칸씩 떨어졌어.', 1.5);
-  yield* pull(s); yield* s.say(h, '그때마다 지하 1번만 차. 차자마자 다 새고.', 1.8); s.flags.pulse = 49; yield* pull(s); yield* s.say(h, '저 침대 하나가 위층 전부를 끌어다 쓰고 있어.', 1.7); yield* s.say(h, '지하에서 가까운 방부터 바닥이 보이네. 그래서 불도 그 순서로 꺼진 거야.', 2.2); s.photo = null; s.flags.board = 1; yield .3;
+  const h = s.player; h.auto = { x: 20.6 * T, v: 80 }; yield () => !h.auto; h.face = -1; s.lv = [8, 8, 7, 6, 6, 5, 4, 0]; s.photo = { n: 'boardBig', t: 0 }; sfx('ui'); yield 1.6; yield* pull(s); yield* s.say(h, '방금 위층이 한꺼번에 한 칸씩 떨어졌어.', 1.5);
+  yield* pull(s); yield* s.say(h, '그때마다 지하 1번만 차. 차자마자 다 새고.', 1.8); s.flags.pulse = 49; yield* pull(s); yield* s.say(h, '저 침대 하나가 위층 전부를 끌어다 쓰고 있어.', 1.7); yield* s.say(h, '…그래서 불도 저 순서로 꺼진 거고.', 1.5); s.photo = null; s.flags.board = 1; yield .3;
 }
 function* note(s) {
-  const h = s.player; h.auto = { x: 24.6 * T, v: 80 }; yield () => !h.auto; h.face = 1; h.pose = ['use', 0]; yield .3; yield* show(s, 'docMemo', 9); h.pose = null; yield* s.say(h, '관을 뽑으면 그대로 심장이 멎는다…. 함부로 뽑으면 안 되겠네.', 1.9); yield* s.say(h, '의사까지 자기 목숨을 부어 넣고 있어. …저러다 본인이 먼저 가겠는데.', 2.2);
-  yield* show(s, 'docState', 10); yield* s.say(h, '전신 감전에 심장마비, 골절만 서른두 곳….', 1.8); yield* s.say(h, '지하 1번은 살릴 수 있는 몸이 아니야.', 1.7); yield* s.say(h, '위층은 다들 나아 가는 사람들인데, 그 목숨을 여기에 쏟아붓고 있어.', 2.2); s.photo = null; yield .4;
-  yield* s.say(h, '위에서 관을 뽑으면 이 사람들 심장이 멎어. 끊으려면 지하 1번 쪽에서 끊어야 해.', 2.3); yield* oxygen(s); s.focus = { x: 50 * T, foot: F * T }; yield .8; s.prop('exit').n = 'swingO1'; sfx('doors'); yield .6; yield* s.say(h, '지하로 가려면 수술 준비실을 지나야 되네.', 1.4); s.focus = null; s.flags.known = 1; s.saved = true;
+  const h = s.player; h.auto = { x: 24.6 * T, v: 80 }; yield () => !h.auto; h.face = 1; h.pose = ['use', 0]; yield .3; yield* show(s, 'docMemo', 9); h.pose = null; yield* s.say(h, '의사까지 자기 목숨을 부어 넣고 있어. …저러다 본인이 먼저 가겠는데.', 2.2);
+  yield* show(s, 'docState', 10); yield* s.say(h, '전신 감전에 심장마비…. 지하 1번은 살릴 수 있는 몸이 아니야.', 2); yield* s.say(h, '위층은 다들 나아 가고 있었는데.', 1.6); s.photo = null; yield .4;
+  yield* s.say(h, '위에서는 못 뽑아. 끊으려면 지하 1번 쪽에서 끊어야 해.', 2); yield* oxygen(s); s.focus = { x: 50 * T, foot: F * T }; yield .8; s.prop('exit').n = 'swingO1'; sfx('doors'); yield 1.6; s.focus = null; s.flags.known = 1; s.saved = true;
 }
 /** 산소 압력계의 바늘이 바닥까지 떨어진다. 지하에서 배관을 고쳐야 하는 까닭 */
 function* oxygen(s) {
   const h = s.player; sfx('wrong'); yield .5; h.auto = { x: 26 * T, v: 80 }; yield () => !h.auto; h.face = 1; s.photo = { n: 'oxy0', t: 0 }; sfx('gauge'); yield 1; for (const n of [1, 2, 3]) { s.photo.n = 'oxy' + n; sfx(n === 3 ? 'wrong' : 'steam', .5); yield .5; }
-  yield 1; yield* s.say(h, '산소가 바닥이야. 배관이 어디서 끊어진 거야.', 1.7); yield* s.say(h, '1번 쪽 관을 끊고 나면, 위층 사람들은 자기 힘으로 숨을 쉬어야 하는데.', 2.1); yield* s.say(h, '내려가서 산소부터 살려 놓자. 배관 때우는 건 내가 할 수 있는 일이니까.', 2.1); s.photo = null; yield .3;
+  yield 1; yield* s.say(h, '산소가 바닥이야. 배관이 어디서 끊어진 거야.', 1.7); yield* s.say(h, '1번 쪽 관을 끊고 나면, 위층 사람들은 자기 힘으로 숨을 쉬어야 하는데.', 2.1); yield* s.say(h, '내려가서 배관부터 때우자. 그건 내가 할 수 있으니까.', 1.9); s.photo = null; yield .3;
 }
 export default {
   id: 'station', theme: 'ward', skin: 'x', amb: 'ward', floor: F, rows: p.rows, band: BAND, aura: '#2a4a48', pool: '#4f7a6a', start: [3.4, F],

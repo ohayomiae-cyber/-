@@ -32,14 +32,14 @@ function* read(s) {
 /** 다친 동료를 업고 돌아온 밤. 여기서 병원으로 간다 */
 function* carried(s) {
   const h = s.player, c = chief(s), m = pal(s); h.face = -1; h.pose = ['down', 0]; s.focus = { x: 13 * T, foot: F * T }; s.snap(); yield 1.3; yield c.walk(17 * T, 74); c.face = -1; yield* s.say(c, '관제실에서 연락 왔다. 종점역 문 열림 표시, 꺼졌단다.', 1.6); yield* s.say(h, '숨이 자꾸 얕아져.', 1.2); yield .9;
-  yield* s.say(c, '제일 가까운 데가 중앙재생병원이다. 승강기로 가면 금방이야. 얼른 업고 가라.', 1.8); h.pose = null; h.face = 1; s.env.call = 1; s.saved = 'store'; yield .2; s.focus = null; c.walk(44.6 * T, 70);
+  yield* s.say(c, '제일 가까운 데가 중앙재생병원이다. 승강기로 가면 금방이다. 얼른 업고 가라.', 1.8); h.pose = null; h.face = 1; s.env.call = 1; s.saved = 'store'; yield .2; s.focus = null; c.walk(44.6 * T, 70);
 }
 /** 데메테르를 만난 다음 야간. 케우스에 낀 볏짚을 빼다가 병원의 용접 자국이 마음에 걸려, 처음으로 먼저 묻는다 */
 function* asks(s) {
   const h = s.player, c = chief(s); h.place(58.6 * T, F * T); h.face = -1; s.focus = { x: 54 * T, foot: F * T }; s.snap(); for (let i = 0; i < 4; i++) { h.pose = ['use', 1]; yield .62; h.pose = ['use', 0]; sfx('scrape', .3, 1.9); for (let j = 0; j < 3; j++) s.fx.p.push({ x: 56.6 * T, y: 14.4 * T, vx: -20 + Math.random() * 40, vy: -40, g: 260, l: 1, c: ['#d9a441', '#f2cf72', '#9a6a26'][j], z: 2, solid: 1 }); yield .26; } h.pose = ['use', 1]; yield .3;
   const S = s.photo = { n: 'straw0', t: 0 }; sfx('tap'); yield 1.1; S.n = 'straw1'; sfx('scrape', .6, 1.6); yield 1; S.n = 'straw2'; yield .9; S.n = 'straw3'; sfx('scrape', .6, 1.8); yield 1.3; S.n = 'weld5'; S.t = 0; sfx('sonar', .4, .6); yield .9; S.n = 'weld1'; yield 1.1;
   yield* s.say(h, '병원 배관에 남아 있던 그 자국. 아무리 봐도 내 손이었어.', 1.7); s.photo = null; yield .4; h.pose = null; yield .5; s.focus = null; h.auto = { x: 49.4 * T, v: 66 }; yield () => !h.auto; h.face = -1; yield .3;
-  yield* s.say(h, '반장. 나 떨어진 날, 철길 아래에도 사람 있었어?', 1.5); c.face = 1; yield .7; yield* s.say(c, '우리가 널 들고 올라올 때 밑에서 배 한 척이 지나갔어. 등 하나 켜고.', 1.8); yield* s.say(h, '그 시간에 아직 배가 다녔어?', 1.2); yield* s.say(c, '카론은 그 시간에만 다녀.', 1.5); yield .5; s.env.heard = 1; s.saved = 'store'; h.pose = null;
+  yield* s.say(h, '반장. 나 떨어진 날, 철길 아래에도 사람 있었어?', 1.5); c.face = 1; yield .7; yield* s.say(c, '우리가 널 들고 올라올 때 밑에서 배 한 척이 지나갔다. 등 하나 켜고.', 1.8); yield* s.say(h, '그 시간에 아직 배가 다녔어?', 1.2); yield* s.say(c, '카론은 그 시간에만 다닌다.', 1.5); yield .5; s.env.heard = 1; s.saved = 'store'; h.pose = null;
 }
 /** 행선지를 아직 적지 않은 빈 지시서가 걸려 있는가 */
 const blankSlip = s => s.env.cleared > 3 && !s.env.slip;
@@ -47,7 +47,7 @@ function* slip(s) { const h = s.player; h.face = -1; h.pose = ['use', 0]; yield 
 /** 빈 지시서에 직접 행선지를 적는다 */
 function* writes(s) {
   const h = s.player, c = chief(s); h.face = -1; h.pose = ['use', 0]; yield .25; s.photo = { n: 'orderNew', t: 0, pen: 0 }; sfx('ui'); yield 1.5; for (let i = 0; i < 4; i++) { sfx('scrape', .35, 2.1 + i * .1); const t0 = s.t, a = s.photo.pen; while (s.photo.pen < a + .25) { s.photo.pen = Math.min(a + .25, a + (s.t - t0) * .62); yield .008; } yield i === 1 ? .34 : .16; }
-  yield 1.5; s.photo = null; s.env.slip = 1; s.saved = 'store'; s.prop('orders').n = 'orders2'; h.pose = null; yield .4; if (c) { c.face = -1; yield .3; yield* s.say(c, '하부 수로? …네가 지시서를 직접 쓰는 건 처음이네.', 1.6); yield* s.say(h, '다녀올게.', .9); }
+  yield 1.5; s.photo = null; s.env.slip = 1; s.saved = 'store'; s.prop('orders').n = 'orders2'; h.pose = null; yield .4; if (c) { c.face = -1; yield .3; yield* s.say(c, '하부 수로? …네가 지시서를 직접 쓰는 건 처음이구나.', 1.6); yield* s.say(h, '다녀올게.', .9); }
 }
 /** 반장과의 대화. 말을 걸 때마다 다음 이야기를 한다 */
 const TALKS = {

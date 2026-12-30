@@ -28,31 +28,31 @@ export const SHEETS = [0, 16, 38];
 /** 칸: 몇째 도면, 어느 장비, 자리(0 위, 1 왼쪽, 2 오른쪽, 3 아래), 몇 번까지, 먼저 찍어야 하는 칸(하나만 찍어도 된다), 올리는 것 */
 export const NODES = {
   power: { sheet: 0, on: 'tool', at: 0, max: 4, need: [], stat: 'power', name: '무게추', about: '손잡이 끝에 쇠를 달아 휘두르는 힘을 싣는다.' },
-  pace: { sheet: 0, on: 'tool', at: 1, max: 3, need: ['power'], stat: 'pace', name: '되감기 용수철', about: '용수철이 케우스를 되당겨 다음 공격이 빨라진다.' },
-  reach: { sheet: 0, on: 'tool', at: 2, max: 2, need: ['power'], stat: 'reach', name: '긴 이음쇠', about: '손잡이와 케우스 사이를 이어 더 멀리 닿는다.' },
-  last: { sheet: 0, on: 'tool', at: 3, max: 2, need: ['pace', 'reach'], stat: 'last', name: '이중 잠금쇠', about: '걸쇠가 하나 더 버텨 마지막 공격을 힘껏 내리친다.' },
+  pace: { sheet: 0, on: 'tool', at: 1, max: 3, need: ['power'], stat: 'pace', name: '되감기 용수철', about: '용수철로 케우스를 되당겨 더 빨리 휘두른다.' },
+  reach: { sheet: 0, on: 'tool', at: 2, max: 2, need: ['power'], stat: 'reach', name: '긴 이음쇠', about: '손잡이와 케우스 사이를 이어 더 멀리 휘두른다.' },
+  last: { sheet: 0, on: 'tool', at: 3, max: 2, need: ['pace', 'reach'], stat: 'last', name: '이중 잠금쇠', about: '걸쇠를 하나 더 채워 마지막 공격을 힘껏 내리친다.' },
   hp: { sheet: 0, on: 'suit', at: 0, max: 4, need: [], stat: 'hp', name: '누빈 안감', about: '안감을 한 겹 더 누벼 몸을 감싼다.' },
   guard: { sheet: 0, on: 'suit', at: 1, max: 3, need: ['hp'], stat: 'guard', name: '가슴 철판', about: '가슴 양쪽에 철판을 덧댄다.' },
   mend: { sheet: 0, on: 'suit', at: 2, max: 2, need: ['hp'], stat: 'mend', name: '구리 솔기', about: '솔기에 구리 선을 박아 빛 조각을 더 많이 받아들인다.' },
   calm: { sheet: 0, on: 'suit', at: 3, max: 2, need: ['guard', 'mend'], stat: 'calm', name: '무릎 보호대', about: '무릎을 두껍게 대어 맞고도 금방 일어선다.' },
 
   plumb: { sheet: 1, on: 'tool', at: 0, max: 4, need: [], stat: 'power', name: '납 심', about: '손잡이 속을 파내고 납을 채운다.' },
-  air: { sheet: 1, on: 'tool', at: 1, max: 3, need: ['plumb'], stat: 'air', name: '허리 걸쇠', about: '줄을 허리에 걸어, 뛰어오른 채로도 힘이 실린다.' },
+  air: { sheet: 1, on: 'tool', at: 1, max: 3, need: ['plumb'], stat: 'air', name: '허리 걸쇠', about: '줄을 허리에 걸어, 뛰어오른 채로도 힘을 싣는다.' },
   gnaw: { sheet: 1, on: 'tool', at: 2, max: 3, need: ['plumb'], stat: 'boss', name: '톱니 이빨', about: '케우스의 이빨에 날을 세워 두꺼운 몸도 파고든다.' },
   rewind: { sheet: 1, on: 'tool', at: 3, max: 3, need: ['air', 'gnaw'], stat: 'pace', name: '겹용수철', about: '용수철을 하나 더 물려 더 빨리 되감는다.' },
   quilt: { sheet: 1, on: 'suit', at: 0, max: 4, need: [], stat: 'hp', name: '겹안감', about: '바지까지 안감을 이어 누빈다.' },
-  brace: { sheet: 1, on: 'suit', at: 1, max: 3, need: ['quilt'], stat: 'low', name: '비상 조임끈', about: '많이 다치면 끈이 조여 몸을 붙든다.' },
+  brace: { sheet: 1, on: 'suit', at: 1, max: 3, need: ['quilt'], stat: 'low', name: '비상 조임끈', about: '많이 다쳤을 때 끈을 조여 몸을 붙든다.' },
   pouch: { sheet: 1, on: 'suit', at: 2, max: 2, need: ['quilt'], stat: 'feed', name: '불씨 주머니', about: '흩어지는 불씨를 담아 두었다가 몸을 데운다.' },
   plate: { sheet: 1, on: 'suit', at: 3, max: 3, need: ['brace', 'pouch'], stat: 'guard', name: '어깨 철판', about: '어깨에 둥근 철판을 얹는다.' },
 
   temper: { sheet: 2, on: 'tool', at: 0, max: 4, need: [], stat: 'power', name: '담금질', about: '케우스의 마디를 달구었다 식혀 단단하게 한다.' },
   third: { sheet: 2, on: 'tool', at: 1, max: 2, need: ['temper'], stat: 'reach', name: '늘린 마디', about: '마디를 길게 펴서 한 뼘 더 뻗는다.' },
-  oil: { sheet: 2, on: 'tool', at: 2, max: 3, need: ['temper'], stat: 'pace', name: '기름 먹인 축', about: '축에 기름을 먹여 손목이 가볍게 돈다.' },
-  pin: { sheet: 2, on: 'tool', at: 3, max: 3, need: ['third', 'oil'], stat: 'last', name: '공이', about: '마지막 공격에 맞추어 공이가 한 번 더 때린다.' },
+  oil: { sheet: 2, on: 'tool', at: 2, max: 3, need: ['temper'], stat: 'pace', name: '기름 먹인 축', about: '축에 기름을 먹여 손목을 가볍게 돌린다.' },
+  pin: { sheet: 2, on: 'tool', at: 3, max: 3, need: ['third', 'oil'], stat: 'last', name: '공이', about: '마지막 공격에 맞추어 공이로 한 번 더 때린다.' },
   felt: { sheet: 2, on: 'suit', at: 0, max: 4, need: [], stat: 'hp', name: '방열 안감', about: '깃과 소매까지 열을 막는 천을 댄다.' },
   shin: { sheet: 2, on: 'suit', at: 1, max: 3, need: ['felt'], stat: 'guard', name: '정강이 철판', about: '정강이에 긴 철판을 묶는다.' },
-  vein: { sheet: 2, on: 'suit', at: 2, max: 3, need: ['felt'], stat: 'mend', name: '은 솔기', about: '다리까지 은실을 이어 빛 조각이 온몸을 돈다.' },
-  sole: { sheet: 2, on: 'suit', at: 3, max: 3, need: ['shin', 'vein'], stat: 'calm', name: '완충 깔창', about: '두꺼운 깔창이 발끝까지 충격을 받아 낸다.' },
+  vein: { sheet: 2, on: 'suit', at: 2, max: 3, need: ['felt'], stat: 'mend', name: '은 솔기', about: '다리까지 은실을 이어 빛 조각을 온몸에 돌린다.' },
+  sole: { sheet: 2, on: 'suit', at: 3, max: 3, need: ['shin', 'vein'], stat: 'calm', name: '완충 깔창', about: '두꺼운 깔창으로 발끝까지 충격을 받아 낸다.' },
 };
 /** 끝까지 찍는 데 드는 부품 */
 export const TOTAL = Object.values(NODES).reduce((n, q) => n + q.max, 0);
@@ -74,7 +74,7 @@ export const sheets = env => fake(env) > 1 ? SHEETS.length : SHEETS.filter(n => 
 /** 앞 칸이 이어졌는가 */
 export const linked = (env, k) => spread(env, NODES[k].sheet) && (!NODES[k].need.length || NODES[k].need.some(q => rank(env, q) > 0));
 /** 왜 찍을 수 없는가. 찍을 수 있으면 '' */
-export const barred = (env, k) => rank(env, k) >= NODES[k].max ? '더 고칠 데가 없다.' : !spread(env, NODES[k].sheet) ? '아직 펼치지 않은 도면이다.' : !linked(env, k) ? '이어진 앞 칸부터 고쳐야 한다.' : spare(env) < 1 ? '부품이 없다.' : '';
+export const barred = (env, k) => rank(env, k) >= NODES[k].max ? '더 고칠 데가 없습니다.' : !spread(env, NODES[k].sheet) ? '아직 펼치지 않은 도면입니다.' : !linked(env, k) ? '이어진 앞 칸부터 고쳐야 합니다.' : spare(env) < 1 ? '부품이 없습니다.' : '';
 /** 지금 찍을 수 있는 칸이 하나라도 있는가. sheet 를 주면 그 도면에서만 본다 */
 export const ready = (env, sheet) => Object.keys(NODES).some(k => (sheet === undefined || NODES[k].sheet === sheet) && !barred(env, k));
 export function fit(env, k) { if (barred(env, k)) return false; rack(env)[k] = rank(env, k) + 1; return true; }

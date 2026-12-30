@@ -27,22 +27,22 @@ function* pulled(s) {
   s.focus = { x: 30 * T, foot: F * T }; yield .6; sfx('chair'); yield 1.4; const o = s.prop('office'); o.n = 'office1'; o.glow = [60, 46, 70, '#8a6a2c', .9]; sfx('lamp'); yield .8;
   const j = s.addActor('janus', 33.7, F, { alpha: 0, face: 1, eye: 0 }); yield .6; yield j.walk(37 * T, 46); s.focus = { x: 32 * T, foot: F * T }; yield 1;                     // 기록에서 본 그 역장. 뒤쪽 얼굴이 먼저 눈을 뜬다
   h.face = 1; sfx('wrong'); for (let k = 0; k <= 1.001; k += .1) { j.eye = k; yield .07; } yield .5; yield* s.say(j, '저 사람 또 왔군.', 1.4); yield* s.say(j, '오늘은 계단까지 갔네.', 1.6);
-  yield* s.say(h, '당신이 그 역장이지. 문 그대로 열어 둬. 집에 보내야 할 사람이야.', 1.7); yield* s.say(j, '문은 한 번 열어 봤네. 전부 한쪽으로 몰려서, 계단에서 떨어졌어.', 2); yield* s.say(j, '그래서 닫아 둔 걸세. 아무도 안 나가면, 아무도 안 다쳐.', 1.9);
+  yield* s.say(h, '당신이 그 역장이지. 문 그대로 열어 둬. 집에 보내야 할 사람이야.', 1.7); yield* s.say(j, '문은 한 번 열어 봤네. 전부 한쪽으로 몰려서, 계단에서 떨어졌지.', 2); yield* s.say(j, '그래서 닫아 둔 걸세. 아무도 안 나가면, 아무도 안 다치네.', 1.9);
   yield* s.say(h, '벌써 다 죽은 사람들이야. 당신이 못 가게 붙잡고 있는 거라고.', 1.8); yield* s.say(j, '밤마다 세고 있네. 한 명도 빠지지 않게. …오늘부터는, 자네까지.', 1.9);
-  for (const a of [s.up, s.down2]) a.alphaTo = 0; yield .3; s.prop('lever').n = 'lever0'; sfx('lever'); yield .25; slam(s, 'L', 'R'); s.title = { t: 0, zone: '마지막 역장', name: '야누스' }; yield 1.9; j.gone = true; begin(s, 37);
+  for (const a of [s.up, s.down2]) a.alphaTo = 0; yield .3; s.prop('lever').n = 'lever0'; sfx('lever'); yield .25; slam(s, 'L', 'R'); s.title = { t: 0, zone: '마지막 역장', name: '야누스', up: 15 }; yield 1.9; j.gone = true; begin(s, 37);
 }
 function begin(s, x) { s.flags.met = 1; s.bounds = [ARENA.x0, ARENA.x1]; s.boss = new Janus(x * T, ARENA); s.prop('office').n = 'office1'; s.gateLamp(0, 0); s.saved = true; }
 
 function* down(s) {                                               // 레버를 붙들고 승객을 센다. 처음으로 숫자가 맞지 않는다
   const h = s.player, b = s.boss; yield 1.1; const j = s.addActor('janus', b.cx / T, F, { face: b.face, eye: 1 }); s.boss = null; s.openDoors(false); s.gateLamp(0, 0); j.pose('hurt', -1, 3); s.focus = j; yield 1.1; h.auto = { x: 30 * T, v: 120 }; j.pose('idle');
-  yield j.walk((LEVER + 1.7) * T, 58); yield () => !h.auto; h.face = -1; j.face = -1; j.pose('count', 0); s.focus = { x: 26 * T, foot: F * T }; sfx('lever'); yield .3; yield* s.say(j, '안 된다. 세어야 해. 한 명도 빠지면….', 1.2); let n = 1; const q = [];
+  yield j.walk((LEVER + 1.7) * T, 58); yield () => !h.auto; h.face = -1; j.face = -1; j.pose('count', 0); s.focus = { x: 26 * T, foot: F * T }; sfx('lever'); yield .3; yield* s.say(j, '안 될 말일세. 세어야 하네. 한 명이라도 빠지면….', 1.2); let n = 1; const q = [];
   for (let i = 0; i < 6; i++) { const a = s.addActor('soul', 44, F, { alpha: 0, front: true, walkAnim: 'walk' + i % 5, anim: 'stand' + i % 5 }); a.walk(12 * T, 78); q.push(a); yield .62; }
   for (const a of q) { yield () => a.x < j.x + 6; s.fx.pop(j.x - 18, j.y - 104, n++, '#f2cf6e'); sfx('tick'); j.pose('count', 1); yield .12; j.pose('count', 2); }
-  yield 1; s.fx.pop(j.x - 18, j.y - 104, n - 1 + '…?', '#ff8a6a'); sfx('wrong'); yield .5; yield* s.say(j, '…한 명이 모자란데.', 1.3); for (const a of q) a.alphaTo = 0; j.pose('look', 0); yield .6;                 // 레버는 쥔 채 뒤 얼굴로 돌아본다
+  yield 1; s.fx.pop(j.x - 18, j.y - 104, n - 1 + '…?', '#ff8a6a'); sfx('wrong'); yield .5; yield* s.say(j, '…한 명이 모자라네.', 1.3); for (const a of q) a.alphaTo = 0; j.pose('look', 0); yield .6;                 // 레버는 쥔 채 뒤 얼굴로 돌아본다
   const lv = s.prop('lever'); lv.glow = [18, 14, 54, '#e8a040', .9]; const m = s.addActor('mate', 16.4, F, { alpha: 0, face: 1 }); s.finalT = 0; s.focus = { x: 20 * T, foot: F * T }; yield .9; m.pose('point', 0); yield .15; m.pose('point', 1); yield 1.1;                    // 줄에서 빠져나온 동료가 말없이 레버를 가리킨다
   s.flags.final = 1; s.cutscene = false; s.focus = null; s.bounds = [ARENA.x0, ARENA.x1]; h.pose = null; yield () => s.flags.pulled; lv.glow = null; m.pose('look', 0); s.cutscene = true; h.vx = 0; s.msg = null;
   s.prop('lever').n = 'lever1'; sfx('lever'); s.shake(6); s.freeze(.12); s.fx.sparks(LEVER * T, 14 * T, '#7fe8d6', 26, 240); j.pose('kneel', 0); yield .09; j.pose('kneel', 1); yield .22; j.pose('kneel', 2); yield .3; s.focus = { x: 27 * T, foot: F * T }; sfx('doors'); lift(s); s.openDoors(true); s.gateLamp(-1, 1); for (const q of s.props) if (q.gate) q.n = 'turn1'; yield 1.1;
-  m.alphaTo = 0; yield* s.say(j, '열면 안 돼…! 또 한쪽으로 몰린다!', 1.3); yield* leave(s); s.focus = { x: 27 * T, foot: F * T }; yield .5; yield* s.say(j, '…나눠서, 가는구나.', 1.5); for (let k = 1; k >= 0; k -= .1) { j.eye = k; yield .09; } yield* s.say(j, '조심히들, 들어가십시오.', 1.7);
+  m.alphaTo = 0; yield* s.say(j, '열지 말게…! 또 한쪽으로 몰리네!', 1.3); yield* leave(s); s.focus = { x: 27 * T, foot: F * T }; yield .5; yield* s.say(j, '…나눠서, 가는군.', 1.5); for (let k = 1; k >= 0; k -= .1) { j.eye = k; yield .09; } yield* s.say(j, '조심히들, 들어가십시오.', 1.7);
   j.alphaTo = 0; s.fx.tickets(j.x, j.y - 40, 40); s.fx.smoke(j.x, j.y - 30, 30, ['#1f1b38', '#4a4478', '#cfc9ac']); yield 1.4; for (const a of s.actors) a.gone = true; yield* ending(s);
 }
 /** 이번에는 양쪽으로 나뉘어 나간다. 반대편에서 아무도 내려오지 않는다 */
@@ -69,7 +69,7 @@ export default {
     if (s.flags.met) { for (const k of ['final', 'pulled']) delete s.flags[k]; s.player.place(16 * T, F * T); s.player.face = 1; for (const k of ['L', 'R']) s.shut(k, true); } else { for (const k of ['scene', 'climb', 'lever1']) delete s.flags[k]; s.player.face = -1; s.up = s.addActor('mate', 50, F, { face: -1 }); stairY(s, s.up); s.up.walk(24 * T, 88); }
   },
   *enter(s) {
-    s.fadeTo = 0; if (s.flags.clear) return; if (s.flags.met) { yield .6; s.title = { t: 0, zone: '마지막 역장', name: '야누스' }; begin(s, 37); return; }
+    s.fadeTo = 0; if (s.flags.clear) return; if (s.flags.met) { yield .6; s.title = { t: 0, zone: '마지막 역장', name: '야누스', up: 15 }; begin(s, 37); return; }
     const h = s.player; h.auto = { x: 65 * T, v: 96 }; yield () => !h.auto; yield .3; yield* s.say(h, '영상에 나온 그 계단이다. 이 아래가 중앙 개찰구야.', 1.6); yield* s.say(h, '도착했어. 레버 당길 테니까 표시반 좀 봐 줘.', 1.4); yield .3;
     sfx('call'); yield 1.5; sfx('call'); yield 1.7; yield* s.say(h, '…야?', 1); sfx('call'); yield 1.8;                    // 대답 없이 호출음만 울린다
   },

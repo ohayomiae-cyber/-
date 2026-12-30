@@ -70,9 +70,9 @@ class Plan {
   open(i) { if (i === this.sheet) return; this.sheet = i; this.fold = 0; this.hot = null; this.m.msgT = 0; sfx('paper'); }
   go(k) {
     const m = this.m, e = m.env; if (k.startsWith('sheet')) { this.open(+k[5]); return; } if (k === 'prev' || k === 'next') { this.row = (this.row + (k === 'next' ? 1 : this.rows - 1)) % this.rows; sfx('ui'); return; }
-    if (k === 'reset') { if (!spent(e)) { sfx('deny'); m.say('떼어 낼 부품이 없다.'); return; } strip(e); this.sheet = 0; sfx('clamp'); sfx('drop', .8); m.jolt = .2; m.say('부품을 모두 떼어 냈다.'); m.change(); return; }
+    if (k === 'reset') { if (!spent(e)) { sfx('deny'); m.say('떼어 낼 부품이 없습니다.'); return; } strip(e); this.sheet = 0; sfx('clamp'); sfx('drop', .8); m.jolt = .2; m.say('부품을 모두 떼어 냈다.'); m.change(); return; }
     const no = barred(e, k), had = this.tabs.filter((_, i) => spread(e, i)).length; if (no) { sfx('deny'); m.say(no); return; } fit(e, k); m.change(); m.msgT = 0; this.hot = { k, t: 0 }; m.jolt = .16; sfx('clink'); sfx('weld'); sfx('thump', .45); const [x, y] = this.spot(k); m.spark(x, y);
-    const n = this.tabs.filter((_, i) => spread(e, i)).length; if (n > had) { const [a, b] = this.spot('sheet' + (n - 1)); sfx('paper'); m.spark(a, b, ['#fff', '#cfe4ee', '#7fa8c4', '#ffe19a'], 26); m.say(NTH[n - 1] + '이 펼쳐졌다.', true); }
+    const n = this.tabs.filter((_, i) => spread(e, i)).length; if (n > had) { const [a, b] = this.spot('sheet' + (n - 1)); sfx('paper'); m.spark(a, b, ['#fff', '#cfe4ee', '#7fa8c4', '#ffe19a'], 26); m.say(NTH[n - 1] + '이 펼쳐졌습니다.', true); }
   }
   draw(ctx, f, X, Y) {
     const e = this.m.env, sx = X + SHEET[0], sy = Y + SHEET[1], n = spare(e), dim = !spread(e, this.sheet), nodes = this.nodes; drawProp(ctx, 'nut', X + 12, Y + 6); text(ctx, '남은 부품', X + 32, Y + 7, { color: '#c9d6d0' }); text(ctx, n, X + 91, Y + 7, { font: 'Galmuri11B', color: n ? '#ffe19a' : '#8fa9a6' });
@@ -105,11 +105,11 @@ class Plan {
       let x = X + W - 14; const put = (s, color, font = 'Galmuri11B') => { x -= textWidth(s, font); text(ctx, s, x, y, { font, color }); x -= 6; }; if (!full) { put(show(total(e, node.stat, k)), '#ffb84a'); put('→', '#8fa9a6', 'Galmuri11'); } put(show(total(e, node.stat)), full ? '#ffb84a' : '#c9d6d0'); put(name, '#c9d6d0', 'Galmuri11');
       text(ctx, node.about, X + 14, y + 16, { color: '#8fa9a6' }); const s = m.msgT > 0 ? m.msg : no ? spread(e, this.sheet) ? no : `앞의 도면부터 고친다 · ${spent(e)} / ${SHEETS[this.sheet]}` : input.device === 'touch' ? '한 번 더 누르면 고친다' : '부품 하나로 고친다'; text(ctx, s, X + W - 14, y + 16, { color: m.msgT > 0 ? m.good ? '#ffe19a' : '#ff8a6a' : no ? '#8fa9a6' : '#7fe8d6', align: 'right' });
     } else {
-      const i = k.startsWith('sheet') ? +k[5] : -1, [a, b] = i >= 0 ? [NTH[i], !spread(e, i) ? this.need(i) + '.' : i === this.sheet ? '지금 보고 있는 도면이다.' : '이 도면으로 넘긴다.'] : k === 'reset' ? ['찍은 부품을 모두 떼어 낸다', '부품은 없어지지 않는다. 다른 칸에 다시 찍을 수 있다.'] : k === 'prev' || k === 'next' ? ['모은 부품을 넘겨 본다', '스테이지마다 부품이 네 개씩 있다.'] : k === 'tab' ? ['부품으로 공구와 작업복을 고친다', '아래로 내려가 칸을 고른다. 옆 창은 특수 모루다.'] : ['모루에서 물러난다', '고친 장비는 바로 몸에 걸친다.']; text(ctx, a, X + 14, y, { font: 'Galmuri11B', color: '#ffe9c2' }); text(ctx, m.msgT > 0 ? m.msg : b, X + 14, y + 16, { color: m.msgT > 0 ? '#ffe19a' : '#8fa9a6' });
+      const i = k.startsWith('sheet') ? +k[5] : -1, [a, b] = i >= 0 ? [NTH[i], !spread(e, i) ? this.need(i) + '.' : i === this.sheet ? '지금 보고 있는 도면입니다.' : '이 도면으로 넘긴다.'] : k === 'reset' ? ['찍은 부품을 모두 떼어 낸다', '부품은 없어지지 않습니다. 다른 칸에 다시 찍을 수 있습니다.'] : k === 'prev' || k === 'next' ? ['모은 부품을 넘겨 본다', '스테이지마다 부품이 네 개씩 있습니다.'] : k === 'tab' ? ['부품으로 공구와 작업복을 고친다', '아래에서 칸을 고를 수 있습니다. 옆 창은 특수 모루입니다.'] : ['모루에서 물러난다', '고친 장비는 바로 적용됩니다.']; text(ctx, a, X + 14, y, { font: 'Galmuri11B', color: '#ffe9c2' }); text(ctx, m.msgT > 0 ? m.msg : b, X + 14, y + 16, { color: m.msgT > 0 ? '#ffe19a' : '#8fa9a6' });
     }
     this.finds(ctx, f, X, Y); const [a, b] = this.spot('reset'); word(ctx, f, '모두 떼어 내기', X + a, Y + b, k === 'reset');
   }
-  need(i) { return `앞의 도면을 ${SHEETS[i]}번 고치면 펼쳐진다 · 지금 ${spent(this.m.env)}번`; }
+  need(i) { return `앞의 도면을 ${SHEETS[i]}번 고치면 펼쳐집니다 · 지금 ${spent(this.m.env)}번`; }
   /** 스테이지마다 찾은 부품과 아직 남은 자리. 다섯 스테이지까지는 한 줄에 놓이고, 더 늘면 네 스테이지씩 양쪽 화살표로 넘긴다 */
   finds(ctx, f, X, Y) {
     const y = Y + SHEET[1] + 213, many = this.rows > 1, mine = owned(this.m.env), from = this.row * this.per + 1, n = Math.min(this.per, lastStage() - from + 1), wide = from + n > 10 ? 6 : 0, w = 104 + wide, x0 = X + (many ? Math.round((W - this.per * w + 6) / 2) : 15);

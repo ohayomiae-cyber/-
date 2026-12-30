@@ -65,7 +65,7 @@ export class Snake {
   seal(stage) {
     const f = this.target?.foe; if (!f) return false; if (this.state === 'fly') { this.next = 'weld'; return false; } if (this.state !== 'grip') return false;
     if (f.weldable?.(stage)) { f.weld(stage); this.release(); this.mute = .25; return true; }
-    const q = f.hookAt(); sfx('deny'); stage.fx.sparks(q.x, q.y, '#8a94a3', 5, 90); if (f !== stage.boss) stage.fx.pop(f.cx, f.y, f.welded > 0 ? '이미 붙었다' : f.sear > 0 ? '아직 뜨겁다' : !f.seams && !stage.sun ? fresh(stage.env).includes('sun') ? '금빛 현을 아직 박지 않았다' : '붙일 쇠가 없다' : '떠 있어서 붙일 데가 없다', '#b8c4cc'); return false;
+    const q = f.hookAt(); sfx('deny'); stage.fx.sparks(q.x, q.y, '#8a94a3', 5, 90); if (f !== stage.boss) stage.fx.pop(f.cx, f.y, f.welded > 0 ? '이미 붙었습니다' : f.sear > 0 ? '아직 뜨겁습니다' : !f.seams && !stage.sun ? fresh(stage.env).includes('sun') ? '금빛 현을 아직 박지 않았습니다' : '붙일 쇠가 없습니다' : '떠 있어서 붙일 데가 없습니다', '#b8c4cc'); return false;
   }
 
   update(dt, stage) {

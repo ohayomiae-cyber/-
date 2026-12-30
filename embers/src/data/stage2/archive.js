@@ -12,17 +12,17 @@ function mover(s, i, open) {
 }
 /** 어제의 기록 밑에서 점점 낡은 종이가 나온다. 맨 밑이 처음 숨이 멎은 밤이다 */
 function* dig(s) {
-  const h = s.player; h.auto = { x: (DESK + 1.6) * T, v: 80 }; yield () => !h.auto; h.face = 1; h.pose = ['use', 0]; sfx('pick'); yield .5; h.pose = ['idle', 0]; yield* s.say(h, '지하 1번 침대…. 이거다.', 1.2);
-  yield* show(s, 'docRecord', 6); yield* s.say(h, '어제도 변화 없음. 그제도 변화 없음.', 1.5); yield* show(s, 'docRecord2', 4); yield* s.say(h, '몇 년 전 것도 똑같아.', 1.4); yield* show(s, 'docRecord3', 4); yield* s.say(h, '…종이가 다 삭았는데. 대체 언제부터 누워 있던 거야.', 1.9);
+  const h = s.player; h.auto = { x: (DESK + 1.6) * T, v: 80 }; yield () => !h.auto; h.face = 1; h.pose = ['use', 0]; sfx('pick'); yield .5; h.pose = ['idle', 0]; yield .4;
+  yield* show(s, 'docRecord', 6); yield* s.say(h, '어제도 변화 없음. 그제도 변화 없음.', 1.5); yield* show(s, 'docRecord2', 4); yield* show(s, 'docRecord3', 4); yield* s.say(h, '…종이가 다 삭았는데. 대체 언제부터 누워 있던 거야.', 1.9);
   yield* show(s, 'docLog1', 3); yield* show(s, 'docLog2', 4);
   s.photo = { n: 'night0', t: 0 }; s.hush = 1; for (let i = 0; i < 5; i++) { s.photo.n = 'night1'; sfx(i % 2 ? 'breathIn' : 'breathOut', .9); yield .45; s.photo.n = 'night0'; yield .55; }                                                    // 등 하나만 켜 두고 손으로 숨을 불어넣는다
-  yield* show(s, 'docLog3', 6); s.photo = { n: 'grip0', t: 0 }; yield 3.6; yield* show(s, 'docDeath', 5); yield* s.say(h, '사망 시각이 비어 있어.', 1.5); yield* s.say(h, '이 사람, 아주 오래전에 이미 떠난 거야.', 1.8); yield* s.say(h, '…그걸 못 받아들이고 여태 붙잡고 있는 거고.', 2);
+  yield* show(s, 'docLog3', 6); s.photo = { n: 'grip0', t: 0 }; yield 3.6; yield* show(s, 'docDeath', 5); yield* s.say(h, '사망 시각이 비어 있어.', 1.5); yield* s.say(h, '벌써 떠난 사람을, 여태 못 보내고 있는 거야.', 2);
   s.photo = null; yield .8; h.pose = null; yield* s.say(h, '그래도 위에 있는 사람들은 아직 살아 있어. 가서 말해 보자.', 2); s.focus = { x: (EL + 2.7) * T, foot: F * T }; yield .6; s.prop('elev').glow = [44, 50, 70, '#a8842e', .8]; sfx('green'); yield 1; s.focus = null; s.flags.dug = 1; s.saved = true;
 }
 export default {
   id: 'archive', parts: [['pull', 84, F]], theme: 'ward', skin: 'y', amb: 'ward', floor: F, rows: p.rows, band: BAND, aura: '#2a4448', pool: '#46685e', start: [3.4, F],
   props: [['swingO1', .8, F], ['shelf0', 7.6, F], ['shelf1', 19.8, F], ['shelf0', 24.6, F], ['shelf2', 29.4, F], ['crates', 33, F], ['shelf1', 43.8, F], ['shelf0', 48.6, F], ['archdesk', DESK, F, { id: 'desk', glow: [76, 6, 60, '#b98f2e', .9] }], ['cork', DESK + .6, 12.4], ['shelf2', 67.4, F], ['shelf1', 70.8, F], ['signPlant', EL - 6.4, 9.2], ['elev0', EL, F, { id: 'elev' }]],
-  lamps: [[9, 8, 1], [25, 8, .6], [36, 8, 1], [51, 8, .6], [63, 8, 1, 'd'], [EL + 2.7, 8, 1]], cps: [[56.6, F]], foes: [['c', 31, F]],
+  lamps: [[9, 8, 1], [25, 8, .6], [36, 8, 1], [51, 8, .6], [63, 8, 1, 'd'], [EL + 2.7, 8, 1]], cps: [[56.6, F]], foes: [['c', 31, F], ['i', 57.6, F, -1]],
   hints: [{ x: 12, y: 9.6, far: 6, label: '서가 손잡이를 케우스로 당긴다', kb: '{hook}', pad: 'RB', touch: '케우스', when: s => !s.flags.mv0 }],
   uses: [{ x: DESK + 2, y: F, r: 2.4, label: '지하 1번 침대의 기록을 꺼낸다', when: s => !s.flags.dug, act: s => s.run(dig(s)) },
     { x: EL + 2.7, y: F, r: 2, label: '환자용 승강기를 탄다', when: s => s.flags.dug, act: s => s.run((function* () { const h = s.player; h.auto = { x: (EL + 2.7) * T, v: 80 }; yield () => !h.auto; s.prop('elev').n = 'elev1'; sfx('doors'); yield .7; s.fadeTo = 1; sfx('lift'); yield .8; s.leave('plant'); yield 9; })()) }],

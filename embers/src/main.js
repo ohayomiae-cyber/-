@@ -31,21 +31,21 @@ STAGES.forEach((s, i) => { for (const d of Object.values(s.rooms)) d.no = i + 1;
 const stageOf = room => STAGES.findIndex(s => room in s.rooms);
 /** 이 방의 연출을 건너뛸 수 있는가. 건너뛴 자리가 지금 이 자리면 건너뛸 것이 없다 */
 const skips = ({ def: d, flags }) => d.next && !(d.next === d.id && Object.keys(d.nextFlags || {}).every(k => flags[k]));
-const KEEP = ['sfx', 'amb', 'bgm', 'shake', 'level', 'keys', 'other', 'best', 'best2', 'best3', 'best4', 'best5', 'run', 'seen', 'cleared', 'heard', 'slip', 'unplug', 'call', 'used', 'parts', 'gear', 'forged', 'boons', 'toy', 'key', 'mods'];         // 저장하는 값
+const KEEP = ['sfx', 'amb', 'bgm', 'shake', 'level', 'keys', 'other', 'best', 'best2', 'best3', 'best4', 'best5', 'run', 'seen', 'cleared', 'heard', 'slip', 'unplug', 'call', 'used', 'parts', 'gear', 'forged', 'lamp', 'boons', 'toy', 'key', 'mods'];         // 저장하는 값
 const PLAIN = { god: 0, skip: 0, power: 1, parts: 0, boons: 0 }, POWER = [1, 3, 10];   // 치트를 끈 상태(parts 는 gear.js, boons 는 boons.js 가 읽는다), 고를 수 있는 공격력 배수
 /** 치트로 바로 갈 수 있는 곳. met 류의 진행 표시를 켜 두면 보스와 마주 선 자리에서 시작한다 */
 const JUMPS = [['1스테이지 처음부터', { room: 'start1' }], ['보스전 · 야누스', { room: 'gates', flags: { met: 1 } }], ['2스테이지 처음부터', { room: 'start2' }], ['보스전 · 아스클레피오스', { room: 'icu', flags: { met: 1 } }], ['3스테이지 처음부터', { room: 'start3' }], ['보스전 · 뤼키오스', { room: 'loft', flags: { lmet: 1 } }], ['보스전 · 아폴론', { room: 'theater', flags: { met: 1, saw: 1 } }], ['4스테이지 처음부터', { room: 'start4' }], ['보스전 · 제1선별기', { room: 'sift', flags: { smet: 1 } }], ['보스전 · 데메테르', { room: 'vault', flags: { met: 1 } }], ['5스테이지 처음부터', { room: 'start5' }], ['보스전 · 계류장의 잠수부', { room: 'diver', flags: { dmet: 1 } }], ['보스전 · 카론', { room: 'ferry', flags: { cmet: 1 } }]];
 const save = {
-  // run: 하던 스테이지, seen: 오프닝을 봤는가, cleared: 마친 스테이지, heard: 반장에게 떨어진 밤을 물었는가, slip: 빈 지시서에 행선지를 적었는가, unplug: 죽은 동료의 충전기를 뽑았는가, call: 다친 동료를 병원에 데려가라는 말을 들었는가, used: 한 번 해 본 조작, parts: 주운 부품, gear: 모루에서 찍은 칸 { 칸: 횟수 }, forged: 모루를 써 봤는가, boons: 특수 모루에서 케우스에 더한 강화 { 이름: 1 더함 | 0 뗌 }, key: 오락기에서 얻은 열쇠(맞는 코드로만 만들어진다), mods: 켜 둔 치트, toy: 부품·강화 치트를 켠 동안 찍고 더한 것(끄면 버린다)
+  // run: 하던 스테이지, seen: 오프닝을 봤는가, cleared: 마친 스테이지, heard: 반장에게 떨어진 밤을 물었는가, slip: 빈 지시서에 행선지를 적었는가, unplug: 죽은 동료의 충전기를 뽑았는가, call: 다친 동료를 병원에 데려가라는 말을 들었는가, used: 한 번 해 본 조작, parts: 주운 부품, gear: 모루에서 찍은 칸 { 칸: 횟수 }, forged: 모루를 써 봤는가, lamp: 비상등 설명을 봤는가, boons: 특수 모루에서 케우스에 더한 강화 { 이름: 1 더함 | 0 뗌 }, key: 오락기에서 얻은 열쇠(맞는 코드로만 만들어진다), mods: 켜 둔 치트, toy: 부품·강화 치트를 켠 동안 찍고 더한 것(끄면 버린다)
   // level: 난이도, keys: 바꾼 키 배치, other: 보통이 아닌 난이도의 최고 기록 { '난이도-스테이지': 초 }
-  ...DEFAULTS, level: 1, keys: null, other: {}, best: 0, best2: 0, best3: 0, best4: 0, best5: 0, run: null, seen: 0, cleared: 0, heard: 0, slip: 0, unplug: 0, call: 0, used: {}, parts: [], gear: {}, forged: 0, boons: {}, toy: {}, key: '', mods: { ...PLAIN }, open: false,
+  ...DEFAULTS, level: 1, keys: null, other: {}, best: 0, best2: 0, best3: 0, best4: 0, best5: 0, run: null, seen: 0, cleared: 0, heard: 0, slip: 0, unplug: 0, call: 0, used: {}, parts: [], gear: {}, forged: 0, lamp: 0, boons: {}, toy: {}, key: '', mods: { ...PLAIN }, open: false,
   /** 지금 듣는 치트. 열쇠가 맞지 않으면 아무것도 켜지지 않는다 */
   get cheats() { return this.open ? this.mods : PLAIN; },
   load() { try { const o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('fallen-olympus') || '{}'); if (o.sound === false) o.sfx = o.amb = 0; for (const k of KEEP) if (k in o) this[k] = o[k]; if (this.run && !ROOMS[this.run.room]) this.run = null; if (this.best || this.run) this.seen = 1; if (this.best) this.cleared ||= 1; this.mods = { ...PLAIN, ...this.mods }; this.toy ||= {}; this.open = fits(this.key); mended(this); if (!('boons' in o)) this.boons = carry(this); neat(this); if (!LEVELS[this.level]) this.level = 1; this.other ||= {}; keys.load(this.keys); } catch { } },
   record(no, level) { return level === 1 ? this[BEST[no]] : this.other[level + '-' + no] || 0; },
   keep(no, level, t) { if (level === 1) this[BEST[no]] = t; else this.other[level + '-' + no] = t; },
   /** 새로 시작한다. 이야기의 진행과 모은 부품을 지우고 설정, 키 배치, 최고 기록, 치트는 남긴다 */
-  fresh() { Object.assign(this, { run: null, seen: 0, cleared: 0, heard: 0, slip: 0, unplug: 0, call: 0, used: {}, parts: [], gear: {}, forged: 0, boons: {}, toy: {} }); this.store(); },
+  fresh() { Object.assign(this, { run: null, seen: 0, cleared: 0, heard: 0, slip: 0, unplug: 0, call: 0, used: {}, parts: [], gear: {}, forged: 0, lamp: 0, boons: {}, toy: {} }); this.store(); },
   store() { try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(KEEP.map(k => [k, this[k]])))); } catch { } },
 };
 

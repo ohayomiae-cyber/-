@@ -32,12 +32,12 @@ export class Crest {
 /** 뱃전 아래 한 획. 노를 물속에 숨기면 가느다란 물결이 배 밑으로 다가오고, 그 배의 뱃전을 따라 물이 통째로 베여 솟는다 */
 export class Stroke {
   alive = true; t = 0; st = 'run'; did = false; h = 118;
-  constructor(boss, stage, x, quick) { this.b = boss; this.px = x; this.v = quick ? 470 : 360; this.wait = quick ? .86 : 1; this.y0 = stage.water.y; this.d = null; }
+  constructor(boss, stage, x, quick) { this.b = boss; this.px = x; [this.v, this.wait] = quick ? D.underNext : D.under; this.y0 = stage.water.y; this.d = null; }
   get x() { return this.d ? this.d.x0 - 6 : this.px; } get w() { return this.d ? this.d.w + 12 : 1; } get y() { return this.y0 - this.h - 14; } get cx() { return this.px; } get cy() { return this.y0 - 40; }
   update(dt, stage) {
     const p = stage.player, W = stage.water; this.t += dt;
     if (this.st === 'run') {
-      const d = p.deck || this.near(stage, p.cx), dx = d.x - this.px, s = this.v * dt; if (abs(dx) <= s || this.t > 1.5) { this.px = d.x; this.d = d; this.st = 'set'; this.wait -= Math.min(.36, this.t); this.t = 0; d.dip = 3; sfx('sonar', .5, .7); } else { this.px += sign(dx) * s; W.hit(this.px, 26, 9); if (Math.random() < dt * 50) W.foam(this.px, 1); } return;
+      const d = p.deck || this.near(stage, p.cx), dx = d.x - this.px, s = this.v * dt; if (abs(dx) <= s || this.t > 1.7) { this.px = d.x; this.d = d; this.st = 'set'; this.wait -= Math.min(.36, this.t); this.t = 0; d.dip = 3; sfx('sonar', .5, .7); } else { this.px += sign(dx) * s; W.hit(this.px, 26, 9); if (Math.random() < dt * 50) W.foam(this.px, 1); } return;
     }
     if (this.st === 'set') { this.px = this.d.x; const k = this.t / this.wait; this.d.heel = Math.sin(this.t * 42) * .016 * k; if (Math.random() < dt * 60 * k) { const x = this.d.x + R(-.5, .5) * this.d.w; W.foam(x, 1); W.spray(x, W.at(x) - 1, 1, 50, 12); } if (this.t < this.wait) return; this.st = 'burst'; this.t = 0; this.d.heel = 0; this.d.dip = 0; this.d.slam(this.d.x, -1.6); for (let i = -3; i < 4; i++) W.hit(this.d.x + i * this.d.w / 6, -150, 12); W.spray(this.d.x0, this.y0 - 20, 14, 240, 60); W.spray(this.d.x1, this.y0 - 20, 14, 240, 60); sfx('plunge'); sfx('swing', 1, .6); stage.shake(6); this.b.cut?.(stage); return; }
     if (this.t < .2 && !this.did && !p.dead && stage.overlap(this, p) && p.damage(D.stroke, sign(p.cx - this.d.x) || 1, stage)) { this.did = true; p.vy = -250; } if (this.t > .52) this.alive = false;
@@ -116,16 +116,16 @@ export class Charon {
   }
   /** 크게 휘둘러 갑판을 내리찍는다 */
   do_sweep(s, p, quick = false) {
-    const n = 'sweep', z = D.slow, go = this.aim(() => this.do_sweep(0, 0, true)); let to = 0, from = 0; this.go(n, [[[n, 0], (quick ? .14 : .24) * z, () => sfx('cloth', .6), go], [[n, 1], (quick ? .3 : .44) * z, () => sfx('creak', .5), go], [[n, 2], .06 * z, (s, p) => { from = this.off; to = this.lunge(p, 52, 44); sfx('swing', 1, .56); this.arc(118, -34, 68, 116, 62, { blade: 1, z }); }, (dt, t, p, s) => { this.slide(from, to, t / z / .2); this.reach(s, p, -12, 84, 26, 118, D.sweep); }], [[n, 3], .1 * z, null, (dt, t, p, s) => { this.slide(from, to, (t / z + .06) / .2); this.reach(s, p, -4, 104, 0, 84, D.sweep); }],
+    const n = 'sweep', z = D.wind.sweep / .68, go = this.aim(() => this.do_sweep(0, 0, true)); let to = 0, from = 0; this.go(n, [[[n, 0], (quick ? .14 : .24) * z, () => sfx('cloth', .6), go], [[n, 1], (quick ? .3 : .44) * z, () => sfx('creak', .5), go], [[n, 2], .06 * z, (s, p) => { from = this.off; to = this.lunge(p, 52, 44); sfx('swing', 1, .56); this.arc(118, -34, 68, 116, 62, { blade: 1, z }); }, (dt, t, p, s) => { this.slide(from, to, t / z / .2); this.reach(s, p, -12, 84, 26, 118, D.sweep); }], [[n, 3], .1 * z, null, (dt, t, p, s) => { this.slide(from, to, (t / z + .06) / .2); this.reach(s, p, -4, 104, 0, 84, D.sweep); }],
       [[n, 4], .34, s => { this.pound(s, this.px + this.face * 74, 1.2); }], [[n, 5], .26, null, (dt, t) => this.slide(to, this.face < 0 ? HOME : -HOME, t / .26)]]);
   }
   /** 노가 갑판을 친다 */
   pound(s, x, p = 1) { const d = s.decks.find(d => x > d.x0 && x < d.x1); sfx('thump'); s.shake(3.4 * p); if (d) { d.slam(x, 1.3 * p); s.fx.dust(x, d.top(x)); s.fx.dust(x + this.face * 14, d.top(x)); } else s.water.splash(x, 1.2 * p); }
   /** 날을 세워 곧게 찌른다. 긴 노를 되거두는 동안 등 뒤가 빈다 */
   do_thrust(s, p, quick = false) {
-    const n = 'thrust', z = this.two ? 1 : D.slow, go = this.aim(() => this.do_thrust(0, 0, true)), twice = this.two || this.hp < this.max * .74; let to = 0, from = 0;
-    const stab = (key, pre) => [[[n, 1], .1 * z, null, go], [[n, 2], pre * z, () => sfx('creak', .5)], [[n, 3], .06 * z, (s, p) => { from = this.off; to = this.lunge(p, 70, this.deck.w); sfx('swing', 1, 1.2); sfx('scythe', .5, 1.3); }, (dt, t, p, s) => { this.slide(from, to, t / z / .16); this.reach(s, p, 14, 122, 24, 64, D.thrust, key); }], [[n, 4], .16 * z, s => { s.shake(2); const q = this.at('blade'); s.water.spray(q[0], q[1], 7, 110, 60); }, (dt, t, p, s) => { this.slide(from, to, (t / z + .06) / .16); if (t < .08 * z) this.reach(s, p, 14, 122, 24, 64, D.thrust, key); }]];
-    this.go(n, [[[n, 0], (quick ? .22 : .42) * z, s => { sfx('latch', .8); const q = this.at('blade'); this.glint = { x: q[0], y: q[1], t: 0 }; }, go], ...stab('a', quick ? .12 : .2), ...twice ? [[[n, 5], .12 * z], ...stab('b', .2)] : [],
+    const n = 'thrust', z = this.two ? 1 : D.wind.thrust / .72, z2 = this.two ? 1 : D.wind.again / .42, go = this.aim(() => this.do_thrust(0, 0, true)), twice = this.two || this.hp < this.max * .74; let to = 0, from = 0;
+    const stab = (key, pre, w = z) => [[[n, 1], .1 * w, null, go], [[n, 2], pre * w, () => sfx('creak', .5)], [[n, 3], .06 * z, (s, p) => { from = this.off; to = this.lunge(p, 70, this.deck.w); sfx('swing', 1, 1.2); sfx('scythe', .5, 1.3); }, (dt, t, p, s) => { this.slide(from, to, t / z / .16); this.reach(s, p, 14, 122, 24, 64, D.thrust, key); }], [[n, 4], .16 * z, s => { s.shake(2); const q = this.at('blade'); s.water.spray(q[0], q[1], 7, 110, 60); }, (dt, t, p, s) => { this.slide(from, to, (t / z + .06) / .16); if (t < .08 * z) this.reach(s, p, 14, 122, 24, 64, D.thrust, key); }]];
+    this.go(n, [[[n, 0], (quick ? .22 : .42) * z, s => { sfx('latch', .8); const q = this.at('blade'); this.glint = { x: q[0], y: q[1], t: 0 }; }, go], ...stab('a', quick ? .12 : .2), ...twice ? [[[n, 5], .12 * z2], ...stab('b', .2, z2)] : [],
       [[n, 5], .34, () => { this.slip = 1; }], [[n, 6], .4, () => sfx('scrape', .3), (dt, t) => this.slide(to, to * .5 + (this.face < 0 ? HOME : -HOME) * .5, t / .4)], [[n, 7], .26, null, (dt, t) => this.slide(to * .5 + (this.face < 0 ? HOME : -HOME) * .5, this.face < 0 ? HOME : -HOME, t / .26)]]);
   }
   /** 노의 넓은 면으로 뱃전을 밀어 발판 사이를 벌린다 */

@@ -30,7 +30,7 @@ function* first(s) {
   const h = s.player, b = s.boat, [A, P, B] = b.d; h.vx = 0; s.flags.tug = 1; h.auto = { x: A.x + LEVER - 13, v: 80 }; yield () => !h.auto; h.face = 1; h.pose = ['use', 0]; yield .2; h.pose = ['use', 1]; s.lever = 1; sfx('latch'); sfx('servo', .7, .6); s.engine = 1; yield .5; h.pose = null; const f = s.focus = { x: h.cx, foot: FY }; A.pull = 3; A.go(PRE[0] - 13, 40); s.water.foam(A.x1, 8); yield .5;
   { const x0 = f.x, x1 = PRE[1] + 60, t0 = s.t; while (s.t - t0 < .8) { f.x = x0 + (x1 - x0) * ease((s.t - t0) / .8); yield .008; } } s.bail = 0; b.act = ['rise', 0]; yield .16; b.act = ['rise', 1]; sfx('cloth'); yield .16; b.act = ['rise', 2]; yield .2; b.act = ['pin', 0]; sfx('swing', .8, .6); yield .26; b.act = ['pin', 1]; sfx('clang'); sfx('chain'); s.shake(5); s.fx.sparks(b.px - 32, B.top(b.px - 32) - 6, '#ffd9a0', 14, 170); s.freeze(.05); B.slam(b.px - 30, 1.1); s.pinned = 1; yield .1; b.act = ['pin', 2];
   A.go(PRE[0], 90); A.slam(A.x1, .8); P.slam(P.x0, .5); sfx('taut'); s.lever = 0; s.engine = 0; sfx('servo', .4, .4); yield .8; { const x0 = f.x, x1 = (PRE[0] + PRE[2]) / 2, t0 = s.t; while (s.t - t0 < .6) { f.x = x0 + (x1 - x0) * ease((s.t - t0) / .6); yield .008; } } h.face = 1; yield .3;
-  yield* s.say(h, '말하기 싫으면 내가 가서 볼게.', 1.5); b.act = ['pin', 3]; yield* s.say(b, '내 배에서 내린 사람 뒤로, 여기서 배를 띄우게 둘 순 없다.', 2); b.act = ['pin', 2]; yield .5; s.focus = null; s.saved = true;
+  yield* s.say(h, '말하기 싫으면 내가 가서 볼게.', 1.5); b.act = ['pin', 3]; yield* s.say(b, '내 배에서 내린 사람 뒤로, 여기서 배를 띄우게 둘 순 없다.', 2); yield .3; yield* s.say(b, '네가 나루를 다 뒤지고 다니면, 내가 입 다문 게 무슨 소용이냐.', 2.2); b.act = ['pin', 2]; yield .5; s.focus = null; s.saved = true;
 }
 /** 두 번째로 당긴다. 카론이 노를 빼 홋줄을 후려치고, 배를 물 한가운데로 밀어낸다 */
 function* second(s) {

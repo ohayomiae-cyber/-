@@ -28,7 +28,7 @@ export default {
   mark: s => s.player.cx > 47 * T ? null : !s.flags.c301 ? [FOOT(7), 11.6] : !s.flags.c302 ? [FOOT(18), 11.6] : !s.flags.c303 ? [31.2, 11.6] : null,
   hints: [{ x: 66, y: 9.6, far: 6, label: '바퀴가 돌아가면 뛰어넘는다', when: s => !!s.arena && !s.flags.crashed && s.foes.some(f => f.st === 'snap' || f.st === 'dash') }],
   setup(s) { s.flags.pulse ||= 54; if (s.cp >= 0) for (const k of SEEN) s.flags[k] = 1; patients(s, ROOMS); mine(s); s.shutters.L.n = 0; if (s.flags.looked) for (const [n] of ROOMS) off(s, n); },
-  *enter(s) { s.fadeTo = 0; const h = s.player; if (s.cp >= 0) { yield .2; return; } h.auto = { x: 6 * T, v: 90 }; yield () => !h.auto; s.flags.pulse = 54; },
+  *enter(s) { s.fadeTo = 0; const h = s.player; if (s.cp >= 0 || s.again) { yield .2; return; } h.auto = { x: 6 * T, v: 90 }; yield () => !h.auto; s.flags.pulse = 54; },
   mid(ctx, cam, s) { const m = s.hearts[0]; TUBES.forEach((q, i) => goldTube(ctx, cam, q, m.ph, s.dim?.[ROOMS[i][0]] || s.weak === ROOMS[i][0] ? .12 : 1)); },
   tick(s) {
     const h = s.player, x = h.cx / T; if (s.cutscene) return; const f = s.foes[0]; if (f?.st === 'crash') s.flags.crashed = 1;

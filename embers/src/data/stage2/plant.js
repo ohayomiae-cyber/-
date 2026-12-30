@@ -12,7 +12,7 @@ export default {
   lamps: [[6, 6, 1], [17, 6, 1], [30, 6, .6], [48, 6, 1], [64, 6, 1], [82, 6, .6], [103, 6, 1]], cps: [[34.6, F], [63.6, F], [101, F]],
   shutters: [['L', 66, 6, 16, true], ['R', 98, 6, 16, true]], foes: [['i', 27, F, -1], ['n', 48, 8]], arenas: [{ x0: 67, x1: 98, floor: F, L: 'L', R: 'R', waves: [[['n', 82, 8], ['b', 92, F, -1]], [['n', 82, 8], ['i', 90, F, -1], ['b', 74, F, 1]]] }],
   setup(s) { mine(s); s.flags.pulse = 48; if (s.cp >= 0) s.foes = s.foes.filter(f => f.cx > 40 * T); if (s.cp >= 1) s.foes = []; },
-  *enter(s) { s.fadeTo = 0; const h = s.player; if (s.cp >= 0) { yield .2; return; } h.auto = { x: 11.4 * T, v: 80 }; yield () => !h.auto; yield .3; yield* s.say(h, '산소 배관이다. 압력이 하나도 없네.', 1.5); yield* s.say(h, '이걸 따라가면 새는 데가 나오겠지.', 1.4); },
+  *enter(s) { s.fadeTo = 0; const h = s.player; if (s.cp >= 0 || s.again) { yield .2; return; } h.auto = { x: 11.4 * T, v: 80 }; yield () => !h.auto; yield .3; yield* s.say(h, '산소 배관이다. 압력이 하나도 없네.', 1.5); yield* s.say(h, '이걸 따라가면 새는 데가 나오겠지.', 1.4); },
   mid(ctx, cam, s) {
     const [x, y] = needle(s), a = -1.9 + Math.max(0, Math.sin(s.t * 1.7)) * .05; ctx.fillStyle = '#17242a'; for (let i = 0; i < 11; i++) ctx.dots(x - cam.x, y - cam.y, Math.round(Math.sin(a) * i), -Math.round(Math.cos(a) * i), 2, 2); ctx.fillStyle = '#c4432f'; ctx.dots(x - cam.x, y - cam.y, -1, -1, 4, 4);
   },

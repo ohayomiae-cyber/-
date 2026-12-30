@@ -40,7 +40,7 @@ export const wing = {
     s.gearT = 0; s.beat = -1; for (const q of s.foes) { q.x0 = q.cx; if (q.sleep && !(q.cx > 98 * T)) q.sleep(); } if (s.cp >= 0) s.foes = s.foes.filter(q => q.cx > s.cps[s.cp].x - 20);
     s.vans = s.props.filter(q => q.van); for (const v of s.vans) { v.lit = v.glow; v.glow = null; v.k = 0; }
   },
-  *enter(s) { s.fadeTo = 0; if (s.cp >= 0) { yield .2; return; } const h = s.player; h.auto = { x: 5.6 * T, v: 90 }; yield () => !h.auto; yield* s.say(h, '분장실이네. 오늘은 휴관이라 비어 있고.', 1.5); s.saved = true; },
+  *enter(s) { s.fadeTo = 0; if (s.cp >= 0 || s.again) { yield .2; return; } const h = s.player; h.auto = { x: 5.6 * T, v: 90 }; yield () => !h.auto; yield* s.say(h, '분장실이네. 오늘은 휴관이라 비어 있고.', 1.5); s.saved = true; },
   tick(s, dt) {
     const h = s.player, x = h.cx / T; steps(s, dt); s.gearT += dt; for (const q of s.props) if (q.gear !== undefined) q.n = 'wgGear' + (Math.floor(s.gearT * 9) + q.gear) % 6;
     for (const v of s.vans) if (!v.k && h.cx > v.x + 20) { v.k = 1; sfx('lamp', .5); aside(s, (function* () { for (const q of [0, 1, 0, 1]) { v.glow = q ? v.lit : null; yield .07; } })()); }

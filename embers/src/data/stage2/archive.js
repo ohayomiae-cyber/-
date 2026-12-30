@@ -28,7 +28,7 @@ export default {
     { x: EL + 2.7, y: F, r: 2, label: '환자용 승강기를 탄다', when: s => s.flags.dug, act: s => s.run((function* () { const h = s.player; h.auto = { x: (EL + 2.7) * T, v: 80 }; yield () => !h.auto; s.prop('elev').n = 'elev1'; sfx('doors'); yield .7; s.fadeTo = 1; sfx('lift'); yield .8; s.leave('plant'); yield 9; })()) }],
   mark: s => s.flags.dug ? null : s.player.cx > 50 * T ? [DESK + 2, 9.6] : null,
   setup(s) { mine(s); s.flags.pulse = 49; for (const i of [0, 1]) mover(s, i, !!s.flags['mv' + i] || s.cp >= 0); if (s.cp >= 0) s.foes = []; if (s.flags.dug) s.prop('elev').glow = [44, 50, 70, '#a8842e', .8]; },
-  *enter(s) { s.fadeTo = 0; if (s.cp >= 0) { yield .2; return; } const h = s.player; h.auto = { x: 5.4 * T, v: 90 }; yield () => !h.auto; yield* s.say(h, '기록 보관실이네. 지하 1번이 누군지는 알고 가자.', 1.8); },
+  *enter(s) { s.fadeTo = 0; if (s.cp >= 0 || s.again) { yield .2; return; } const h = s.player; h.auto = { x: 5.4 * T, v: 90 }; yield () => !h.auto; yield* s.say(h, '기록 보관실이네. 지하 1번이 누군지는 알고 가자.', 1.8); },
   mid(ctx, cam, s) { for (const y of [4, 8, 12]) goldTube(ctx, cam, [[0, F * T - y], [W * T, F * T - y]], s.hearts[0].ph, 1); },
   fore(ctx, cam, s) { for (const q of s.props) if (q.n === 'mover' && !q.open) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, q.x + 24 - cam.x, q.y + 78 - cam.y, 34, '#b98f2e', .55 + Math.sin(s.t * 3) * .15); ctx.globalCompositeOperation = 'source-over'; } },
   tick(s, dt) {

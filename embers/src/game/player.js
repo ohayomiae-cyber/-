@@ -12,7 +12,7 @@ const toward = (v, to, d) => v < to ? Math.min(to, v + d) : Math.max(to, v - d);
 export class Player {
   w = P.w; h = P.h; vx = 0; vy = 0; face = 1; hp = P.hp; hpLag = P.hp;
   ground = false; wall = 0; airJumps = P.airJumps; dashes = 1; dead = false;
-  coyote = 0; wallT = 0; wallSide = 0; buffer = 0; lock = 0; inv = 0; blink = 0; hurtT = 0; dashT = 0; dashCd = 0; dashDir = 1; drop = 0; land = 0; brake = 0; flip = 0; run = 0; still = 0; deadT = 0;
+  coyote = 0; wallT = 0; wallSide = 0; buffer = 0; lock = 0; inv = 0; blink = 0; hurtT = 0; dashT = 0; dashCd = 0; dashDir = 1; drop = 0; land = 0; brake = 0; flip = 0; run = 0; still = 0; deadT = 0; riseT = 0;
   atk = null; reap = null; atkBuf = 0; comboT = 0; combo = 'atk1'; ghosts = []; t = 0; anim = ['idle', 0]; safe = null;
   snake = new Snake(this);
   duo = null;                       // 'aid' 다친 동료를 부축하는 중, 'carry' 업고 가는 중. 두 사람을 한 장으로 그린다
@@ -28,9 +28,9 @@ export class Player {
 
   update(dt, stage) {
     this.t += dt; const map = stage.map, ch = this.snake;
-    for (const k of ['coyote', 'wallT', 'buffer', 'lock', 'inv', 'blink', 'hurtT', 'dashCd', 'drop', 'land', 'brake', 'flip', 'atkBuf', 'comboT']) this[k] = Math.max(0, this[k] - dt);
-    this.hpLag = toward(this.hpLag, this.hp, dt * 40);
-    if (this.dead) { this.deadT += dt; this.vx = toward(this.vx, 0, 500 * dt); this.vy += P.gravity * dt; const r = map.move(this, this.vx * dt, this.vy * dt); if (r.down) this.vy = 0; this.finish(dt); return; }
+    for (const k of ['coyote', 'wallT', 'buffer', 'lock', 'inv', 'blink', 'hurtT', 'dashCd', 'drop', 'land', 'brake', 'flip', 'atkBuf', 'comboT', 'riseT']) this[k] = Math.max(0, this[k] - dt);
+    this.hpLag = toward(this.hpLag, this.hp, dt * 40); if (this.riseT > 0 && this.anim[0] === 'down' && !this.hide && Math.random() < dt * 34) stage.fx.ember(this.cx + (Math.random() - .5) * 26, this.foot - Math.random() * 44);                    // 다시 일어나는 동안 불티가 떠오른다
+    if (this.dead) { this.deadT += dt; this.vx = toward(this.vx, 0, 500 * dt); this.vy += P.gravity * dt; const r = map.move(this, this.vx * dt, this.vy * dt); if (r.down) { this.vy = 0; if (!this.ground) { this.ground = true; this.fellT = this.deadT; sfx('thump', .7); stage.fx.dust(this.cx, this.foot); } } ch.update(dt, stage); this.finish(dt); return; }
 
     if (this.climb) { this.stepUp(dt, !this.climb.tread || !stage.cutscene && Math.sign(input.x) === this.climb.dir); return; }
 
@@ -168,7 +168,7 @@ export class Player {
   }
 
   hazards(stage) {
-    if (this.foot > stage.map.ph + 40 || stage.touchSpike(this)) { this.damage(10, 0, stage, true); if (!this.dead) stage.warp(this.safe.x, this.safe.y); }
+    if (this.foot > stage.map.ph + 40 || stage.touchSpike(this)) { this.damage(10, 0, stage, true); stage.warp(this.safe.x, this.safe.y); }                    // 떨어져서 쓰러져도 마지막으로 딛고 있던 자리에서 무릎을 꿇는다
   }
   damage(n, dir, stage, force = false) {
     if (this.dead || (!force && this.inv > 0) || stage.cutscene || stage.env.cheats?.god) return false;
@@ -185,7 +185,10 @@ export class Player {
     this.anim = this.pickAnim(dt);
   }
   pickAnim(dt) {
-    const c = this.snake; if (this.pose) return this.pose; if (this.duo) { const go = Math.abs(this.vx) > 6; if (go) this.run += dt * Math.abs(this.vx) / 8.5; return go ? [this.duo + 'Walk', Math.floor(this.run) % 8] : [this.duo, Math.floor(this.t * 5) % frames('duo', this.duo)]; } if (this.dead) return ['down', this.deadT > .25 && this.ground ? 1 : 0]; if (this.hurtT > 0) return ['hurt', 0]; if (this.reap) return ['atk3', this.reap.t < .4 ? 3 : 4]; if (this.atk) return [this.atk.name, this.atk.f];
+    const c = this.snake; if (this.dead) return this.ground ? ['down', this.deadT - this.fellT > .16 ? 1 : 0] : ['hurt', 0];                    // 뒤로 날아갔다가 무릎을 꿇고, 손으로 바닥을 짚는다
+    if (this.pose) return this.pose; if (this.duo) { const go = Math.abs(this.vx) > 6; if (go) this.run += dt * Math.abs(this.vx) / 8.5; return go ? [this.duo + 'Walk', Math.floor(this.run) % 8] : [this.duo, Math.floor(this.t * 5) % frames('duo', this.duo)]; }
+    if (this.riseT > 0 && this.ground && Math.abs(this.vx) < 24 && !this.atk && this.hurtT <= 0 && c.state === 'idle') return ['down', this.riseT > .34 ? 1 : 0]; this.riseT = 0;                    // 다시 일어난다. 움직이면 바로 끝난다
+    if (this.hurtT > 0) return ['hurt', 0]; if (this.reap) return ['atk3', this.reap.t < .4 ? 3 : 4]; if (this.atk) return [this.atk.name, this.atk.f];
     if (c.state === 'zip') return ['zip', Math.floor(this.t * 12) % 2]; if (this.dashT > 0) return ['dash', this.dashT > P.dashTime - .035 ? 0 : 1 + Math.floor(this.dashT * 20) % 2]; if (c.state === 'fly' && this.ground) return ['throw', 0]; if (c.state === 'grip' && this.ground && Math.abs(this.vx) < 24) { this.face = Math.sign(c.tip.x - this.cx) || this.face; return ['throw', 0]; }
     if (c.state === 'hold' && !this.ground) { const d = this.vx * this.face; return ['swing', d > 90 ? 2 : d < -90 ? 0 : 1]; }
     if (this.wall) return ['wall', 0]; if (!this.ground) { if (this.flip > 0) return ['flip', 0]; return this.vy < -70 ? ['jump', 0] : this.vy < 60 ? ['jump', 1] : ['fall', Math.floor(this.t * 9) % 2]; }

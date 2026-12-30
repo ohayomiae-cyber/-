@@ -10,6 +10,7 @@ import { Menu, panel } from './game/menu.js';
 import { Arcade } from './game/arcade.js';
 import { fits } from './core/lock.js';
 import { drawHud, drawCard, clock } from './game/hud.js';
+import { drawFall } from './game/fall.js';
 import stage1 from './data/stage1/index.js';
 import stage2 from './data/stage2/index.js';
 import stage3 from './data/stage3/index.js';
@@ -98,14 +99,14 @@ const game = {
     if (skim) { hush(true); const t0 = performance.now(); while (s.cutscene && !s.exit && !s.done && !s.ask && performance.now() - t0 < 5) { input.pressed = { confirm: true }; s.update(dt); } input.pressed = {}; hush(false); } this.skim = skim ? this.skim + dt : 0; this.veil = this.skim > .04 ? 1 : Math.max(0, this.veil - dt * 4);
     if (cut && !s.cutscene && s.flags.intro && !s.flags.carded) { s.flags.carded = 1; this.cardT = 0; } if (s.ask) { const q = s.ask; s.ask = null; this.asking(q); return; }
     s.card = !s.cutscene && this.cardT < 3.4; if (s.saved) { s.saved === true && !s.def.calm ? this.record() : save.store(); s.saved = false; } if (s.exit && !this.next) this.go(() => this.play(s.exit), false);
-    if (s.player.dead && s.dead <= 0) this.go(() => this.play(s.keep));
+    if (s.player.dead && s.dead <= 0) this.go(() => this.play({ ...s.keep, again: 1 }));
     if (s.done) { this.scene = 'clear'; this.t = 0; this.dark = s.fadeTo; s.fade = s.fadeTo = 0; save.run = null; save.cleared = Math.max(save.cleared, this.no + 1); const k = BEST[this.no]; this.best = !s.cheated && (!save[k] || s.time < save[k]); if (this.best) save[k] = s.time; save.store(); this.menu = new Menu([...(this.no < STAGES.length - 1 ? [[['중앙재생병원으로', '이어지는 이야기로', '아침이 된 상가로'][this.no], 'start' + (this.no + 2)]] : []), ['대기실로', 'lobby'], ['다시 하기', 'start' + (this.no + 1)], ['타이틀로', 'title']].map(([label, room]) => ({ label, act: () => this.go(() => this.play({ room })) }))); }
   },
 
   draw() {
     const { ctx, w, h } = view, s = this.stage; if (this.scene === 'title') s.draw(ctx, this.menu, BEST.map(k => save[k])); else s.draw(ctx);
     if (this.scene === 'title');
-    else if (this.scene === 'play') { drawHud(ctx, s); if (!s.cutscene) drawCard(ctx, STAGES[this.no], this.cardT); if (this.fast > .45) text(ctx, '빨리 감기 >>', w - (input.device === 'touch' ? 70 : 14), 7, { font: 'Galmuri9', color: '#8fd8b8', align: 'right' }); else if (s.cutscene && s.bars > .9 && s.t % 60 < 6) text(ctx, skips(s) && input.device !== 'touch' ? '꾹 누르면 빨리 감는다 · Esc 로 건너뛴다' : '꾹 누르면 빨리 감는다', w - (input.device === 'touch' ? 70 : 14), 7, { font: 'Galmuri9', color: '#5f7f78', align: 'right' }); if (s.player.dead) text(ctx, STAGES[this.no].dead, w / 2, h * .34, { font: 'Galmuri11B', color: '#ff8a6a', align: 'center', scale: 2, alpha: Math.min(1, s.player.deadT * 1.5) }); }
+    else if (this.scene === 'play') { if (!(s.player.deadT > .3)) drawHud(ctx, s); if (!s.cutscene && !s.player.dead) drawCard(ctx, STAGES[this.no], this.cardT); if (this.fast > .45) text(ctx, '빨리 감기 >>', w - (input.device === 'touch' ? 70 : 14), 7, { font: 'Galmuri9', color: '#8fd8b8', align: 'right' }); else if (s.cutscene && s.bars > .9 && s.t % 60 < 6) text(ctx, skips(s) && input.device !== 'touch' ? '꾹 누르면 빨리 감는다 · Esc 로 건너뛴다' : '꾹 누르면 빨리 감는다', w - (input.device === 'touch' ? 70 : 14), 7, { font: 'Galmuri9', color: '#5f7f78', align: 'right' }); if (s.player.dead) drawFall(ctx, s); }
     else this.drawClear(ctx, w, h);
     if (this.scene === 'play' && this.veil) { ctx.globalAlpha = this.veil; ctx.fillStyle = '#05090f'; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; if (this.skim) text(ctx, '스토리 건너뛰는 중 >>', w - 14, 7, { font: 'Galmuri9', color: '#ffb84a', align: 'right' }); }
     if (this.menu instanceof Arcade) this.menu.draw(ctx, w, h); else if (this.menu?.title) this.drawPanel(ctx, w, h);

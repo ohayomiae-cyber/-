@@ -21,22 +21,23 @@ import { view, U } from '../core/view.js';
 import { Pen } from '../core/pen.js';
 import { frames, propSize, drawProp, glow, text, textWidth } from '../core/assets.js';
 import { input } from '../core/input.js';
-import { sfx } from '../core/audio.js';
+import { ambience, sfx } from '../core/audio.js';
 import { wipe } from './hud.js';
+import { FALL } from './fall.js';
 
-const abs = Math.abs, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), LIT = '#a9d8c0';
+const abs = Math.abs, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), LIT = '#a9d8c0', mum = s => /^\.+$/.test(s), pace = s => mum(s) ? .28 : .06;          // pace: 한 글자가 나오는 시간. 점뿐인 말(대답하지 못함)은 하나씩 천천히 찍힌다
 
 export class Stage {
   kills = 0; time = 0; deaths = 0;
   foes = []; shots = []; hooks = []; squads = []; actors = []; lights = []; props = []; shutters = {}; boss = null; doors = null;
   hold = 0; quake = 0; hurtFx = 0; fade = 1; fadeTo = 0; cutscene = false; bars = 0; manual = false; t = 0; done = false; exit = null; dead = 0; arena = null; bounds = null; frame = null; debug = false; shakeOn = true; split = null; focus = null; talk = null; cast = null; photo = null; orders = null; near = null; script = null; aside = null; ask = null; trains = []; wrecks = []; husks = []; hearts = []; pace = null; wire = [];          // wire: 아직 하지 않은 무전 [[누가, 글, 머무는 시간]], wrecks: 다시 일어날 수 있는 기구, hearts: 심전도, pace: 침대를 미는 동안의 속도
 
-  /** keep: 부활하거나 방을 옮길 때 이어받는 값, env: 저장된 값 { used: 한 번 해 본 조작, … } */
+  /** keep: 부활하거나 방을 옮길 때 이어받는 값(again: 쓰러졌다가 다시 일어나는 참), env: 저장된 값 { used: 한 번 해 본 조작, … } */
   constructor(def, keep = {}, env = {}) {
     this.def = def; this.env = env; this.used = env.used ??= {}; this.usedAt = {}; this.map = new TileMap(def.rows, def.ramps); this.flags = { ...keep.flags }; this.cleared = new Set(keep.cleared || []); this.cp = keep.cp ?? -1; this.slain = new Set(keep.slain?.[0] === def.id ? keep.slain.slice(1) : []); for (const k of ['kills', 'time', 'deaths']) this[k] = keep[k] || 0; this.cheated = !!keep.cheated;
     this.art = new TileArt(this.map, def); this.back = def.theme === 'city' ? new Backdrop() : def.theme === 'dawn' ? new Dawn(def, this) : new Metro(def.theme, def.floor * T); this.fx = new Effects(this);
     this.cps = (def.cps || []).map(([x, y], i) => ({ x: x * T, y: y * T, lit: i <= this.cp, t: 9 }));
-    const c = this.cps[this.cp], s = c ? { x: c.x + 18, y: c.y } : { x: def.start[0] * T, y: def.start[1] * T }; this.player = new Player(s.x, s.y); this.player.ground = true;
+    const c = this.cps[this.cp], s = c ? { x: c.x + 18, y: c.y } : { x: def.start[0] * T, y: def.start[1] * T }; this.player = new Player(s.x, s.y); this.player.ground = true; if (this.again = !!keep.again) this.player.riseT = 1.05;
     for (const [n, x, row, o] of def.props || []) this.addProp(n, x, row, o); for (const [n, x, row, o] of def.signs || []) this.props.push({ n, x: Math.round(x * T), y: Math.round(row * T), ...o });
     for (const [x, row, on = 1, g = ''] of def.lamps || []) this.lights.push({ x: x * T, y: row * T, on, g, ph: Math.random() * 9, k: on ? 1 : 0 });
     for (const [x, y] of def.rings || []) this.hooks.push({ kind: 'ring', x: x * T + 8, y: y * T + 16, hit: 0, on: () => true });
@@ -52,9 +53,9 @@ export class Stage {
   get keep() { return { room: this.def.id, cp: this.cp, cleared: [...this.cleared], slain: [this.def.id, ...this.slain], flags: { ...this.flags }, kills: this.kills, time: this.time, deaths: this.deaths, ...(this.cheated && { cheated: 1 }) }; }
   /** 케우스가 걸고 있는 적 */
   get caught() { const c = this.player.snake; return c.state === 'grip' ? c.target.foe : null; }
-  /** 공격력 배수. 치트로만 1보다 커진다 */
   /** 태양 용접을 쓸 수 있는가. 아폴론에게서 얻고, 다음인 4스테이지부터 쓴다 */
   get sun() { return this.def.no >= SNAKE.sun; } get reaps() { return this.def.no >= SNAKE.reap; }
+  /** 공격력 배수. 치트로만 1보다 커진다 */
   get might() { return this.env.cheats?.power || 1; }
 
   // ── 사물 ──
@@ -79,7 +80,7 @@ export class Stage {
     if (r.done) { if (this.script === c) { this.script = null; this.cutscene = false; this.focus = null; this.player.pose = null; this.player.auto = null; } } else if (typeof r.value === 'number') c.wait = r.value; else c.until = r.value;
   }
   /** 말풍선. 누르면 넘어간다. who 가 없으면 화면 아래 자막 */
-  *say(who, s, hold = 1.5) { const k = this.talk = { who, s, t: 0, end: s.length * .06 }; yield () => { if (this.skip()) { if (k.t < k.end) k.t = k.end; else return true; } return k.t > k.end + hold; }; this.talk = null; }
+  *say(who, s, hold = 1.5) { const k = this.talk = { who, s, t: 0, end: s.length * pace(s) }; yield () => { if (this.skip()) { if (k.t < k.end) k.t = k.end; else return true; } return k.t > k.end + hold; }; this.talk = null; }
   /** 대본에서 확인이나 공격, 점프를 눌렀는가 */
   skip() { return input.pressed.jump || input.pressed.attack || input.pressed.confirm || input.pressed.use; }
   /** 역 안내방송 전광판 */
@@ -99,7 +100,9 @@ export class Stage {
   freeze(s) { this.hold = Math.max(this.hold, s); }
   shake(n) { if (this.shakeOn) this.quake = Math.max(this.quake, n); }
   flashHurt() { this.hurtFx = .25; }
-  onDeath() { this.deaths++; this.dead = 1.8; this.msg = null; }
+  onDeath() { this.deaths++; this.dead = FALL.time; this.msg = this.title = this.aside = this.cast = null; this.wire = []; sfx('fall'); ambience('none'); }
+  /** 쓰러진 뒤에는 세상이 멈추고 주인공만 움직인다. 그려지는 것은 fall.js */
+  fallen(dt) { this.dead -= dt; this.player.update(dt, this); this.fx.update(dt); if (!this.manual) this.camera(dt); }
   warp(x, y) { this.fade = 1; const p = this.player; p.place(x, y); p.hurtT = 0; p.lock = 0; p.inv = 1.2; this.snap(); }
 
   // ── 판정 ──
@@ -116,8 +119,8 @@ export class Stage {
   update(dt) {
     this.t += dt; this.fade += (this.fadeTo - this.fade) * Math.min(1, dt * 7); this.quake = Math.max(0, this.quake - dt * 16); this.hurtFx = Math.max(0, this.hurtFx - dt); this.back.update(dt); this.bars += ((this.cutscene && !this.manual ? 1 : 0) - this.bars) * Math.min(1, dt * 7);
     if (this.hold > 0) { this.hold -= dt; Object.assign(this.kept ??= {}, input.pressed); return; } if (this.kept) { input.pressed = { ...this.kept, ...input.pressed }; this.kept = null; }          // 타격으로 멈춘 사이에 누른 것도 버리지 않는다
-    const p = this.player; if (!this.done && !this.cutscene && !this.def.calm) this.time += dt; if (this.aside && ((this.aside.t += dt) > this.aside.end + this.aside.hold || this.cutscene || p.dead)) this.aside = null; this.runWire(); this.learn(dt, p); if (this.dead > 0) this.dead -= dt; if (this.talk) this.talk.t += dt; if (this.cast) this.cast.t += dt; if (this.photo) this.photo.t += dt; if (this.orders) this.orders.t += dt;
-    this.runScript(dt); p.update(dt, this); p.snake.preview = p.snake.state === 'idle' && !p.dead && !this.cutscene ? p.snake.find(this) : null;
+    const p = this.player; if (!this.done && !this.cutscene && !this.def.calm) this.time += dt; if (p.dead) return this.fallen(dt); if (this.aside && ((this.aside.t += dt) > this.aside.end + this.aside.hold || this.cutscene)) this.aside = null; this.runWire(); this.learn(dt, p); if (this.talk) this.talk.t += dt; if (this.cast) this.cast.t += dt; if (this.photo) this.photo.t += dt; if (this.orders) this.orders.t += dt;
+    this.runScript(dt); p.update(dt, this); p.snake.preview = p.snake.state === 'idle' && !this.cutscene ? p.snake.find(this) : null;
     this.summon(); for (const q of this.squads) q.update(dt, this); const held = this.caught; for (const f of this.foes) { if (f.st === 'wake' && !this.cutscene && !this.sees(f)) continue; f.rune += dt; if (f.sear > 0) f.sear -= dt; if (f.alive && abs(f.cx - p.cx) < 620) f.welded > 0 ? f.fixed(dt, this) : f === held ? f.strain(dt, this) : f.update(dt, this); } this.foes = this.foes.filter(f => f.alive || this.slay(f)); for (const q of this.shots) q.update(dt, this); this.shots = this.shots.filter(q => q.alive); this.boss?.update(dt, this); for (const r of this.trains) r.update(dt, this); if (this.wrecks.length) runWrecks(this, dt); if (this.hearts.length) beatHearts(this, dt); if (this.flags.pulse) this.pulseV = (this.pulseV ?? this.flags.pulse) + clamp(this.flags.pulse - (this.pulseV ?? this.flags.pulse), -dt * 5, dt * 5);
     this.wheat?.update(dt); for (const a of this.actors) a.update(dt); this.actors = this.actors.filter(a => !a.gone);
     this.fx.update(dt); for (const r of this.hooks) if (r.hit) r.hit = Math.max(0, r.hit - dt * 2); for (const s of Object.values(this.shutters)) s.k += clamp((s.open ? 0 : 1) - s.k, -dt * 2.2, dt * 5);
@@ -178,7 +181,7 @@ export class Stage {
     this.def.over?.(ctx, this, W, H); if (this.cast) this.drawCast(ctx); if (this.talk || this.aside && !this.cutscene) this.drawTalk(ctx); if (this.orders) this.drawOrders(ctx);
   }
   world(ctx, cam) {
-    const W = view.ww, on = (x, w) => x + w > cam.x && x < cam.x + W, hint = !this.cutscene; this.back.draw(ctx, cam); for (const a of this.actors) if (a.behind) a.draw(ctx, cam); if (this.def.glass) this.drawGlass(ctx, cam, this.def.glass);
+    const W = view.ww, on = (x, w) => x + w > cam.x && x < cam.x + W, hint = !this.cutscene && !this.player.dead; this.back.draw(ctx, cam); for (const a of this.actors) if (a.behind) a.draw(ctx, cam); if (this.def.glass) this.drawGlass(ctx, cam, this.def.glass);
     const put = far => { for (const p of this.props) if (!p.hide && !p.far === !far && on(p.x, propSize(p.n)[0])) drawProp(ctx, p.n, p.x - cam.x, p.y - cam.y, p.flip); };
     put(true); this.art.draw(ctx, cam, W, this.t); for (const q of this.pipes) drawPipe(ctx, cam, q.pts, q.joints); this.def.under?.(ctx, cam, this); put(false); if (this.hearts.length) drawHearts(ctx, cam, this); this.def.mid?.(ctx, cam, this); this.wheat?.draw(ctx, cam, true);
     for (const [x, row, n, gap] of this.def.straps || []) for (let i = 0; i < n; i++) { const X = (x + i * gap) * T; if (on(X - 10, 20)) drawStrap(ctx, X - cam.x, row * T - cam.y, 26, Math.sin(this.t * 1.4 + X) * 1.5); }
@@ -239,11 +242,11 @@ export class Stage {
 
   wrap(s, w, font) { const out = []; for (const para of s.split('\n')) { let line = ''; for (const word of para.split(' ')) { const n = line ? line + ' ' + word : word; if (line && textWidth(n, font) > w) { out.push(line); line = word; } else line = n; } out.push(line); } return out; }
   drawTalk(ctx) {
-    const k = this.talk || this.aside, lines = this.wrap(k.s, Math.min(330, (this.split && k.who ? view.w >> 1 : view.w) - 44), 'Galmuri11'), w = Math.max(...lines.map(l => textWidth(l, 'Galmuri11'))) + 20, h = lines.length * 17 + 11; let left = Math.floor(k.t / .06), who = k.who, x, y;
+    const k = this.talk || this.aside, dots = mum(k.s), lines = this.wrap(k.s, Math.min(330, (this.split && k.who ? view.w >> 1 : view.w) - 44), 'Galmuri11'), w = dots ? k.s.length * 7 + 19 : Math.max(...lines.map(l => textWidth(l, 'Galmuri11'))) + 20, h = lines.length * 17 + 11; let left = Math.floor(k.t / pace(k.s)), who = k.who, x, y;
     if (who && this.photo) { x = Math.round((view.w - w) / 2); y = view.h - h - 34; ctx.fillStyle = '#04070c'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#e4e7df'; ctx.fillRect(x, y, w, h); }                                     // 그림을 들여다보는 동안에는 그림 아래에서 말한다
     else if (who) { const [sx, a, b] = this.screenX(who.cx); x = clamp(Math.round(sx - w / 2), a + 8, b - w - 8); y = Math.max(26, Math.round(((who.top ?? who.foot - 66) - this.cam.y) * U) - h - 10); ctx.fillStyle = '#04070c'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); const tx = clamp(Math.round(sx), x + 10, x + w - 12); for (let i = 0; i < 7; i++) ctx.fillRect(tx - 5 + i, y + h + i, 9 - i, 1); ctx.fillStyle = who.radio ? '#13302b' : '#e4e7df'; ctx.fillRect(x, y, w, h); for (let i = 0; i < 5; i++) ctx.fillRect(tx - 4 + i, y + h + i, 7 - i, 1); if (who.radio) { ctx.fillStyle = '#2f7a62'; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); } }
     else { x = Math.round((view.w - w) / 2); y = view.h - h - 28; ctx.globalAlpha = .82; ctx.fillStyle = '#04070c'; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; }
-    lines.forEach((l, i) => { text(ctx, l.slice(0, Math.max(0, left)), x + 10, y + 5 + i * 17, who?.radio ? { color: '#9ff5c8', outline: '#0a1c18' } : who ? { color: '#17222c', outline: '' } : {}); left -= l.length; });
+    if (dots) { ctx.fillStyle = who ? '#17222c' : '#dfe7e2'; for (let i = 0; i < Math.min(left, k.s.length); i++) ctx.fillRect(x + 12 + i * 7, y + (h >> 1) - 1, 2, 2); } else lines.forEach((l, i) => { text(ctx, l.slice(0, Math.max(0, left)), x + 10, y + 5 + i * 17, who?.radio ? { color: '#9ff5c8', outline: '#0a1c18' } : who ? { color: '#17222c', outline: '' } : {}); left -= l.length; });
   }
   drawCast(ctx) { const c = this.cast, w = textWidth(c.s, 'Galmuri11B') + 34, a = Math.min(1, c.t * 5), x = Math.round((view.w - w) / 2), y = Math.round(34 - (1 - a) * 30), n = Math.floor(c.t * 22); ctx.fillStyle = '#04070c'; ctx.fillRect(x - 2, y - 2, w + 4, 30); ctx.fillStyle = '#28313b'; ctx.fillRect(x - 1, y - 1, w + 2, 28); ctx.fillStyle = '#0c0f0c'; ctx.fillRect(x + 1, y + 1, w - 2, 24); text(ctx, c.s.slice(0, n), x + 17, y + 5, { font: 'Galmuri11B', color: '#ffb84a', outline: '#3a2410' }); }
   drawOrders(ctx) { const o = this.orders; ctx.globalAlpha = 1; ctx.fillStyle = '#04070c'; ctx.fillRect(0, 0, view.w, view.h); let left = Math.floor(o.t * 20), y = Math.round(view.h * .34); for (const [i, l] of o.lines.entries()) { const w = this.wrap(l, view.w - 60, 'Galmuri11'); for (const s of w) { text(ctx, s.slice(0, Math.max(0, left)), Math.max(24, Math.round(view.w / 2 - 130)), y, { font: i ? 'Galmuri11' : 'Galmuri11B', color: i ? '#8fd8b8' : '#39f0a0' }); left -= s.length; y += 20; } y += i ? 0 : 6; } }

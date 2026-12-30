@@ -107,6 +107,7 @@ const SFX = {
   seam: () => { tone('sine', 659, 661, .22, .14); tone('triangle', 1318, 1320, .12, .05); },
   rattle: () => { for (let i = 0; i < 9; i++) noise('highpass', 3800, 4600, 2, .025, .24, i * .034); tone('sine', 880, 990, .3, .1); },
   bite: () => { noise('bandpass', 900, 3000, .8, .14, .5); tone('sawtooth', 160, 420, .1, .1); },
+  fall: () => { tone('sine', 150, 36, 1.1, .34); noise('lowpass', 900, 80, .6, .8, .36); tone('triangle', 330, 98, 1.4, .06, .1); for (let i = 0; i < 9; i++) noise('highpass', 3000, 5200, 1, .035, .09 - i * .006, .3 + i * .15 + Math.random() * .08); },          // 쓰러진다: 낮게 꺼지는 소리와 튀는 불티
   thump: () => { tone('sine', 84, 42, .26, .5); noise('lowpass', 260, 60, .7, .16, .6); tone('triangle', 168, 70, .1, .16); },
   sweep: () => { noise('lowpass', 300, 1400, .7, .55, .6); tone('sawtooth', 70, 160, .5, .1); },
   valve: () => { for (let i = 0; i < 5; i++) { noise('bandpass', 700, 420, 5, .09, .4, i * .16); tone('sawtooth', 300 + i * 20, 240, .08, .05, i * .16); } },

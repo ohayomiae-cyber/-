@@ -8,6 +8,8 @@ import { drawChar, drawProp, glow } from '../../core/assets.js';
 import { U } from '../../core/view.js';
 import { ambience, sfx } from '../../core/audio.js';
 import { drawGift, gift } from './gift.js';
+import { Stage } from '../../game/stage.js';
+import icu from '../stage2/icu.js';
 
 const W = 48, L = 9, R = 38, C = 24, FY = F * T, ARENA = { x0: L * T, x1: (R + 1) * T, y: FY }, DEEP = 135, MOON = [28.6, 5], PERCH = [MOON[0] + 76 / 24, MOON[1] + 109 / 24], ZONE = '태양의 신', NAME = '아폴론';
 const p = new Plan(W, H).box(0, F, W - 1, H - 1, '#').box(0, 0, L - 1, F - 1, '#').box(R + 1, 0, W - 1, F - 1, '#').box(L, 5, R, 6, 'C').box(L, 0, R, 4, '#');
@@ -64,8 +66,18 @@ function* down(s) {
   const h = s.player, b = s.boss, k = s.crow; s.msg = s.aside = null; h.vx = 0; s.flags.over = 1; b.down = 1; b.pose_ = ['hurt', 0]; s.cords = b.quiver.filter(q => q.alive && q.stuck).slice(-5).map(q => ({ q, go: 0, k: 0 })); for (const c of s.cords) { c.q.stay = 1; c.q.bare = true; } s.focus = { x: b.px, foot: FY }; yield .2; s.glare = 1.2; b.look = 1; b.px = clamp(b.px, ARENA.x0 + 112, ARENA.x1 - 112); b.face = sign(h.cx - b.px) || 1; h.place(b.px + b.face * 100, FY); h.face = -b.face; s.focus.x = b.px; s.snap(); feathers(s, b.px - b.face * 14, b.fy - 78, 90); sfx('wings'); yield .9;                    // 눈부신 사이에 둘이 떨어진다. 몸이 겹치지 않는다
   b.pose_ = ['hurt', 1]; yield .3; b.pose_ = ['hurt', 2]; yield .3; b.pose_ = ['tired', 0]; yield .22; for (let i = 0; i < 4; i++) { b.pose_ = ['tired', 1 + i % 4]; yield .3; } const a = s.addActor('apollo', b.px / T, F, { fixed: true }); a.face = b.face; a.pose('drop', 0); s.boss = null; s.man = a; yield .32; a.pose('drop', 1); s.bow = { x: a.x + a.face * 22, y: FY - 34, v: 0, i: 0 }; yield () => s.bow.i; yield .5;
   for (const [i, c] of s.cords.entries()) { c.go = 1; sfx('slack', .9, 1 - i * .07); yield .62; } yield .5; a.pose('sit', -1, 2); yield 1.2; k.busy = 1; yield* flyTo(k, a.x - a.face * 38, FY, 1.9, 34); k.face = a.face; k.pose('look', -1, 2); yield 3.6;
-  h.auto = { x: clamp(a.x + a.face * 76, ARENA.x0 + 20, ARENA.x1 - 20), v: 70 }; yield () => !h.auto; h.face = -a.face; yield .9; yield* s.say(a, '…아직 대답을 못 들었다.', 1.9); yield .9; yield* s.say(h, '사망 시각을 불렀어. 오전 네 시 십칠 분.', 2.1); yield 1.2; yield* s.say(h, '오래 붙들고 있던 환자를, 그제야 보내 줬어.', 2.2); k.pose('perch', -1, 1); yield 2.1; yield* s.say(a, '……끝까지 의사였군.', 2.4); yield 1.5; ambience('dawn'); yield* gift(s, clamp(a.x + a.face * 136, ARENA.x0 + 20, ARENA.x1 - 20)); s.focus = null; s.saved = true;
+  h.auto = { x: clamp(a.x + a.face * 76, ARENA.x0 + 20, ARENA.x1 - 20), v: 70 }; yield () => !h.auto; h.face = -a.face; yield .9; yield* s.say(a, '대답을 못 들었구나.', 2); yield 1.1; yield* s.say(h, '.....', 1.5); yield .4;
+  yield* recall(s); yield 1.3; yield* s.say(a, '마지막까지 의사였군.', 2.6); yield 2; h.pose = null; yield .6; yield* gift(s, clamp(a.x + a.face * 136, ARENA.x0 + 20, ARENA.x1 - 20)); s.focus = null; s.saved = true;
 }
+/** 주인공이 들려준 이야기는 글로 적지 않는다. 그날 집중치료실에서 본 마지막 모습만 소리 없이 지나가고, 무대로 돌아오면 아침이 되어 있다. 서 있던 주인공은 그의 앞에 무릎을 꿇고 있다 */
+function* recall(s) {
+  const dim = function* (to, dur) { const from = s.dim || 0, t0 = s.t; while (s.dim !== to) { yield .008; s.dim = from + (to - from) * clamp((s.t - t0) / dur, 0, 1); } }; ambience('none'); yield* dim(1, .9);
+  const q = s.past = new Stage({ ...icu, enter: null }, { flags: { over: 1 } }), m = q.actors.find(a => a.sheet === 'asclepius'); q.cutscene = true; q.bars = 1; q.fade = 0; for (const v of q.hearts) v.mute = 1; m.pose('clock', 0); q.player.place(m.x - 7.4 * T, m.y); q.player.face = 1; q.focus = { x: m.x, foot: m.y - 26 }; q.snap();
+  yield* dim(0, .9); for (let i = 0; i < 2; i++) { sfx('tick', .3, .7); yield .7; } q.focus.foot = m.y; m.pose('close', -1, 1.2); yield 2.2; yield* dim(1, .9);                    // 벽시계를 올려다보고, 환자의 눈을 감겨 준다
+  s.past = null; morning(s); s.player.pose = ['down', 0]; s.crow.pose('perch', -1, 1); ambience('dawn'); yield .4; sfx('chirp', .5); yield* dim(0, 1.2);
+}
+/** 신의 커다란 해가 물러난 자리에 여느 아침 하늘이 온다. 돌아가는 길과 같은 하늘이다 */
+const morning = s => { s.rise = 1; s.day = 1; s.back.d.sky = 3; s.back.d.wash = null; };
 /** 들어왔던 쪽으로 나간다 */
 function* exit(s) { const h = s.player; h.auto = { x: (L + .4) * T, v: 110 }; s.fadeTo = 1; yield .55; s.leave('shopsBack'); yield 9; }
 
@@ -77,13 +89,13 @@ export const theater = {
   setup(s) {
     const f = s.flags, h = s.player; s.bounds = [ARENA.x0, ARENA.x1]; s.walker = new Watcher(s); s.walker.gone = true; s.crow = s.addActor('crow', ...PERCH, { fixed: true }); s.crow.face = -1; s.crow.pose('perch', -1, 1.2); s.cords = []; s.glare = 0; s.eyeK = 0; s.moon = s.props.find(q => q.n === 'dkMoon'); s.moonX = s.moon.x; s.actors.push({ behind: true, sheet: '', update() {}, draw: (ctx, cam) => drawSun(ctx, cam, s) });
     s.actors.push({ front: true, sheet: '', update() {}, draw: (ctx, cam) => { drawNova(ctx, cam, s); if (!f.saw && !f.met && !f.over && h.cx < (L + 7) * T) drawProp(ctx, 'thCurL', CUR[0] - cam.x, CUR[1] - cam.y); if (s.eyeK > 0) shine(ctx, () => { const x = h.cx + h.face * 6 - cam.x, y = h.foot - 51 - cam.y; glow(ctx, x, y, 26, '#2fe08a', s.eyeK); glow(ctx, x, y, 8, '#c8ffe0', s.eyeK); }); } });                    // 막 뒤에서 걸어 나온다
-    if (f.over) { s.rise = 1; s.back.d.wash = null; const a = s.man = s.addActor('apollo', C + 5, F, { fixed: true }); a.face = -1; a.pose('sit', -1, 2); s.bow = { x: a.x - 22, y: FY, v: 0, i: 1 }; s.crow.busy = 1; s.crow.x = a.x + 38; s.crow.y = FY; s.crow.pose('look', -1, 2); h.place((C - 1) * T, FY); } else if (f.met) h.place((C - 6) * T, FY);
+    if (f.over) { morning(s); const a = s.man = s.addActor('apollo', C + 5, F, { fixed: true }); a.face = -1; a.pose('sit', -1, 2); s.bow = { x: a.x - 22, y: FY, v: 0, i: 1 }; s.crow.busy = 1; s.crow.x = a.x + 38; s.crow.y = FY; s.crow.pose('look', -1, 2); h.place((C - 1) * T, FY); } else if (f.met) h.place((C - 6) * T, FY);
   },
   *enter(s) { ambience(s.flags.over ? 'dawn' : 'none'); s.fadeTo = 0; if (s.flags.met && !s.flags.over) { yield .3; const b = s.boss = new Apollo(ARENA, (C + 6.6) * T); b.face = -1; b.descend(.3); s.title = { t: 0, zone: ZONE, name: NAME }; yield () => b.st === 'shift'; begin(s); return; } yield .3; },
   tick(s, dt) {
-    const h = s.player, b = s.boss, f = s.flags, x = h.cx / T, d = air(s), k = s.crow, w = s.bow; steps(s, dt); s.walker.update(dt); if (s.rise !== undefined && s.rise < 1) s.rise = Math.min(1, s.rise + dt / 2); d.low = Math.round((DEEP - (b ? 26 * (1 - b.hp / b.max) : 0)) * (1 - ease(s.rise ?? 0))); if (s.glare > .5) d.wash = null; s.glare = Math.max(0, s.glare - dt * 1.1); s.eyeK = Math.max(0, s.eyeK - dt * .5);
+    const h = s.player, b = s.boss, f = s.flags, x = h.cx / T, d = air(s), k = s.crow, w = s.bow; steps(s, dt); s.past?.update(dt); s.walker.update(dt); if (s.rise !== undefined && s.rise < 1) s.rise = Math.min(1, s.rise + dt / 2); d.low = Math.round((DEEP - (b ? 26 * (1 - b.hp / b.max) : 0)) * (1 - ease(s.rise ?? 0))); if (s.glare > .5) d.wash = null; s.glare = Math.max(0, s.glare - dt * 1.1); s.eyeK = Math.max(0, s.eyeK - dt * .5);
     if (w && !w.i) { w.v += 620 * dt; w.y += w.v * dt; if (w.y >= FY) { w.y = FY; w.i = 1; sfx('clink'); sfx('slack', .7); s.fx.dust(w.x, FY); } } for (const c of s.cords) if (c.go) c.k = Math.min(1, c.k + dt * 1.7);
-    const u = b?.sun; s.sunk = u ? u.k : Math.max(0, (s.sunk || 0) - dt * 1.4); s.up = clamp((s.up || 0) + (u ? dt * 1.15 : s.sunk > 0 ? 0 : -dt * .6), 0, 1); d.low -= Math.round(186 * ease(s.up)); { const x = u?.S ? s.moonX + (u.S - 37.3 - s.moonX) * (u.part === 'haul' ? u.k : 1) : s.moon.x + clamp(s.moonX - s.moon.x, -70 * dt, 70 * dt), far = x - s.moon.x; s.moon.x = x; if (!k.busy && !k.hid) k.x += far; if (abs(far) > dt * 20 && s.t % .5 < dt) sfx('clink', .25); if (u?.part === 'hold' && !u.caw) { u.caw = 1; sfx('caw', .8); } }
+    const u = b?.sun; s.sunk = u ? u.k : Math.max(0, (s.sunk || 0) - dt * 1.4); s.up = clamp((s.up || 0) + (u ? dt * 1.15 : s.sunk > 0 ? 0 : -dt * .6), 0, 1); d.low -= Math.round(186 * ease(s.up)) + (s.day ? 128 : 0); { const x = u?.S ? s.moonX + (u.S - 37.3 - s.moonX) * (u.part === 'haul' ? u.k : 1) : s.moon.x + clamp(s.moonX - s.moon.x, -70 * dt, 70 * dt), far = x - s.moon.x; s.moon.x = x; if (!k.busy && !k.hid) k.x += far; if (abs(far) > dt * 20 && s.t % .5 < dt) sfx('clink', .25); if (u?.part === 'hold' && !u.caw) { u.caw = 1; sfx('caw', .8); } }
     if (s.boom !== undefined && (s.boom += dt) > .7) s.boom = undefined; cover(s, dt, u);                    // 소품 달은 천장 레일에 매달려 있어서 뜨거운 바람에 밀려다닌다. 까마귀도 그 위에 앉은 채다
     if (b?.alive && ['draw', 'tri', 'vault'].includes(b.st)) s.eyes = { x: b.px, until: s.t + .3 }; if (!k.busy) { const e = s.eyes?.until > s.t && s.eyes, a = e ? (e.x - k.x) * k.face >= 0 ? 'look' : 'back' : 'perch'; if (!s.cutscene && a !== k.anim) k.pose(a, -1, a === 'perch' ? 1.2 : 3); }                    // 까마귀는 화살이 올 쪽을 먼저 돌아본다
     if (s.cutscene || h.dead) return; if (!f.saw && !f.met && x > C - 5.4) s.run(meet(s)); if (f.over && x < L + 2.2) s.run(exit(s));
@@ -93,6 +105,9 @@ export const theater = {
   },
   fore(ctx, cam, s) { drawBlaze(ctx, cam, s); drawCordToSun(ctx, cam, s); },
   last(ctx, cam, s) { drawGift(ctx, cam, s); },
-  over(g, s, W, H) { if (s.view) visor(g, W, H, ease(s.view.k), s.view.shut); if (s.glare > .01) { g.globalAlpha = Math.min(1, s.glare); g.fillStyle = '#fff0c0'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } },
+  over(g, s, W, H) {
+    const veil = (how, c, a) => { g.globalCompositeOperation = how; g.globalAlpha = a; g.fillStyle = c; g.fillRect(0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }; if (s.day) veil('soft-light', '#ffc48a', .4); if (s.past) { s.past.draw(g); veil('saturation', '#808080', .6); } if (s.dim) veil('source-over', '#04070c', s.dim);
+    if (s.view) visor(g, W, H, ease(s.view.k), s.view.shut); if (s.glare > .01) { g.globalAlpha = Math.min(1, s.glare); g.fillStyle = '#fff0c0'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+  },
   shift, down,
 };

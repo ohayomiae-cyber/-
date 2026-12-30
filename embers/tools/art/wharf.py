@@ -220,6 +220,18 @@ def pierhead():
     for x in range(9, 87):                                                                                              # 물이 드나드는 높이에만 이끼가 앉는다
         h = int(9 + 4 * np.sin(x * .3) + 3 * np.sin(x * .9)); d = int(26 + 6 * np.sin(x * .41 + 1) + 5 * np.sin(x * 1.1)); c.r(x, 352 - h, 1, d, MS[1]); c.r(x, 352 - h, 1, 6, MS[2]); (x * 11) % 13 == 0 and c.r(x, 352 - h + d, 1, 9, MS[1]); (x * 7) % 9 == 0 and c.r(x, 352 - h, 2, 1, MS[4])
     return c
+def lock():
+    """셔터에 엇갈려 감긴 쇠사슬과 자물쇠"""
+    c = D(48, 64); r = c.r
+    for a, b in (((4, 6), (43, 50)), ((43, 6), (4, 50))):                                                               # 고리는 옆모습과 앞모습이 번갈아 이어진다
+        n = 12
+        for i in range(n):
+            t = i / (n - 1); x = int(round(a[0] + (b[0] - a[0]) * t)); y = int(round(a[1] + (b[1] - a[1]) * t + np.sin(np.pi * t) * 3))
+            if i % 2: r(x - 3, y - 3, 7, 7, K0); r(x - 2, y - 2, 5, 5, IR[4]); r(x - 2, y - 2, 5, 1, IR[6]); r(x - 2, y - 2, 1, 5, IR[5]); r(x - 1, y - 1, 3, 3, K0)
+            else: r(x - 2, y - 4, 5, 9, K0); r(x - 1, y - 3, 3, 7, IR[3]); r(x - 1, y - 3, 1, 7, IR[5])
+    for x, y in ((0, 2), (40, 2), (0, 46), (40, 46)): r(x, y, 8, 9, K0); r(x + 1, y + 1, 6, 7, IR[2]); r(x + 1, y + 1, 6, 2, IR[4]); r(x + 3, y + 4, 2, 2, IR[5])
+    r(16, 24, 16, 4, K0); r(14, 28, 20, 20, K0); [r(x, 25, 3, 5, IR[5]) for x in (17, 28)]; r(17, 22, 14, 4, K0); r(18, 23, 12, 2, IR[6]); r(15, 29, 18, 18, BZ[2]); r(15, 29, 18, 3, BZ[4]); r(15, 44, 18, 3, BZ[1]); r(15, 29, 2, 18, BZ[3]); r(22, 35, 4, 4, K0); r(23, 38, 2, 5, K0)
+    return c
 def times():
     """대합실에 붙은 운항 안내. 카론의 배는 폐계류장을 멀리 돌아 밤나루에 묶인다"""
     c = D(332, 226); r = c.r; r(5, 5, 324, 218, "#070b12"); r(0, 0, 324, 218, K0); r(1, 1, 322, 216, '#d8cfae'); r(1, 1, 322, 30, '#7c2a24'); r(1, 1, 322, 1, '#b8584a'); r(1, 30, 322, 1, '#4e1814'); c.tx('밤나루 운항 안내', 162, 9, '#f6ecd0', 'Galmuri11-Bold'); W1, W2 = '#8fa8a0', '#5c8088'; r(12, 40, 300, 92, '#c6bd9c'); c.fr(12, 40, 300, 92, '#9c9272')
@@ -230,7 +242,7 @@ def times():
     for x, s_ in ((46, '대합나루'), (278, '밤나루')): c.ds(x, 98, 8, K0); c.ds(x, 98, 6, '#ecc75c'); c.ds(x, 98, 3, '#7c2a24'); c.tx(s_, x, 112, '#22303a', SML)
     for i, (s_, q) in enumerate((('막배가 끝나면 배를 밤나루에 묶습니다.', '#22303a'), ('이름과 행선지는 묻지 않습니다.', '#22303a'), ('폐계류장은 폐쇄되었습니다.', '#9c2f28'))): c.tx(s_, 20, 142 + i * 23, q, BIG, False); r(18, 160 + i * 23, 288, 1, '#b8ae8c')
     r(4, 4, 5, 5, IR[2]); r(5, 5, 2, 2, IR[5]); r(314, 4, 5, 5, IR[2]); r(315, 5, 2, 2, IR[5]); return c
-THINGS = dict(qTimes=times, qLighter0=lighter(0), qLighter1=lighter(1), qGrip=grip, qJunk0=junk(0), qJunk1=junk(1), qJunk2=junk(2), qBarge=barge, qScow=scow, qDinghy=dinghy, qPontoon=pontoon, qGuide=guide, qFerry=ferry, qPole=lampole, qLantern0=lantern(0), qLantern1=lantern(1), qTug=tug, qLever0=lever(0), qLever1=lever(1), qWreck=wreck, qPost=post, qPile=pile, qName=nameboard, qSignA=sign('하부 수로', 98, 1), qSignB=sign('폐계류장', 92, 1), qSignC=sign('밤나루', 76, 1), qHut=hut, qLamp=lamppost, qDrum0=drum(0), qDrum1=drum(1), qCrates=crates, qCoil=coil, qBuoy=buoy, qNet=net, qGauge=gauge, qLadder=ladder, qBulk=bulk, qPump=pump, qRail=rail, qBroken=broken, qCrane0=crane(0), qCrane1=crane(1), qQuay=quay, qCoin=coin, qPier=pierhead)
+THINGS = dict(qLock=lock, qTimes=times, qLighter0=lighter(0), qLighter1=lighter(1), qGrip=grip, qJunk0=junk(0), qJunk1=junk(1), qJunk2=junk(2), qBarge=barge, qScow=scow, qDinghy=dinghy, qPontoon=pontoon, qGuide=guide, qFerry=ferry, qPole=lampole, qLantern0=lantern(0), qLantern1=lantern(1), qTug=tug, qLever0=lever(0), qLever1=lever(1), qWreck=wreck, qPost=post, qPile=pile, qName=nameboard, qSignA=sign('하부 수로', 98, 1), qSignB=sign('폐계류장', 92, 1), qSignC=sign('밤나루', 76, 1), qHut=hut, qLamp=lamppost, qDrum0=drum(0), qDrum1=drum(1), qCrates=crates, qCoil=coil, qBuoy=buoy, qNet=net, qGauge=gauge, qLadder=ladder, qBulk=bulk, qPump=pump, qRail=rail, qBroken=broken, qCrane0=crane(0), qCrane1=crane(1), qQuay=quay, qCoin=coin, qPier=pierhead)
 def items(): return {k: f() for k, f in THINGS.items()}
 if __name__ == '__main__':
     from farmyard import show; show(items(), '/tmp/claude-0/s/308230097164/scratchpad/s8/wh.png', W=1340, bg='#22384a')

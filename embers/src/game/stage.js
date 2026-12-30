@@ -65,7 +65,7 @@ export class Stage {
   // ── 물에 뜬 것 ──
   addDeck(kind, x, o) { const d = new Deck(this, kind, x, o); this.decks.push(d); return d; }
   /** 그 배를 딛고 선 이들 */
-  riders(d) { const l = []; if (this.player.deck === d && this.player.ground) l.push(this.player); for (const f of this.foes) if (f.deck === d && f.alive && !f.spawning) l.push(f); if (this.boss?.deck === d && this.boss.alive) l.push(this.boss); return l; }
+  boarders(d) { const l = []; if (this.player.deck === d && this.player.ground) l.push(this.player); for (const f of this.foes) if (f.deck === d && f.alive && !f.spawning) l.push(f); if (this.boss?.deck === d && this.boss.alive) l.push(this.boss); return l; }
   /** 물결과 배를 움직이고, 딛고 선 이들을 싣고 간다 */
   sail(dt) { if (!this.water) return; this.water.update(dt); for (const d of this.decks) { d.update(dt); if (d.dx) for (const b of [this.player, ...this.foes]) if (b.deck === d && b.ground !== false && !(b.spawning > 1e8)) this.map.move(b, d.dx, 0); for (const b of [this.player, ...this.foes]) if (b.deck === d && b.ground !== false && !(b.vy < 0)) b.y = d.top(b.x + b.w / 2) - b.h; } }
   /** x 에서 가장 가까운, 디딜 수 있는 자리 */
@@ -170,7 +170,7 @@ export class Stage {
 
   // ── 카메라 ──
   aimCam() {
-    const p = this.player, f = this.focus, x = (f ? f.x ?? f.cx : this.boss?.alive && this.boss.camX ? this.boss.camX(p) : p.cx + this.look) - view.ww / 2, y = (f ? (f.foot ?? f.y) - 22 : this.boss ? this.boss.a.y - 22 + (this.boss.sink || 0) : p.cy) - view.wh * .64; let x0 = 0, x1 = this.map.pw; if (this.arena) { x0 = this.arena.d.x0 * T - 8; x1 = (this.arena.d.x1 + 1) * T + 8; } else if (this.frame || this.bounds) [x0, x1] = [(this.frame || this.bounds)[0] - 30, (this.frame || this.bounds)[1] + 30];          // frame: 주인공이 없는 곳을 비출 때 카메라만 가두는 범위
+    const p = this.player, f = this.focus, x = (f ? f.x ?? f.cx : this.boss?.alive && this.boss.camX ? clamp(this.boss.camX(p), p.cx + 30 - view.ww / 2, p.cx - 30 + view.ww / 2) : p.cx + this.look) - view.ww / 2, y = (f ? (f.foot ?? f.y) - 22 : this.boss ? this.boss.a.y - 22 + (this.boss.sink || 0) : p.cy) - view.wh * .64; let x0 = 0, x1 = this.map.pw; if (this.arena) { x0 = this.arena.d.x0 * T - 8; x1 = (this.arena.d.x1 + 1) * T + 8; } else if (this.frame || this.bounds) [x0, x1] = [(this.frame || this.bounds)[0] - 30, (this.frame || this.bounds)[1] + 30];          // frame: 주인공이 없는 곳을 비출 때 카메라만 가두는 범위
     if (x1 - x0 < view.ww) { const m = clamp((x0 + x1 - view.ww) / 2, 0, Math.max(0, this.map.pw - view.ww)); x0 = m; x1 = m + view.ww; } return [clamp(x, x0, x1 - view.ww), clamp(y, 0, this.map.ph - view.wh)];
   }
   snap() { this.look = this.player.face * 24; [this.cx, this.cy] = this.aimCam(); this.setCam(); }

@@ -25,7 +25,7 @@ export class Deck {
   /** x 로 v 만큼 빠르게 간다 */
   go(x, v = 60) { this.aim = [x, v]; }
   update(dt) {
-    this.t += dt; const s = this.s, W = s.water, k = this.k; if (this.nest) this.tip(dt, s); const l = W.at(this.x0 + 8), r = W.at(this.x1 - 8), m = (l + r + W.at(this.x)) / 3; let load = 0, side = 0; for (const b of s.riders(this)) { const n = b === s.player ? 1 : Math.min(2.4, (b.w || 12) * (b.h || 40) / 640); load += n; side += n * clamp((b.cx - this.x) / this.w * 2, -1, 1); }
+    this.t += dt; const s = this.s, W = s.water, k = this.k; if (this.nest) this.tip(dt, s); const l = W.at(this.x0 + 8), r = W.at(this.x1 - 8), m = (l + r + W.at(this.x)) / 3; let load = 0, side = 0; for (const b of s.boarders(this)) { const n = b === s.player ? 1 : Math.min(2.4, (b.w || 12) * (b.h || 40) / 640); load += n; side += n * clamp((b.cx - this.x) / this.w * 2, -1, 1); }
     const y = m - k.free + load * 1.1 + this.dip + Math.sin(this.t * 1.3) * k.heave, tilt = clamp((r - l) / this.w * .55 + side * k.lean * .018 + this.heel, -.3, .3) + Math.sin(this.t * .9 + 1) * k.heave * .004;
     this.vy += ((y - this.y) * 90 - this.vy * 11) * dt; this.y += this.vy * dt; this.vt += ((tilt - this.tilt) * 70 - this.vt * 9) * dt; this.tilt += this.vt * dt;
     let v = 0; if (this.aim) { const d = this.aim[0] - this.x; v = clamp(d * 3.2, -this.aim[1], this.aim[1]); if (abs(d) < .3) v = 0; } this.vx += (v - this.vx) * Math.min(1, dt * (this.pull || 5)); this.dx = this.vx * dt; this.x += this.dx; if (abs(this.vx) > 14 && Math.random() < dt * abs(this.vx) * .3) W.foam(this.vx > 0 ? this.x1 + 2 : this.x0 - 2, 1);

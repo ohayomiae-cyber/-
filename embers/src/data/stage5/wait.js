@@ -31,7 +31,7 @@ function* read(s) {
 }
 /** 폐계류장으로 가는 문의 사슬을 끊는다 */
 function* cut(s) {
-  const h = s.player; h.vx = 0; h.auto = { x: GATE * T - 17, v: 90 }; yield () => !h.auto; h.face = 1; h.pose = ['use', 0]; yield .2; h.pose = ['use', 1]; sfx('weld'); for (let i = 0; i < 16; i++) { const q = h.hand(); s.fx.sparks(GATE * T - 4, q.y + 4, i % 2 ? '#ffd66b' : '#ffb84a', 3, 130); s.arc = 1; yield .06; } s.arc = 0; sfx('snap'); sfx('clink'); s.shake(2); for (let i = 0; i < 9; i++) s.fx.p.push({ x: GATE * T - 4, y: FY - 34, vx: -20 - Math.random() * 90, vy: -Math.random() * 120, g: 640, l: .9, c: ['#6b7a84', '#a0adb0', '#ffb84a'][i % 3], z: 3, solid: 1 }); h.pose = null; yield .3; s.open('G'); s.flags.cut = 1; s.saved = true; yield .5;
+  const h = s.player; h.vx = 0; h.auto = { x: GATE * T - 17, v: 90 }; yield () => !h.auto; h.face = 1; h.pose = ['use', 0]; yield .2; h.pose = ['use', 1]; sfx('weld'); for (let i = 0; i < 16; i++) { const q = h.hand(); s.fx.sparks(GATE * T - 4, q.y + 4, i % 2 ? '#ffd66b' : '#ffb84a', 3, 130); s.arc = 1; yield .06; } s.arc = 0; s.flags.cut = 1; sfx('snap'); sfx('clink'); s.shake(2); for (let i = 0; i < 9; i++) s.fx.p.push({ x: GATE * T - 4, y: FY - 34, vx: -20 - Math.random() * 90, vy: -Math.random() * 120, g: 640, l: .9, c: ['#6b7a84', '#a0adb0', '#ffb84a'][i % 3], z: 3, solid: 1 }); h.pose = null; yield .3; s.open('G'); s.flags.cut = 1; s.saved = true; yield .5;
 }
 export const wait = {
   id: 'wait', theme: 'canal', amb: 'canal', floor: F, rows: p.rows, start: [2.4, F], air: { ...TUNNEL, dx: 380, every: 14 }, ...WET,
@@ -58,6 +58,7 @@ export const wait = {
   },
   mark: s => !s.flags.late || s.cutscene ? null : !s.flags.times ? [HUT + 3, 8.4] : !s.flags.cut ? [GATE - 1.6, 9] : null,
   mid: lines,
+  fore(ctx, cam, s) { if (!s.flags.cut) drawProp(ctx, 'qLock', GATE * T - 8 - cam.x, FY - 62 - cam.y); },
   last(ctx, cam, s) { const c = s.coin; if (c) { drawProp(ctx, 'qCoin', c.x - 3 - cam.x, c.y - 3 - cam.y); ctx.globalCompositeOperation = 'lighter'; glow(ctx, c.x - cam.x, c.y - cam.y, 14, '#c9942c', .8); ctx.globalCompositeOperation = 'source-over'; } if (s.arc) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, GATE * T - 4 - cam.x, FY - 34 - cam.y, 60, '#ffb84a', .7 + Math.random() * .3); ctx.globalCompositeOperation = 'source-over'; } },
   over(g, s, W_, H_) { if (!s.photo || !s.finger) return; const x = Math.round((W_ - 332) / 2), y = Math.round((H_ - 226) / 2) - 20, k = clamp((s.t - s.finger) / .9); g.fillStyle = '#ffb84a'; for (let i = 0; i < 23 * k; i++) if ((i + 40 - Math.floor(s.t * 8)) % 4 && (i < 8 || i > 14)) g.fillRect(x + 54 + i * 9.6, y + 95, 7, 5); },
 };

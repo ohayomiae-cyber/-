@@ -163,6 +163,7 @@ export class Barnacle extends River {
   get lead() { return this.ride === undefined || !!this.ride?.nest && !this.ride.tipped; }
   set(s) { super.set(s === 'guard' ? 'idle' : s); }
   appear(stage) { super.appear(stage); this.set('climb'); this.face = sign(stage.player.cx - this.cx) || 1; if (stage.water && this.ride) stage.water.spray(this.cx, stage.water.at(this.cx), 6, 110, 40); }
+  hurt(n, kx, ky, o) { const shut = !['stun', 'hop', 'rest'].includes(this.st) && !(this.welded > 0); if (shut) sfx('shell', .4, R(.7, .9)); return super.hurt(shut ? Math.ceil(n * this.c.shell) : n, kx, ky, o); }
   onHook() { this.set('stun'); this.vx = 0; return 'zip'; }
   onHurt(kx, ky) { this.set('hurt'); this.vx = kx * 1.5; this.vy = Math.min(-90, ky); }
   think(dt, stage, p) {

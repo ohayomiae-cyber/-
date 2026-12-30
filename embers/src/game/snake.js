@@ -77,7 +77,8 @@ export class Snake {
       if (!this.target) return this.release();
       sfx('clink'); stage.fx.sparks(this.tip.x, this.tip.y, '#dff', 6);
       if (this.target.foe) return this.bite(stage);
-      if (this.target.thing && this.target.thing.kind !== 'ring') { const t = this.target.thing, k = t.onHook(stage, this); if (k === 'door') { this.state = 'door'; this.door = t; this.t = 0; this.far = { x: t.other.x, y: t.other.y, d: 0 }; } else if (k === 'brace') { this.state = 'brace'; this.t = 0; p.vx = 0; stage.shake(1); } else this.release(); return; }
+      if (this.target.thing && this.target.thing.kind !== 'ring') { const t = this.target.thing; if (t.on && !t.on()) { this.release(); return; } const k = t.onHook(stage, this);          // 날아가는 사이에 사라진 것은 물지 않는다
+        if (k === 'door') { this.state = 'door'; this.door = t; this.t = 0; this.far = { x: t.other.x, y: t.other.y, d: 0 }; } else if (k === 'brace') { this.state = 'brace'; this.t = 0; p.vx = 0; stage.shake(1); } else this.release(); return; }
       p.refresh();
       this.state = 'hold'; this.boosted = false; this.len = Math.hypot(this.tip.x - o.x, this.tip.y - o.y);
       if (p.ground) { this.len -= 16; if (p.vy >= 0) p.vy = -120; }

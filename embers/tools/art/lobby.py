@@ -98,8 +98,11 @@ def order_board(done):
     """작업 게시판"""
     c = Canvas(98, 66); c.rect(2, 4, 94, 58, WD[2]); c.rect(2, 4, 94, 1, WD[5]); c.rect(4, 6, 90, 54, '#6e5238'); c.rect(4, 6, 90, 1, '#543c2a'); c.rect(16, 0, 66, 10, '#20393b'); c.rect(16, 0, 66, 1, '#6b8876'); t = text('작업 지시', 'Galmuri9'); c.mask(t, CR[3], 49 - t.shape[1] / 2, 1.4)
     for x, y, w, h, k in ((8, 14, 18, 22, 2), (10, 40, 20, 16, 1), (68, 13, 20, 18, 1), (70, 36, 18, 21, 2)): c.rect(x, y, w, h, CR[k]); c.rect(x, y, w, 1, CR[3]); [c.rect(x + 3, y + 5 + i * 3, w - 6 - i % 2 * 4, 1, CR[0]) for i in range((h - 7) // 3)]; c.rect(x + w / 2 - 1, y - 1, 3, 3, '#31708a')
-    c.rect(35, 13, 28, 40, CR[3]); c.rect(35, 13, 28, 7, R_[2]); c.rect(35, 13, 28, 1, R_[3]); [c.rect(39, 24 + i * 4, 20 - i % 3 * 5, 1, KH[1]) for i in range(5)]; c.rect(47, 11, 4, 4, R_[2]); c.rect(47, 11, 2, 1, R_[3])
-    if done: X, Y = c.xy(49, 44); d = np.hypot(X, Y); c.mask((d < 8) & (d > 5.8), R_[2]); c.line(45, 44, 48, 47, R_[2], 2); c.line(48, 47, 53, 40, R_[2], 2)
+    c.rect(35, 13, 28, 40, CR[3]); c.rect(35, 13, 28, 7, R_[2]); c.rect(35, 13, 28, 1, R_[3]); [c.rect(39, 24 + i * 4, 20 - i % 3 * 5, 1, KH[1]) for i in range(5 if done < 2 else 0)]; c.rect(47, 11, 4, 4, R_[2]); c.rect(47, 11, 2, 1, R_[3])
+    if done > 1: [c.rect(39, 26 + i * 6, 20, 1, CR[2]) for i in range(4)]                # 3 = 빈 지시서, 2 = 거기에 손으로 적은 '하부 수로'
+    if done == 2:
+        [c.rect(x, y, w, h, '#23407a') for x, y, w, h in ((40, 27, 3, 1), (41, 29, 2, 2), (44, 27, 1, 4), (47, 27, 1, 2), (49, 27, 1, 2), (47, 29, 3, 1), (52, 27, 3, 1), (52, 30, 3, 1), (56, 27, 3, 1), (56, 29, 3, 1), (57, 30, 1, 1))]
+    if done == 1: X, Y = c.xy(49, 44); d = np.hypot(X, Y); c.mask((d < 8) & (d > 5.8), R_[2]); c.line(45, 44, 48, 47, R_[2], 2); c.line(48, 47, 53, 40, R_[2], 2)
     return c.outline()
 def lift(op):
     """점검 승강기"""
@@ -157,4 +160,4 @@ def window_frame(w=224, h=64):
     return c
 
 def items():
-    return dict(lockers1=lockers(True), lockers0=lockers(False), lockers2=lockers(False, False), workbench=workbench(), staffLean=staff_lean(), stove=stove(), desk=desk(), orders0=order_board(False), orders1=order_board(True), lift0=lift(False), lift1=lift(True), callbox=callbox(), sofa=sofa(), coats=coats(), shelf=shelf(), dummy=dummy(), pendant=pendant(), frameS=frame_small(), calendar=calendar(), pipes=pipes(), winframe=window_frame())
+    return dict(lockers1=lockers(True), lockers0=lockers(False), lockers2=lockers(False, False), workbench=workbench(), staffLean=staff_lean(), stove=stove(), desk=desk(), orders0=order_board(0), orders1=order_board(1), orders2=order_board(2), orders3=order_board(3), lift0=lift(False), lift1=lift(True), callbox=callbox(), sofa=sofa(), coats=coats(), shelf=shelf(), dummy=dummy(), pendant=pendant(), frameS=frame_small(), calendar=calendar(), pipes=pipes(), winframe=window_frame())

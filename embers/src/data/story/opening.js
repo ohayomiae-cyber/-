@@ -36,7 +36,7 @@ const FIRE = ['#ffe19a', '#ffa14a', '#f2622a', '#c5341f', '#7c1a1e'], GOLD = ['#
 const yard = new Plan(56, 21).box(0, F, 55, 20, '#'), PIT = 23, DOOR = 17.2;
 export const fell = {
   id: 'fell', theme: 'city', amb: 'rain', floor: F, rows: yard.rows, start: [4, F], ...calm,
-  props: [['hut0', 8.6, F, { id: 'hut', glow: [55, 66, 86, '#a8642a', .7] }], ['staffCoil', PIT + 8.1, F + .25, { glow: [22, 40, 58, '#c9942c', .7] }], ['crater', PIT, F + .56, { glow: [84, 20, 70, '#a83a18', .8] }]],
+  props: [...[-4, -8, -12, -16, -20, -24, 10.4, 14.4, 18.4, 22.4, 26.4, 30.4].map(x => ['trackL', PIT + x, F + .5]), ['hut0', 8.6, F, { id: 'hut', glow: [55, 66, 86, '#a8642a', .7] }], ['staffCoil', PIT + 8.1, F + .25, { glow: [22, 40, 58, '#c9942c', .7] }], ['crater', PIT, F + .56, { glow: [84, 20, 70, '#a83a18', .8] }]],
   *enter(s) {
     const h = s.player, x = (PIT + 5.25) * T; h.hide = true; s.focus = { x: x - 1.4 * T, foot: F * T }; s.bars = 1; s.snap(); s.fade = 1; s.fadeTo = 0; yield 2.6;
     const hut = s.prop('hut'), come = to => { const a = s.addActor(to[0], DOOR, F, { alpha: 0, face: 1 }); a.walk(to[1], to[2]); return a; }; hut.n = 'hut1'; sfx('doors'); hut.glow = [96, 76, 104, '#c8843a', .9]; yield .5;
@@ -60,7 +60,7 @@ export const bedside = {
     yield* s.say(null, '야간 전기반 사람들은 떨어진 사람을 대기실에 눕혔다.', 1.5); yield* cut(() => { only(p); }); yield* s.say(null, '그리고 밤마다 번갈아 곁을 지켰다.', 1.4); yield* cut(() => { only(c); c.pose('sip', 0); }); yield .5; c.pose('sip', 1); sfx('sip'); yield 1; c.pose('idle'); yield .5;
     // 깨어난다
     yield* cut(() => { only(m); m.x = 14.4 * T; m.pose('idle'); bed.n = 'sofa'; h.hide = false; h.place(9.6 * T, F * T); h.face = 1; h.pose = ['sit', 0]; }); yield .6; yield* s.say(m, '깼다. 반장님! 깼어요!', 1); c.x = 24 * T; c.alphaTo = 1; yield c.walk(17.4 * T, 84); yield* s.say(c, '정신이 드냐. 이름은?', 1.1); yield .8;
-    yield* s.say(h, '…모르겠어. 아무것도 기억이 안 나.', 1.5); yield* s.say(m, '너, 하늘에서 떨어졌어. 바로 이 앞마당에.', 1.4); yield* s.say(c, '옷은 다 타서 남는 작업복을 입혔다. 좀 커도 참아라.', 1.5); yield .3;
+    yield* s.say(h, '…모르겠어. 아무것도 기억이 안 나.', 1.5); yield* s.say(m, '너, 하늘에서 떨어졌어. 바로 이 앞 철길에.', 1.4); yield* s.say(c, '옷은 다 타서 남는 작업복을 입혔다. 좀 커도 참아라.', 1.5); yield .3;
     // 함께 떨어진 지팡이
     const st = s.prop('staff'); yield* cut(() => { only(p); st.hide = false; h.pose = null; h.place(54 * T, F * T); h.face = 1; p.x = 65 * T; p.face = -1; s.focus = { x: 60 * T, foot: F * T }; }); yield* s.say(p, '이거 네 거지? 네 옆에 꽂혀 있었어. 다 같이 매달려 봤는데 안 풀리더라.', 1.9); h.auto = { x: 58.4 * T, v: 58 }; yield () => !h.auto; yield .3; h.pose = ['use', 0]; yield .3; h.pose = ['use', 1]; yield .3;
     s.photo = { n: 'staff0', t: 0 }; sfx('ui'); yield .8; yield* s.say(null, '처음 보는 물건이었다.', 1.4); yield .2; s.photo.n = 'staff1'; sfx('tap'); yield .5; yield* s.say(null, '그런데 손은, 어디를 눌러야 풀리는지 알고 있었다.', 1.8); yield .3;

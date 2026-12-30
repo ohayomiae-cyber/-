@@ -60,8 +60,8 @@ export class TileMap {
     return r;
   }
 
-  /** 내려오던 발이 닿은 갑판. was: 이미 딛고 있던 갑판(흔들려도 떨어지지 않는다) */
-  landing(b, foot0, was) { const x = b.x + b.w / 2; for (const d of this.decks) { if (d.hide || b.x + b.w < d.x0 + 3 || b.x > d.x1 - 3) continue; const t = d.top(x), on = d === was; if (foot0 <= t + (on ? 12 : 4) && b.y + b.h >= t - (on ? 9 : 0)) return d; } return null; }
+  /** 내려오던 발이 닿은 갑판. was: 이미 딛고 있던 갑판(흔들려도 떨어지지 않는다). 뱃전에서는 발이 조금 낮아도 턱을 딛고 올라선다 */
+  landing(b, foot0, was) { const x = b.x + b.w / 2; for (const d of this.decks) { if (d.hide || b.x + b.w < d.x0 + 3 || b.x > d.x1 - 3) continue; const t = d.top(x), on = d === was, lip = Math.min(Math.abs(x - d.x0), Math.abs(x - d.x1)) < 16; if (foot0 <= t + (on ? 12 : lip ? 16 : 4) && b.y + b.h >= t - (on ? 9 : 0)) return d; } return null; }
 
   /** 광선이 처음 닿는 고체 타일. {x, y, tile, nx, ny, d} 또는 null */
   ray(x, y, dx, dy, max) {

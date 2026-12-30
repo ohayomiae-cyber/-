@@ -161,4 +161,26 @@ def charger(plug):
     if not plug: c.rect(x + 13, y - 4, 5, 2, S_[4]); c.rect(x + 13, y + 2, 5, 2, S_[4])
     c.rect(0, 0, w, 1, OUT); c.frame(0, 0, w, h, OUT); return c
 
-def items(): return {**{f'staff{i}': staff(i) for i in range(9)}, **{f'wrist{i}': wrist(i) for i in range(4)}, 'orderBig': paper(), 'orderNew': blank(), 'orderPen': penned(), 'photoBig': photo(), 'charger1': charger(1), 'charger0': charger(0)}
+STRAW = ['#4a3216', '#9a6a26', '#d9a441', '#f2cf72', '#fff0b4']
+def straw(f):
+    """작업대에서 케우스에 낀 볏짚을 뺀다. f: 0 마디에 낀 볏짚을 집음 · 1 뽑아 듦 · 2 머리 밑의 것을 집음 · 3 뽑아 든 채 손이 멈춤(케우스가 올려다본다)"""
+    from hands import Scene, Hand
+    c = Canvas(W, H); X, Y = c.xy(); bench(c, X, Y, 0); d = np.hypot((X - 112) / 1.5, Y - 60); [c.mask(d < R_, k) for R_, k in ((56, '#5a3d2e'), (40, '#6b4a36'))]
+    P = arc([(-20, 150, 0), (40, 142, 2), (84, 108, 4), (62, 62, 6), (104, 38, 8), (150, 62, 10), (140, 104, 12), (176, 122, 14), (206, 92, 16), (196, 58, 18)], 260); n = len(P)
+    S = Scene(324, 189); st, sw = S.material(STL), S.material(STRAW); stick = lambda a, b, r=1.5: S.rod([V3(*a), V3(*b)], [r, r * .7], S.new(), S.new(), sw)
+    for a, b in (((30, 26, -8), (58, 16, -8)), ((232, 30, -8), (266, 40, -8)), ((256, 150, -8), (292, 158, -8)), ((20, 92, -8), (32, 70, -8)), ((206, 152, -8), (236, 146, -8))): stick(a, b)          # 이미 뽑아 놓은 것
+    scales(S, P, 7.2, st, .3)
+    def stuck(k, a, l):
+        """몸통의 마디 사이에 낀 볏짚. k: 몸의 어디, a: 뻗은 쪽(도), l: 길이"""
+        q = P[int(k * (n - 1))]; u = np.array([np.cos(np.radians(a)), np.sin(np.radians(a)), .1]); stick(q - u * 13 + V3(0, 0, 9), q + u * l + V3(0, 0, 9))
+    for k, a, l in ((.2, 200, 26), (.24, 170, 20), (.42, -140, 28), (.46, -100, 22), (.55, 160, 24)): stuck(k, a, l)
+    if f < 1: stuck(.72, 62, 26)
+    if f < 3: stuck(.86, 12, 30)
+    a = S.bake(OUT); m = a[..., 3] > 0; c.a[m] = a[m]; x, y = P[-1][:2] / 1.5; snake_head(c, x + (-2, -3, 1, 4)[f], y - 3, (-118, -128, -72, -38)[f], 1, 1.08)
+    # 엄지와 검지로 집은 손. at 은 집은 끝이 놓일 자리
+    S = Scene(324, 189); gl, sl, sw = S.material(GLV), S.material(SLV), S.material(STRAW); at = V3(*((178, 146, 40), (204, 152, 40), (234, 106, 40), (232, 148, 40))[f]); fwd, up = (-.9, -.36, -.24), (.24, -.8, .55); held = f in (1, 3)
+    mk = lambda S, o: Hand(S, o, fwd, up, 5.2, bend=((30, 74, 40), (36, 70, 40), (44, 72, 40), (52, 70, 40)), fan=(2, 0, -2, -4), thumb=((.8, .27, -.55), (.88, .02, -.48), (.9, -.06, -.42)), mat=gl, glove=.16, fore=((.86, .5, -.02), 30, 2.8, gl))
+    o0 = mk(Scene(324, 189), V3(0, 0, 0)).w((11.2, 2.9, -6.1)); h = mk(S, at - o0); h.creases(GLV[1]); h.folds(h.band(3.4, 30, .55, sl, 1.08), SLV[1], ((6.4, -1.4, 3.2), (9.6, 2.6, -1.8), (13.4, -2, 3), (17.4, 2.8, -1.6), (21, -1.8, 3))); h.band(1.6, 3.5, .34, gl, 1.06)
+    if held: u = V3(-.9, .3, 0) if f == 1 else V3(-.72, .69, 0); u /= np.linalg.norm(u); S.rod([at + u * 40 + V3(0, 0, 1), at - u * 4 + V3(0, 0, 1)], [1.5, 1.4], S.new(), S.new(), sw)
+    a = S.bake(OUT); m = a[..., 3] > 0; c.a[m] = a[m]; c.rect(0, 0, W, 1, OUT); c.frame(0, 0, W, H, OUT); return c
+def items(): return {**{f'straw{i}': straw(i) for i in range(4)}, **{f'staff{i}': staff(i) for i in range(9)}, **{f'wrist{i}': wrist(i) for i in range(4)}, 'orderBig': paper(), 'orderNew': blank(), 'orderPen': penned(), 'photoBig': photo(), 'charger1': charger(1), 'charger0': charger(0)}

@@ -11,7 +11,7 @@ import { CURL, PLUME, curl, plume } from './swell.js';
 import { Torrent } from './torrent.js';
 
 const abs = Math.abs, sign = Math.sign, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), R = (a, b) => a + Math.random() * (b - a);
-const SEQ1 = ['sweep', 'line', 'thrust', 'push', 'sweep', 'thrust', 'line', 'push'], SEQ2 = ['under', 'row', 'swing', 'berth', 'thrust', 'under', 'berth', 'row', 'swing'];
+const SEQ1 = ['sweep', 'line', 'thrust', 'push', 'sweep', 'thrust', 'line', 'push'], SEQ2 = ['under', 'berth', 'row', 'swing', 'under', 'thrust', 'row', 'berth', 'swing'];
 const FOAM = ['#eafaf2', '#a9d6d4', '#5fa0a8', '#33646e'], HOME = 18;          // HOME: 배의 가운데에서 카론이 서는 자리까지
 
 /** 갑판 높이로 밀려오는 물마루 */
@@ -32,12 +32,12 @@ export class Crest {
 /** 뱃전 아래 한 획. 노를 물속에 숨기면 가느다란 물결이 배 밑으로 다가오고, 그 배의 뱃전을 따라 물이 통째로 베여 솟는다 */
 export class Stroke {
   alive = true; t = 0; st = 'run'; did = false; h = 118;
-  constructor(boss, stage, x, quick) { this.b = boss; this.px = x; this.v = quick ? 470 : 360; this.wait = quick ? .46 : .6; this.y0 = stage.water.y; this.d = null; }
+  constructor(boss, stage, x, quick) { this.b = boss; this.px = x; this.v = quick ? 470 : 360; this.wait = quick ? .86 : 1; this.y0 = stage.water.y; this.d = null; }
   get x() { return this.d ? this.d.x0 - 6 : this.px; } get w() { return this.d ? this.d.w + 12 : 1; } get y() { return this.y0 - this.h - 14; } get cx() { return this.px; } get cy() { return this.y0 - 40; }
   update(dt, stage) {
     const p = stage.player, W = stage.water; this.t += dt;
     if (this.st === 'run') {
-      const d = p.deck || this.near(stage, p.cx), dx = d.x - this.px, s = this.v * dt; if (abs(dx) <= s || this.t > 1.5) { this.px = d.x; this.d = d; this.st = 'set'; this.t = 0; d.dip = 3; sfx('sonar', .5, .7); } else { this.px += sign(dx) * s; W.hit(this.px, 26, 9); if (Math.random() < dt * 50) W.foam(this.px, 1); } return;
+      const d = p.deck || this.near(stage, p.cx), dx = d.x - this.px, s = this.v * dt; if (abs(dx) <= s || this.t > 1.5) { this.px = d.x; this.d = d; this.st = 'set'; this.wait -= Math.min(.36, this.t); this.t = 0; d.dip = 3; sfx('sonar', .5, .7); } else { this.px += sign(dx) * s; W.hit(this.px, 26, 9); if (Math.random() < dt * 50) W.foam(this.px, 1); } return;
     }
     if (this.st === 'set') { this.px = this.d.x; const k = this.t / this.wait; this.d.heel = Math.sin(this.t * 42) * .016 * k; if (Math.random() < dt * 60 * k) { const x = this.d.x + R(-.5, .5) * this.d.w; W.foam(x, 1); W.spray(x, W.at(x) - 1, 1, 50, 12); } if (this.t < this.wait) return; this.st = 'burst'; this.t = 0; this.d.heel = 0; this.d.dip = 0; this.d.slam(this.d.x, -1.6); for (let i = -3; i < 4; i++) W.hit(this.d.x + i * this.d.w / 6, -150, 12); W.spray(this.d.x0, this.y0 - 20, 14, 240, 60); W.spray(this.d.x1, this.y0 - 20, 14, 240, 60); sfx('plunge'); sfx('swing', 1, .6); stage.shake(6); this.b.cut?.(stage); return; }
     if (this.t < .2 && !this.did && !p.dead && stage.overlap(this, p) && p.damage(D.stroke, sign(p.cx - this.d.x) || 1, stage)) { this.did = true; p.vy = -250; } if (this.t > .52) this.alive = false;
@@ -54,7 +54,7 @@ export class Charon {
   name = '밤나루의 뱃사공, 카론';
   skin = { key: 'C', cool: ['#33256e', '#7a5fd0', '#d2c4ff'], hot: ['#6a1a48', '#d4454f', '#ffcfa0'], low: ['#c5341f', '#ff8a4a', '#fff0b0'], text: '#cdbcff', textHot: '#ffb08a', tide: true, frame: [['#b9a27a', '#6b4a3a', '#2e2131'], ['#e0a868', '#7a2f4a', '#2c0f28']] };
   hp = D.hp; hpLag = D.hp; max = D.hp; phase = 1; look = 1; alive = true; hot = false; broke = 0; deadT = 0; flash = 0; st = 'idle'; stT = 0; t = 0; face = -1; cd = 1.1; m = 0; bit = 0; hurtSum = 0; hidden = false; box = null; act = null; sink = 0;
-  q = null; i = 0; bt = 0; did = new Set(); arcs = []; cords = []; slip = 0; open = 0; flood = null; done1 = 0; just = '';          // act: 대본이 정한 [동작, 장], cords: 튀어 오르는 중인 홋줄, open: 틈의 크기(배수), flood: 최강기
+  q = null; i = 0; bt = 0; did = new Set(); arcs = []; cords = []; slip = 0; open = 0; flood = null; done1 = 0; re = 0; just = '';          // act: 대본이 정한 [동작, 장], cords: 튀어 오르는 중인 홋줄, open: 틈의 크기(배수), flood: 최강기
   /** a: { x0, x1, y, C }, decks: [점검정, 부잔교, 카론의 배] */
   constructor(a, decks, base) { this.a = a; this.d = decks; this.base = base; this.deck = decks[2]; this.off = HOME; this.px = this.deck.x + HOME; this.fy = a.y; }
   get two() { return this.phase === 2; } get big() { return this.look === 2; } get w() { return D.w; } get h() { return this.big ? D.h2 : D.h; } get x() { return this.px - this.w / 2; } get y() { return this.fy - this.h; } get cx() { return this.px; } get cy() { return this.fy - this.h * .55; } get foot() { return this.fy; } get sheet() { return this.big ? 'charon2' : 'charon'; }
@@ -84,7 +84,7 @@ export class Charon {
     this.snapCords(dt, stage, p); this.box = null; if (this.flood) { this.flood.update(dt, stage); if (this.flood?.over) { this.flood = null; this.do_brace(stage); } else if (this.st === 'flood') return; } if (this.q) { this.beat(dt, stage, p); return; } this.rest(dt, stage, p);
   }
   rest(dt, stage, p) {
-    const dx = p.cx - this.px, want = this.face < 0 ? HOME : -HOME; if (dx * this.face < -8) { this.turn(); return; } this.cd -= dt; if (this.hurtSum >= D.poise) { this.hurtSum = 0; this.cd = Math.min(this.cd, .08); } if (this.cd > 0) return; if (this.two && !this.spent && this.hp <= this.max * D.last) { this.do_flood(stage); return; }
+    const dx = p.cx - this.px, want = this.face < 0 ? HOME : -HOME; if (dx * this.face < -8) { this.turn(); return; } this.cd -= dt; if (this.hurtSum >= D.poise) { this.hurtSum = 0; this.cd = Math.min(this.cd, .08); } if (this.cd > 0) return; this.re = 0; if (this.two && !this.spent && this.hp <= this.max * D.last) { this.do_flood(stage); return; }
     this.two ? this.play2(stage, p, abs(dx)) : this.play1(stage, p, abs(dx));
   }
   turn(then = null) { const cd = this.cd; this.go('turn', [[['turn', 0], .08], [['turn', 1], .1, () => { this.face *= -1; sfx('cloth', .4); }]], () => { this.set('idle'); this.cd = cd; then?.(); }); }
@@ -95,8 +95,8 @@ export class Charon {
     const Q = this.q; let b = Q[this.i]; if (this.fresh) { this.fresh = 0; b[2]?.(stage, p); if (this.q !== Q) return; } this.bt += dt; b[3]?.(dt, this.bt, p, stage); if (this.q !== Q || this.bt < b[1]) return; this.bt -= b[1]; this.i++; b = Q[this.i]; if (b) { b[2]?.(stage, p); return; } const f = this.done; this.set('idle'); this.slip = 0; this.cd = this.two ? .5 : .75; f?.(stage, p);
   }
   reach(stage, p, x0, x1, y0, y1, dmg, key = 'a', dir = this.face) { const b = this.box = { x: this.face > 0 ? this.px + x0 : this.px - x1, y: this.fy - y1, w: x1 - x0, h: y1 - y0 }; if (this.did.has(key) || p.dead || !stage.overlap(b, p) || !p.damage(dmg, dir, stage)) return false; this.did.add(key); return true; }
-  /** 준비하는 동안 등 뒤로 돌아가면 몸을 돌리고 마저 한다 */
-  aim(again) { return (dt, t, p) => { if ((p.cx - this.px) * this.face < -12) this.turn(() => again()); }; }
+  /** 준비하는 동안 등 뒤로 돌아가면 몸을 돌리고 마저 한다. 두 번까지만 따라 돌고, 그다음에는 그대로 휘두른다 */
+  aim(again) { return (dt, t, p) => { if ((p.cx - this.px) * this.face < -12 && this.re < 2) { this.re++; this.turn(() => again()); } }; }
   /** 노가 지나간 자리에 남는 물의 호. a0 → a1: 각도(도, 0 = 앞, 90 = 위) */
   arc(a0, a1, r0, r1, y = 62, sq = 1) { this.arcs.push({ t: 0, sq, a0, a1, r0, r1, y, x: this.px, f: this.face, fy: this.fy }); }
   /** 배 위에서 앞으로 미끄러져 나간다 */
@@ -106,7 +106,7 @@ export class Charon {
 
   // ── 1페이즈 ──
   play1(stage, p, dist) {
-    let a = SEQ1[this.m++ % SEQ1.length]; const here = this.here(p); if (a === 'sweep' && !here) a = 'line'; if (a === 'thrust' && dist > 178) a = 'line'; if (a === 'push' && this.face > 0) a = 'thrust'; if (a === 'line' && this.face > 0) a = 'sweep'; if (a === this.just) a = a === 'line' ? 'push' : a === 'sweep' ? 'thrust' : here ? 'sweep' : 'line'; if (a === 'push' && this.face > 0) a = 'sweep'; this.just = a; this['do_' + a](stage, p);
+    let a = SEQ1[this.m++ % SEQ1.length]; const here = this.here(p); if (a === 'sweep' && !here) a = 'line'; if (a === 'thrust' && dist > 178) a = 'line'; if (a === 'push' && this.face > 0) a = 'thrust'; if (a === 'line' && this.face > 0) a = 'sweep'; if (a === this.just) a = a === 'line' ? 'push' : a === 'sweep' ? 'thrust' : here ? 'sweep' : 'line'; if (a === 'push' && this.face > 0 || a === 'thrust' && dist < 44) a = 'sweep'; this.just = a; this['do_' + a](stage, p);
   }
   /** 크게 휘둘러 갑판을 내리찍는다 */
   do_sweep(s, p, quick = false) {
@@ -146,7 +146,7 @@ export class Charon {
 
   // ── 2페이즈 ──
   play2(stage, p, dist) {
-    let a = SEQ2[this.m++ % SEQ2.length]; const here = this.here(p); if (here && (a === 'berth' || a === 'row' && this.just === 'under')) a = 'swing'; if (!here && a === 'swing') a = 'under'; if (a === 'thrust' && dist > 200) a = 'row'; if (a === this.just) a = here ? a === 'swing' ? 'thrust' : 'swing' : a === 'under' ? 'berth' : 'under'; if ((a === 'row' || a === 'berth') && this.face > 0) a = 'swing' === this.just ? 'under' : 'swing'; this.just = a; this['do_' + a](stage, p);
+    let a = SEQ2[this.m++ % SEQ2.length]; const here = this.here(p); if (here && a === 'berth') a = 'swing'; if (!here && a === 'swing') a = 'under'; if (a === 'thrust' && dist > 200) a = 'row'; if (a === this.just) a = here ? a === 'swing' ? 'thrust' : 'swing' : a === 'under' ? 'berth' : 'under'; if ((a === 'row' || a === 'berth') && this.face > 0) a = 'swing' === this.just ? 'under' : 'swing'; if (a === 'thrust' && dist < 44) a = 'swing'; this.just = a; this['do_' + a](stage, p);
   }
   /** 두 번 이어 휘두른다 */
   do_swing(s, p, quick = false) {
@@ -180,7 +180,7 @@ export class Charon {
   /** 용이 지나간 물살에 배가 돌아간다. 뒤집히지 않도록 노를 교각에 가로질러 짚고 버틴다. 가장 긴 틈 */
   do_brace(stage) {
     const F = this.d[2]; this.spent = 1; this.did.clear(); sfx('surge'); stage.shake(7); stage.water.calm = 1; F.pull = 3; F.go(this.base[2] + 14, 150); this.d[1].slam(this.d[1].x1, 1.4); F.slam(F.x0, 2.2); if (this.face > 0) this.face = -1;
-    this.go('brace', [[() => ['brace', Math.floor(this.t * 9) % 4], D.brace, () => { this.open = D.weak + .2; sfx('creak'); sfx('clang', .5, .5); }, (dt, t, p, s) => { const k = 1 - t / D.brace; F.heel = Math.sin(t * 2.6) * .15 * k; F.go(this.base[2] - 4 + 14 * Math.cos(t * 1.7) * k, 90); if (Math.random() < dt * 20 * k) s.water.foam(F.x + R(-90, 90), 2); if (Math.floor(t * 1.1) !== Math.floor((t - dt) * 1.1)) sfx('creak', .4); if (Math.random() < dt * 5) drip(s, this.px + R(-14, 14), this.fy - R(50, 100), 1, 16); }], [['idle', 0], .1, () => { this.open = 0; this.home(60); }]], () => { this.cd = .8; });
+    this.go('brace', [[() => ['brace', Math.floor(this.t * 9) % 4], D.brace, () => { this.open = D.weak; sfx('creak'); sfx('clang', .5, .5); }, (dt, t, p, s) => { const k = 1 - t / D.brace; F.heel = Math.sin(t * 2.6) * .15 * k; F.go(this.base[2] - 4 + 14 * Math.cos(t * 1.7) * k, 90); if (Math.random() < dt * 20 * k) s.water.foam(F.x + R(-90, 90), 2); if (Math.floor(t * 1.1) !== Math.floor((t - dt) * 1.1)) sfx('creak', .4); if (Math.random() < dt * 5) drip(s, this.px + R(-14, 14), this.fy - R(50, 100), 1, 16); }], [['idle', 0], .1, () => { this.open = 0; this.home(60); }]], () => { this.cd = .8; });
   }
 
   // ── 그리기 ──

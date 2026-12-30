@@ -115,6 +115,39 @@ def fan(k):
         W = 150; c = D(W, W); r = c.r; r(0, 0, W, W, K0); r(1, 1, W - 2, W - 2, MT[1]); r(1, 1, W - 2, 3, MT[3]); hazard(c, 4, 4, W - 8, 6); hazard(c, 4, W - 10, W - 8, 6); cx = W / 2 - .5; c.ds(cx, cx, 64, K0); c.ds(cx, cx, 62, MT[3]); c.ds(cx, cx, 58, K0); c.ds(cx, cx, 56, '#0b0a12'); Y, X = np.mgrid[:W, :W].astype(float); d = np.hypot(X - cx, Y - cx); a = (np.arctan2(Y - cx, X - cx) + k * np.pi / 10 + d * .012) % (2 * np.pi / 5) / (2 * np.pi / 5)
         m = (d < 53) & (d > 10); c.mask(m & (a < .56), K0); c.mask(m & (a > .04) & (a < .52), MT[1]); c.mask(m & (a > .04) & (a < .3), MT[2]); c.mask(m & (a > .04) & (a < .1), MT[4]); c.ds(cx, cx, 13, K0); c.ds(cx, cx, 11.4, BR[2]); c.ds(cx - 2, cx - 2, 7, BR[4]); [c.mask(np.abs(d - R) < 1.1, '#07060b') for R in (24, 40)]; [c.ln(cx - 54 * np.cos(t), cx - 54 * np.sin(t), cx + 54 * np.cos(t), cx + 54 * np.sin(t), '#07060b', 2) for t in (0, np.pi / 2)]; return c
     return f
+# 송풍기를 봉한 용접. 가운데에 끼인 바퀴 로봇에서 쇳물이 날개를 타고 나가 테두리를 한 바퀴 두른다
+HOT = [('#c43a1e', '#ff8a2a', '#ffc84a', '#fffbe0'), ('#8f2f22', '#d9502a', '#ff9a3a', '#ffd66b'), ('#4a2a30', '#7c3a30', '#b84c2c', '#f08a3a'), ('#2f2d3a', '#4c4b5a', '#747c8c', '#aeb8c2')]          # 막 붙은 때 → 식은 쇠: [그늘, 바깥, 속, 심]
+def smin(a, b, k=5.): h = np.clip(.5 + .5 * (b - a) / k, 0, 1); return b + (a - b) * h - k * h * (1 - h)
+def bead(c, sd, s, side, h, crack=None):
+    """sd: 비드의 거리장(안쪽이 음수), s: 용접한 방향으로 잰 길이, side: 옆으로 벗어난 거리. 물결은 동전을 겹쳐 놓은 모양"""
+    P = HOT[h]; gy, gx = np.gradient(sd); lit = -(gx * .45 + gy * .9); c.mask(sd < 2, '#100c12'); m = sd < 0; c.mask(m, P[1]); c.mask(m & (lit < -.35) & (sd > -5), P[0]); c.mask(m & (sd < -2) & (lit > -.5), P[2]); w = (s + side ** 2 * .07) % 7
+    c.mask(m & (w < 1.3), P[0] if h > 1 else P[1]); c.mask(m & (w >= 1.3) & (w < 3.4) & (sd < -2) & (lit > .1 if h > 1 else sd < -3), P[3])
+    if crack is not None: c.mask(m & (crack < 1.9), '#f2622a'); c.mask(m & (crack < .9), '#ffe9a8')
+def polar(W, cx): Y, X = np.mgrid[:W, :W].astype(float); return X - cx, Y - cx, np.hypot(X - cx, Y - cx), np.arctan2(Y - cx, X - cx)
+def seal(k):
+    """k 0~4: 번져 나간다, 5·6: 식는다, 7: 식은 쇠, 8: 금이 가고 속이 비친다"""
+    def f():
+        W = 150; c = D(W, W); cx = W / 2 - .5; X, Y, d, th = polar(W, cx); five = 2 * np.pi / 5; grow = min(k, 4); q = (th + d * .012 - .3 * five + five / 2) % five - five / 2; lat = np.abs(q) * d; wob = 1.3 * np.sin(th * 7 + 1) + 1.1 * np.sin(d * .31 + th * 3)
+        reach = (24, 38, 54, 60, 60)[grow]; arm = np.hypot(lat, np.maximum(0, d - reach + 6)) - 5.8 - wob * .7 - np.maximum(0, np.minimum(d, 57) - 44) * .22; pool = d - (20, 25, 27, 29, 29)[grow] - wob * 1.4; sd = smin(pool, arm, 8.); s, side = d, lat
+        if grow > 2:
+            span = (0, 0, 0, .30, 9)[grow]; ring = np.hypot(d - 57, np.maximum(0, np.abs(q) - span) * 57) - 7 - wob * .5; near = ring < np.minimum(arm, pool); sd = smin(sd, ring, 6.); s = np.where(near, (th + np.pi) * 57 * (7 * 51 / (2 * np.pi * 57)), s); side = np.where(near, d - 57, side)
+            for x, n in ((-34, 9), (-8, 15), (19, 8), (41, 11)):                                                               # 흘러내리다 굳은 쇳물
+                y0 = np.sqrt(57 ** 2 - x * x); n = n * (.5 if grow == 3 else 1); sd = np.minimum(sd, np.maximum(np.abs(X - x) - 2.6 + np.maximum(0, (Y - y0 - 3) / 7), np.maximum(y0 - Y, Y - y0 - 5 - n)))
+        cr = None
+        if k == 8:
+            cr = np.full((W, W), 99.); g = np.random.default_rng(5)
+            for a in (-2.7, -1.75, -.7, .35, 1.2, 2.2):
+                x, y = 9 * np.cos(a), 9 * np.sin(a)
+                for _ in range(9): u = a + g.uniform(-.75, .75); nx, ny = x + 7 * np.cos(u), y + 7 * np.sin(u); t = np.clip(((X - x) * (nx - x) + (Y - y) * (ny - y)) / 49, 0, 1); cr = np.minimum(cr, np.hypot(X - x - t * (nx - x), Y - y - t * (ny - y))); x, y = nx, ny
+        bead(c, sd, s, side, max(0, min(3, k - 4)), cr); return c
+    return f
+def grip(k):
+    """끼인 로봇의 다리와 바퀴를 덮은 쇳물. 로봇보다 앞에 그린다. k: 식은 정도(4 는 금이 간 것)"""
+    def f():
+        W = 84; c = D(W, W); cx = W / 2 - .5; X, Y, d, th = polar(W, cx); wob = 1.3 * np.sin(th * 7 + 2) + .9 * np.sin(th * 13); top = 9 + 2.6 * np.sin(X * .33 + 1) - np.abs(X) * .42; sd = -smin(-(d - 29 - wob), -(top - Y), 4.)
+        for x, n in ((-15, 9), (3, 13), (17, 7)): y0 = np.sqrt(28 ** 2 - x * x); sd = np.minimum(sd, np.maximum(np.abs(X - x) - 2.6 + np.maximum(0, (Y - y0 - 2) / 6), np.maximum(y0 - 3 - Y, Y - y0 - n)))
+        row = Y + X * X * .012; k2 = np.floor((row - 4) / 9); side = (row - 4) % 9 - 4.5; bead(c, sd, X * 1.0 + k2 * 3.3 + 60, side, min(k, 3), np.minimum(np.abs(X + 13 + np.sin(Y * .6) * 2), np.abs(X - 12 - np.sin(Y * .5) * 2)) if k == 4 else None); c.mask((sd < -1) & (np.abs(side) > 3.6), HOT[min(k, 3)][0]); return c
+    return f
 def stone(k):
     def f():
         w, h = ((22, 18), (28, 22), (18, 16))[k]; c = D(w, h); Y, X = np.mgrid[:h, :w].astype(float); a = np.arctan2(Y - h / 2, X - w / 2); g = np.random.default_rng(k + 2).random(9); R = .8 + .2 * np.interp((a + np.pi) / 2 / np.pi * 8, range(9), g); d = np.hypot((X - w / 2 + .5) / w * 2, (Y - h / 2 + .5) / h * 2) / R; c.mask(d < 1, K0); e = d < .82; c.mask(e, '#6a6a72'); c.mask(e & (Y < h * .42), '#9c9a98'); c.mask(e & (Y < h * .28), '#c9c4b4'); c.mask(e & (Y > h * .68), '#45434f'); return c
@@ -253,7 +286,7 @@ def bossbar():
         [c.ln(66 - x, 34 - y, 66 + x, 34 + y, MT[3] if k == 1 else LT[2], 1) for x, y in ((8, 0), (0, 8), (6, 6), (6, -6))]; c.ds(66, 34, 3.4, K0); c.ds(66, 34, 2.2, YL[3] if k == 1 else '#fff0b0'); r = c.r; r(14, 54, 104, 8, K0); r(15, 55, 102, 7, WO[3]); r(15, 55, 102, 2, WO[5]); [(r(x, 53, 12, 9, K0), r(x + 1, 54, 10, 8, BR[2]), r(x + 1, 54, 10, 2, BR[4])) for x in (14, 60, 106)]; o['bossFaceS' + ('' if k == 1 else '2')] = c
         j = D(38, 36); r = j.r; r(2, 4, 34, 28, K0); r(3, 5, 32, 26, WO[3]); r(3, 5, 32, 3, WO[5]); r(3, 26, 32, 5, WO[2]); r(0, 0, 12, 36, K0); r(1, 1, 10, 34, BR[2] if k == 1 else '#b8431f'); r(1, 1, 10, 3, BR[4]); r(1, 28, 10, 7, BR[1]); [(r(4, y, 4, 4, BR[4]), r(5, y + 1, 3, 3, BR[1])) for y in (8, 20)]; o['bossJawS' + ('' if k == 1 else '2')] = j
     return o
-THINGS = dict(sfTray0=tray(0), sfTray1=tray(1), sfTools=tools, hvBoard=board, sfGloves=gloves, sfHatch0=trap(0), sfHatch1=trap(1), sfLeanL1=lean(5, -1), sfLeanL2=lean(12, -1), sfLeanR1=lean(5, 1), sfLeanR2=lean(12, 1), sfHead=head, sfShaft0=shaft(0), sfShaft1=shaft(1), sfShaft2=shaft(2), sfShaft3=shaft(3), sfDrum0=drum(0), sfDrum1=drum(1), sfDrum2=drum(2), sfChute0=chute(0), sfChute1=chute(1), sfChute2=chute(2), sfFan0=fan(0), sfFan1=fan(1), sfFan2=fan(2), sfFan3=fan(3), sfStone0=stone(0), sfStone1=stone(1), sfStone2=stone(2), sfBelt=belt, sfBin=bin_,
+THINGS = dict(sfTray0=tray(0), sfTray1=tray(1), sfTools=tools, hvBoard=board, sfGloves=gloves, sfHatch0=trap(0), sfHatch1=trap(1), sfLeanL1=lean(5, -1), sfLeanL2=lean(12, -1), sfLeanR1=lean(5, 1), sfLeanR2=lean(12, 1), sfHead=head, sfShaft0=shaft(0), sfShaft1=shaft(1), sfShaft2=shaft(2), sfShaft3=shaft(3), sfDrum0=drum(0), sfDrum1=drum(1), sfDrum2=drum(2), sfChute0=chute(0), sfChute1=chute(1), sfChute2=chute(2), sfFan0=fan(0), sfFan1=fan(1), sfFan2=fan(2), sfFan3=fan(3), **{f'sfSeal{k}': seal(k) for k in range(9)}, **{f'sfGrip{k}': grip(k) for k in range(5)}, sfStone0=stone(0), sfStone1=stone(1), sfStone2=stone(2), sfBelt=belt, sfBin=bin_,
     vtPortal=portal, vtFront0=front(0), vtFront1=front(1), vtFront2=front(2), vtFront3=front(3), vtLadder=ladder, vtHatch=hatch, vtSwitch0=switch(0), vtSwitch1=switch(1), vtSwitch2=switch(2), vtArrow0=arrow(0), vtArrow1=arrow(1), vtHouse0=house(0), vtHouse1=house(1), vtBed=bed(0), vtShelf0=shelf(0), vtShelf1=shelf(1), vtWreck=wreck, vtTorn=torn, vtGrain0=grains(0), vtGrain1=grains(1), vtCoat0=coat(0), vtCoat1=coat(1), vtCoat2=coat(2), vtShard0=shard(0), vtShard1=shard(1))
 def items(): return {**{k: f() for k, f in THINGS.items()}, **bossbar()}
 if __name__ == '__main__': import sys; show(items(), sys.argv[1], sys.argv[2:], '#38313c')

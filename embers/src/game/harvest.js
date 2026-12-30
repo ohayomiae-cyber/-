@@ -193,8 +193,10 @@ export class Wheelbot extends Robot {
   spin(dt) { this.roll += this.vx * this.face * dt / 8.9; }
   up(cd = this.c.cool) { this.cd = cd * R(.8, 1.25); this.set('walk'); }
   loose() { this.set('daze'); }
+  /** 송풍기 날개에 끼여 있는 동안(1: 끌려 올라간다, 2: 끼였다)에는 선별기가 자리를 정한다 */
+  wedge = 0; fixed(dt, stage) { if (!this.wedge) return super.fixed(dt, stage); this.clock(dt); this.stT += dt; }
   pose() {
-    const s = this.st, t = this.stT; if (s === 'weld') return ['stuck', this.t * 9 % 4]; if (s === 'hurt' || s === 'stun') return ['hurt', 0]; if (s === 'lie') return ['lie', t < .12 ? 0 : t < .24 ? 1 : 2]; if (s === 'roll' || s === 'tumble' || s === 'haul') return ['roll', ((Math.floor(this.roll) % 8) + 8) % 8]; if (s === 'daze') return ['lie', 2]; if (s === 'rise') return ['rise', t < .1 ? 0 : t < .2 ? 1 : 2]; return abs(this.vx) > 6 ? ['walk', ((this.step % 8) + 8) % 8] : ['idle', this.t * 5];
+    const s = this.st, t = this.stT; if (this.wedge === 1) return ['roll', ((Math.floor(this.roll) % 8) + 8) % 8]; if (s === 'weld') return ['stuck', this.t * 9 % 4]; if (s === 'hurt' || s === 'stun') return ['hurt', 0]; if (s === 'lie') return ['lie', t < .12 ? 0 : t < .24 ? 1 : 2]; if (s === 'roll' || s === 'tumble' || s === 'haul') return ['roll', ((Math.floor(this.roll) % 8) + 8) % 8]; if (s === 'daze') return ['lie', 2]; if (s === 'rise') return ['rise', t < .1 ? 0 : t < .2 ? 1 : 2]; return abs(this.vx) > 6 ? ['walk', ((this.step % 8) + 8) % 8] : ['idle', this.t * 5];
   }
   draw(ctx, cam) { const [a, f] = this.pose(); this.look(ctx, cam, 'wheelbot', a, f); }
 }

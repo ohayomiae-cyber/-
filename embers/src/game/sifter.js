@@ -1,5 +1,5 @@
 // 4스테이지 중간보스: 제1선별기. 큰 나무 체 세 장이 황동 축 하나에 매달려 있고, 축은 선별통 속에 감춰져 있다
-// 흡입구로 끌려온 바퀴 로봇을 그 앞에 용접하면 바람길이 막혀 선별통이 활짝 벌어진다. 체를 다시 끌어올리는 동안에도 잠깐 틈이 난다
+// 흡입구로 끌려온 바퀴 로봇을 그 앞에 용접하면 로봇이 날개 한가운데에 끼이고, 쇳물이 송풍기를 통째로 봉한다. 갈 곳을 잃은 바람이 선별통을 활짝 벌린다. 체를 다시 끌어올리는 동안에도 잠깐 틈이 난다
 import { SIFTER as A } from './tuning.js';
 import { Wheelbot, chaff, powder } from './harvest.js';
 import { drawChar, drawProp, glow, propSize } from '../core/assets.js';
@@ -10,6 +10,8 @@ const abs = Math.abs, sign = Math.sign, clamp = (v, a, b) => Math.max(a, Math.mi
 /** 체 석 장이 매달린 높이(위에서부터, 바닥에서 몸통 윗변까지)와, 바닥에 겹쳐 내렸을 때의 높이 */
 export const HANG = [-164, -129, -94]; const STACK = [-79, -54, -29], HALF = 124;
 // sift: 체질, pour: 불량품 배출, wind: 역송풍
+/** 송풍기를 봉하는 차례: 로봇이 날개로 빨려 올라가 끼이고(WEDGE), 쇳물이 날개를 타고 번져(STEPS) 테두리를 다 두르면(SEAL) 선별통이 터지듯 열린다 */
+const WEDGE = .2, STEPS = [.2, .34, .5, .66, .82], SEAL = .95, TIPS = [16, 25, 36, 38, 38];
 const SEQ1 = ['pour', 'sift', 'wind', 'pour', 'sift', 'wind'], SEQ2 = ['sift', 'pour', 'wind', 'sift', 'wind', 'pour'];
 
 /** 배출구에서 쏟아지는 돌. 두 번 튀고 부서진다. 베어 낼 수 있다 */
@@ -56,14 +58,14 @@ class Quake {
 export class Sifter {
   name = '제1선별기'; mini = true;
   skin = { key: 'S', cool: ['#7a4c1c', '#d9992b', '#ffe9a8'], hot: ['#8f2f19', '#e8622a', '#ffd08a'], edge: ['#604c2a', '#a8803c', '#1c1610'], edge2: ['#b8461a', '#f38a30', '#2a1008'], text: '#e8d8b0', belt: 1, sink: 13 };
-  hp = A.hp; hpLag = A.hp; max = A.hp; phase = 1; alive = true; hidden = false; hot = false; deadT = 0; flash = 0; st = 'still'; stT = 0; t = 0; face = -1; bit = 0; cd = 1; m = 0; wide = 0; gate = 0; hop = 0; lean = 0; leanTo = 0; spin = 0; run = 0; fanF = 0; fanV = 0; gust = 0; jolt = 0; low = false; crowd = 0; stuckBot = null; belts = 1;
+  hp = A.hp; hpLag = A.hp; max = A.hp; phase = 1; alive = true; hidden = false; hot = false; deadT = 0; flash = 0; st = 'still'; stT = 0; t = 0; face = -1; bit = 0; cd = 1; m = 0; wide = 0; gate = 0; hop = 0; lean = 0; leanTo = 0; spin = 0; run = 0; fanF = 0; fanV = 0; gust = 0; jolt = 0; low = false; crowd = 0; stuckBot = null; seal = null; belts = 1;          // seal: 송풍기를 봉한 용접 { t, n: 번진 정도, shut: 다 둘렀는가, late: 곧 깨진다, from: 로봇이 있던 자리 }
   /** a: { x0, x1, y }, x: 축, ix: 흡입구의 가운데, chutes: 배출구 셋의 가운데 */
   constructor(a, x, ix, chutes) { this.a = a; this.px = x; this.ix = ix; this.trays = HANG.map(y => ({ x: 0, y, v: 0, j: 0 })); this.spouts = chutes.map(cx => ({ x: cx, k: 0, t: 0 })); }
   get two() { return this.phase === 2; } get x() { return this.px - 62; } get y() { return this.a.y - 102; } get w() { return 124; } get h() { return 102; } get cx() { return this.px; } get cy() { return this.a.y - 46; } get foot() { return this.a.y; }
   /** 선별통이 얼마나 벌어져 있는가: 0 닫힘, 1 틈, 2 활짝 */
   get gape() { return this.wide > 1.4 ? 2 : this.wide > .4 ? 1 : 0; }
   get guarded() { return !this.gape; }
-  camX(p) { return clamp((p.cx * 1.2 + this.px) / 2.2, p.cx - 150, p.cx + 150); }
+  camX(p) { return clamp(this.st === 'open' && this.stT < SEAL + .5 ? (this.ix * 1.4 + this.px) / 2.4 : (p.cx * 1.2 + this.px) / 2.2, p.cx - 150, p.cx + 150); }          // 봉하는 동안에는 송풍기와 선별통을 한 화면에 담는다
   set(s) { this.st = s; this.stT = 0; this.n = 0; this.box = null; }
   bots(stage) { return stage.foes.filter(f => f instanceof Wheelbot && f.alive && !(f.spawning > 0)); }
 
@@ -79,18 +81,18 @@ export class Sifter {
   /** 하던 일을 모두 멈춘다 */
   calm(stage) { stage.shots = []; this.gust = 0; this.wideTo = 0; this.leanTo = 0; this.low = false; this.box = null; for (const s of this.spouts) s.k = 0; for (const f of this.bots(stage)) if (f.st === 'haul') { f.pull = 0; f.set('daze'); } }
   /** 절반이 닳으면 두 번째 가동 신호가 다시 울리고, 축이 두 배로 돈다 */
-  rage(stage) { this.calm(stage); this.set('rage'); this.m = 0; stage.freeze(.16); stage.shake(6); sfx('horn', .8); sfx('steam'); }
+  rage(stage) { this.calm(stage); this.set('rage'); if (this.seal) this.seal.late = true; this.m = 0; stage.freeze(.16); stage.shake(6); sfx('horn', .8); sfx('steam'); }
 
   update(dt, stage) {
     const p = stage.player; this.tickOver(dt, stage); this.hpLag += (this.hp - this.hpLag) * Math.min(1, dt * 3); this.flash = Math.max(0, this.flash - dt); this.bit = Math.max(0, this.bit - dt); if (!this.alive) { this.deadT += dt; return; } if (this.st === 'still') return;
-    if (this.st === 'rage') { this.jolt = 2.4; if (this.stT > .5 && !this.hot) { this.hot = true; sfx('toll'); sfx('gust', .8); stage.shake(5); for (const d of [-1, 1]) for (let i = 0; i < 16; i++) this.puff(stage, this.px + d * 66, this.a.y - R(4, 60), d); } if (this.stT > 1.7) { this.set('idle'); this.cd = .6; } return; }
+    if (this.st === 'rage') { this.jolt = 2.4; if (this.stT > .5 && !this.hot) { this.hot = true; this.crack(stage); sfx('toll'); sfx('gust', .8); stage.shake(5); for (const d of [-1, 1]) for (let i = 0; i < 16; i++) this.puff(stage, this.px + d * 66, this.a.y - R(4, 60), d); } if (this.stT > 1.7) { this.set('idle'); this.cd = .6; } return; }
     if (p.dead || stage.cutscene) { if (this.st !== 'idle') { this.calm(stage); this.set('idle'); } this.cd = 1; return; }
     this.think(dt, stage, p);
   }
   /** 모터, 체, 날개처럼 싸움과 상관없이 돌아가는 것들 */
   tickOver(dt, stage) {
     this.t += dt; this.stT += dt; this.jolt = Math.max(0, this.jolt - dt * 9); const on = this.st === 'still' || this.st === 'cut' ? 0 : this.hot ? 2 : 1; this.run += (on - this.run) * Math.min(1, dt * 2); this.spin += this.run * dt * 7; this.lean += clamp(this.leanTo - this.lean, -dt * 3.4, dt * 3.4); this.wide += clamp((this.wideTo || 0) - this.wide, -dt * 5, dt * 9);
-    const want = this.stuckBot ? 0 : this.gust ? -15 * this.gust : on ? 5 : 0; this.fanV += clamp(want - this.fanV, -dt * 16, dt * 16); this.fanF += this.fanV * dt; for (const s of this.spouts) s.t += dt;
+    const want = this.stuckBot ? 0 : this.gust ? -15 * this.gust : on ? 5 : 0; if (this.seal && this.seal.t > WEDGE) { this.fanV = 0; this.fanF = (this.seal.t < .55 || this.seal.late) && this.st !== 'cut' ? Math.floor(this.t * 26) % 2 : 0; } else { this.fanV += clamp(want - this.fanV, -dt * 16, dt * 16); this.fanF += this.fanV * dt; } if (this.seal) { this.seal.t += dt; if (this.st !== 'open' && this.seal.t > SEAL) { this.seal.n = 4; this.seal.shut = true; } } for (const s of this.spouts) s.t += dt;
     if (!this.low && this.st !== 'cut') this.trays.forEach((r, i) => { const w = on ? Math.sin(this.t * (9 + this.run * 3) + i * 2.1) * (2.4 * this.run) : 0, up = this.gape > 1 ? -10 - i * 8 : this.lift || 0; r.x += (w + this.lean * i * 6 - r.x) * Math.min(1, dt * 16); r.y += (HANG[i] + up + this.hop - r.y) * Math.min(1, dt * 14); });
     if (on && Math.random() < dt * 5 * this.run) powder(stage, this.px + R(-110, 110), this.a.y - 62, 1, 6);
   }
@@ -132,9 +134,8 @@ export class Sifter {
       }
       case 'wind': this.blow(dt, stage, p); return;
       case 'open': {                                                   // 축이 드러났다
-        this.wideTo = 2; this.jolt = Math.max(this.jolt, 1); if (Math.random() < dt * 22) stage.fx.sparks(this.ix + R(-24, 24), Y - R(10, 60), '#ffb84a', 2, 120); const b = this.stuckBot; if (this.stT > A.choke) {
-          this.wideTo = 0; this.stuckBot = null; sfx('gust'); sfx('steam', .7); stage.shake(3); for (let i = 0; i < 14; i++) this.puff(stage, this.ix, Y - R(10, 80), -1); if (b?.alive) { b.welded = 0; b.sear = 1; b.scatter(stage, sign(this.px - this.ix)); } this.rest(two ? .7 : 1);
-        } else if (b?.alive && b.welded > 0 && b.welded < .8 && this.stT < A.choke - 1) b.welded = .8; return;
+        const b = this.stuckBot, u = this.stT - SEAL; this.welding(dt, stage); if (u < 0) { this.jolt = Math.max(this.jolt, 1 + this.stT * 2); return; } this.wideTo = 2; this.jolt = Math.max(this.jolt, 1); this.seal.late = u > A.choke - 1;
+        if (u > A.choke) { this.wideTo = 0; this.crack(stage); sfx('gust'); sfx('steam', .7); this.rest(two ? .7 : 1); } return;
       }
     }
   }
@@ -162,25 +163,56 @@ export class Sifter {
   }
   /** 흡입구로 빨려 들어간 바퀴 로봇은 조각이 되어 되돌아 나온다 */
   shred(stage, f) { f.hp = 0; f.die(stage, -1); sfx('crash'); const d = sign(this.px - this.ix); for (let i = 0; i < 5; i++) stage.shots.push(new Stone(this.ix, this.a.y - 46, d * R(110, 330), R(-320, -150))); for (let i = 0; i < 12; i++) this.puff(stage, this.ix, this.a.y - R(10, 80), d); }
-  /** 바닥에 붙은 바퀴 로봇이 흡입구를 막았다 */
-  choke(stage, f) { this.stuckBot = f; this.gust = 0; this.set('open'); stage.freeze(.14); stage.shake(7); sfx('clang'); sfx('brass'); sfx('snap', .7, .7); stage.fx.sparks(this.ix, this.a.y - 50, '#ffd66b', 26, 260); for (const d of [-1, 1]) for (let i = 0; i < 12; i++) this.puff(stage, this.px + d * 20, this.a.y - R(6, 90), d); for (const q of this.bots(stage)) if (q !== f && q.st === 'haul') { q.pull = 0; q.set('daze'); } }
+  /** 붙은 바퀴 로봇이 흡입구를 막았다. 날개가 로봇을 물고 끌어올린다 */
+  choke(stage, f) {
+    this.stuckBot = f; this.gust = 0; this.set('open'); this.seal = { t: 0, n: -1, shut: false, late: false, from: [f.cx, f.foot] }; f.wedge = 1; f.seat = 0; stage.freeze(.08); stage.shake(4); sfx('gust'); sfx('clang', .8); stage.fx.sparks(f.cx, f.foot - 4, '#ffd66b', 16, 200); for (const q of this.bots(stage)) if (q !== f && q.st === 'haul') { q.pull = 0; q.set('daze'); }
+  }
+  /** 쇳물이 번지는 끝의 자리들(게임 좌표). 날개 다섯 장의 끝, 테두리를 두를 때는 갈라진 열 군데 */
+  tips(n) { const r = TIPS[n], o = n < 3 ? [0] : n < 4 ? [-.3, .3] : [-.62, .62], out = []; for (let i = 0; i < 5; i++) for (const s of o) { const a = (i + .3) * Math.PI * .4 - r * 1.5 * .012 + s; out.push([this.ix + Math.cos(a) * r, this.a.y - 50 + Math.sin(a) * r]); } return out; }
+  /** 송풍기가 봉해지는 동안: 끼인다 → 쇳물이 번진다 → 테두리를 다 두른다 → 식는다 */
+  welding(dt, stage) {
+    const s = this.seal, f = this.stuckBot, ix = this.ix, cy = this.a.y - 50, fx = stage.fx, on = f?.alive;
+    if (on) { const k = Math.min(1, s.t / WEDGE), e = k * k, x = s.from[0] + (ix - s.from[0]) * e, y = s.from[1] + (cy + 19 - s.from[1]) * e; f.x = x - f.w / 2; f.y = y - f.h; f.vy = 0; f.welded = Math.max(f.welded, .9); f.wedge = k < 1 ? 1 : 2; if (k < 1) f.roll += dt * 30; }
+    while (s.n < 4 && s.t >= STEPS[s.n + 1]) {
+      s.n++; if (!s.n) { stage.freeze(.07); stage.shake(7); sfx('clang'); sfx('snap', .8, .6); sfx('brake', .7, .7); fx.spark(ix, cy); fx.sparks(ix, cy, '#ffd66b', 26, 280); if (on) f.flash = .1; } else stage.shake(2.5 + s.n); sfx('weld', .7 + s.n * .08); for (const [x, y] of this.tips(s.n)) { fx.sparks(x, y, '#fff3b8', 5, 150); fx.sparks(x, y, '#ffb84a', 5, 220); }
+    }
+    if (!s.shut && s.n >= 0) for (const [x, y] of this.tips(s.n)) if (Math.random() < dt * 34) { fx.sparks(x, y, Math.random() < .5 ? '#fff3b8' : '#ffb84a', 2, 190); this.drip(stage, x, y); }
+    if (!s.shut && s.t >= SEAL) {                                      // 다 둘렀다: 막힌 바람이 틈으로 뿜어 나오고 선별통이 열린다
+      s.shut = true; stage.freeze(.13); stage.shake(10); sfx('crash', .8); sfx('brass'); sfx('toll', .6); sfx('steam'); fx.wave(ix, cy); fx.sparks(ix, cy, '#fff3b8', 30, 330); fx.sparks(ix, cy, '#ffb84a', 30, 240);
+      for (const d of [-1, 1]) for (let i = 0; i < 16; i++) { this.puff(stage, ix + d * R(34, 54), cy + R(-44, 46), d); this.puff(stage, this.px + d * R(14, 40), this.a.y - R(6, 90), d); }
+    }
+    const age = s.t - SEAL; if (s.shut) { if (Math.random() < dt * (age < 1.4 ? 20 : 4)) { const a = R(.3, Math.PI - .3); this.drip(stage, ix + Math.cos(a) * 38, cy + Math.sin(a) * 38); } if (Math.random() < dt * (age < 2.6 ? 16 : 5)) this.puff(stage, ix + R(-40, 40), cy - 36, 0); if (s.late && Math.random() < dt * 40) { const a = R(0, 6.28), r = R(8, 40); fx.sparks(ix + Math.cos(a) * r, cy + Math.sin(a) * r, '#ffb84a', 3, 170); stage.shake(1.2); if (Math.random() < .25) sfx('clang', .3, 1.4); } }
+  }
+  drip(stage, x, y) { stage.fx.p.push({ x, y, vx: R(-12, 12), vy: R(10, 60), g: 620, l: R(.3, .7), c: Math.random() < .5 ? '#ffc84a' : '#ff8a2a', z: 2, solid: 1 }); }
+  /** 용접이 깨지며 날개가 다시 돈다. 끼여 있던 로봇은 튕겨 나온다 */
+  crack(stage) {
+    const s = this.seal, b = this.stuckBot, ix = this.ix, cy = this.a.y - 50; this.seal = this.stuckBot = null; if (!s) return; stage.freeze(.07); stage.shake(6); sfx('crash', .8); sfx('snap'); const C = s.t - SEAL > 2.6 ? ['#aeb8c2', '#747c8c', '#4c4b5a', '#f08a3a'] : ['#ffc84a', '#ff8a2a', '#c43a1e', '#747c8c'];
+    for (let i = 0; i < 44; i++) { const a = i / 44 * 6.28 + R(-.1, .1), r = i % 3 ? 38 : R(6, 30), v = R(60, 230); stage.fx.p.push({ x: ix + Math.cos(a) * r, y: cy + Math.sin(a) * r, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, g: 700, l: R(.5, 1.1), c: C[i % 4], z: 2 + i % 4, solid: 1 }); }
+    stage.fx.sparks(ix, cy, '#ffb84a', 24, 260); for (let i = 0; i < 14; i++) this.puff(stage, ix, cy + R(-36, 36), -1); if (b?.alive) { b.wedge = 0; b.welded = 0; b.sear = 1; b.scatter(stage, sign(this.px - ix)); }
+  }
 
   // ── 그리기 ──
   /** 몹보다 뒤에 놓이는 것: 환풍구, 배출구, 축, 선별통, 매달린 체 */
   paint(ctx, cam) {
-    const Y = this.a.y - cam.y, X = this.px - cam.x, ix = this.ix - cam.x, jx = this.jolt > .3 ? Math.round(Math.sin(this.t * 90) * Math.min(2, this.jolt)) / 1.5 : 0, white = this.flash > 0; drawProp(ctx, 'sfFan' + (((Math.floor(this.fanF) % 4) + 4) % 4), ix - 50, Y - 100);
+    const Y = this.a.y - cam.y, X = this.px - cam.x, ix = this.ix - cam.x, jx = this.jolt > .3 ? Math.round(Math.sin(this.t * 90) * Math.min(2, this.jolt)) / 1.5 : 0, white = this.flash > 0; drawProp(ctx, 'sfFan' + (((Math.floor(this.fanF) % 4) + 4) % 4), ix - 50, Y - 100); if (this.seal?.n >= 0) drawProp(ctx, 'sfSeal' + this.heat[0], ix - 50, Y - 100);
     for (const s of this.spouts) { const j = s.k === 1 ? Math.round(Math.sin(s.t * 60)) / 1.5 : 0; drawProp(ctx, 'sfChute' + s.k, s.x - 30.7 + j - cam.x, Y - 202); }
     const top = Y - 202, dy = this.hop; for (const d of [-1, 1]) if (d < 0 || this.belts) { const n = 9.33, o = ((this.spin * 9 * d) % n + n) % n; ctx.save(); ctx.beginPath(); ctx.rect(X + d * 44 - 9, top + 44, 18, 72); ctx.clip(); for (let y = top + 30 + o; y < Y - 84; y += n) drawProp(ctx, 'sfBelt', X + d * 44 - 8, y); ctx.restore(); }          // 구동 벨트
     for (let y = -170, i = 0; y < -20; y += 32, i++) { const k = ((Math.floor(this.spin * 1.6) % 4) + 4) % 4, sh = Math.round(this.lean * (1 - (-y - 20) / 150) * 9) / 1.5; ctx.save(); ctx.beginPath(); ctx.rect(X - 30, Y - 172, 60, 160 + dy); ctx.clip(); drawProp(ctx, 'sfShaft' + k, X - 10 + sh, Y + y); ctx.restore(); } drawProp(ctx, 'sfHead', X - 70.7 + jx, top - 12);
     drawProp(ctx, 'sfDrum' + this.gape, X - 69.3 + jx, Y - 100 + dy); if (white) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .35; drawProp(ctx, 'sfDrum' + this.gape, X - 69.3 + jx, Y - 100 + dy); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } if (!this.low || this.st === 'cut') this.sieves(ctx, cam);
   }
+  /** 봉한 쇳물의 그림: [송풍기를 두른 것, 로봇을 덮은 것] */
+  get heat() { const s = this.seal, a = s.t - SEAL; return !s.shut ? [s.n, 0] : s.late && this.st !== 'cut' ? [8, 4] : a < .55 ? [4, 0] : a < 1.5 ? [5, 1] : a < 2.8 ? [6, 2] : [7, 3]; }
   sieves(ctx, cam) { const l = this.lean, n = abs(l) < .22 || this.low ? '' : 'Lean' + (l > 0 ? 'R' : 'L') + (abs(l) > .62 ? 2 : 1), [w] = propSize('sfTray0'), o = n ? n.endsWith('2') ? 8 : 10 / 3 : 0; for (const i of [0, 1, 2]) { const r = this.trays[i]; drawProp(ctx, 'sf' + (n || 'Tray0'), this.px + r.x - w / 2 - cam.x, this.a.y + r.y - 44 / 3 - o - cam.y); } }
   /** 바닥을 훑는 체는 주인공보다 앞에 놓인다 */
   front(ctx, cam) { if (this.low && this.st !== 'cut') this.sieves(ctx, cam); }
   /** 몹과 주인공 사이에 놓이는 것: 바람, 빛 */
   draw(ctx, cam) {
-    const Y = this.a.y - cam.y, ix = this.ix - cam.x;
+    const Y = this.a.y - cam.y, ix = this.ix - cam.x, s = this.seal; if (s?.n > 0 && this.stuckBot?.alive) drawProp(ctx, 'sfGrip' + this.heat[1], ix - 28, Y - 50 - 28 + 2.7);
     if (this.gust > .05) { const n = 34, L = this.a.x1 - this.a.x0; for (let i = 0; i < n; i++) { const s = i * 73 % n / n, u = (this.t * (.9 + s * .5) + i * .37) % 1, side = i % 6 === 5 ? 1 : -1, d = (1 - u) ** 1.4 * (side < 0 ? L * .92 : 50), h = 14 + s * 150, y = Y - 46 - (h - 46) * Math.min(1, d / 170), x = ix + side * d, w = Math.round((10 + s * 26) * this.gust * (.4 + d / L)); ctx.globalAlpha = Math.min(1, u * 5) * (.3 + s * .4) * this.gust; ctx.fillStyle = i % 3 ? '#e8dcb4' : '#dcae5e'; ctx.dots(x, y, 0, 0, w, i % 4 ? 1 : 2); } ctx.globalAlpha = 1; }
+    if (s?.n >= 0) shine(ctx, () => {
+      const a = s.t - SEAL, cy = Y - 50; if (!s.shut) { const q = .72 + .28 * Math.sin(this.t * 31); glow(ctx, ix, cy, 60 + s.n * 16, '#9fd8ff', .36 * q); glow(ctx, ix, cy, 44 + s.n * 6, '#ff8a3a', .34); for (const [x, y] of this.tips(s.n)) { glow(ctx, x - cam.x, y - cam.y, 22, '#bfe4ff', .7 * q); glow(ctx, x - cam.x, y - cam.y, 8, '#ffffff', 1); } return; }
+      if (a < .4) { glow(ctx, ix, cy, 170, '#ffe6a0', (1 - a / .4) * .95); glow(ctx, ix, cy, 80, '#ffffff', (1 - a / .4) * .8); } const k = s.late ? .45 + .25 * Math.sin(this.t * 20) : clamp(1 - a / 3.2, 0, 1) * .8; if (k > .03) glow(ctx, ix, cy, 78, '#ff8a3a', k);
+    });
     shine(ctx, () => {
       const C = this.px - cam.x, g = this.gape; if (g && this.alive) { glow(ctx, C, Y - 46, 44 + g * 20, '#ffb84a', .4 + g * .22); glow(ctx, C, Y - 54, 18, '#fff0b0', .8); } for (const s of this.spouts) if (s.k) glow(ctx, s.x - cam.x, Y - 177, 22, '#ffd76a', .8 + .2 * Math.sin(s.t * 20));
       if (this.st === 'wind' && this.stT < .95) glow(ctx, ix, Y - 50, 62, '#e0463a', .35 + .35 * Math.sin(this.stT * 18)); else if (this.gust) glow(ctx, ix, Y - 50, 70, '#e0463a', .5 * this.gust); if (this.hot) glow(ctx, C, Y - 180, 60, '#f2622a', .3 + .1 * Math.sin(this.t * 9)); if (this.st === 'vent' && this.stT < .62) for (const d of [-1, 1]) glow(ctx, C + d * 60, Y - 10, 30, '#ffb070', this.stT * 1.5);

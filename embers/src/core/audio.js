@@ -170,6 +170,9 @@ const SFX = {
   // 5스테이지
   splash: () => { noise('lowpass', 1500, 260, .6, .26, .6); noise('bandpass', 2600, 900, .9, .34, .26, .04); for (let i = 0; i < 6; i++) tone('sine', 520 + Math.random() * 700, 900 + Math.random() * 500, .06, .035, .1 + i * .05); },
   plunge: () => { noise('lowpass', 2100, 90, .5, .8, 1); noise('bandpass', 1500, 380, .7, .9, .4, .06); tone('sine', 96, 34, .5, .42); for (let i = 0; i < 9; i++) tone('sine', 420 + Math.random() * 600, 760 + Math.random() * 500, .07, .035, .22 + i * .06); },
+  board: () => { noise('lowpass', 460, 150, .8, .12, .36); tone('triangle', 142, 92, .1, .14); },
+  chain: () => { for (let i = 0; i < 6; i++) { tone('square', 1500 + Math.random() * 900, 1200, .04, .03, i * .045); noise('bandpass', 2600, 1700, 3, .05, .14, i * .045); } },
+  motor: () => { tone('sawtooth', 64, 52, .13, .2); noise('lowpass', 300, 120, .8, .12, .3); },
   drops: () => { for (let i = 0; i < 5; i++) tone('sine', 640 + Math.random() * 700, 1000 + Math.random() * 700, .05, .04, i * .07 + Math.random() * .03); },
   oar: () => { noise('bandpass', 520, 980, .9, .38, .4); noise('lowpass', 420, 160, .6, .5, .36, .12); tone('sawtooth', 128, 104, .22, .04); },
   row: () => { tone('sawtooth', 176, 132, .16, .06); noise('bandpass', 760, 420, 3, .12, .22); noise('lowpass', 620, 180, .6, .42, .55, .1); },

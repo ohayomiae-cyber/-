@@ -30,5 +30,5 @@ export class Canal {
   shafts(g, cam, y0, y1, a = .1) {
     const r = this.train; if (!r) return; const sl = -r.dir * .22; g.globalCompositeOperation = 'lighter'; g.fillStyle = '#ffcf7a'; for (let i = 0; i < r.cars * CAR; i++) { if (i % CAR === CAR - 1) continue; const x = r.x + i * WIN; if (x > view.w + 90 || x < -120) continue; g.globalAlpha = a; for (let y = y0; y < y1; y += 6) { const w = 26 + (y - y0) * .06; g.fillRect(Math.round(x + (y - y0) * sl), y, Math.round(w), Math.min(6, y1 - y)); } g.globalAlpha = a * 2.6; g.fillRect(Math.round(x + (y1 - y0) * sl) - 2, y1 - 2, Math.round(30 + (y1 - y0) * .06), 3); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
-  drawFront(ctx, cam) { const w = this.stage.water; this.shafts(ctx.g, cam, Math.max(0, Math.round(view.h - LAYER.near.up + (cam.y0 - cam.y) * U * LAYER.near.ky) + 66), Math.round(((w ? w.y : this.floor) - cam.y) * U) + 2, this.stage.gloom ? .16 : .09); }
+  drawFront(ctx, cam) { const w = this.stage.water; this.shafts(ctx.g, cam, Math.max(0, Math.round(view.h - LAYER.near.up + (cam.y0 - cam.y) * U * LAYER.near.ky) + 66), Math.round(((w ? w.y : this.floor) - cam.y) * U) + 2, this.stage.gloom ? .115 : .09); }
 }

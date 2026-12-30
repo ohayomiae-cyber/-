@@ -35,6 +35,12 @@ export class Drake {
   B = new Float32Array((LEN / 2 + 1) * 2); whisk = [[], []];
   /** P: 지나갈 점들, face: 1 이면 나아가는 쪽의 왼편이 등 */
   swim(P, { face = 1, s = LEN + 40, v = 0, turn = 1e9 } = {}) { this.path = route(P); this.n = this.path.length / 2; Object.assign(this, { face, s, v, on: true, jaw: 0, eye: 1, turn }); this.lay(); this.whisk = [[], []]; }
+  /** 머리 앞의 길을 바꾼다. 이미 지나온 길은 그대로 남아 몸통이 따라간다 */
+  extend(P, ahead = 24) { const k = Math.min(this.n - 1, Math.floor(this.s + ahead)), a = this.at(k - 40), b = this.at(k - 14), c = this.at(k), q = route([a, b, c].map(v => [v[0] / U, v[1] / U]).concat(P)), i0 = 40, keep = this.path.subarray(0, k * 2), rest = q.subarray(i0 * 2), out = new Float32Array(keep.length + rest.length); out.set(keep); out.set(rest, keep.length); this.path = out; this.n = out.length / 2; }
+  /** 길에서 조건에 맞는 첫 자리(도트) */
+  find(f, from = 0) { for (let i = Math.max(0, from | 0); i < this.n; i++) if (f(this.path[i * 2] / U, this.path[i * 2 + 1] / U, i)) return i; return this.n; }
+  /** 길에서 가장 높이 오르는 자리 */
+  apex(from = 0) { let b = from | 0, y = 1e9; for (let i = b; i < this.n; i++) if (this.path[i * 2 + 1] < y) { y = this.path[i * 2 + 1]; b = i; } return b; }
   /** 길 위의 자리(도트) */
   at(s) { const i = clamp(s, 0, this.n - 1.001), k = i | 0, f = i - k, p = this.path; return [p[k * 2] + (p[k * 2 + 2] - p[k * 2]) * f, p[k * 2 + 1] + (p[k * 2 + 3] - p[k * 2 + 1]) * f]; }
   dir(s) { const a = this.at(s - 12), b = this.at(s + 12), d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; }

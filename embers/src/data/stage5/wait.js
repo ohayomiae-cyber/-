@@ -52,7 +52,7 @@ export const wait = {
   *enter(s) { s.fadeTo = 0; yield .2; },
   tick(s, dt) {
     const h = s.player, b = s.ship, x = h.cx / T; steps(s, dt); sway(s, dt); if (h.reap) s.used.reap = 1;
-    b.v += (b.go - b.v) * Math.min(1, dt * 1.6); const d = b.v * dt, y = DY + Math.sin(s.t * 1.2) * 1.1; b.x += d; s.shipP.forEach((q, i) => { q.hide = !!b.gone; q.x = b.x + [-104, -84, -108][i]; q.y = y - [92, 82, 58][i] / U; }); for (const a of [s.char, ...s.souls]) if (a.behind) { a.x += d; a.y = y; } if (b.v > 20 && Math.random() < dt * b.v * .4) s.water.foam(b.x - 90 + Math.random() * 190, 1);
+    b.v += (b.go - b.v) * Math.min(1, dt * 1.6); const d = b.v * dt, y = DY + Math.sin(s.t * 1.2) * 1.1; b.x += d; s.shipP.forEach((q, i) => { q.hide = !!b.gone; q.x = b.x + [-104, -84, -108][i]; q.y = y - [130, 118, 58][i] / U; }); for (const a of [s.char, ...s.souls]) if (a.behind) { a.x += d; a.y = y; } if (b.v > 20 && Math.random() < dt * b.v * .4) s.water.foam(b.x - 90 + Math.random() * 190, 1);
     const w = s.souls[3]; if (w && !w.gone && s.flags.late && b.gone && w.alphaTo) { w.alphaTo = 0; } if (w && w.alpha <= .02) w.gone = true;
     if (s.cutscene || h.dead) return; if (!s.flags.across && x > 19.4 && h.ground) s.run(across(s)); else if (!s.flags.late && x > 79.4 && h.ground && h.foot < FY + 4) s.run(late(s)); if (x > W - 2.2) s.leave('moor');
   },

@@ -144,7 +144,7 @@ export class Player {
   zip(dt, stage) {                      // 적에게 끌려가 강타
     const ch = this.snake, f = ch.target?.foe; if (!f || !f.alive || f.hidden || ch.t > .7) { ch.release(); return; }
     ch.tip = { x: f.cx, y: f.cy }; const dx = f.cx - this.cx, dy = f.cy - this.cy, d = Math.hypot(dx, dy) || 1; this.face = Math.sign(dx) || this.face; this.ghostT = .05; this.inv = Math.max(this.inv, .12);
-    if (d < 34) { ch.release(); const ok = f.hurt(SNAKE.zipDamage * stage.might, this.face * 210, -130, { heavy: true, stage, from: this.cx }) === 'hit'; stage.fx.spark(f.cx, f.cy); if (ok) { stage.freeze(.09); stage.shake(5); sfx('heavy'); } this.vx = -this.face * 70; this.vy = -250; this.cut = false; this.flip = .3; this.refresh(); this.inv = .35; return; }
+    if (d < 34) { ch.release(); const ok = f.hurt(stage.might(SNAKE.zipDamage), this.face * 210, -130, { heavy: true, stage, from: this.cx }) === 'hit'; stage.fx.spark(f.cx, f.cy); if (ok) { stage.freeze(.09); stage.shake(5); sfx('heavy'); } this.vx = -this.face * 70; this.vy = -250; this.cut = false; this.flip = .3; this.refresh(); this.inv = .35; return; }
     this.vx = dx / d * SNAKE.zipSpeed; this.vy = dy / d * SNAKE.zipSpeed;
     if (stage.map.hits(this.x + Math.sign(this.vx) * 2, this.y, this.w, this.h) && Math.abs(dx) > 36) { this.vx = 0; this.vy = -160; ch.release(); }
   }
@@ -176,7 +176,7 @@ export class Player {
   }
   damage(n, dir, stage, force = false) {
     if (this.dead || (!force && this.inv > 0) || stage.cutscene || stage.env.cheats?.god) return false;
-    this.hp = Math.max(0, this.hp - n); this.inv = this.blink = P.hurtInv; this.hurtT = .24; this.atk = null; this.dashT = 0; this.snake.release(); this.vx = dir * 170; this.vy = -170; this.cut = false; this.ground = false;
+    n = Math.max(1, Math.round(n * stage.level.hurt)); this.hp = Math.max(0, this.hp - n); this.inv = this.blink = P.hurtInv; this.hurtT = .24; this.atk = null; this.dashT = 0; this.snake.release(); this.vx = dir * 170; this.vy = -170; this.cut = false; this.ground = false;
     sfx('hurt'); stage.freeze(.08); stage.shake(5); stage.flashHurt(); stage.fx.pop(this.cx, this.y - 4, n, '#ff8fb0');
     if (!this.hp) { this.dead = true; this.deadT = 0; stage.onDeath(); } return true;
   }

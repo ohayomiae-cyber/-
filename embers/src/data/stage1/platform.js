@@ -53,7 +53,7 @@ export default {
   shutters: [['out', 60, 5, 9, true]],
   props: [['term0', 41.9, 14.7], ['pillar', 14, F], ['pillar', 32, F], ['pillar', 43.4, F], ['bench', 34.6, F], ['door0', 46.4, F, { id: 'door' }], ['ministick', 43.95, 13.2, { id: 'stick', hide: true }]],
   lamps: [[8, 5, .5], [24, 5, 0], [38, 5, .6], [49.6, 5, 1]],
-  hints: [{ x: 25, y: 9, label: '좌우로 움직인다', kb: 'A D', pad: '스틱', touch: '왼쪽 화면', use: 'move' }, { x: 36.4, y: 9, label: '점프한다. 공중에서 한 번 더 뛸 수 있다', kb: 'Space', pad: 'A', touch: '점프', use: 'jump' }, { x: 47, y: 7.4, label: '돌진한다', kb: 'Shift', pad: 'B', touch: '돌진', use: 'dash' }],
+  hints: [{ x: 25, y: 9, label: '좌우로 움직인다', kb: '{left1} {right1}', pad: '스틱', touch: '왼쪽 화면', use: 'move' }, { x: 36.4, y: 9, label: '점프한다. 공중에서 한 번 더 뛸 수 있다', kb: '{jump1}', pad: 'A', touch: '점프', use: 'jump' }, { x: 47, y: 7.4, label: '돌진한다', kb: '{dash1}', pad: 'B', touch: '돌진', use: 'dash' }],
   uses: [{ x: 42.7, y: F, r: 1.6, label: '단자함을 점검한다', when: s => s.flags.intro && !s.flags.hurt && pal(s)?.to === null, act: s => s.run(check(s)) }, { x: 44.4, y: F, r: 1.5, label: '번호판 아래를 살펴본다', when: s => s.flags.loop >= 1 && !s.flags.sticker, act: s => s.run(read(s)) }, { x: 47.6, y: F, r: 1.5, label: '점검문을 연다', when: s => s.flags.sticker, act: s => s.run(open(s)) }, { x: 47.6, y: F, r: 1.2, label: '직원용 점검문을 연다', when: s => s.flags.mate && !s.flags.sticker, act: s => { sfx('deny'); s.say2('잠겨 있습니다'); } }],
   mark: s => { const f = s.flags; return !f.hurt ? pal(s)?.to === null ? [42.7, 11.6] : null : !f.hall ? [2.4, 4.6] : f.sticker ? [47.6, 11.4] : f.loop > 1 ? [44.4, 11] : null; },
   setup(s) {

@@ -38,7 +38,7 @@ export class Effects {
     for (const w of this.waves) w.t += dt; this.waves = this.waves.filter(w => w.t < .42);
     for (const m of this.motes) {
       m.t += dt; if (m.t < .45) { m.vy += 620 * dt; m.x += m.vx * dt; m.y += m.vy * dt; if (m.vy > 0 && map.solidPx(m.x, m.y + 2)) { m.vy *= -.5; m.vx *= .7; } continue; }
-      const dx = pl.cx - m.x, dy = pl.cy - m.y, d = Math.hypot(dx, dy) || 1, s = 120 + (m.t - .45) * 900; m.x += dx / d * s * dt; m.y += dy / d * s * dt; if (d < 9 && !pl.dead) { m.dead = 1; pl.hp = Math.min(100, pl.hp + 1); sfx('charge1'); }
+      const dx = pl.cx - m.x, dy = pl.cy - m.y, d = Math.hypot(dx, dy) || 1, s = 120 + (m.t - .45) * 900; m.x += dx / d * s * dt; m.y += dy / d * s * dt; if (d < 9 && !pl.dead) { m.dead = 1; pl.hp = Math.min(100, pl.hp + this.stage.level.heal); sfx('charge1'); }
     }
     this.motes = this.motes.filter(m => !m.dead);
   }

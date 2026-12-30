@@ -32,7 +32,7 @@ function* ride(s) {
 export const morning = {
   id: 'morning', theme: 'dawn', skin: 'street', amb: 'dawn', floor: F, rows: p.rows, start: [11, F], air: { sky: 3, layers: ['far', 'mid', 'row'] }, aura: '#6a4a4a', pool: '#a87a5a', bare: [[29, 38, F - 5], [39, 48, F - 5]], next: 'field1',
   props: [...LEFT.map(([n, x, y, o]) => [n, x, y, { ...o, glow: undefined }]), ['planter1', 32, F], ['abFlow', 36.6, F], ['bins', 48, F], far('sFruit', 52), ['stall', 53.4, F], ['boxes0', 58.4, F], far('frLift0', LX, { id: 'lift' }), far('sBarber', 68.4)],
-  hints: [{ x: 25.4, y: 9, label: '화살에 케우스를 건다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 2.4, when: s => !s.flags.pulled }],
+  hints: [{ x: 25.4, y: 9, label: '화살에 케우스를 건다', kb: '{hook}', pad: 'RB', touch: '케우스', far: 2.4, when: s => !s.flags.pulled }],
   uses: [{ x: LMID, y: F, r: 3, h: 8.8, label: '화물 승강기에 올라탄다', when: s => s.flags.go && !s.flags.in, act: s => s.run(ride(s)) }],
   setup(s) {
     const f = s.flags; folk(s, [['vendor', 1, 21.6, 1], ['soul', 0, 31.8, -1], ['vendor', 0, 38.4, -1], ['soul', 4, 42.6, 1], ['soul', 1, 45, -1], ['vendor', 2, 56.6, -1], ['soul', 2, 74, -1]]); s.worker = crew(s, 0, LMID, F, -1, { behind: false, alpha: 0, alphaTo: 0 }); s.worker.stride = 6.67; s.roll = f.up ? 1 : 0;

@@ -27,7 +27,7 @@ export const pier = {
   cps: [[28, G], [84.6, G], [126, G]], rings: [[41, G - 10], [66, G - 9]], shutters: [['L', 100, G - 7, G - 1, true], ['R', 123, G - 7, G - 1, true]],
   arenas: [{ x0: 102, x1: 121, floor: G, L: 'L', R: 'R', waves: [[['r', 106, G, 1], ['u', 118, G, -1]], [['u', 105, G, 1], ['r', 112, G], ['u', 119, G, -1]]] }],
   foes: [['r', 21, G], ['r', 53, G], ['u', 60, G, -1], ['u', 95, G, -1], ['r', 157, G]],
-  hints: [{ x: 20, y: G - 7, label: '기둥에 감긴 밧줄을 케우스로 건다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 2.2, when: s => s.foes.some(f => f.id === 'f0' && f.alive && !f.asleep) && !s.used.free }, { x: 34, y: G - 7, label: '고리에 케우스를 걸고 건너간다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 1.6, when: s => !s.used.ring5 }],
+  hints: [{ x: 20, y: G - 7, label: '기둥에 감긴 밧줄을 케우스로 건다', kb: '{hook}', pad: 'RB', touch: '케우스', far: 2.2, when: s => s.foes.some(f => f.id === 'f0' && f.alive && !f.asleep) && !s.used.free }, { x: 34, y: G - 7, label: '고리에 케우스를 걸고 건너간다', kb: '{hook}', pad: 'RB', touch: '케우스', far: 1.6, when: s => !s.used.ring5 }],
   setup(s) { s.car = { y: s.flags.in ? GY : CAR.top }; s.pan = 0; if (!s.flags.in) s.player.place(6.4 * T, CAR.top); moorings(s, [[0, { x: 126.6, y: G - 1, foot: G, a: 131.8, b: 146, haul: 170, drift: 60 }]]); },
   *enter(s) { if (s.flags.in) { s.fadeTo = 0; yield .2; return; } yield* descend(s); },
   tick(s, dt) {

@@ -10,7 +10,7 @@ const STEP = { walk: 8, run: 14 }, TURN = .21, RISE = .24;       // 한 장에 �
 /** 시간표: at(t, [끝나는 시각, 장면], …) */
 const at = (t, ...rows) => { for (const [end, f] of rows) if (t < end) return f; return rows.at(-1)[1]; };
 export class Janus {
-  name = '마지막 역장, 야누스'; vx = 0; face = 1; t = 0; st = 'idle'; stT = 0; flash = 0; hp = J.hp; hpLag = J.hp; max = J.hp; phase = 1; alive = true; hidden = 0; cd = .8; crowd = null; fists = []; side = 0; ghosts = []; n = 0; doorsOpen = false; doorGlow = [0, 0]; dist = 0; tw = 0; prev = 'idle';
+  name = '마지막 역장, 야누스'; patient = true; vx = 0; face = 1; t = 0; st = 'idle'; stT = 0; flash = 0; hp = J.hp; hpLag = J.hp; max = J.hp; phase = 1; alive = true; hidden = 0; cd = .8; crowd = null; fists = []; side = 0; ghosts = []; n = 0; doorsOpen = false; doorGlow = [0, 0]; dist = 0; tw = 0; prev = 'idle';
   look = 'janus'; broke = 0; deadT = 0;                    // look: 지금 입은 모습(janus2 = 2페이즈), broke: 첫 체력 줄이 깨진 뒤 흐른 시간
   bit = 0; alert = 0; jolt = 0; lost = null; lostIn = .6; prey = null;        // bit: 다시 물 수 있을 때까지, alert: 막아 낸 눈빛, jolt: 등을 받혀 움찔, lost: 문으로 뛰어든 승객, prey: 공중에서 노리는 주인공
   z = 0; vz = 0; up = 0; leapCd = 1.5; sign = null;        // z: 바닥에서 뜬 높이, up: 주인공이 떠 있던 시간, sign: 승객이 나올 자리의 표시

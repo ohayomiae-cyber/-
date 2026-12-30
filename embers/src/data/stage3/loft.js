@@ -37,7 +37,7 @@ function* open(s) {
 }
 
 export const loft = {
-  id: 'loft', theme: 'dawn', skin: 'dock', amb: 'dock', floor: F, rows: p.rows, start: [3.6, F], air: { sky: 1, layers: [] }, aura: '#4a3a66', pool: '#7a5a5e', bare: CLOUD.map(x => [x, x + 5, F - 4]),
+  id: 'loft', tune: 'lykeios', theme: 'dawn', skin: 'dock', amb: 'dock', floor: F, rows: p.rows, start: [3.6, F], air: { sky: 1, layers: [] }, aura: '#4a3a66', pool: '#7a5a5e', bare: CLOUD.map(x => [x, x + 5, F - 4]),
   props: [['lfDoor2', 1, F], lamp(8.2, 7.7), ['lfWeight', 8.6, F], ['dkCase', 14, F], ['dkRack', 18.6, F], ['lfQuill', 15.4, F + .06, { id: 'quill' }], lamp(21.4, 7.7), ['dkShelf', 61.4, F], ['wgDoor0', EX - 64 / 24, F, { id: 'stage' }], lamp(61.2, 8.7), lamp(69, 8.7)],
   signs: [['lfPipe', 11, 5], ['lfPipe1', 30.2, 3], ['lfPipe1', 50.8, 3], ['lfScene', C - 316 / 24, 3], ['lfTree', C - 112 / 24, F - 232 / 24], ['lfCloud0', CLOUD[0] - 8 / 24, 3], ['lfCloud1', CLOUD[1] - 8 / 24, 3]],
   uses: [{ x: EX, y: F, r: 2, h: 8.6, label: '분장실로 들어간다', act: s => s.run(open(s)) }], mark: s => s.flags.lover ? [EX, 8.4] : null,

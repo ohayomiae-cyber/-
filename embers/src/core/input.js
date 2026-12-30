@@ -1,11 +1,7 @@
 // 키보드 · 마우스 · 게임패드 · 터치를 같은 '동작' 이름으로 묶는다.
 import { toView } from './view.js';
+import { keys } from './keys.js';
 
-const KEYS = {
-  ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
-  Space: 'jump', KeyC: 'jump', KeyX: 'attack', KeyJ: 'attack', KeyZ: 'dash', KeyL: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash',
-  KeyV: 'hook', KeyK: 'hook', KeyE: 'use', KeyF: 'use', Escape: 'pause', KeyP: 'pause', Enter: 'confirm', Backquote: 'debug',
-};
 const PAD = { 0: 'jump', 1: 'dash', 2: 'attack', 3: 'use', 5: 'hook', 7: 'hook', 4: 'dash', 6: 'dash', 9: 'pause', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
 
 class Input {
@@ -20,6 +16,8 @@ class Input {
   onFirst = null;            // 첫 조작 때 한 번 (소리 켜기 용)
   tap = null;                // 메뉴용 클릭 위치
   typed = null;              // 배열이면 글자 키를 동작 대신 글자로 받는다 (지움 '\b', 확인 '\n')
+  menu = () => false;        // 메뉴가 떠 있는가. 그동안은 방향키와 확인 키가 배치와 상관없이 듣는다
+  grab = null;               // 함수면 다음에 누르는 키나 마우스 단추를 동작 대신 그대로 받는다 (키 바꾸기)
   any = false; used = false; // 이번 스텝에 무엇이든 새로 눌렀는가, 한 번이라도 눌렀는가
 
   init(canvas) {
@@ -28,11 +26,12 @@ class Input {
     this.down = down; this.up = up;
 
     addEventListener('keydown', e => {
-      const act = KEYS[e.code]; if (e.ctrlKey || e.metaKey || e.altKey) return; if (!e.repeat) this.touch();
+      if (this.grab) { e.preventDefault(); if (!e.repeat) { const f = this.grab; this.device = 'keyboard'; f(e.code); } return; }
+      const act = keys.act(e.code, this.menu()); if (e.ctrlKey || e.metaKey || e.altKey) return; if (!e.repeat) this.touch();
       const c = this.typed && (/^Key[A-Z]$/.test(e.code) ? /^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : e.code[3] : { Backspace: '\b', Enter: '\n' }[e.code]); if (c) { e.preventDefault(); this.device = 'keyboard'; if (!e.repeat || c === '\b') this.typed.push(c); return; } if (!act) return;
       e.preventDefault(); if (e.repeat) return;
       this.device = 'keyboard';
-      if (['KeyV', 'KeyK', 'KeyX', 'KeyJ'].includes(e.code)) this.aimMode = 'dir';
+      if (act === 'hook' || act === 'attack') this.aimMode = 'dir';
       down('k' + e.code, act);
     });
     addEventListener('keyup', e => up('k' + e.code));
@@ -42,10 +41,10 @@ class Input {
     canvas.addEventListener('mousedown', e => {
       e.preventDefault(); focus();
       this.aim = toView(e.clientX, e.clientY); this.aimMode = 'mouse'; this.device = 'keyboard';
-      this.tap = { ...this.aim }; this.touch();
-      down('m' + e.button, e.button === 2 ? 'hook' : 'attack');
+      if (this.grab) { const f = this.grab; f('Mouse' + e.button); return; }
+      this.tap = { ...this.aim }; this.touch(); const act = keys.act('Mouse' + e.button); if (act) down('m' + e.button, act);
     });
-    addEventListener('mouseup', e => up('m' + e.button));
+    addEventListener('mouseup', e => { if (e.button > 2) e.preventDefault(); up('m' + e.button); });
     addEventListener('contextmenu', e => e.preventDefault());
     canvas.addEventListener('touchstart', e => { e.preventDefault(); this.device = 'touch'; this.aimMode = 'dir'; const t = e.changedTouches[0]; this.tap = toView(t.clientX, t.clientY); this.first(); this.touch(); }, { passive: false });
   }

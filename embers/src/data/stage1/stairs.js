@@ -28,7 +28,7 @@ export default {
   shutters: [['b0', 21, C + 2, B - 1, true], ['b1', 40, C + 2, B - 1, true]], arenas: [{ x0: 21, x1: 40, floor: B, L: 'b0', R: 'b1', waves: [[['g', 31]], [['g', 25], ['z', 37.6]]] }],
   squads: [{ x0: 24, x1: 57, row: A, home: 44, dir: -1 }, { x0: 21, x1: 57, row: C, home: 52, delay: 1 }, { x0: 21, x1: 43, row: D, home: 27, dir: 1 }, { x0: 21, x1: 43, row: D, home: 37, dir: -1, delay: 1.4 }],
   foes: [['g', 33, A, -1], ['z', 41, D, -1]], cps: [[5.6, A], [42, B], [22.4, C], [42.4, D]],
-  hints: [{ x: TA, y: C - 4.6, f: C, label: '단자에 케우스를 물린다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 2.2, when: s => !s.flags.boot && !s.player.snake.link }],
+  hints: [{ x: TA, y: C - 4.6, f: C, label: '단자에 케우스를 물린다', kb: '{hook}', pad: 'RB', touch: '케우스', far: 2.2, when: s => !s.flags.boot && !s.player.snake.link }],
   uses: [{ x: 15.6, y: D, r: 2.4, h: 6.55, label: '게시판을 본다', act: s => s.run(board(s)) }],
   setup(s) { s.hooks.push(term(s, 'A', TA), term(s, 'B', TB)); if (s.flags.boot) { for (const k of ['A', 'B']) s.prop('t' + k).n = 'term1'; s.prop('con').n = 'console1'; s.light('cctv', 1); } },
   *enter(s) { if (s.flags.tape === 1) return yield* back(s); s.fadeTo = 0; yield .5; s.once('up', () => s.radio(['h', '개찰구 바로 밑이야. 사고 난 데가 여기였지.', 1.8], ['r', '…어.', 2.2])); },

@@ -50,7 +50,7 @@ function* flow(s) {
 }
 function* ride(s) { const h = s.player; h.auto = { x: (EL + 2.7) * T, v: 80 }; yield () => !h.auto; s.fadeTo = 1; sfx('doors'); sfx('lift'); yield .9; s.leave('wardBack'); yield 9; }
 export default {
-  id: 'icu', theme: 'ward', skin: 'y', amb: 'metro', floor: F, rows: p.rows, band: 13, aura: '#1f3a3e', pool: '#31504c', start: [3.4, F], pipes: PIPES,
+  id: 'icu', tune: 'asclepius', theme: 'ward', skin: 'y', amb: 'metro', floor: F, rows: p.rows, band: 13, aura: '#1f3a3e', pool: '#31504c', start: [3.4, F], pipes: PIPES,
   props: [['swingI1', 1.2, F, { id: 'exit' }], ['elev0', EL, F, { id: 'elev' }], ['breaker0', BK, 14.6, { id: 'breaker', glow: [26.7, 49.5, 18, '#c4502e', .8] }], ['valve0', VX, 16.2, { id: 'valve' }], ['riser0', PX, F, { id: 'riser' }], ['gauge', GX, 16, { id: 'gauge' }], ['stacks', C - 13, F], ['oldvent', C + 5.4, F], ['monitor', C - 7.8, F, { id: 'mOld' }], ['wardlamps', C - 3.2, 9.4 + 1.6, { id: 'ward' }], ['bigclock', C + 4.8, 12]],
   lamps: [[4, 8, .6], [EL + 2.7, 8, 1, 'e'], [PX + 2.6, 8, 1, 'p'], [C - 6, 4, .6], [C + 6, 4, .6]], cps: [[25.4, F]], shutters: [['L', X0 - 1, 8, 16]],
   uses: [{ x: BK + 1.1, y: F, r: 1.6, label: '차단기를 올린다', when: s => !s.flags.power, act: s => s.run(power(s)) }, { x: PX + .3, y: F, r: 1.8, label: '산소 배관을 용접한다', when: s => s.flags.power && !s.flags.welded, act: s => s.run(weld(s)) }, { x: VX + .9, y: F, r: 1.5, label: '산소 밸브를 연다', when: s => s.flags.welded && !s.flags.oxy, act: s => s.run(flow(s)) }, { x: EL + 2.7, y: F, r: 2, label: '병동으로 올라간다', when: s => s.flags.over, act: s => s.run(ride(s)) }],

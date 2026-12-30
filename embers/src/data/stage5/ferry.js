@@ -21,7 +21,7 @@ function* meet(s) {
   const h = s.player, b = s.boat, P = b.d[1], T_ = b.d[0], soul = s.soul; h.vx = 0; s.flags.met = 1; s.focus = { get x() { return s.pan ?? h.cx; }, foot: FY }; s.pan = h.cx; const x0 = h.cx, x1 = PRE[2] - 40, t0 = s.t; while (s.t - t0 < 1.8) { s.pan = x0 + (x1 - x0) * ease((s.t - t0) / 1.8); yield .008; }
   soul.walk(-40, 46); sfx('board', .3); yield 2.6; h.auto = { x: PRE[0] + 8, v: 104 }; const t1 = s.t; while (s.t - t1 < 2.2) { s.pan = x1 + (PRE[1] + 30 - x1) * ease((s.t - t1) / 2.2); yield .008; } yield () => !h.auto; h.auto = { x: P.x + 26, v: 96 }; yield () => !h.auto; h.face = 1; yield .5;
   yield* s.say(h, '철길에서 사람이 떨어진 날, 이 밑을 지나갔다며.', 1.5); yield .5; yield* s.say(b, '떨어지는 건 못 봤다. 작업복 입은 사람들이 널 데려가는 건 봤지.', 1.8); yield* s.say(h, '그건 나도 알아.', 1.1); yield* s.say(b, '그 뒤에 온 놈들은 모르잖아.', 1.6); yield .3;
-  yield* tell(s, 0); yield* s.say(b, '작업복들이 떠나자마자, 누가 물가까지 내려왔다.', 1.5); yield* s.say(b, '지팡이를 든 남자가 살아 있었느냐고 묻더군.', 1.7); yield* s.say(h, '……뭐라고 했는데.', 1.1); yield* s.say(b, '아무 말도 안 했다.', 1.2); s[PAST].k = 1; sfx('oar', .6); yield .5; yield* s.say(b, '배를 태워 달라기에 태웠고, 다른 나루에서 내려 줬다.', 1.8); yield* back(s); yield .4;
+  yield* tell(s, 0); yield* s.say(b, '작업복들이 떠나자마자, 다른 놈들이 물가까지 내려왔다.', 1.5); yield* s.say(b, '지팡이와 함께 떨어진 남자가 살아 있더냐고 묻더군.', 1.7); yield* s.say(h, '……뭐라고 했는데.', 1.1); yield* s.say(b, '아무 말도 안 했다.', 1.2); s[PAST].k = 1; sfx('oar', .6); yield .5; yield* s.say(b, '배를 태워 달라기에 태웠고, 다른 나루에서 내려 줬다.', 1.8); yield* back(s); yield .4;
   yield* s.say(h, '그놈들, 어디서 내렸어?', 1.1); s.bail = 0; b.act = ['halt', 0]; sfx('drops', .6); yield 1.4; b.act = ['halt', 1]; yield* s.say(b, '그날 그자들도 나한테 똑같이 물었다. 네가 어느 쪽으로 갔느냐고.', 2); b.act = ['halt', 0]; yield* s.say(h, '…….', 1.1); b.act = ['halt', 1]; yield* s.say(b, '그땐 입을 다물어서 네가 살았지. 오늘은 네가 물으니 말하라고?', 2.1); b.act = ['halt', 0]; yield 1.1; s.bail = 1; yield .9;
   h.face = -1; yield .5; s.focus = null; s.pan = undefined; s.saved = true;
 }
@@ -62,7 +62,7 @@ function* farewell(s) {
 const lampX = s => s.boat.d[2].x + 36, lampY = s => { const d = s.boat.d[2]; return d.top(d.x + 52) - 66; };
 
 export const ferry = {
-  id: 'ferry', theme: 'canal', amb: 'canal', floor: F, rows: p.rows, deep: 48, start: [2.4, F], air: { ...TUNNEL, dx: 210 }, ...WET,
+  id: 'ferry', tune: 'charon', theme: 'canal', amb: 'canal', floor: F, rows: p.rows, deep: 48, start: [2.4, F], air: { ...TUNNEL, dx: 210 }, ...WET,
   water: { y: WL, lamps: [[9, '#ffcf7a']] }, boats: [['tug', PRE[0] / T], ['pontoon', PRE[1] / T], ['ferry', PRE[2] / T]],
   props: [['qName', 3.2, F], post(8.6), ['qCoil', 12, F], ['qBuoy', 14.4, F], ...KNOB.flatMap(x => [far('qPier', (x - 32) / T, H5 + 3.4), far('qPier', (x - 32) / T, 8)]), far('qPile', 31, H5 + 1.6), far('qPile', 64, H5 + 1), far('qPile', 70, H5 + 2.4), far('qPile', 20.6, H5 + 2)],
   rings: KNOB.map(x => [x / T, 8.4]), cps: [[6.6, F]],

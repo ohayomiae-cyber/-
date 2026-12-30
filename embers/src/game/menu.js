@@ -6,7 +6,7 @@ import { sfx } from '../core/audio.js';
  *  설정 줄은 value: () => 문자열 과 set(-1 | 1) 을 더 가진다. 좌우 키나 양쪽 화살표로 바꾸고, 확인을 누르면 다음 값으로 간다. */
 export class Menu {
   i = 0; boxes = [];
-  constructor(items, { back = null, title = '', gap = 24, width = 0 } = {}) { this.items = items; this.back = back; this.title = title; this.gap = gap; this.width = width; }
+  constructor(items, { back = null, title = '', gap = 24, width = 0, note = null, notes = 0 } = {}) { this.note = note; this.notes = notes; this.items = items; this.back = back; this.title = title; this.gap = gap; this.width = width; }
   get height() { return this.items.length * this.gap; }
   update() {
     const n = this.items.length, d = (input.pressed.down ? 1 : 0) - (input.pressed.up ? 1 : 0), lr = (input.pressed.right ? 1 : 0) - (input.pressed.left ? 1 : 0);

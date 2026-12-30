@@ -36,7 +36,7 @@ function* ride(s) {
 }
 
 export const sift = {
-  id: 'sift', theme: 'dawn', skin: 'sift', amb: 'mill', floor: F, rows: p.rows, start: [2.6, F], air: { sky: 4, layers: ['mill'], colossus: false }, aura: '#6a4c34', pool: '#a87848',
+  id: 'sift', tune: 'sifter', theme: 'dawn', skin: 'sift', amb: 'mill', floor: F, rows: p.rows, start: [2.6, F], air: { sky: 4, layers: ['mill'], colossus: false }, aura: '#6a4c34', pool: '#a87848',
   props: [['sfBin', 5, F], ['sfBin', 8.4, F, { flip: true }], ['frSack3', 12.2, F], ['sfBin', 17.6, F], ['frSack1', 27.2, F]],
   lamps: [[6, 7.2], [15, 7.2], [21.6, 7.2]], shutters: [['L', 24, F - 7, F - 1, true]], cps: [[21.4, F]],
   foes: [['o', 9, F, -1], ['h', 13, F, -1], ['o', 16, F, -1], ['f', 18.6, F, -1]],

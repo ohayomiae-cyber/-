@@ -39,7 +39,7 @@ export const wait = {
   props: [post(12), ['qBuoy', 7.4, F], ['qDrum1', 18.4, F], post(48), far('qPier', 47.6, H5 + .1), post(80.2), ...[84, 88, 96, 100].map(x => far('qPile', x, H5 + 4)), post(102.6), ['qHut', HUT, F, { glow: [79, 27, 62, '#b87c34', .8] }], ['qSignB', 118, F], ['qCrates', 126, F], bulk(127.6, 10), ['qCoil', 130, F], ...[33.5, 61.9].map(x => far('qPile', x - .8, H5 + .4))],
   cps: [[49.6, F], [82, F], [116, F]], shutters: [['G', GATE, F - 7, F - 1]],
   foes: [...[-2.7, -1.7, 1.7, 2.7].map(o => ['k', 29 + o, F]), ['u', 50, F, -1], ...[-2.7, -1.8, 1.8, 2.7].map(o => ['k', 56.6 + o, F]), ['r', 112, F], ['u', 119, F, -1]],
-  hints: [{ x: 29, y: F - 7, label: '세 번째 공격을 길게 누르고 있으면 작은 적을 앞으로 거두어 모은다', kb: '좌클릭 / X 길게', pad: 'X 길게', touch: '공격 길게', far: 2, when: s => !s.used.reap && s.foes.some(f => f.alive && f.light && !f.due) }],
+  hints: [{ x: 29, y: F - 7, label: '세 번째 공격을 길게 누르고 있으면 작은 적을 앞으로 거두어 모은다', kb: '{attack} 길게', pad: 'X 길게', touch: '공격 길게', far: 2, when: s => !s.used.reap && s.foes.some(f => f.alive && f.light && !f.due) }],
   uses: [{ x: HUT + 3, y: F, r: 2, h: 7.6, label: '운항 안내를 본다', when: s => s.flags.late, act: s => s.run(read(s)) },
     { x: GATE - 1.6, y: F, r: 1.7, h: 6, label: '쇠사슬로 잠긴 문을 살핀다', when: s => s.flags.late && !s.flags.times, act: s => s.mutter('폐계류장으로 가는 문이네. …안내부터 읽어 보자.') },
     { x: GATE - 1.6, y: F, r: 1.7, h: 6, label: '쇠사슬을 녹여 끊는다', when: s => s.flags.times && !s.flags.cut, act: s => s.run(cut(s)) }],

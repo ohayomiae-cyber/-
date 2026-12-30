@@ -23,7 +23,7 @@ export default {
   id: 'archive', theme: 'ward', skin: 'y', amb: 'ward', floor: F, rows: p.rows, band: BAND, aura: '#2a4448', pool: '#46685e', start: [3.4, F],
   props: [['swingO1', .8, F], ['shelf0', 7.6, F], ['shelf1', 19.8, F], ['shelf0', 24.6, F], ['shelf2', 29.4, F], ['crates', 33, F], ['shelf1', 43.8, F], ['shelf0', 48.6, F], ['archdesk', DESK, F, { id: 'desk', glow: [76, 6, 60, '#b98f2e', .9] }], ['cork', DESK + .6, 12.4], ['shelf2', 67.4, F], ['shelf1', 70.8, F], ['signPlant', EL - 6.4, 9.2], ['elev0', EL, F, { id: 'elev' }]],
   lamps: [[9, 8, 1], [25, 8, .6], [36, 8, 1], [51, 8, .6], [63, 8, 1, 'd'], [EL + 2.7, 8, 1]], cps: [[56.6, F]], foes: [['c', 31, F]],
-  hints: [{ x: 12, y: 9.6, far: 6, label: '서가 손잡이를 케우스로 당긴다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', when: s => !s.flags.mv0 }],
+  hints: [{ x: 12, y: 9.6, far: 6, label: '서가 손잡이를 케우스로 당긴다', kb: '{hook}', pad: 'RB', touch: '케우스', when: s => !s.flags.mv0 }],
   uses: [{ x: DESK + 2, y: F, r: 2.4, label: '지하 1번 침대의 기록을 꺼낸다', when: s => !s.flags.dug, act: s => s.run(dig(s)) },
     { x: EL + 2.7, y: F, r: 2, label: '환자용 승강기를 탄다', when: s => s.flags.dug, act: s => s.run((function* () { const h = s.player; h.auto = { x: (EL + 2.7) * T, v: 80 }; yield () => !h.auto; s.prop('elev').n = 'elev1'; sfx('doors'); yield .7; s.fadeTo = 1; sfx('lift'); yield .8; s.leave('plant'); yield 9; })()) }],
   mark: s => s.flags.dug ? null : s.player.cx > 50 * T ? [DESK + 2, 9.6] : null,

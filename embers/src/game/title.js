@@ -5,7 +5,7 @@ import { input } from '../core/input.js';
 import { sfx } from '../core/audio.js';
 import { clock, wipe } from './hud.js';
 
-export const VERSION = '0.232';
+export const VERSION = '0.233';
 
 const LAMP = [499, 273], EYE = [529, 100], GREEN = [411, 174], RED = [496, 183];             // 그림 안의 자리
 
@@ -26,7 +26,8 @@ export class Title {
   spark(lamp, k = 1) { const x = lamp ? LAMP[0] - 6 + Math.random() * 12 : 48 + Math.random() * 262; this.embers.push({ lamp, x, y: lamp ? 262 : 166 + Math.random() * 6, vx: 3 + Math.random() * 8, vy: -(14 + Math.random() * 20) * k, s: Math.random() * 9, t: 0, life: 1.4 + Math.random() * 1.8 }); }
   start() { this.open = .01; input.tap = null; input.pressed = {}; sfx('start'); for (let i = 0; i < 46; i++) this.spark(i % 5 === 0, 1 + Math.random() * 1.6); }
 
-  draw(ctx, menu, best) {
+  /** best: 스테이지마다의 최고 기록, grade: 보통이 아닐 때 그 난이도의 이름 */
+  draw(ctx, menu, best, grade = '') {
     const { w, h } = view, p = this.place, A = atlas.title, put = (n, x, y, a = 1) => { const [sx, sy, sw, sh] = A[n]; ctx.globalAlpha = a; ctx.drawImage(img.title, sx, sy, sw, sh, Math.round(x), Math.round(y), sw, sh); ctx.globalAlpha = 1; };
     ctx.fillStyle = '#04070b'; ctx.fillRect(0, 0, w, h); put('bg', p.x - A.pic[0], p.y - A.pic[1]);
     const lx = p.tall ? p.logo[0] : p.x + A.at[0], ly = p.tall ? p.logo[1] : p.y + A.at[1]; put(p.tall ? 'logo' : 'on', lx, ly);
@@ -38,7 +39,8 @@ export class Title {
     const cx = p.tall ? p.cx : p.x + 174;
     if (!this.open) { if (this.t > .9) { const m = input.device === 'touch' || !input.used && matchMedia('(pointer: coarse)').matches ? 'tap' : 'any', q = this.t % 1.7; put(m, cx - (A[m][2] >> 1), p.tall ? p.cy + 14 : p.y + 235, q < 1.1 ? 1 : q < 1.2 || q > 1.6 ? .55 : .2); } return; }
     if (menu.title) return; const y = p.tall ? p.cy : p.y + 206, a = Math.min(1, this.open * 3); if (a < .15) return; ctx.globalAlpha = 1; menu.draw(ctx, cx, y + Math.round((1 - a) * 8), this.t, 'center');
-    best.forEach((v, i) => { if (v) text(ctx, `제${i + 1}스테이지 최고 기록 ${clock(v)}`, cx, y + menu.height + 6 + i * 13, { font: 'Galmuri9', color: '#8fa9a6', align: 'center' }); });
+    const R = best.map((v, i) => v && `${i + 1}스테이지 ${clock(v)}`).filter(Boolean), y1 = y + menu.height + 5; if (R.length) text(ctx, '최고 기록' + (grade && ` · ${grade}`), cx, y1, { font: 'Galmuri9', color: '#b98f5a', align: 'center' });
+    for (let i = 0; i < R.length; i += 3) text(ctx, R.slice(i, i + 3).join('   '), cx, y1 + 13 + i / 3 * 12, { font: 'Galmuri9', color: '#8fa9a6', align: 'center' });
   }
   drawFade(ctx) { wipe(ctx, this.fade); }
 }

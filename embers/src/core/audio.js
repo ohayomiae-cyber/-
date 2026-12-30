@@ -1,6 +1,8 @@
 // 효과음은 파일 없이 전부 합성한다.
 let ac = null, master = null, noiseBuf = null, air = null, hum = null, place = 'rain';
-export const audio = { sfx: .8, amb: .7 };        // 0..1. 설정 메뉴가 바꾼다
+export const audio = { sfx: .8, amb: .7, bgm: .7 };        // 0..1. 설정 메뉴가 바꾼다
+/** 음악(core/music.js)이 쓰는 소리 장치. 아직 켜지지 않았으면 ac 가 없다 */
+export const sound = () => ({ ac, out: ac?.destination });
 let bed = null, V = 1, P = 1, wind = null, drone = null, veil = null;          // V, P: 지금 내는 소리의 크기와 높이 배율
 
 export function unlockAudio() {
@@ -20,8 +22,10 @@ export function unlockAudio() {
 /** 배경 소리: rain(빗소리) | metro(변압기 울림과 터널 바람) | room(난로가 있는 대기실) | ward(병원 환기구) | dawn(새벽 거리의 바람) | chase(쫓기는 동안: 바람과 떨리는 현) | dock(벽 너머로 들리는 추격) | farm(지하 밀밭의 바람) | mill(선별동의 기계 울림) | rail(달리는 열차) | vault(종자 보관고) | none(아무 소리도 없음) */
 const PLACE = { rain: [1900, .05, 0], metro: [260, .05, .05], room: [420, .05, .018], ward: [620, .022, .014], dawn: [900, .026, 0], chase: [1300, .036, 0, .05, 1000], dock: [330, .034, .02, .042, 240], farm: [760, .03, .012], mill: [300, .04, .045], rail: [460, .085, .034], vault: [520, .02, .006], canal: [340, .045, .008], night: [300, .05, 0, .03, 260], none: [260, 0, 0] };
 export function ambience(p) { place = p; if (!ac) return; const t = ac.currentTime, [f, w, h, d = 0, v = 900] = PLACE[p] || PLACE.metro; air.frequency.setTargetAtTime(f, t, .4); wind.gain.setTargetAtTime(w, t, p === 'none' ? .12 : .8); hum.gain.setTargetAtTime(h, t, p === 'none' ? .12 : .6); drone.gain.setTargetAtTime(d, t, p === 'none' ? .08 : .7); veil.frequency.setTargetAtTime(v, t, .3); }
-export function setVolume(sfx, amb) { audio.sfx = sfx; audio.amb = amb; if (master) { master.gain.setTargetAtTime(sfx * .62, ac.currentTime, .02); bed.gain.setTargetAtTime(amb * .72, ac.currentTime, .05); } }
+export function setVolume(sfx, amb, bgm = audio.bgm) { audio.sfx = sfx; audio.amb = amb; audio.bgm = bgm; if (master) { master.gain.setTargetAtTime(sfx * .62, ac.currentTime, .02); bed.gain.setTargetAtTime(amb * .72, ac.currentTime, .05); } }
 
+/** 다른 창을 보는 동안은 소리를 모두 멈춘다 */
+export const sleep = on => { on ? ac?.suspend() : ac?.resume(); };
 export const quiet = () => !ac;
 function tone(type, f0, f1, dur, vol, delay = 0) {
   f0 *= P; f1 *= P; vol = Math.max(.001, vol * V);

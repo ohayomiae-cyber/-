@@ -14,7 +14,7 @@ export const tubesOf = a => { const c = (a.x0 + a.x1) / 2; return [a.x0 + 62, a.
 
 export class Asclepius {
   name = '의술의 신, 아스클레피오스'; skin = { key: 'A', cool: COOL, hot: HOT, low: ['#14614a', '#9ff5c8', '#ffffff'], text: '#f2cf6e', textHot: '#9ff5c8', parts: 4 };
-  hp = A.hp; hpLag = A.hp; max = A.hp; phase = 1; alive = true; hot = false; broke = 0; deadT = 0; flash = 0; t = 0; st = 'idle'; stT = 0; cd = 1.1; n = 0; lit = []; head = [0, 0]; aim = [1, 0]; body = null; chain = 0; bit = 0; cur = -1; coil = 0; expose = 0; lastRun = null; did = false; face = 1; m = 0; duo = null; waves = [];
+  patient = true; hp = A.hp; hpLag = A.hp; max = A.hp; phase = 1; alive = true; hot = false; broke = 0; deadT = 0; flash = 0; t = 0; st = 'idle'; stT = 0; cd = 1.1; n = 0; lit = []; head = [0, 0]; aim = [1, 0]; body = null; chain = 0; bit = 0; cur = -1; coil = 0; expose = 0; lastRun = null; did = false; face = 1; m = 0; duo = null; waves = [];
   w = 8; h = 8; x = 0; y = 0; hidden = true;
   /** arena: {x0, x1, y}, man: 침대 뒤의 사람, bed: 침대. ward: 벽의 병동 등 네 개의 밝기 */
   constructor(arena, stage, man, bed) {

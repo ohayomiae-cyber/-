@@ -36,7 +36,7 @@ export const field1 = {
   cps: [[27.4, G], [76.6, G], [125.4, G]], rings: [[80.6, G - 9]], shutters: [['L', 100, G - 7, G - 1, true], ['R', 122, G - 7, G - 1, true]],
   arenas: [{ x0: 102, x1: 121, floor: G, L: 'L', R: 'R', waves: [[['h', 118, G, -1], ['h', 105, G, 1]], [['f', 112, G], ['m', 116, G - 7]]] }],
   foes: [['h', 37, G, -1], ['m', 55.5, G - 9, -1], ['f', 69, G, -1], ['m', 88, G - 8, -1], ['f', 95, G, -1], ['h', 140, G, -1]],
-  hints: [{ x: 34, y: G - 8, label: '사냥개를 케우스로 건다. 내달리는 동안에도 걸린다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', use: 'melt', far: 2.4 }, { x: 80.6, y: G - 6, label: '고리에 케우스를 걸고 건너간다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 1.7 }],
+  hints: [{ x: 34, y: G - 8, label: '사냥개를 케우스로 건다. 내달리는 동안에도 걸린다', kb: '{hook}', pad: 'RB', touch: '케우스', use: 'melt', far: 2.4 }, { x: 80.6, y: G - 6, label: '고리에 케우스를 걸고 건너간다', kb: '{hook}', pad: 'RB', touch: '케우스', far: 1.7 }],
   setup(s) { s.car = { y: s.flags.in ? GY : CAR.top }; s.pan = 0; if (!s.flags.in) s.player.place(6.4 * T, CAR.top); },
   *enter(s) { if (s.flags.in) { s.fadeTo = 0; yield .2; return; } yield* descend(s); },
   tick(s, dt) {
@@ -67,7 +67,7 @@ export const field2 = {
   cps: [[4.6, F], [64.6, F - 0], [117.6, F]], rings: [[57, F - 10]], shutters: [['L', 88, F - 7, F - 1, true], ['R', 113, F - 7, F - 1, true]],
   arenas: [{ x0: 90, x1: 112, floor: F, L: 'L', R: 'R', waves: [[['o', 104, F, -1], ['o', 106.4, F, -1], ['o', 108.8, F, -1]], [['h', 109, F, -1], ['m', 98, F - 7, 1], ['f', 103, F]], [['o', 93, F, 1], ['o', 95.4, F, 1], ['m', 107, F - 7, -1], ['h', 110, F, -1]]] }],
   foes: [['o', 20, F, -1], ['o', 22.4, F, -1], ['o', 24.8, F, -1], ['f', 40, F, -1], ['m', 45, F - 8, -1], ['m', 61.4, F - 11, -1], ['h', 70.6, F, -1], ['f', 83, F, -1], ['o', 78, F, -1], ['o', 80.4, F, -1]],
-  hints: [{ x: 18, y: F - 8, label: '굴러오는 줄의 맨 앞 하나를 바닥에 붙인다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 2, when: s => s.foes.some(f => f.id === 'f0' && f.alive) && s.foes.some(f => f.id === 'f1' && f.alive) }],
+  hints: [{ x: 18, y: F - 8, label: '굴러오는 줄의 맨 앞 하나를 바닥에 붙인다', kb: '{hook}', pad: 'RB', touch: '케우스', far: 2, when: s => s.foes.some(f => f.id === 'f0' && f.alive) && s.foes.some(f => f.id === 'f1' && f.alive) }],
   uses: [{ x: PX + 3, y: F, r: 2.4, h: 7.4, label: '채광 기록을 본다', when: s => s.cleared.has(0), act: s => s.run(look(s)) }, { x: GX + 2.4, y: F, r: 1.8, h: 7.6, label: '선별동으로 들어간다', when: s => s.flags.open, act: s => s.run((function* () { const h = s.player; h.auto = { x: (GX + 2.4) * T, v: 90 }; yield () => !h.auto; s.fadeTo = 1; for (let i = 0; i < 3; i++) { sfx('step', .7 - i * .2); yield .26; } s.leave('sift'); yield 9; })()) }],
   setup(s) { if (s.flags.open) s.prop('gate').n = 'frGate1'; if (s.flags.log) s.flags.open = 1; },
   *enter(s) { s.fadeTo = 0; yield .2; },

@@ -102,10 +102,10 @@ function* glean(s, w) {
 }
 
 export const vault = {
-  id: 'vault', theme: 'dawn', skin: 'vault', amb: 'rail', floor: F, rows, start: [16, F], air: { ...CAVE, layers: [], lights: false, sky: 4 }, aura: '#5a4a34', pool: '#a8843e',
+  id: 'vault', tune: 'demeter', theme: 'dawn', skin: 'vault', amb: 'rail', floor: F, rows, start: [16, F], air: { ...CAVE, layers: [], lights: false, sky: 4 }, aura: '#5a4a34', pool: '#a8843e',
   props: THINGS,
   lamps: [], next: 'vault', nextFlags: { met: 1, hit: 1, pulled: 1, saw: 1 },
-  hints: [{ x: 19.2, y: 8.6, label: '분기기를 당긴다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 16, when: s => s.flags.asked && !s.flags.pulled }],
+  hints: [{ x: 19.2, y: 8.6, label: '분기기를 당긴다', kb: '{hook}', pad: 'RB', touch: '케우스', far: 16, when: s => s.flags.asked && !s.flags.pulled }],
   mark: s => s.flags.asked && !s.flags.pulled ? [KNOB[0] / T, 10.2] : null,
   setup(s) {
     const f = s.flags; if (f.met) f.pulled = f.saw = f.asked = 1; if (f.pulled) f.hit = 1; s.smash = new Smash(s); s.bounds = [ARENA.x0, ARENA.x1]; s.lever = f.pulled ? 2 : 0; s.arrow = f.pulled ? 1 : 0; s.come = 0; s.flashy = 0; s.gang = [crew(s, 1, 0, 0, -1), crew(s, 2, 0, 0, -1)]; s.gang.forEach((a, i) => { a.x = LAD + (i ? -28 : 28); a.face = i ? 1 : -1; a.y = TOP; a.pose('reach' + a.k, 2); });          // 두 사람이 양쪽에서 사다리로 손을 내민다

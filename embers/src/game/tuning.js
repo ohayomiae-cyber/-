@@ -35,6 +35,13 @@ export const ATTACKS = {
   air: { t: [.03, .035, .07, .08], hit: 1, box: [-18, -66, 82, 84], dmg: 10, kb: 90, lunge: 0, fx: 'slashAir', next: 'air', stop: .045, shake: 1.5 },
 };
 
+/** 난이도. hurt: 받는 피해, might: 주는 피해, heal: 빛 조각 하나로 차는 체력, rest: 보스가 공격 사이에 쉬는 시간(+ 짧아진다, - 길어진다) */
+export const LEVELS = [
+  { name: '쉬움', hurt: .6, might: 1.2, heal: 1.5, rest: -.35, about: ['받는 피해가 줄고 주는 피해가 늘어납니다.', '보스가 공격 사이에 더 오래 쉽니다.'] },
+  { name: '보통', hurt: 1, might: 1, heal: 1, rest: 0, about: ['기본 난이도입니다.'] },
+  { name: '어려움', hurt: 1.4, might: .9, heal: .6, rest: .5, about: ['받는 피해가 늘고 회복이 줄어듭니다.', '보스가 거의 쉬지 않고 공격합니다.'] },
+];
+
 export const SHADE = { w: 16, h: 44, hp: 16, speed: 240, dmg: 10, stand: 1.7, chime: .95, drop: 1 };
 export const GATEMAN = { w: 22, h: 50, hp: 62, walk: 38, sight: 250, near: 92, red: 1.25, green: .5, stuck: 1.15, turn: .5, dmg: 14, drop: 8 };
 export const SIGNAL = { w: 18, h: 52, hp: 46, walk: 40, sight: 300, near: 66, far: 185, wind: .72, load: .46, reach: 58, rest: .8, cool: 1.7, hop: 1.5, dmg: 11, drop: 7 };

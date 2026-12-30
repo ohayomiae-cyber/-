@@ -34,7 +34,7 @@ export const wing = {
   cps: [[43.4, F], [101.6, F], [151, F]], shutters: [['L', 123, 21, F - 1, true], ['R', 147, 21, F - 1, true]], arenas: [{ x0: 124, x1: 146, floor: F, L: 'L', R: 'R', waves: [[['w', 128, F - 6, 1], ['p', 143.4, F, -1]], [['y', 144, F, -1], ['w', 136.4, F - 7, -1], ['p', 126.6, F, 1]]] }],
   rings: [[66, 7], [82, 7]], perches: [[65, 5.75], [70.4, 5.75], [82.4, 5.75], [130, F - 7.3], [136.4, F - 7], [141.6, F - 5.5], [127.2, F - 7], [132, F, true], [140.4, F, true], [128, F, true], [145, F, true], [74, CLOUD[1], true], [55, A, true], [90, A, true]],
   foes: [['p', 14, F, -1], ['y', 22.6, F, 1], ['w', 29.4, F - 8, -1], ['p', 40.4, F, -1], ['w', 70.4, 5.75, -1], ['p', 92.6, A, -1], ['y', 99.4, F, -1]],
-  hints: [{ x: 66.4, y: 10.4, far: 3.2, label: '고리에 케우스를 건다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', f: A, use: 'hook' }],
+  hints: [{ x: 66.4, y: 10.4, far: 3.2, label: '고리에 케우스를 건다', kb: '{hook}', pad: 'RB', touch: '케우스', f: A, use: 'hook' }],
   uses: [{ x: EX, y: F, r: 2, h: 8.6, label: '방음문을 연다', when: s => s.cleared.has(0), act: s => s.run(open(s)) }], mark: s => s.cleared.has(0) && s.player.cx > 140 * T ? [EX, F - 8.6] : null,
   setup(s) {
     s.gearT = 0; s.beat = -1; for (const q of s.foes) { q.x0 = q.cx; if (q.sleep && !(q.cx > 98 * T)) q.sleep(); } if (s.cp >= 0) s.foes = s.foes.filter(q => q.cx > s.cps[s.cp].x - 20);

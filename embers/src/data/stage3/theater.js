@@ -83,7 +83,7 @@ function* exit(s) { const h = s.player; h.auto = { x: (L + .4) * T, v: 110 }; s.
 
 const CUR = [L * T, 7 * T];
 export const theater = {
-  id: 'theater', theme: 'dawn', skin: 'stage', amb: 'none', floor: F, rows: p.rows, start: [L + 1.4, F], aura: '#5a3a4a', pool: '#8a5a4a', air: { sky: 2, low: DEEP, colossus: false, layers: ['seats'], seats: [C - .5, 26], sx: 325, wash: ['#1c1a44', .3] },
+  id: 'theater', tune: 'apollo', theme: 'dawn', skin: 'stage', amb: 'none', floor: F, rows: p.rows, start: [L + 1.4, F], aura: '#5a3a4a', pool: '#8a5a4a', air: { sky: 2, low: DEEP, colossus: false, layers: ['seats'], seats: [C - .5, 26], sx: 325, wash: ['#1c1a44', .3] },
   signs: [['thCurL', L, 7, { far: true }], ['thCurR', R - 4, 7, { far: true }], ['thSpot1', 14, 7], ['thSpot0', 18.6, 7], ['thSpot1', 23, 7], ['thSpot0', 27, 7], ['dkMoon', ...MOON]],
   mark: s => s.flags.over ? [L + 2, 12.6] : null,
   setup(s) {

@@ -14,7 +14,7 @@ export default {
   cps: [[6.4, F], [69, F], [98, 8]], foes: [['c', 24, F], ['c', 85, F], ['b', 93, F, -1], ['c', 131, F]],
   shutters: [['L', 40, 8, 16, true], ['R', 66, 8, 16, true], ['M', 119, 8, 16, true], ['N', 145, 8, 16, true]],
   arenas: [{ x0: 41, x1: 66, floor: F, L: 'L', R: 'R', waves: [[['b', 56, F, -1], ['i', 62, F, -1]]] }, { x0: 119, x1: 145, floor: F, L: 'M', R: 'N', waves: [[['b', 141, F, -1], ['i', 137, F, -1]], [['b', 122, F, 1], ['b', 142, F, -1], ['i', 131, F, -1]]] }],
-  hints: [{ x: 53, y: 9.4, far: 9, label: '팽팽해진 관을 케우스로 끊는다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', when: s => !s.flags.cutTube && s.hooks.some(h => h.kind === 'tube' && h.on()) }],
+  hints: [{ x: 53, y: 9.4, far: 9, label: '팽팽해진 관을 케우스로 끊는다', kb: '{hook}', pad: 'RB', touch: '케우스', when: s => !s.flags.cutTube && s.hooks.some(h => h.kind === 'tube' && h.on()) }],
   setup(s) { mine(s); const big = s.foes.filter(f => f.kind === 'c')[1]; big.dock = 86 * T; big.c = { ...STITCH, rail: 36, sight: 190 }; s.big = [big, s.foes.find(f => f.kind === 'b')]; s.big[1].zone = [75 * T, 103.6 * T]; if (s.flags.ladder) ladder(s, true); if (s.cp >= 1) s.foes = s.foes.filter(f => f.cx > 70 * T); if (s.cp >= 2) s.foes = s.foes.filter(f => f.cx > 112 * T); },
   *enter(s) { s.fadeTo = 0; if (s.cp >= 0 || s.again) { yield .2; return; } const h = s.player; h.auto = { x: 5.4 * T, v: 90 }; yield () => !h.auto; },
   mid(ctx, cam, s) {                                                // 구멍에서 내려온 사다리. 발판 둘이 여기에 걸려 있다

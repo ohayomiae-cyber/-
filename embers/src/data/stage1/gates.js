@@ -56,12 +56,12 @@ function* ending(s) {
   s.wire = [['h', '대합실로 돌아가자. 왔던 길로 가는 게 제일 빨라.', 2.4]];
 }
 export default {
-  id: 'gates', theme: 'hall', floor: F, rows: p.rows, start: [71.6, TOP], band: 99, shutters: GATES,
+  id: 'gates', tune: 'janus', theme: 'hall', floor: F, rows: p.rows, start: [71.6, TOP], band: 99, shutters: GATES,
   ramps: [{ x0: T, y0: TOP * T, x1: 11 * T, y1: F * T }, { x0: 49 * T, y0: F * T, x1: 59 * T, y1: TOP * T }],
   signs: [['relief', 27.6, 3.4], ['clock', 39.5, 3], ['exitL', 12.4, 3], ['exitR', 44.2, 3], ['plateGate', 61.4, 3]],
   props: [['exit0', 11.2, F, { id: 'dl' }], ['exit0', 45.6, F, { id: 'dr' }], ['office0', 26, F, { id: 'office' }], ['lever0', LEVER - .8, 15.4, { id: 'lever' }], ['turn0', 15.6, F, { gate: -1 }], ['turn0', 41.6, F, { gate: 1, flip: true }], ['flowers', 62.6, TOP], ['lost1', 69, TOP]],
   lamps: [[8, 3, .6], [20, 3, 1], [38, 3, 1], [52, 3, 1], [70.4, 3, .6]],
-  hints: [{ x: LEVER, y: 9.4, label: '', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 9, when: s => s.flags.final && !s.flags.pulled && s.finalT > 6 }],
+  hints: [{ x: LEVER, y: 9.4, label: '', kb: '{hook}', pad: 'RB', touch: '케우스', far: 9, when: s => s.flags.final && !s.flags.pulled && s.finalT > 6 }],
   uses: [{ x: LEVER, y: F, r: 1.7, label: '비상 개방 레버를 당긴다', when: s => s.flags.climb && !s.flags.lever1, act: s => s.run(pulled(s)) }],
   setup(s) {
     s.setDoors(s.prop('dl'), s.prop('dr')); s.hooks.push({ kind: 'lever', x: LEVER * T, y: 13.4 * T, on: () => (s.flags.final && !s.flags.pulled) || (s.flags.climb && !s.flags.lever1), onHook: () => { if (s.flags.final) s.flags.pulled = 1; else s.run(pulled(s)); } });

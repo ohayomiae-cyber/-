@@ -49,7 +49,7 @@ function* stop(s) {                                                    // 농담
 }
 export const er = {
   ...room, id: 'er', start: [5, F], props: props(false), lamps,
-  hints: [{ x: 15, y: 9.8, label: '침대를 민다', kb: 'D', pad: '스틱 →', touch: '왼쪽 화면 →', far: 9, when: s => !!s.pace && s.player.cx < 22 * T }],
+  hints: [{ x: 15, y: 9.8, label: '침대를 민다', kb: '{right1}', pad: '스틱 →', touch: '왼쪽 화면 →', far: 9, when: s => !!s.pace && s.player.cx < 22 * T }],
   uses: [{ x: BED - .6, y: F, r: 2.6, h: 6.4, label: '동료와 이야기한다', when: s => s.flags.awake && !s.flags.stopped, act: s => s.run(chat(s)) }],
   mark: s => s.flags.go ? [68, 9.4] : s.flags.awake && !s.flags.stopped && s.freeT > 7 ? [BED + 1, 11] : null,
   setup(s) {

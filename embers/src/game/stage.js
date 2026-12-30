@@ -1,5 +1,5 @@
 // 방 하나의 모든 것: 지도 · 사물 · 몹 · 카메라 · 판정 · 대본
-import { SIGN, SNAKE, TILE as T } from './tuning.js';
+import { LEVELS, SIGN, SNAKE, TILE as T } from './tuning.js';
 import { TileMap } from '../core/tilemap.js';
 import { TileArt } from './tiles.js';
 import { Backdrop, Metro } from './backdrop.js';
@@ -22,6 +22,7 @@ import { view, U } from '../core/view.js';
 import { Pen } from '../core/pen.js';
 import { frames, propSize, drawChar, drawProp, glow, text, textWidth } from '../core/assets.js';
 import { input } from '../core/input.js';
+import { keys, label } from '../core/keys.js';
 import { ambience, sfx } from '../core/audio.js';
 import { wipe } from './hud.js';
 import { FALL } from './fall.js';
@@ -37,7 +38,7 @@ export class Stage {
 
   /** keep: 부활하거나 방을 옮길 때 이어받는 값(again: 쓰러졌다가 다시 일어나는 참), env: 저장된 값 { used: 한 번 해 본 조작, … } */
   constructor(def, keep = {}, env = {}) {
-    this.def = def; this.env = env; this.used = env.used ??= {}; this.usedAt = {}; this.map = new TileMap(def.rows, def.ramps); this.flags = { ...keep.flags }; this.cleared = new Set(keep.cleared || []); this.cp = keep.cp ?? -1; this.slain = new Set(keep.slain?.[0] === def.id ? keep.slain.slice(1) : []); for (const k of ['kills', 'time', 'deaths']) this[k] = keep[k] || 0; this.cheated = !!keep.cheated;
+    this.def = def; this.env = env; this.used = env.used ??= {}; this.usedAt = {}; this.map = new TileMap(def.rows, def.ramps); this.flags = { ...keep.flags }; this.cleared = new Set(keep.cleared || []); this.cp = keep.cp ?? -1; this.slain = new Set(keep.slain?.[0] === def.id ? keep.slain.slice(1) : []); for (const k of ['kills', 'time', 'deaths']) this[k] = keep[k] || 0; this.cheated = !!keep.cheated; this.low = keep.low ?? env.level ?? 1;          // low: 이 스테이지를 하는 동안 가장 낮았던 난이도
     this.art = new TileArt(this.map, def); this.back = def.theme === 'city' ? new Backdrop() : def.theme === 'dawn' ? new Dawn(def, this) : def.theme === 'canal' ? new Canal(def, this) : new Metro(def.theme, def.floor * T); this.fx = new Effects(this);
     this.water = def.water ? new Water(this, def.water) : null; this.decks = this.map.decks; for (const [k, x, o] of def.boats || []) this.addDeck(k, x * T, o);
     this.cps = (def.cps || []).map(([x, y], i) => ({ x: x * T, y: y * T, lit: i <= this.cp, t: 9 }));
@@ -54,13 +55,20 @@ export class Stage {
     for (const f of this.foes) if (this.slain.has(f.id)) f.alive = false; else if (!def.calm && !f.asleep) f.hide(); this.foes = this.foes.filter(f => f.alive); (def.arenas || []).forEach((d, i) => { if (d.waves.every((w, n) => w.every((_, j) => this.slain.has(`a${i}.${n}.${j}`)))) this.cleared.add(i); });          // 한 번 잡은 몹은 다시 나오지 않는다
     this.cam = { x: 0, y: 0, y0: 0 }; this.cx = this.cy = 0; this.look = 0; this.snap(); if (def.enter) this.run(def.enter(this));
   }
-  get keep() { return { room: this.def.id, cp: this.cp, cleared: [...this.cleared], slain: [this.def.id, ...this.slain], flags: { ...this.flags }, kills: this.kills, time: this.time, deaths: this.deaths, ...(this.cheated && { cheated: 1 }) }; }
+  get keep() { return { room: this.def.id, cp: this.cp, cleared: [...this.cleared], slain: [this.def.id, ...this.slain], flags: { ...this.flags }, kills: this.kills, time: this.time, deaths: this.deaths, low: this.low, ...(this.cheated && { cheated: 1 }) }; }
   /** 케우스가 걸고 있는 적 */
   get caught() { const c = this.player.snake; return c.state === 'grip' ? c.target.foe : null; }
   /** 태양 용접을 쓸 수 있는가. 아폴론에게서 얻고, 다음인 4스테이지부터 쓴다 */
   get sun() { return this.def.no >= SNAKE.sun; } get reaps() { return this.def.no >= SNAKE.reap; }
-  /** 공격력 배수. 치트로만 1보다 커진다 */
-  get might() { return this.env.cheats?.power || 1; }
+  /** 지금 나와야 할 음악 [곡, 크기]. 보스의 이름이 뜰 때 시작해 쓰러질 때 끝난다. 모습이 바뀌는 동안은 잦아들었다가 2페이즈의 곡으로 넘어간다 */
+  get score() {
+    const b = this.boss; if (!this.def.tune || !b?.alive || b.hp <= 0 || this.player.dead || this.done) { this.tuned = false; return null; } if (this.title || !this.cutscene) this.tuned = true; if (!this.tuned) return null;
+    if (b.phase === 2 && b.st !== 'shift') this.turn = 2; else if (b.st === 'shift' && !this.title) this.turn ||= 1; return [this.def.tune + (this.turn === 2 ? '.b' : '.a'), this.turn === 1 ? .25 : 1];
+  }
+  /** 지금 난이도. 설정에서 바꾸면 그 자리에서 달라진다 */
+  get level() { return LEVELS[this.env.level ?? 1]; }
+  /** 주는 피해에 난이도와 치트를 셈한다 */
+  might(n) { return Math.max(1, Math.round(n * this.level.might * (this.env.cheats?.power || 1))); }
 
   // ── 물에 뜬 것 ──
   addDeck(kind, x, o) { const d = new Deck(this, kind, x, o); this.decks.push(d); return d; }
@@ -124,7 +132,7 @@ export class Stage {
   touchSpike(p) { for (let j = Math.floor(p.y / T); j <= Math.floor((p.foot - .01) / T); j++) for (let i = Math.floor(p.x / T); i <= Math.floor((p.x + p.w - .01) / T); i++) if (this.map.at(i, j) === '^' && p.foot > j * T + 7) return true; return false; }
   strike(box, a, pl) {
     let hit = '', all = this.boss?.alive && !this.boss.hidden ? [...this.foes, this.boss] : this.foes;
-    for (const f of all) if (f.alive && !f.spawning && !a.hit.has(f) && this.overlap(box, f)) { a.hit.add(f); const r = f.hurt(a.d.dmg * this.might, pl.face * a.d.kb, a.d.heavy ? -150 : -50, { heavy: a.d.heavy, stage: this, from: pl.cx }); if (r === 'hit') { hit = 'hit'; this.fx.spark((f.cx + pl.cx + pl.face * 24) / 2, clamp(pl.cy, f.y + 8, f.foot - 8)); this.fx.sparks(f.cx, clamp(pl.cy, f.y + 8, f.foot - 8), '#7fe8d6', 7); } else if (r) hit ||= 'block'; else a.hit.delete(f); }
+    for (const f of all) if (f.alive && !f.spawning && !a.hit.has(f) && this.overlap(box, f)) { a.hit.add(f); const r = f.hurt(this.might(a.d.dmg), pl.face * a.d.kb, a.d.heavy ? -150 : -50, { heavy: a.d.heavy, stage: this, from: pl.cx }); if (r === 'hit') { hit = 'hit'; this.fx.spark((f.cx + pl.cx + pl.face * 24) / 2, clamp(pl.cy, f.y + 8, f.foot - 8)); this.fx.sparks(f.cx, clamp(pl.cy, f.y + 8, f.foot - 8), '#7fe8d6', 7); } else if (r) hit ||= 'block'; else a.hit.delete(f); }
     for (const q of this.shots) if (!a.hit.has(q) && this.overlap(box, q) && q.parry(this, pl)) { a.hit.add(q); hit ||= 'hit'; }
     return hit;
   }
@@ -134,7 +142,10 @@ export class Stage {
     if (this.hold > 0) { this.hold -= dt; Object.assign(this.kept ??= {}, input.pressed); return; } if (this.kept) { input.pressed = { ...this.kept, ...input.pressed }; this.kept = null; }          // 타격으로 멈춘 사이에 누른 것도 버리지 않는다
     const p = this.player; if (!this.done && !this.cutscene && !this.def.calm) this.time += dt; if (p.dead) return this.fallen(dt); if (this.aside && ((this.aside.t += dt) > this.aside.end + this.aside.hold || this.cutscene)) this.aside = null; this.runWire(); this.learn(dt, p); if (this.talk) this.talk.t += dt; if (this.cast) this.cast.t += dt; if (this.photo) this.photo.t += dt; if (this.orders) this.orders.t += dt;
     this.runScript(dt); this.sail(dt); p.update(dt, this); p.snake.preview = p.snake.state === 'idle' && !this.cutscene ? p.snake.find(this) : null;
-    this.summon(); for (const q of this.squads) q.update(dt, this); const held = this.caught; for (const f of this.foes) { if (f.st === 'wake' && !this.cutscene && !this.sees(f)) continue; f.rune += dt; if (f.sear > 0) f.sear -= dt; if (f.alive && abs(f.cx - p.cx) < 620) f.welded > 0 ? f.fixed(dt, this) : f === held ? f.strain(dt, this) : f.update(dt, this); } this.foes = this.foes.filter(f => f.alive || this.slay(f)); if (this.relics.length) this.relic(dt); for (const q of this.shots) q.update(dt, this); this.shots = this.shots.filter(q => q.alive); this.boss?.update(dt, this); for (const r of this.trains) r.update(dt, this); if (this.wrecks.length) runWrecks(this, dt); if (this.hearts.length) beatHearts(this, dt); if (this.flags.pulse) this.pulseV = (this.pulseV ?? this.flags.pulse) + clamp(this.flags.pulse - (this.pulseV ?? this.flags.pulse), -dt * 5, dt * 5);
+    this.summon(); for (const q of this.squads) q.update(dt, this); const held = this.caught; for (const f of this.foes) { if (f.st === 'wake' && !this.cutscene && !this.sees(f)) continue; f.rune += dt; if (f.sear > 0) f.sear -= dt; if (f.alive && abs(f.cx - p.cx) < 620) f.welded > 0 ? f.fixed(dt, this) : f === held ? f.strain(dt, this) : f.update(dt, this); } this.foes = this.foes.filter(f => f.alive || this.slay(f)); if (this.relics.length) this.relic(dt); for (const q of this.shots) q.update(dt, this); this.shots = this.shots.filter(q => q.alive);
+    const B = this.boss, cd = B?.cd; B?.update(dt, this);          // 난이도에 따라 보스가 공격 사이에 쉬는 시간이 달라진다
+    if (B?.alive && B === this.boss) { if (B.patient) { if (B.st === 'idle' && B.stT > dt) B.stT += dt * this.level.rest; } else if (cd > 0 && B.cd > 0 && B.cd < cd && cd - B.cd < dt * 1.5) B.cd -= dt * this.level.rest; }          // patient: 남은 시간을 세지 않고 서 있던 시간을 재는 보스
+    for (const r of this.trains) r.update(dt, this); if (this.wrecks.length) runWrecks(this, dt); if (this.hearts.length) beatHearts(this, dt); if (this.flags.pulse) this.pulseV = (this.pulseV ?? this.flags.pulse) + clamp(this.flags.pulse - (this.pulseV ?? this.flags.pulse), -dt * 5, dt * 5);
     this.wheat?.update(dt); for (const a of this.actors) a.update(dt); this.actors = this.actors.filter(a => !a.gone);
     this.fx.update(dt); for (const r of this.hooks) if (r.hit) r.hit = Math.max(0, r.hit - dt * 2); for (const s of Object.values(this.shutters)) s.k += clamp((s.open ? 0 : 1) - s.k, -dt * 2.2, dt * 5);
     for (const l of this.lights) { l.k += (l.on - l.k) * Math.min(1, dt * 14); if (l.on && l.on < 1 && Math.random() < dt * 3) l.k = .1; }
@@ -233,7 +244,7 @@ export class Stage {
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.globalAlpha = .05 + k * .1; ctx.fillStyle = '#cfe8dc'; for (let i = -1; i < w / 90; i++) for (let j = 0; j < h; j += 2) ctx.fillRect(x + i * 90 + 20 + (h - j) * .7, y + j, 26, 2); ctx.restore(); ctx.globalAlpha = 1;
     ctx.fillStyle = '#414e5a'; for (let i = 0; i <= w; i += 64) ctx.fillRect(Math.min(x + i, x + w - 3), y, 3, h); ctx.fillRect(x, y, w, 3); ctx.fillStyle = '#657682'; ctx.fillRect(x, y + h - 3, w, 3);
   }
-  keyName(h) { return h[input.device === 'touch' ? 'touch' : input.device === 'pad' ? 'pad' : 'kb']; }
+  keyName(h) { return input.device === 'touch' ? h.touch : input.device === 'pad' ? h.pad : keys.fill(h.kb); }
   keycap(ctx, key, label, cx, Y, al = 1) {
     const kw = key ? textWidth(key, 'Galmuri11B') + 12 : 0, lines = this.wrap(label, view.w - kw - 34, 'Galmuri11'), lw = label ? Math.max(...lines.map(l => textWidth(l, 'Galmuri11'))) : -6, X = clamp(Math.round(cx - (kw + 6 + lw) / 2), 6, Math.max(6, view.w - kw - lw - 14)); ctx.globalAlpha = al * .78; ctx.fillStyle = '#05090f'; ctx.fillRect(X - 5, Y - 5, kw + lw + (kw ? 17 : 10), 11 + lines.length * 17); ctx.globalAlpha = al;
     if (kw) { ctx.fillStyle = '#04070c'; ctx.fillRect(X - 1, Y - 1, kw + 2, 20); ctx.fillStyle = '#e4e7df'; ctx.fillRect(X, Y, kw, 15); ctx.fillStyle = '#8a94a3'; ctx.fillRect(X, Y + 15, kw, 3); ctx.globalAlpha = 1; text(ctx, key, X + 6, Y, { font: 'Galmuri11B', color: '#17222c', outline: '', alpha: al }); } ctx.globalAlpha = 1; lines.forEach((l, i) => text(ctx, l, X + (kw ? kw + 7 : 0), Y + 1 + i * 17, { alpha: al }));
@@ -245,8 +256,8 @@ export class Stage {
   }
   /** 적을 걸었을 때 다음에 누를 것. 한 번씩 해 볼 때까지만 적의 머리 위에 띄운다. 보스에게는 띄우지 않는다 */
   drawNext(ctx, cam) {
-    const f = this.caught; if (!f || f === this.boss) return; const u = this.used, name = (kb, pad, touch) => this.keyName({ kb, pad, touch }), mouse = input.aimMode === 'mouse', key = name(mouse ? '우클릭' : 'V', 'RB', '케우스'), rows = [];
-    const [used, say] = f.aloft ? [u.sun, '금빛 실로 허공에 묶는다'] : f.seams ? [u.weld, '장비를 그 자리에 용접한다'] : [u.melt, '몸을 조금 녹여 바닥에 붙인다']; if (f.weldable(this) && !used) rows.push([mouse && input.device === 'keyboard' ? 'W / S' : '↑ / ↓', say]); if (!u.zip) rows.push([key, '당겨서 들이받는다']);
+    const f = this.caught; if (!f || f === this.boss) return; const u = this.used, name = (kb, pad, touch) => this.keyName({ kb, pad, touch }), mouse = input.aimMode === 'mouse', key = name(keys.name('hook', mouse ? 'mouse' : 'key'), 'RB', '케우스'), rows = [];
+    const [used, say] = f.aloft ? [u.sun, '금빛 실로 허공에 묶는다'] : f.seams ? [u.weld, '장비를 그 자리에 용접한다'] : [u.melt, '몸을 조금 녹여 바닥에 붙인다']; if (f.weldable(this) && !used) rows.push([input.device === 'keyboard' ? ['up', 'down'].map(a => label(keys.codes[a].filter(Boolean).at(mouse ? 0 : -1))).join(' / ') : '↑ / ↓', say]); if (!u.zip) rows.push([key, '당겨서 들이받는다']);
     const y = Math.round(((f.aloft ? f.y : f.foot - (f.c.tall || 66)) - cam.y) * U) - 14; rows.reverse().forEach(([k, l], i) => this.keycap(ctx, k, l, (f.cx - cam.x) * U, Math.max(58, y - (rows.length - i) * 30)));
   }
   /** 다음에 갈 곳 위에 떠 있는 불씨. def.mark(stage) 가 자리를 돌려준다 */
@@ -254,7 +265,7 @@ export class Stage {
     const m = this.def.mark?.(this); if (!m) return; const x = m[0] * T - cam.x, y = m[1] * T - cam.y + Math.round(Math.sin(this.t * 4) * 2); ctx.globalCompositeOperation = 'lighter'; glow(ctx, x, y - 5, 26, '#c8641e', .9); ctx.globalCompositeOperation = 'source-over';
     for (const [c, r] of [['#04070c', 8], ['#f2622a', 6], ['#ffb84a', 4], ['#ffe9a8', 2]]) { ctx.fillStyle = c; for (let i = -r; i <= r; i++) { const w = r - Math.abs(i); ctx.dots(x, y, -w, i - 10, w * 2 + 1, 1); } } ctx.fillStyle = '#04070c'; for (let i = 0; i < 6; i++) ctx.dots(x, y, i - 6, i + 1, 13 - i * 2, 1); ctx.fillStyle = '#ffb84a'; for (let i = 0; i < 4; i++) ctx.dots(x, y, i - 4, i + 1, 9 - i * 2, 1);
   }
-  drawUse(ctx, cam) { const u = this.near; this.keycap(ctx, this.keyName({ kb: 'E', pad: 'Y', touch: '조사' }), u.label, (u.x * T - cam.x) * U, Math.round(((u.y - (u.h ?? 5.6)) * T - cam.y) * U + Math.sin(this.t * 4))); }
+  drawUse(ctx, cam) { const u = this.near; this.keycap(ctx, this.keyName({ kb: '{use1}', pad: 'Y', touch: '조사' }), u.label, (u.x * T - cam.x) * U, Math.round(((u.y - (u.h ?? 5.6)) * T - cam.y) * U + Math.sin(this.t * 4))); }
 
   wrap(s, w, font) { const out = []; for (const para of s.split('\n')) { let line = ''; for (const word of para.split(' ')) { const n = line ? line + ' ' + word : word; if (line && textWidth(n, font) > w) { out.push(line); line = word; } else line = n; } out.push(line); } return out; }
   drawTalk(ctx) {

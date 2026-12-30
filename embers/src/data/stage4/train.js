@@ -51,7 +51,7 @@ export const train = {
   cps: [[at(2) + 2, F], [at(5) + 8.6, F], [ENG + 1.6, F]],
   foes: [['m', at(1) + 6, F - 9, -1], ['f', at(1) + 10, F - 3, -1], ['o', at(2) + 5, F, -1], ['o', at(2) + 7.2, F, -1], ['o', at(2) + 9.4, F, -1], ['h', at(3) + 10, F - 3, -1], ['f', at(3) + 6, F - 3, -1], ['m', at(4) + 3, F - 10, -1], ['h', at(4) + 7, F - 3, -1], ['m', at(4) + 11, F - 9, -1], ['o', at(6) + 4, F - 3, -1], ['o', at(6) + 6.2, F - 3, -1], ['f', at(6) + 10.6, F - 3, -1]],
   uses: [{ x: BELL + .4, y: F, r: 1.8, h: 7.6, label: '경고종을 울린다', when: s => !s.flags.rung, act: s => s.run(warn(s)) }, { x: BRAKE + .4, y: F, r: 2, h: 7, label: '비상제동을 건다', when: s => s.flags.rung && !s.flags.braked, act: s => s.run(brake(s)) }, { x: BRAKE + .4, y: F, r: 2, h: 7, label: '노선도를 본다', when: s => s.flags.last, act: s => s.run(map(s)) }],
-  hints: [{ x: ENG + 11, y: 4.2, label: '점검 고리에 케우스를 건다', kb: '우클릭 / V', pad: 'RB', touch: '케우스', far: 4, when: s => s.flags.last }],
+  hints: [{ x: ENG + 11, y: 4.2, label: '점검 고리에 케우스를 건다', kb: '{hook}', pad: 'RB', touch: '케우스', far: 4, when: s => s.flags.last }],
   mark: s => { const x = s.player.cx / T; return !s.flags.rung ? x > at(4) + 6 ? [BELL + .7, F - 6] : null : !s.flags.braked ? x > at(6) + 4 ? [BRAKE + .8, F - 4.6] : null : s.flags.last ? [RING[0] / T, 3.2] : null; },
   setup(s) {
     if (!s.flags.rung) s.bounds = [0, (at(5) + 14) * T];                    // 종을 울리기 전에는 다음 칸으로 건너가지 못한다

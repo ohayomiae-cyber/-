@@ -12,7 +12,7 @@ const LOOK = { canal: { far: '#152a3c', streak: '#2c4f62', deep: ['#11222f', '#0
 /** 배. at: 그림의 왼쪽 위에서 갑판의 왼쪽 끝까지(도트), w: 갑판의 폭(도트), free: 물 위로 나온 높이, heave: 물결에 흔들리는 정도, lean: 한쪽에 올라섰을 때 기우는 정도, bow: 끝이 휘어 올라간 폭(발은 여기도 디딘다) */
 export const HULL = {
   barge: { n: 'qBarge', at: [4, 14], w: 168, free: 17, heave: 1, lean: .5 }, scow: { n: 'qScow', at: [5, 12], w: 132, free: 15, heave: 1.1, lean: .7 }, dinghy: { n: 'qDinghy', at: [10, 12], w: 92, free: 12, heave: 1.4, lean: 1.2 },
-  lighter: { n: 'qLighter0', at: [6, 14], w: 240, free: 18, heave: .8, lean: .35 }, lighter2: { n: 'qLighter1', at: [6, 12], w: 240, free: 18, heave: .8, lean: .35 }, ferry: { n: 'qFerry', at: [44, 58], w: 236, free: 20, heave: .8, lean: .3 }, pontoon: { n: 'qPontoon', at: [4, 6], w: 176, free: 16, heave: .5, lean: .2 }, tug: { n: 'qTug', at: [10, 62], w: 178, free: 18, heave: .8, lean: .4 },
+  lighter: { n: 'qLighter0', at: [6, 14], w: 240, free: 18, heave: .8, lean: .35 }, lighter2: { n: 'qLighter1', at: [6, 12], w: 240, free: 18, heave: .8, lean: .35 }, ferry: { n: 'qFerry', at: [44, 58], w: 236, free: 20, heave: .8, lean: .3 }, pontoon: { n: 'qPontoon', at: [4, 6], w: 176, free: 16, heave: .5, lean: .2 }, tug: { n: 'qTug', at: [10, 62], w: 178, free: 18, heave: .8, lean: .4 }, raft: { n: 'qRaft', at: [4, 9], w: 264, free: 17, heave: .5, lean: .3 },
 };
 
 export class Deck {

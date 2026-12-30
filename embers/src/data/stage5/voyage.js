@@ -1,4 +1,4 @@
-// ⑥ 왼쪽 물길. 점검정의 작은 작업등 앞으로 폐화물 부두의 녹슨 하역 크레인이 하나씩 나타난다. 아무도 말하지 않는다
+// ⑦ 왼쪽 물길. 점검정의 작은 작업등 앞으로 폐화물 부두의 녹슨 하역 크레인이 하나씩 나타난다. 아무도 말하지 않는다
 import { F, H5, Plan, T, TUNNEL, WET, WL, clamp, far } from './common.js';
 import { murk } from '../../game/murk.js';
 import { drawProp, glow } from '../../core/assets.js';

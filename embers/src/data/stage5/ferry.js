@@ -1,4 +1,4 @@
-// ⑤ 밤나루. 카론에게 그날 밤을 묻고, 점검정의 출항 손잡이를 두 번 당긴다. 보스 〈밤나루의 뱃사공, 카론〉
+// ⑥ 밤나루. 카론에게 그날 밤을 묻고, 점검정의 출항 손잡이를 두 번 당긴다. 보스 〈밤나루의 뱃사공, 카론〉
 import { F, H5, Plan, T, TUNNEL, WET, WL, aside, clamp, ease, far, post, quay, steps } from './common.js';
 import { Charon } from '../../game/charon.js';
 import { murk } from '../../game/murk.js';

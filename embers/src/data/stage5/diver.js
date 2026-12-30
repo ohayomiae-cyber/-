@@ -1,4 +1,4 @@
-// ⑤ 계류장 한복판. 폐선 밑의 잔해를 끌어 올리던 잠수복이 주인공의 허리에 인양 갈고리를 건다. 중간보스 〈계류장의 잠수부〉
+// ④ 계류장 한복판. 폐선 밑의 잔해를 끌어 올리던 잠수복이 주인공의 허리에 인양 갈고리를 건다. 중간보스 〈계류장의 잠수부〉
 import { F, H5, Plan, T, TUNNEL, WET, WL, bulk, clamp, post, quay, steps } from './common.js';
 import { Diver, Junk, hose } from '../../game/diver.js';
 import { hang } from '../../game/water.js';
@@ -58,7 +58,7 @@ export const diver = {
   *enter(s) { s.fadeTo = 0; if (s.flags.dmet && !s.flags.dived) { yield .3; begin(s); return; } yield .2; },
   tick(s, dt) {
     steps(s, dt); const h = s.player, b = s.suit; if (s.boss !== b) { b.t += dt; b.ride(); if (b.limp) b.fy = b.deck.top(b.px); } if (s.shoe?.on) { s.shoe.x = s.shoe.on.x + s.shoe.off; s.shoe.y = s.shoe.on.top(s.shoe.x); }
-    if (s.cutscene || h.dead) return; if (!s.flags.dmet && !s.flags.dived && h.deck === b.d[0] && h.cx > b.d[0].x - 48) s.run(wake(s)); if (s.flags.dived && h.cx > (W - 2.4) * T) s.leave('ferry');
+    if (s.cutscene || h.dead) return; if (!s.flags.dmet && !s.flags.dived && h.deck === b.d[0] && h.cx > b.d[0].x - 48) s.run(wake(s)); if (s.flags.dived && h.cx > (W - 2.4) * T) s.leave('lane');
   },
   mid(ctx, cam, s) { hose(ctx, cam, [[4.6 * T, FY - 8], [6 * T, FY - 3], [9 * T, FY - 3], [13.4 * T, FY - 3], [14.2 * T, FY + 3], [14.3 * T, FY + 40]], 7); const q = s.shoe; if (q) drawProp(ctx, 'qShoe', q.x - 12 - cam.x, q.y - 16 - cam.y); },
   fore(ctx, cam, s) { if (s.boss !== s.suit) s.suit.draw(ctx, cam); },

@@ -27,7 +27,7 @@ function* late(s) {
 }
 function* read(s) {
   const h = s.player, again = s.flags.times; h.vx = 0; h.face = 1; h.pose = ['use', 0]; yield .25; h.pose = ['use', 1]; sfx('ui'); s.photo = { n: 'qTimes', t: 0 }; yield 1.1; if (again) { s.finger = s.t; yield () => s.photo.t > 4 || s.skip(); s.photo = null; s.finger = 0; h.pose = null; return; }
-  yield* s.say(h, '막배가 끝나면 밤나루에 묶는다….', 1.4); yield .3; yield* s.say(h, '배는 물길을 멀리 돌아서 가네.', 1.3); s.finger = s.t; sfx('tick'); yield .7; yield* s.say(h, '폐계류장을 곧장 가로지르면, 내가 먼저 닿는다.', 1.8); s.photo = null; s.finger = 0; h.pose = null; s.flags.times = 1; s.saved = true; yield .2;
+  yield* s.say(h, '마지막 배가 끝나면 밤나루에 묶는다….', 1.4); yield .3; yield* s.say(h, '배는 물길을 멀리 돌아서 가네.', 1.3); s.finger = s.t; sfx('tick'); yield .7; yield* s.say(h, '폐계류장을 곧장 가로지르면, 내가 먼저 닿는다.', 1.8); s.photo = null; s.finger = 0; h.pose = null; s.flags.times = 1; s.saved = true; yield .2;
 }
 /** 폐계류장으로 가는 문의 사슬을 끊는다 */
 function* cut(s) {

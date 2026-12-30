@@ -2,8 +2,9 @@
 import { TILE as T } from '../../game/tuning.js';
 import { Plan } from '../plan.js';
 import { ready, spare } from '../../game/gear.js';
+import { BOONS, fresh } from '../../game/boons.js';
 import { sfx } from '../../core/audio.js';
-import { drawProp, propSize, text } from '../../core/assets.js';
+import { drawProp, glow, propSize, text } from '../../core/assets.js';
 import { U, view } from '../../core/view.js';
 
 const W = 116, H = 21, F = 17, CEIL = 7, YARD = 80, WIN = { x: 5, y: 9, w: 14, h: 4 }, LIFT = 108;
@@ -81,15 +82,15 @@ function* locker(s) {
   if (s.env.unplug) { yield 1.4; s.photo = null; h.pose = null; return; } if (s.env.cleared < 2) { yield* s.say(h, '충전기가 아직 꽂혀 있다.', 1.2); s.photo = null; h.pose = null; yield .3; yield* s.say(h, s.env.cleared ? '…병원부터 갔다 와서.' : '…다음에.', .9); return; }
   yield* s.say(null, '“야, 내 사물함에 충전기 꽂아 둔 거 좀 빼 줘.”', 1.8); yield .9; s.photo.n = 'charger0'; sfx('clink'); yield 1.6; s.photo = null; h.pose = null; s.env.unplug = 1; s.saved = 'store'; s.prop('lockers').n = 'lockers0'; yield .5; yield* s.say(h, '뺐다.', 1.4); yield .5; s.focus = c; yield .9; yield* s.say(c, '…들어가자. 오늘은 내가 불 끄마.', 1.6); s.focus = null;
 }
-/** 모루: 주워 온 부품으로 공구와 작업복을 고친다. 처음 쓸 때는 반장이 한마디 한다 */
+/** 모루: 주워 온 부품으로 공구와 작업복을 고치고, 12신에게서 얻은 강화를 케우스에 더한다. 처음 쓸 때는 반장이 한마디 한다 */
 function* smith(s) {
-  const h = s.player, c = chief(s), e = s.env; h.face = Math.sign(ANVIL * T - h.cx) || 1; h.pose = ['use', 0]; sfx('tap'); yield .3; if (!e.parts?.length) { yield* s.say(h, '공구도 작업복도 손볼 데가 많다. 쓸 만한 부품만 있으면 고칠 텐데.', 1.6); h.pose = null; return; }
-  if (!e.forged) {
+  const h = s.player, c = chief(s), e = s.env; h.face = Math.sign(ANVIL * T - h.cx) || 1; h.pose = ['use', 0]; sfx('tap'); yield .3; const gift = fresh(e).length > 0; if (!e.parts?.length && !gift) { if (!s.flags.bare) { s.flags.bare = 1; yield* s.say(h, '공구도 작업복도 손볼 데가 많다. 쓸 만한 부품만 있으면 고칠 텐데.', 1.6); } }
+  else if (!e.forged) {
     e.forged = 1; s.saved = 'store'; if (e.cleared === 1 && !e.run) { yield* s.say(h, '이것만 조이고 바로 갈게.', 1.1); s.focus = c; yield .6; yield* s.say(c, '그래, 서둘러라.', 1); }
     else { s.focus = c; yield .5; c.face = 1; yield* s.say(c, '또 뜯냐. 새로 타 온 지 얼마나 됐다고.', 1.5); s.focus = null; yield .5; yield* s.say(h, '손에 맞게 고쳐 쓰는 게 편해.', 1.2); }
     s.focus = null; yield .3;
   }
-  h.pose = null; s.ask = { forge: 1 };
+  h.pose = null; s.ask = { forge: 1, page: gift ? 1 : 0 };
 }
 function* ride(s, to) {
   const h = s.player, l = s.prop('lift'), m = pal(s); if (to === 'start2' && m) { s.fadeTo = 1; yield .5; m.gone = true; h.place(99.6 * T, 0); h.place((LIFT - 3.4) * T, F * T); h.duo = 'carry'; h.face = 1; s.snap(); yield .2; s.fadeTo = 0; yield .4; }
@@ -114,7 +115,7 @@ export default {
     { x: 52.2, y: F, r: 1.5, label: '사진을 본다', act: s => s.run((function* () { const h = s.player; h.pose = ['idle', 0]; s.photo = { n: 'photoBig', t: 0 }; sfx('ui'); yield 1; yield () => s.photo.t > 4.5 || s.skip(); s.photo = null; h.pose = null; if (!s.flags.pic) { s.flags.pic = 1; yield* s.say(h, '셋이 찍은 건 이것뿐이다. 찍어 준 사람은 빠졌지만.', 1.6); } })()) },
     { x: 57.4, y: F, r: 1.5, label: '동료에게 말을 건다', when: s => pal(s) && !s.env.cleared && !s.flags.wait, act: s => s.run(chat(s)) },
     { x: 9.6, y: F, r: 2.6, label: '동료의 숨을 확인한다', when: s => pal(s) && s.env.cleared === 1, act: s => s.run((function* () { const h = s.player; h.face = Math.sign(9 * T - h.cx) || -1; h.pose = ['down', 0]; yield 1; yield* s.say(h, '…얕아. 빨리 가야겠다.', 1.3); h.pose = null; })()) },
-    { x: ANVIL, y: F, r: 1.4, label: '모루에서 장비를 고친다', act: s => s.run(smith(s)) },
+    { x: ANVIL, y: F, r: 1.4, label: '모루에서 장비를 고친다', when: s => !fresh(s.env).length, act: s => s.run(smith(s)) }, { x: ANVIL, y: F, r: 1.4, label: '모루에서 케우스에 강화를 더한다', when: s => fresh(s.env).length > 0, act: s => s.run(smith(s)) },
     { x: 65.6, y: F, r: 1.4, label: '지팡이를 살펴본다', act: s => s.run((function* () { const h = s.player; h.pose = ['use', 0]; yield .3; yield* s.say(h, '나와 같이 떨어진 헤르메스의 지팡이. 뱀이 감겨 있던 자국만 남았다.', 1.4); yield* s.say(h, '케우스는 돌아갈 생각이 없는 모양이고.', 1.2); h.pose = null; })()) },
     { x: STOVE, y: F, r: 1.5, label: '불을 쬔다', act: s => s.run((function* () { const h = s.player; h.face = Math.sign(STOVE * T - h.cx) || 1; h.pose = ['use', 0]; for (let i = 0; i < 12; i++) { s.fx.ember(STOVE * T + (Math.random() - .5) * 16, 15 * T); yield .1; } yield* s.say(h, '불 앞에 서면 마음이 놓인다. 여기서 눈을 뜬 날부터 그랬다.', 1.6); h.pose = null; })()) },
     { x: LIFT + 2.4, y: F, r: 2.2, label: '승강기를 탄다', act: board }],
@@ -125,9 +126,10 @@ export default {
       s.env.seen = 1; s.saved = 'store'; h.place(4 * T, F * T); h.face = 1; s.snap(); s.title = { t: 0, zone: '야간 전기반', name: '대기실' }; h.auto = { x: 11 * T, v: 74 }; yield () => !h.auto; yield 1.4; s.focus = { x: 42 * T, foot: F * T }; yield 1.3; yield* s.say(c, '왔냐. 관제실에서 지시서 하나 내려왔다. 읽어 봐라.', 1.6); c.pose('point', 0); yield .15; c.pose('point', 1); yield .9; c.pose('idle'); s.focus = null; yield .6;
     } else { s.title = { t: 0, zone: '야간 전기반', name: '대기실' }; yield .2; if (s.env.cleared === 1 && !s.env.run && !s.env.call) yield* carried(s); if (s.env.cleared === 4 && !s.env.run && !s.env.heard) yield* asks(s); }
   },
-  mark: s => { const e = s.env; if (e.cleared === 4 && !e.run) return e.slip ? [LIFT + 2.4, 9.6] : [40.4, 9]; if (e.cleared) return e.cleared < 2 || e.cleared < 5 && e.unplug ? [LIFT + 2.4, 9.6] : e.unplug ? null : [24.2, 11.2]; return s.flags.read || e.run ? [LIFT + 2.4, 9.6] : [40.4, 9]; },
+  mark: s => { const e = s.env; if (fresh(e).length) return [ANVIL, 11.4]; if (e.cleared === 4 && !e.run) return e.slip ? [LIFT + 2.4, 9.6] : [40.4, 9]; if (e.cleared) return e.cleared < 2 || e.cleared < 5 && e.unplug ? [LIFT + 2.4, 9.6] : e.unplug ? null : [24.2, 11.2]; return s.flags.read || e.run ? [LIFT + 2.4, 9.6] : [40.4, 9]; },
   tick(s, dt) {
-    const c = chief(s), h = s.player, m = pal(s); if (s.flags.wait && m && m.x < 90 * T && Math.abs(m.x - s.cam.x - 214) > 260) { m.x = (LIFT - 1.6) * T; m.to = null; m.y = F * T; m.face = -1; }              // 화면 밖으로 나가면 승강기 앞에 먼저 가 있다
+    const c = chief(s), h = s.player, m = pal(s), gift = fresh(s.env)[0]; if (gift && !s.cutscene && !s.flags.told && Math.abs(h.cx - ANVIL * T) < 64) { s.flags.told = 1; s.mutter(BOONS[gift].tell); }
+    if (s.flags.wait && m && m.x < 90 * T && Math.abs(m.x - s.cam.x - 214) > 260) { m.x = (LIFT - 1.6) * T; m.to = null; m.y = F * T; m.face = -1; }              // 화면 밖으로 나가면 승강기 앞에 먼저 가 있다
     if (!s.cutscene && c && c.to === null) { if (Math.abs(h.cx - c.x) < 90) c.face = Math.sign(h.cx - c.x) || 1; if ((c.sipT -= dt) < 0) { if (c.anim === 'idle') { c.pose('sip', 0); c.sipT = .16; } else if (c.anim === 'sip' && !c.frame) { c.pose('sip', 1); sfx('sip'); c.sipT = 1.1; } else { c.pose('idle'); c.sipT = 5 + Math.random() * 6; } } }
     const g = s.prop('arcade'); if (g) { g.n = s.env.open ? 'arcadeOn' + Math.floor(s.t * 7) % 2 : 'arcade' + Math.floor(s.t * 4) % 4; g.glow[3] = s.env.open ? '#c8541e' : '#4a62c8'; }
     const f = s.prop('stove'); if (f?.glow) f.glow[4] = .8 + Math.sin(s.t * 9) * .08 + Math.sin(s.t * 23) * .06; if (Math.random() < dt * 2) s.fx.ember(STOVE * T, 15.4 * T);
@@ -136,8 +138,8 @@ export default {
   over(ctx, s) {                                                   // 지시서에 한 획씩 적혀 간다
     const q = s.photo; if (!q?.pen) return; const [w, h] = propSize('orderNew').map(v => v * U), [pw, ph] = propSize('orderPen').map(v => v * U), x = Math.round((view.w - w) / 2) + 60, y = Math.round((view.h - h) / 2 - 20) + 80; ctx.save(); ctx.beginPath(); ctx.rect(x, y, pw * q.pen, ph); ctx.clip(); drawProp(ctx, 'orderPen', x, y); ctx.restore();
   },
-  top(ctx, cam, s) {                                               // 찍을 수 있는 부품이 있으면 모루 위에 그 수를 띄운다
-    if (s.cutscene || !ready(s.env)) return; const x = ANVIL * T - cam.x, y = 13.1 * T - cam.y + Math.sin(s.t * 3) * 1.5; drawProp(ctx, 'nut', x - 11, y - 5); text(ctx, spare(s.env), x + 2, y - 5.4, { font: 'Galmuri11B', color: '#ffe19a' });
+  top(ctx, cam, s) {                                               // 더하지 않은 강화가 있으면 그 그림을, 찍을 수 있는 부품이 있으면 그 수를 모루 위에 띄운다
+    if (s.cutscene) return; const x = ANVIL * T - cam.x, y = 13.1 * T - cam.y + Math.sin(s.t * 3) * 1.5, gift = fresh(s.env)[0]; if (gift) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, x, y, 22, '#ffb84a', .5 + Math.sin(s.t * 4) * .15); ctx.globalCompositeOperation = 'source-over'; drawProp(ctx, 'bo_' + gift, x - 6.7, y - 6.7); return; } if (!ready(s.env)) return; drawProp(ctx, 'nut', x - 11, y - 5); text(ctx, spare(s.env), x + 2, y - 5.4, { font: 'Galmuri11B', color: '#ffe19a' });
   },
   under(ctx, cam, s) {                                             // 창 너머로 가끔 열차가 지나간다
     if (!(s.tr < 0)) return; const x = WIN.x * T - cam.x, y = WIN.y * T - cam.y; ctx.save(); ctx.beginPath(); ctx.rect(x, y, WIN.w * T, WIN.h * T); ctx.clip(); for (let i = 0; i < 3; i++) drawProp(ctx, 'run' + i % 2, x - 384 * (i + 1) + -s.tr * 640, y - 12); ctx.restore();

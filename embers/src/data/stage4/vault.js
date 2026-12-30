@@ -90,7 +90,7 @@ function* learn(s, w) {
   const h = s.player; s.focus = { x: (h.cx + w.x) / 2 - 6, foot: FY }; h.face = -1; yield .5; h.pose = ['throw', 0]; const g = s.lesson = { k: 0, bend: 0, t: 0 }; let was = s.t; const go = (k, to, dur) => { const d = (s.t - was) / dur; was = s.t; g[k] = g[k] < to ? Math.min(to, g[k] + d) : Math.max(to, g[k] - d); return g[k] !== to; };
   sfx('snake', .7); while (go('k', 1, .7)) yield .008; yield .7; was = s.t; sfx('clink', .7); while (go('bend', 1, .8)) yield .008; yield .8; was = s.t; sfx('swoop'); while (go('k', 0, .3)) yield .008; g.bend = 0; h.face = 1; h.pose = null; yield .5;                    // 곧게 내밀었다가, 낫의 날처럼 안으로 굽는다
   h.pose = ['atk3', 1]; yield .16; sfx('scythe', 1, .8); h.pose = ['atk3', 2]; was = s.t; s.reap = { t: 0 }; for (let i = 0; i < 34; i++) { const x = h.cx + 40 + Math.random() * 110; s.fx.p.push({ x, y: FY - 4 - Math.random() * 40, vx: -(x - h.cx - 24) * 2.1, vy: -20 - Math.random() * 40, g: 90, l: .5 + Math.random() * .3, c: ['#f0c45e', '#ffe9a8', '#a8702c'][i % 3], z: 1 + i % 2 }); } while (s.reap.t < .62) { h.pose = ['atk3', s.reap.t < .4 ? 3 : 4]; yield .008; } s.reap = null; h.pose = ['atk3', 5]; yield .2; h.pose = null; yield .5; s.title = { t: 0, zone: '데메테르의 수확낫', name: '거두기' }; sfx('harp', .5); yield 3;
-  s.say2('3연격의 마지막 공격을 길게 누르면 흩어진 작은 적을 앞으로 모은다', 3.6); yield 3.8; s.say2('5스테이지부터 쓸 수 있습니다', 3); yield 2.4; h.face = -1;
+  s.say2('3연격의 마지막 공격을 길게 누르면 흩어진 작은 적을 앞으로 모은다', 3.6); yield 3.8; s.say2('대기실의 특수 모루에서 케우스에 더하면 5스테이지부터 쓸 수 있습니다', 4); yield 3.2; h.face = -1;
 }
 /** 마지막으로 올라갔던 작업자가 내려와, 작업복을 벗어 펴고 멀쩡한 낟알부터 골라 담는다. 아무도 말하지 않는다 */
 function* glean(s, w) {

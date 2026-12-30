@@ -1,5 +1,6 @@
 // 헤르메스의 지팡이에서 풀려난 쇠뱀 케우스: 조준 → 발사 → 매달리기 / 적을 걸고 → 당겨 들이받기 · 점용접 / 두 지점을 잇기 / 문 너머로 보내기
 // 지형에 닿으면 손을 떼도 매달려 있고, 적에게 닿으면 물고 있는다. 그때 케우스 버튼은 돌진, 위나 아래는 점용접이다
+import { added, fresh } from './boons.js';
 import { drawReap, TIME } from './gather.js';
 import { SNAKE, TILE } from './tuning.js';
 import { input } from '../core/input.js';
@@ -64,11 +65,11 @@ export class Snake {
   seal(stage) {
     const f = this.target?.foe; if (!f) return false; if (this.state === 'fly') { this.next = 'weld'; return false; } if (this.state !== 'grip') return false;
     if (f.weldable?.(stage)) { f.weld(stage); this.release(); this.mute = .25; return true; }
-    const q = f.hookAt(); sfx('deny'); stage.fx.sparks(q.x, q.y, '#8a94a3', 5, 90); if (f !== stage.boss) stage.fx.pop(f.cx, f.y, f.welded > 0 ? '이미 붙었다' : f.sear > 0 ? '아직 뜨겁다' : !f.seams && !stage.sun ? '붙일 쇠가 없다' : '떠 있어서 붙일 데가 없다', '#b8c4cc'); return false;
+    const q = f.hookAt(); sfx('deny'); stage.fx.sparks(q.x, q.y, '#8a94a3', 5, 90); if (f !== stage.boss) stage.fx.pop(f.cx, f.y, f.welded > 0 ? '이미 붙었다' : f.sear > 0 ? '아직 뜨겁다' : !f.seams && !stage.sun ? fresh(stage.env).includes('sun') ? '금빛 현을 아직 박지 않았다' : '붙일 쇠가 없다' : '떠 있어서 붙일 데가 없다', '#b8c4cc'); return false;
   }
 
   update(dt, stage) {
-    this.gold = stage.sun; const p = this.p, o = this.origin; this.t += dt; this.mute = Math.max(0, this.mute - dt);
+    this.gold = stage.sun || !!stage.def.calm && added(stage.env, 'sun'); const p = this.p, o = this.origin; this.t += dt; this.mute = Math.max(0, this.mute - dt);
     if (this.state === 'fly') {
       const q = this.target?.foe; if (q) { if (!q.alive || q.hidden) return this.release(); this.end = q.hookAt(); }                  // 날아가는 사이 사라진 적
       const dx = this.end.x - this.tip.x, dy = this.end.y - this.tip.y, d = Math.hypot(dx, dy), s = SNAKE.speed * dt;

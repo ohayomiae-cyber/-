@@ -17,7 +17,7 @@ export function* gift(s, to) {
   for (let i = 0; i < 2; i++) { h.pose = ['throw', 1]; g.tug = 1; sfx('clink', .8, .8 + i * .1); s.shake(.8); yield .3; h.pose = ['throw', 0]; g.tug = 0; yield .42; }                    // 당겨도 떨어지지 않는다
   h.pose = ['throw', 1]; g.tug = 1; yield .22; g.tug = 0; g.off = 1; g.end = s.t; sfx('snap', .8); spit(16, 170); s.shake(2.4); was = s.t; while (g.reach > 0) { g.reach = clamp(g.reach - (s.t - was) / .22); was = s.t; yield .008; } h.pose = null; yield 1;
   yield* s.say(h, '…나무에도 붙네. 쇠가 아닌데.', 1.9); yield .3; was = s.t; while (g.lit > 0) { g.lit = clamp(g.lit - (s.t - was) / 1.8); was = s.t; yield .008; } yield .2; yield* s.say(h, '뜨거워. 식을 때까지는 못 쓰겠다.', 1.8);                    // 삼킨 빛이 가라앉는다
-  g.done = 1; s.title = { t: 0, zone: '아폴론의 금빛 현', name: '태양 용접' }; sfx('harp', .6); yield 2.9; s.say2('쇠붙이가 없는 적도 몸을 조금 녹여 붙인다', 3.4); yield 3.6; s.say2('4스테이지부터 쓸 수 있습니다', 3.4);
+  g.done = 1; s.title = { t: 0, zone: '아폴론의 금빛 현', name: '태양 용접' }; sfx('harp', .6); yield 2.9; s.say2('쇠붙이가 없는 적도 몸을 조금 녹여 붙인다', 3.4); yield 3.6; s.say2('대기실의 특수 모루에서 케우스에 더하면 4스테이지부터 쓸 수 있습니다', 4);
 }
 export function drawGift(ctx, cam, s) {
   const g = s.gift; if (!g) return; const h = s.player, q = h.hand(), j = jaw(s), c = h.snake;

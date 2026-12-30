@@ -3,7 +3,7 @@ import { view, initView, present } from './core/view.js';
 import { input } from './core/input.js';
 import { keys } from './core/keys.js';
 import { initTouch } from './core/touch.js';
-import { loadAssets, text } from './core/assets.js';
+import { loadAssets, text, textWidth } from './core/assets.js';
 import { hush, unlockAudio, setVolume, ambience, sfx, sleep } from './core/audio.js';
 import { Stage } from './game/stage.js';
 import { Title } from './game/title.js';
@@ -12,6 +12,7 @@ import { Arcade } from './game/arcade.js';
 import { Keymap } from './game/keymap.js';
 import { Forge } from './game/forge.js';
 import { mended, partsOf } from './game/gear.js';
+import { BOONS, carry, fresh, neat } from './game/boons.js';
 import { music, prepare } from './core/music.js';
 import { fits } from './core/lock.js';
 import { drawHud, drawCard, clock } from './game/hud.js';
@@ -30,21 +31,21 @@ STAGES.forEach((s, i) => { for (const d of Object.values(s.rooms)) d.no = i + 1;
 const stageOf = room => STAGES.findIndex(s => room in s.rooms);
 /** 이 방의 연출을 건너뛸 수 있는가. 건너뛴 자리가 지금 이 자리면 건너뛸 것이 없다 */
 const skips = ({ def: d, flags }) => d.next && !(d.next === d.id && Object.keys(d.nextFlags || {}).every(k => flags[k]));
-const KEEP = ['sfx', 'amb', 'bgm', 'shake', 'level', 'keys', 'other', 'best', 'best2', 'best3', 'best4', 'best5', 'run', 'seen', 'cleared', 'heard', 'slip', 'unplug', 'call', 'used', 'parts', 'gear', 'forged', 'key', 'mods'];         // 저장하는 값
+const KEEP = ['sfx', 'amb', 'bgm', 'shake', 'level', 'keys', 'other', 'best', 'best2', 'best3', 'best4', 'best5', 'run', 'seen', 'cleared', 'heard', 'slip', 'unplug', 'call', 'used', 'parts', 'gear', 'forged', 'boons', 'key', 'mods'];         // 저장하는 값
 const PLAIN = { god: 0, skip: 0, power: 1 }, POWER = [1, 3, 10];                       // 치트를 끈 상태, 고를 수 있는 공격력 배수
 /** 치트로 바로 갈 수 있는 곳. met 류의 진행 표시를 켜 두면 보스와 마주 선 자리에서 시작한다 */
 const JUMPS = [['1스테이지 처음부터', { room: 'start1' }], ['보스전 · 야누스', { room: 'gates', flags: { met: 1 } }], ['2스테이지 처음부터', { room: 'start2' }], ['보스전 · 아스클레피오스', { room: 'icu', flags: { met: 1 } }], ['3스테이지 처음부터', { room: 'start3' }], ['보스전 · 뤼키오스', { room: 'loft', flags: { lmet: 1 } }], ['보스전 · 아폴론', { room: 'theater', flags: { met: 1, saw: 1 } }], ['4스테이지 처음부터', { room: 'start4' }], ['보스전 · 제1선별기', { room: 'sift', flags: { smet: 1 } }], ['보스전 · 데메테르', { room: 'vault', flags: { met: 1 } }], ['5스테이지 처음부터', { room: 'start5' }], ['보스전 · 계류장의 잠수부', { room: 'diver', flags: { dmet: 1 } }], ['보스전 · 카론', { room: 'ferry', flags: { cmet: 1 } }]];
 const save = {
-  // run: 하던 스테이지, seen: 오프닝을 봤는가, cleared: 마친 스테이지, heard: 반장에게 떨어진 밤을 물었는가, slip: 빈 지시서에 행선지를 적었는가, unplug: 죽은 동료의 충전기를 뽑았는가, call: 다친 동료를 병원에 데려가라는 말을 들었는가, used: 한 번 해 본 조작, parts: 주운 부품, gear: 모루에서 찍은 칸 { 칸: 횟수 }, forged: 모루를 써 봤는가, key: 오락기에서 얻은 열쇠(맞는 코드로만 만들어진다), mods: 켜 둔 치트
+  // run: 하던 스테이지, seen: 오프닝을 봤는가, cleared: 마친 스테이지, heard: 반장에게 떨어진 밤을 물었는가, slip: 빈 지시서에 행선지를 적었는가, unplug: 죽은 동료의 충전기를 뽑았는가, call: 다친 동료를 병원에 데려가라는 말을 들었는가, used: 한 번 해 본 조작, parts: 주운 부품, gear: 모루에서 찍은 칸 { 칸: 횟수 }, forged: 모루를 써 봤는가, boons: 특수 모루에서 케우스에 더한 강화 { 이름: 1 더함 | 0 뗌 }, key: 오락기에서 얻은 열쇠(맞는 코드로만 만들어진다), mods: 켜 둔 치트
   // level: 난이도, keys: 바꾼 키 배치, other: 보통이 아닌 난이도의 최고 기록 { '난이도-스테이지': 초 }
-  ...DEFAULTS, level: 1, keys: null, other: {}, best: 0, best2: 0, best3: 0, best4: 0, best5: 0, run: null, seen: 0, cleared: 0, heard: 0, slip: 0, unplug: 0, call: 0, used: {}, parts: [], gear: {}, forged: 0, key: '', mods: { ...PLAIN }, open: false,
+  ...DEFAULTS, level: 1, keys: null, other: {}, best: 0, best2: 0, best3: 0, best4: 0, best5: 0, run: null, seen: 0, cleared: 0, heard: 0, slip: 0, unplug: 0, call: 0, used: {}, parts: [], gear: {}, forged: 0, boons: {}, key: '', mods: { ...PLAIN }, open: false,
   /** 지금 듣는 치트. 열쇠가 맞지 않으면 아무것도 켜지지 않는다 */
   get cheats() { return this.open ? this.mods : PLAIN; },
-  load() { try { const o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('fallen-olympus') || '{}'); if (o.sound === false) o.sfx = o.amb = 0; for (const k of KEEP) if (k in o) this[k] = o[k]; if (this.run && !ROOMS[this.run.room]) this.run = null; if (this.best || this.run) this.seen = 1; if (this.best) this.cleared ||= 1; this.mods = { ...PLAIN, ...this.mods }; this.open = fits(this.key); mended(this); if (!LEVELS[this.level]) this.level = 1; this.other ||= {}; keys.load(this.keys); } catch { } },
+  load() { try { const o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('fallen-olympus') || '{}'); if (o.sound === false) o.sfx = o.amb = 0; for (const k of KEEP) if (k in o) this[k] = o[k]; if (this.run && !ROOMS[this.run.room]) this.run = null; if (this.best || this.run) this.seen = 1; if (this.best) this.cleared ||= 1; this.mods = { ...PLAIN, ...this.mods }; this.open = fits(this.key); mended(this); if (!('boons' in o)) this.boons = carry(this); neat(this); if (!LEVELS[this.level]) this.level = 1; this.other ||= {}; keys.load(this.keys); } catch { } },
   record(no, level) { return level === 1 ? this[BEST[no]] : this.other[level + '-' + no] || 0; },
   keep(no, level, t) { if (level === 1) this[BEST[no]] = t; else this.other[level + '-' + no] = t; },
   /** 새로 시작한다. 이야기의 진행과 모은 부품을 지우고 설정, 키 배치, 최고 기록, 치트는 남긴다 */
-  fresh() { Object.assign(this, { run: null, seen: 0, cleared: 0, heard: 0, slip: 0, unplug: 0, call: 0, used: {}, parts: [], gear: {}, forged: 0 }); this.store(); },
+  fresh() { Object.assign(this, { run: null, seen: 0, cleared: 0, heard: 0, slip: 0, unplug: 0, call: 0, used: {}, parts: [], gear: {}, forged: 0, boons: {} }); this.store(); },
   store() { try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(KEEP.map(k => [k, this[k]])))); } catch { } },
 };
 
@@ -98,7 +99,7 @@ const game = {
   /** 대기실의 오락기: 코드를 넣으면 치트 모드가 켜지고, 이미 켜져 있으면 바로 치트 메뉴가 나온다 */
   arcade() { this.paused = true; const back = () => this.pause(false); save.open ? this.cheats(back) : this.menu = new Arcade({ back, open: key => { save.key = key; save.open = true; save.store(); this.cheats(back); } }); },
   /** 대기실의 모루: 주운 부품을 찍는다 */
-  forge() { this.paused = true; this.menu = new Forge({ env: save, back: () => this.pause(false), change: () => { this.stage.wear(); save.store(); } }); },
+  forge(page) { this.paused = true; this.menu = new Forge({ env: save, page, back: () => this.pause(false), change: () => { this.stage.wear(); save.store(); } }); },
   /** 이 스테이지에서 찾은 부품 */
   finds() { const all = partsOf(this.no + 1); return all.filter(k => save.parts.includes(k)).length + ' / ' + all.length; },
   pause(on) {
@@ -106,7 +107,7 @@ const game = {
     this.menu = new Menu([...(skips(this.stage) ? [to('장면 건너뛰기', { ...this.stage.keep, room: d.next, flags: { ...this.stage.flags, ...d.nextFlags } })] : []), { label: '이어하기', act: () => this.pause(false) }, { label: '설정', act: () => this.settings() }, ...(save.open ? [{ label: '치트', act: () => this.cheats(() => this.pause(true)) }] : []), ...(d.calm ? [] : [to('이 스테이지 처음부터', { room: 'start' + (this.no + 1) }), to('대기실로', { room: 'lobby' })]), { label: '새로하기', act: () => this.begin() }, to('타이틀로', { room: 'title' })], { title: '멈춤', gap: 22, note: d.calm ? null : () => ['이 스테이지에서 찾은 부품  ' + this.finds()], notes: d.calm ? 0 : 1 });
   },
   /** 방에서 띄우는 물음: { title, items: [[글, 할 일]] } */
-  asking(q) { if (q.arcade) return this.arcade(); if (q.forge) return this.forge(); this.paused = true; const close = () => this.pause(false); this.menu = new Menu([...q.items.map(([label, act]) => ({ label, act: () => { close(); act?.(); } })), { label: '그만두기', act: close }], { title: q.title, back: close }); },
+  asking(q) { if (q.arcade) return this.arcade(); if (q.forge) return this.forge(q.page); this.paused = true; const close = () => this.pause(false); this.menu = new Menu([...q.items.map(([label, act]) => ({ label, act: () => { close(); act?.(); } })), { label: '그만두기', act: close }], { title: q.title, back: close }); },
   /** 보스전의 음악. 멈춰 있는 동안은 소리를 줄인다 */
   sound() { const q = this.scene === 'play' ? this.stage.score : null; music(q?.[0], (q?.[1] || 0) * (this.paused ? .35 : 1)); },
   /** 화면을 덮은 다음 장면을 바꾼다 */
@@ -126,7 +127,8 @@ const game = {
     if (cut && !s.cutscene && s.flags.intro && !s.flags.carded) { s.flags.carded = 1; this.cardT = 0; } if (s.ask) { const q = s.ask; s.ask = null; this.asking(q); return; }
     s.card = !s.cutscene && this.cardT < 3.4; if (s.saved) { s.saved === true && !s.def.calm ? this.record() : save.store(); s.saved = false; } if (s.exit && !this.next) this.go(() => this.play(s.exit), false);
     if (s.player.dead && s.dead <= 0) this.go(() => this.play({ ...s.keep, again: 1 }));
-    if (s.done) { this.scene = 'clear'; this.t = 0; this.dark = s.fadeTo; s.fade = s.fadeTo = 0; save.run = null; save.cleared = Math.max(save.cleared, this.no + 1); const old = save.record(this.no, s.low); this.best = !s.cheated && (!old || s.time < old); if (this.best) save.keep(this.no, s.low, s.time); save.store(); this.menu = new Menu([...(this.no < STAGES.length - 1 ? [this.no === 3 ? ['다음 야간 근무로', 'lobby'] : [['중앙재생병원으로', '이어지는 이야기로', '아침이 된 상가로'][this.no], 'start' + (this.no + 2)]] : []), ...(this.no === 3 ? [] : [['대기실로', 'lobby']]), ['다시 하기', 'start' + (this.no + 1)], ['타이틀로', 'title']].map(([label, room]) => ({ label, act: () => this.go(() => this.play({ room })) }))); }
+    if (s.done) { this.scene = 'clear'; this.t = 0; this.dark = s.fadeTo; s.fade = s.fadeTo = 0; save.run = null; save.cleared = Math.max(save.cleared, this.no + 1); const old = save.record(this.no, s.low); this.best = !s.cheated && (!old || s.time < old); if (this.best) save.keep(this.no, s.low, s.time); save.store(); const next = this.no < STAGES.length - 1 && this.no !== 3 ? [[['중앙재생병원으로', '이어지는 이야기로', '아침이 된 상가로'][this.no], 'start' + (this.no + 2)]] : [], home = [[this.no === 3 ? '다음 야간 근무로' : '대기실로', 'lobby']]; this.gift = fresh(save).find(k => BOONS[k].won === this.no + 1);
+      this.menu = new Menu([...(this.gift ? [...home, ...next] : [...next, ...home]), ['다시 하기', 'start' + (this.no + 1)], ['타이틀로', 'title']].map(([label, room]) => ({ label, act: () => this.go(() => this.play({ room })) }))); }
   },
 
   draw() {
@@ -147,7 +149,7 @@ const game = {
   drawClear(ctx, w, h) {
     const s = this.stage, a = Math.min(1, this.t * 1.6), [head, sub] = STAGES[this.no].clear; ctx.globalAlpha = this.dark || a * .78; ctx.fillStyle = '#05090f'; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; if (this.t < .5) return; const y = Math.round(h / 2 - 124), cx = w >> 1;             // 어두워진 채로 끝난 방은 어둠 위에 적는다
     text(ctx, head, cx, y, { font: 'Galmuri11B', color: '#efe9cf', align: 'center', scale: 2 }); text(ctx, sub, cx, y + 34, { color: '#e6c559', align: 'center' });
-    [['난이도', LEVELS[s.low].name], ['시간', clock(s.time) + (this.best ? '  최고 기록' : s.cheated ? '  치트 사용' : '')], ['처치', s.kills], ['쓰러진 횟수', s.deaths], ['부품', this.finds()]].forEach(([k, v], i) => { text(ctx, k, cx - 12, y + 66 + i * 19, { color: '#8fa9a6', align: 'right' }); text(ctx, v, cx + 8, y + 66 + i * 19, { font: 'Galmuri11B', color: '#7fe8d6' }); });
+    [['난이도', LEVELS[s.low].name], ['시간', clock(s.time) + (this.best ? '  최고 기록' : s.cheated ? '  치트 사용' : '')], ['처치', s.kills], ['쓰러진 횟수', s.deaths], ['부품', this.finds()], ...(this.gift ? [['새 강화', BOONS[this.gift].name, '대기실의 특수 모루에서 더합니다']] : [])].forEach(([k, v, more], i) => { const Y = y + 64 + i * (this.gift ? 17 : 19); text(ctx, k, cx - 12, Y, { color: '#8fa9a6', align: 'right' }); text(ctx, v, cx + 8, Y, { font: 'Galmuri11B', color: more ? '#ffd66b' : '#7fe8d6' }); if (more) text(ctx, more, cx + 16 + textWidth(v, 'Galmuri11B'), Y + 1, { font: 'Galmuri9', color: '#e6c559' }); });
     this.menu.draw(ctx, cx, y + 173, this.t, 'center');
   },
 };

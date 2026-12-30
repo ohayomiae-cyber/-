@@ -1,6 +1,7 @@
 // ② 지하 재배단지. 화물 승강기가 상가 바닥 아래로 내려가면 밀밭이 펼쳐진다. 태양 용접을 처음 쓰는 구간
 import { CAVE, F, GOLD, Plan, T, aside, clamp, ease, far, steps } from './common.js';
 import { WIND, drawTrain, length } from '../../game/harvester.js';
+import { fresh } from '../../game/boons.js';
 import { drawProp } from '../../core/assets.js';
 import { U } from '../../core/view.js';
 import { ambience, sfx } from '../../core/audio.js';
@@ -36,7 +37,7 @@ export const field1 = {
   cps: [[27.4, G], [76.6, G], [125.4, G]], rings: [[80.6, G - 9]], shutters: [['L', 100, G - 7, G - 1, true], ['R', 122, G - 7, G - 1, true]],
   arenas: [{ x0: 102, x1: 121, floor: G, L: 'L', R: 'R', waves: [[['h', 118, G, -1], ['h', 105, G, 1]], [['f', 112, G], ['m', 116, G - 7]]] }],
   foes: [['h', 37, G, -1], ['m', 55.5, G - 9, -1], ['f', 69, G, -1], ['m', 88, G - 8, -1], ['f', 95, G, -1], ['h', 140, G, -1]],
-  hints: [{ x: 34, y: G - 8, label: '사냥개를 케우스로 건다. 내달리는 동안에도 걸린다', kb: '{hook}', pad: 'RB', touch: '케우스', use: 'melt', far: 2.4 }, { x: 80.6, y: G - 6, label: '고리에 케우스를 걸고 건너간다', kb: '{hook}', pad: 'RB', touch: '케우스', far: 1.7 }],
+  hints: [{ x: 34, y: G - 8, label: '사냥개를 케우스로 건다. 내달리는 동안에도 걸린다', kb: '{hook}', pad: 'RB', touch: '케우스', use: 'melt', far: 2.4, when: s => s.sun }, { x: 34, y: G - 8, label: '〈태양 용접〉을 아직 더하지 않았습니다. 대기실의 특수 모루에서 더할 수 있습니다', far: 2.4, when: s => fresh(s.env).includes('sun') }, { x: 80.6, y: G - 6, label: '고리에 케우스를 걸고 건너간다', kb: '{hook}', pad: 'RB', touch: '케우스', far: 1.7 }],
   setup(s) { s.car = { y: s.flags.in ? GY : CAR.top }; s.pan = 0; if (!s.flags.in) s.player.place(6.4 * T, CAR.top); },
   *enter(s) { if (s.flags.in) { s.fadeTo = 0; yield .2; return; } yield* descend(s); },
   tick(s, dt) {

@@ -1,5 +1,5 @@
 // 방 하나의 모든 것: 지도 · 사물 · 몹 · 카메라 · 판정 · 대본
-import { LEVELS, SIGN, SNAKE, TILE as T } from './tuning.js';
+import { LEVELS, SIGN, TILE as T } from './tuning.js';
 import { TileMap } from '../core/tilemap.js';
 import { TileArt } from './tiles.js';
 import { Backdrop, Metro } from './backdrop.js';
@@ -26,6 +26,7 @@ import { keys, label } from '../core/keys.js';
 import { ambience, sfx } from '../core/audio.js';
 import { wipe } from './hud.js';
 import { FALL } from './fall.js';
+import { usable } from './boons.js';
 import { Deck, Water } from './water.js';
 import { Canal } from './canal.js';
 import { Find } from './find.js';
@@ -61,8 +62,8 @@ export class Stage {
   get keep() { return { room: this.def.id, cp: this.cp, cleared: [...this.cleared], slain: [this.def.id, ...this.slain], flags: { ...this.flags }, kills: this.kills, time: this.time, deaths: this.deaths, low: this.low, ...(this.cheated && { cheated: 1 }) }; }
   /** 케우스가 걸고 있는 적 */
   get caught() { const c = this.player.snake; return c.state === 'grip' ? c.target.foe : null; }
-  /** 태양 용접을 쓸 수 있는가. 아폴론에게서 얻고, 다음인 4스테이지부터 쓴다 */
-  get sun() { return this.def.no >= SNAKE.sun; } get reaps() { return this.def.no >= SNAKE.reap; }
+  /** 태양 용접, 거두기를 쓸 수 있는가. 쓸 수 있는 스테이지이고, 특수 모루에서 케우스에 더해 두었을 때(boons.js) */
+  get sun() { return usable(this.env, 'sun', this.def.no); } get reaps() { return usable(this.env, 'reap', this.def.no); }
   /** 지금 나와야 할 음악 [곡, 크기]. 보스의 이름이 뜰 때 시작해 쓰러질 때 끝난다. 모습이 바뀌는 동안은 잦아들었다가 2페이즈의 곡으로 넘어간다 */
   get score() {
     const b = this.boss; if (!this.def.tune || !b?.alive || b.hp <= 0 || this.player.dead || this.done) { this.tuned = false; return null; } if (this.title || !this.cutscene) this.tuned = true; if (!this.tuned) return null;

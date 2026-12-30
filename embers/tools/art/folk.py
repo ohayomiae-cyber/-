@@ -200,7 +200,7 @@ class soul(Folk):
     def draw(c, o):
         if 'cower' in o: return crouch(c, o, WHO[o['kind']], soul_wear(o['kind']))
         w_ = WHO[o.get('kind', 0)]; q, f, P = c.setup({**{k: v for k, v in w_.items() if k in ('hip', 'l1', 'l2')}, **o}); k = q['kind']; s = q['sway']; pal = {**SKIN, **w_['hair']}; hd = blink(w_['head']) if q['face'] else w_['head']; hx, hy = V(*P(0, -62)) + (-5.2 + q['head'][0], -15.4 - (k in (2, 4)) + q['head'][1]); head = lambda: grid(f, hd, pal, hx, hy)
-        arm = lambda S, C, G=SK, rad=(3.9, 4.3, 3.8), l=(13.8, 12), x=(-10.4, 10.2), z=.88, cuff=None, kind='rest', cl=2.: c.arm(f, P(x[S == 'F'], -56.4), q['a' + S], C, hand(G, kind, z), rad=rad, l=l, far=S == 'F', cuff=cuff, cl=cl)
+        arm = lambda S, C, G=SK, rad=(3.9, 4.3, 3.8), l=(13.8, 12), x=(-10.4, 10.2), z=.88, cuff=None, kind=None, cl=2.: c.arm(f, P(x[S == 'F'], -56.4), q['a' + S], C, hand(G, kind or q['h' + S], z), rad=rad, l=l, far=S == 'F', cuff=cuff, cl=cl)
         legs = lambda C, b, rad, x=5, cut=None: c.legs(f, q, C, b, x, rad, cut)
         neck = lambda: shape(f, [P(-1, -67), P(5.6, -67), P(6.2, -59), P(-1.4, -59)], (SKIN['s'], INK), (SKIN['d'], P(-3, -69), P(8, -69), P(8, -65.4), P(-3, -66)))
         if k == 0:
@@ -252,6 +252,7 @@ class soul(Folk):
             A[f'fall{k}'] = [dict((flail, tuck)[i % 2], roll=i // 2) for i in range(8)]                              # 계단에서 떨어지며 구른다: 두 자세를 뒤로 90도씩
             A[f'duck{k}'] = [dict(kind=k, lean=13, dy=9, aN=(-10, 22), aF=(58, 104), F=(11, 0, 0), N=(-8, 0, -10), head=(2, 3), sway=1, face=1, bag=3), dict(kind=k, cower=1), dict(kind=k, cower=1, q=1)]                              # 움찔 무릎이 꺾이고 → 웅크려 머리를 감싼 채 떤다(cower.py)
             A[f'walk{k}'] = [dict(p, bag=[-4, -2, 0, 3, 4, 2, 0, -3][i]) for i, p in enumerate(walk(lean=[3, 2, 3, 5, 4][k], arm=[.8, .8, 1., .7, .7][k], kind=k))]
+            A[f'give{k}'] = [dict(base, aF=(30, 58), hF='flat', lean=1), dict(base, aF=(56, 26), hF='flat', lean=3, F=(8, 0, 0), head=(1, 0))]                              # 동전을 내민다(5스테이지)
         return A
 
 # ── 상가의 상인: 빵집, 꽃집, 청과. 승객과 같은 몸에 앞치마를 둘렀다 ──
@@ -286,7 +287,7 @@ class vendor(soul):
         f.rim(INK); return f.a, {}
     @classmethod
     def anims(c):
-        A = {k: v for k, v in super().anims().items() if not k.startswith('fall')}; w = dict(kind=1, lean=6, F=(9, 0, 0), N=(-8, 0, 0))
+        A = {k: v for k, v in super().anims().items() if not k.startswith(('fall', 'give'))}; w = dict(kind=1, lean=6, F=(9, 0, 0), N=(-8, 0, 0))
         A['sweep1'] = [dict(w, broom=(b, h), bend=s, aN=(a, 40), aF=(a + 16, 34), sway=v, tw=.5 * (i % 2), face=0) for i, (b, h, s, a, v) in enumerate([(18, 15, -5, 22, 1), (26, 16, -6, 28, 2), (34, 17, -3, 34, 2), (33, 17, 4, 32, 1), (25, 16, 5, 26, 0), (18, 15, 3, 22, 0)])]
         A['raise1'] = [dict(kind=1, lean=8, dy=5, aN=(30, 6), aF=(36, 6), F=(10, 0, 0), N=(-7, 0, 0)), dict(kind=1, lean=4, aN=(78, 12), aF=(86, 10), F=(8, 0, 0)), dict(kind=1, lean=0, aN=(138, 8), aF=(146, 8), head=(0, -1), up=1), dict(kind=1, lean=-1, aN=(158, 6), aF=(164, 6), N=(-7, 0, 0), head=(0, -1), up=1)]; return A
 

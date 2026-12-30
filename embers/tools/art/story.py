@@ -122,6 +122,21 @@ def paper():
         if k: a = text(k, 'Galmuri9'); c.mask(a, '#8a7f5e', 13, y)
         b = text(v, 'Galmuri11'); c.mask(b, '#2c2a26' if i != 4 else R_[1], 42, y - 1); c.rect(40, y + 12, w - 60, 1, CR[2])
     c.rect(83, 0, 30, 9, S_[1]); c.rect(84, 1, 28, 7, S_[3]); c.rect(84, 1, 28, 1, S_[5]); X, Y = c.xy(w - 40, h - 25); d = np.hypot(X, Y); c.mask((d < 13) & (d > 11), R_[2]); t = text('관제', 'Galmuri9'); c.mask(t, R_[2], w - 40 - t.shape[1] / 2, h - 30); return c
+def blank():
+    """아무도 채우지 않은 작업 지시서"""
+    w, h = 204, 152; c = Canvas(w, h); c.rect(6, 6, w - 12, h - 10, '#0a0e10'); c.rect(4, 3, w - 12, h - 10, CR[3]); c.rect(4, 3, w - 12, 25, R_[2]); c.rect(4, 3, w - 12, 1, R_[3]); t = text('작업 지시서', 'Galmuri11-Bold'); c.mask(t, CR[3], w / 2 - 2 - t.shape[1] / 2, 13); c.rect(4, 28, w - 12, 1, '#8e2a22')
+    for i, k in enumerate(('담당', '장소', '내용', '', '비고')):
+        y = 39 + i * 19
+        if k: a = text(k, 'Galmuri9'); c.mask(a, '#8a7f5e', 13, y)
+        c.rect(40, y + 12, w - 60, 1, CR[2])
+    b = text('야간 전기반', 'Galmuri11'); c.mask(b, '#2c2a26', 42, 38); c.rect(83, 0, 30, 9, S_[1]); c.rect(84, 1, 28, 7, S_[3]); c.rect(84, 1, 28, 1, S_[5]); return c
+def penned():
+    """주인공이 손으로 적은 장소: 하부 수로. 획이 조금씩 기울고 굵기가 고르지 않다"""
+    c = Canvas(86, 22); K = '#23407a'; L = lambda *P: [(c.line(*a, *b, K, 2.2)) for a, b in zip(P, P[1:])]
+    L((4, 3), (10, 2)); L((2, 6), (13, 5)); [L((7 + 3.4 * np.cos(a), 11 + 3.2 * np.sin(a)), (7 + 3.4 * np.cos(a + .6), 11 + 3.2 * np.sin(a + .6))) for a in np.arange(0, 6.3, .6)]; L((16, 2), (16.6, 17)); L((16.4, 9), (20, 8.6))                                                  # 하
+    L((25, 2), (25.4, 9)); L((34, 1.6), (33.8, 9)); L((25.2, 5.4), (34, 5)); L((25.4, 9), (33.8, 8.6)); L((22.6, 12.4), (37.4, 11.6)); L((30, 12), (30.4, 18.4))                      # 부
+    L((54, 1.6), (47.6, 8.4)); L((53.6, 2.4), (60, 7.6)); L((45.6, 11.8), (62, 11)); L((53.6, 11.4), (54, 18.4))                                                                    # 수
+    L((67, 2.4), (78, 2), (77.6, 5.4), (67.6, 6), (67.6, 9.4), (79, 8.8)); L((73, 9.4), (73.2, 13.4)); L((64.6, 14.4), (82, 13.4)); return c                                            # 로
 def photo():
     """야간 전기반 단체 사진: 게임에 나오는 그림 그대로 세워 찍는다"""
     from people import hero; from folk import mate, chief; w, h = 176, 124; c = Canvas(w, h); c.rect(0, 0, w, h, OUT); c.rect(1, 1, w - 2, h - 2, WD[2]); c.rect(1, 1, w - 2, 1, WD[5]); c.rect(1, 1, 1, h - 2, WD[4]); c.rect(8, 8, w - 16, h - 16, CR[3]); c.rect(12, 12, w - 24, h - 36, '#41615f')
@@ -146,4 +161,4 @@ def charger(plug):
     if not plug: c.rect(x + 13, y - 4, 5, 2, S_[4]); c.rect(x + 13, y + 2, 5, 2, S_[4])
     c.rect(0, 0, w, 1, OUT); c.frame(0, 0, w, h, OUT); return c
 
-def items(): return {**{f'staff{i}': staff(i) for i in range(9)}, **{f'wrist{i}': wrist(i) for i in range(4)}, 'orderBig': paper(), 'photoBig': photo(), 'charger1': charger(1), 'charger0': charger(0)}
+def items(): return {**{f'staff{i}': staff(i) for i in range(9)}, **{f'wrist{i}': wrist(i) for i in range(4)}, 'orderBig': paper(), 'orderNew': blank(), 'orderPen': penned(), 'photoBig': photo(), 'charger1': charger(1), 'charger0': charger(0)}

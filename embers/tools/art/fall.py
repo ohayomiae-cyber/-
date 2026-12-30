@@ -94,7 +94,12 @@ def bed(b):
           *[(col, (s + x, 16), (s + x + 5, 16), (s + x + 4, 61), (s + x - 1, 61)) for x, col in ((13, ST[0]), (34, ST[0]), (59, ST[0]))], *[(ST[1], (s + x, 46), (s + x + 5, 46), (s + x + 4, 61), (s + x - 1, 61)) for x in (13, 34, 59)],
           (BL[0], (s - 6, 57), (s + 82, 57), (s + 82, 61), (s - 6, 61)))
     return c
-def items(): return dict(fallen0=fallen(0), fallen1=fallen(1), crater=crater(), staffCoil=staff(), staffLay1=laid(1), staffLay0=laid(0), hut0=hut(0), hut1=hut(1), sofaBed0=bed(0), sofaBed1=bed(1))
+def track():
+    """전기반 앞을 지나는 철길 한 마디: 침목 위에 놓인 레일"""
+    c = Canvas(64, 8)
+    for x in (2, 18, 34, 50): c.rect(x, 4, 12, 4, '#0b1418'); c.rect(x + .7, 4, 10.6, 3, '#3a2c28'); c.rect(x + .7, 4, 10.6, .7, '#6a4e40')
+    c.rect(0, 0, 64, 5, '#0b1418'); c.rect(0, .7, 64, 1.4, '#8fa3aa'); c.rect(0, .7, 64, .7, '#c8d6d4'); c.rect(0, 2, 64, 1.4, '#3c4c54'); c.rect(0, 3.3, 64, 1, '#56666c'); return c
+def items(): return dict(fallen0=fallen(0), fallen1=fallen(1), crater=crater(), trackL=track(), staffCoil=staff(), staffLay1=laid(1), staffLay0=laid(0), hut0=hut(0), hut1=hut(1), sofaBed0=bed(0), sofaBed1=bed(1))
 if __name__ == '__main__':
     import sys; from PIL import Image
     o = Image.new('RGBA', (560, 420), (62, 84, 88, 255)); x = y = m = 0

@@ -22,12 +22,13 @@ export class Canal {
     for (const n of this.d.layers) {
       const l = LAYER[n], im = this.pic(l.im), y = Math.round(H - l.up + rise * l.ky); let x = -Math.round(X * l.k + this.d.dx) % im.width; if (x > 0) x -= im.width; if (n === 'near') this.windows(g, y); for (; x < W; x += im.width) g.drawImage(im, x, y); if (y + im.height < H) { g.fillStyle = '#0a111f'; g.fillRect(0, y + im.height, W, H); }
     }
+    this.stage.def.air0?.(g, cam, this.stage);                      // 배경 위에 덧그리는 것(철길에 난 구멍)
   }
   /** 침목 사이로 비치는 창문 */
-  windows(g, y) { const r = this.train; if (!r) return; g.fillStyle = '#05070f'; g.fillRect(0, y - 40, view.w, 66); for (let i = 0; i < r.cars * CAR; i++) { if (i % CAR === CAR - 1) continue; const x = Math.round(r.x + i * WIN); if (x > view.w || x < -40) continue; g.fillStyle = '#f2b24c'; g.fillRect(x, y - 30, 30, 54); g.fillStyle = '#ffdf90'; g.fillRect(x + 2, y - 28, 26, 40); } }
+  windows(g, y, clip) { const r = this.train; if (!r) return; if (clip) { g.save(); g.beginPath(); g.rect(clip[0], y - 60, clip[1] - clip[0], 140); g.clip(); this.windows(g, y); g.restore(); return; } g.fillStyle = '#05070f'; g.fillRect(Math.round(r.x) - 14, y - 44, Math.round(r.len) + 14, 70); for (let i = 0; i < r.cars * CAR; i++) { if (i % CAR === CAR - 1) continue; const x = Math.round(r.x + i * WIN); if (x > view.w || x < -40) continue; g.fillStyle = '#f2b24c'; g.fillRect(x, y - 30, 30, 54); g.fillStyle = '#ffdf90'; g.fillRect(x + 2, y - 28, 26, 40); } }
   /** 창문에서 떨어지는 빛줄기. 물과 배 위를 훑고 지나간다 */
   shafts(g, cam, y0, y1, a = .1) {
     const r = this.train; if (!r) return; const sl = -r.dir * .22; g.globalCompositeOperation = 'lighter'; g.fillStyle = '#ffcf7a'; for (let i = 0; i < r.cars * CAR; i++) { if (i % CAR === CAR - 1) continue; const x = r.x + i * WIN; if (x > view.w + 90 || x < -120) continue; g.globalAlpha = a; for (let y = y0; y < y1; y += 6) { const w = 26 + (y - y0) * .06; g.fillRect(Math.round(x + (y - y0) * sl), y, Math.round(w), Math.min(6, y1 - y)); } g.globalAlpha = a * 2.6; g.fillRect(Math.round(x + (y1 - y0) * sl) - 2, y1 - 2, Math.round(30 + (y1 - y0) * .06), 3); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
-  drawFront(ctx, cam) { const w = this.stage.water; this.shafts(ctx.g, cam, 0, Math.round(((w ? w.y : this.floor) - cam.y) * U) + 2, this.stage.gloom ? .16 : .09); }
+  drawFront(ctx, cam) { const w = this.stage.water; this.shafts(ctx.g, cam, Math.max(0, Math.round(view.h - LAYER.near.up + (cam.y0 - cam.y) * U * LAYER.near.ky) + 66), Math.round(((w ? w.y : this.floor) - cam.y) * U) + 2, this.stage.gloom ? .16 : .09); }
 }

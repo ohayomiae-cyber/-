@@ -95,12 +95,14 @@ def panel():
     for i in range(5): x = 14 + i * 17; r(x, 56, 9, 34, K0); r(x + 1, 57, 7, 32, GR[0]); r(x + 3, 58, 3, 30, K0); y = (62, 74, 66, 80, 70)[i]; r(x - 1, y, 11, 7, K0); r(x, y + 1, 9, 5, YL[2]); r(x, y + 1, 9, 1, YL[4])
     c.ds(118, 74, 18, K0); c.ds(118, 74, 16, MT[2]); c.ds(118, 74, 12.6, GR[2]); [c.ln(118, 74, 118 + 14 * np.cos(t), 74 + 14 * np.sin(t), MT[3], 2) for t in (.5, 2.6, 4.7)]; c.ds(118, 74, 4.6, K0); c.ds(118, 74, 3.2, YL[2]); label(c, '채광', 14, 94, 40); return c
 def log():
-    """제어판의 화면: 한 날짜 아래 두 개의 일출"""
-    W, H = 288, 184; c = D(W, H); r = c.r; r(0, 0, W, H, K0); r(2, 2, W - 4, H - 4, MT[2]); r(2, 2, W - 4, 2, MT[4]); r(9, 9, W - 18, H - 18, K0); r(11, 11, W - 22, H - 22, '#131d19'); A, B, G1, G2 = '#f7cf6a', '#fff2bc', '#24382f', '#7da05e'; c.tx('채광 기록 · 오늘', 78, 18, B, BIG); c.tx('일출 2회', 238, 18, A, BIG); r(20, 36, W - 40, 1, G2)
-    [r(20, y, W - 40, 1, G1) for y in (62, 86, 110)]; [r(x, 44, 1, 92, G1) for x in range(44, W - 20, 24)]; r(20, 134, W - 40, 1, G2)
-    f = lambda x: 132 if x < 62 else 50 if x < 80 else 132 if x < 112 else 132 - 74 * (1 - np.cos(min(1, (x - 112) / 140) * np.pi)) / 2; p = f(20)
-    for x in range(20, W - 20): y = f(x); a, b = sorted((p, y)); y < 131 and r(x, int(y), 1, 134 - int(y), '#3a3a22'); r(x, int(a), 1, int(b - a) + 2, A); p = y
-    c.tx('첫 번째', 71, 140, B, BIG); c.tx('두 번째', 190, 140, B, BIG); c.tx('공연장 쪽 · 갑자기', 72, 158, G2, SML); c.tx('동쪽 · 천천히', 190, 158, G2, SML); [r(x, 11, 1, H - 22, '#18251f') for x in range(12, W - 11, 3) if 0]; return c
+    """제어판의 화면: 하루의 일조량. 새벽에 갑자기 솟았다 꺼진 빛과, 그 뒤 천천히 밝아진 아침. 글자는 제목과 두 축뿐이다. 오른쪽에는 열차가 무엇을 보고 떠나는지 적은 안내판"""
+    W, H = 288, 184; c = D(W + 150, H); r = c.r; r(0, 0, W, H, K0); r(2, 2, W - 4, H - 4, MT[2]); r(2, 2, W - 4, 2, MT[4]); r(9, 9, W - 18, H - 18, K0); r(11, 11, W - 22, H - 22, '#131d19'); A, B, G1, G2 = '#f7cf6a', '#fff2bc', '#24382f', '#7da05e'; c.tx('채광 기록 · 오늘', 78, 18, B, BIG); r(20, 36, W - 40, 1, G2)
+    L, R, O = 46, 262, 148; [r(L, O - i * 25, R - L, 1, G1) for i in (1, 2, 3)]; [r(x, 52, 1, O - 52, G1) for x in range(L + 24, R, 24)]                                                              # L, R, O: 두 축의 왼쪽 끝, 오른쪽 끝, 바닥
+    f = lambda u: O - 2 if u < 36 else 58 if u < 54 else O - 2 if u < 84 else O - 2 - 78 * (1 - np.cos(min(1, (u - 84) / 118) * np.pi)) / 2; p = f(0)
+    for u in range(1, R - L - 2): y = f(u); a, b = sorted((p, y)); y < O - 3 and r(L + u, int(y), 1, O - int(y), '#3a3a22'); r(L + u, int(a), 1, int(b - a) + 2, A); p = y
+    r(L - 1, 46, 2, O - 44, G2); r(L - 1, O, R - L + 6, 2, G2); [(r(L - 1 - i, 44 + i, 2 + i * 2, 1, G2), r(R + 7 - i, O - i, 1, 2 + i * 2, G2)) for i in range(4)]; [c.tx(s, 29, 72 + i * 17, B, BIG) for i, s in enumerate('일조량')]; c.tx('시간', (L + R) / 2, 154, B, BIG)
+    X, Y, w, h = W + 6, 33, 144, 118; r(X, Y, w, h, K0); r(X + 1, Y + 1, w - 2, h - 2, IV[3]); r(X + 1, Y + 1, w - 2, 2, IV[4]); r(X + 1, Y + h - 4, w - 2, 3, IV[2]); r(X + 1, Y + 3, w - 2, 9, GR[2]); r(X + 1, Y + 3, w - 2, 1, GR[4]); r(X + 1, Y + 12, w - 2, 1, K0)
+    [bolt(c, x, y) for x in (X + 5, X + w - 8) for y in (Y + 17, Y + h - 11)]; [c.tx(s, X + w / 2, Y + 25 + i * 20, '#2a2230', BIG) for i, s in enumerate(('수확 열차는', '태양빛을 감지해서', '자동으로', '운행됩니다'))]; return c
 def linemap():
     """기관실 벽의 노선도. 굴에서 나온 선로가 분기기에서 둘로 갈라진다: 왼쪽은 사람이 일하는 정비 선로, 오른쪽은 종자 온실. 보관고의 실제 배치와 같다"""
     W, H = 316, 196; c = D(W, H); r = c.r; r(0, 0, W, H, K0); r(2, 2, W - 4, H - 4, MT[2]); r(2, 2, W - 4, 2, MT[4]); r(9, 9, W - 18, H - 18, K0); r(11, 11, W - 22, H - 22, IV[4]); r(11, 11, W - 22, 24, GR[2]); r(11, 11, W - 22, 1, GR[4]); r(11, 34, W - 22, 1, K0); c.tx('수확선 노선도', W / 2, 16, '#fef0c9', BIG); INK, DIM = '#2a2230', '#b0997a'

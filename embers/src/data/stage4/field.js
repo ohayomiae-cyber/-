@@ -57,7 +57,7 @@ const W2 = 146, FY = F * T, PX = 121, GX = 133;
 const p2 = new Plan(W2, 20).box(0, 0, W2 - 1, 19, '#').box(0, 2, W2 - 4, F - 1, '.').box(55, F, 62, 19, '.').box(88, 2, 89, F - 8, '#').box(113, 2, 114, F - 8, '#').box(129, 2, W2 - 4, F - 1, ':');
 const HAY2 = [['frHay1', 48, 3, F - 2, F], ['frHay2', 72, 4, F - 3, F], ['frHay1', 73, 3, F - 5, F - 3]], hay2 = stack(p2, HAY2); p2.box(51, F - 5, 55, F - 5, '=').box(59, F - 7, 63, F - 7, '=');
 function* look(s) {
-  const h = s.player, g = s.prop('gate'), again = s.flags.open; s.flags.log = 1; h.vx = 0; h.face = 1; h.pose = ['use', 0]; yield .3; h.pose = ['use', 1]; sfx('ui'); yield .3; s.photo = { n: 'frLog', t: 0 }; sfx('gauge', .5); yield 2.6; s.finger = s.t; sfx('tick'); yield 1.1; if (!again) yield* s.say(h, '……저때였구나.', 2.2); yield .4; s.photo = null; s.finger = 0; h.pose = null; if (again) { yield .2; return; } yield .5;
+  const h = s.player, g = s.prop('gate'), again = s.flags.open; s.flags.log = 1; h.vx = 0; h.face = 1; h.pose = ['use', 0]; yield .3; h.pose = ['use', 1]; sfx('ui'); yield .3; s.photo = { n: 'frLog', t: 0 }; sfx('gauge', .5); yield 2.4; s.finger = s.t; sfx('tick'); yield 1.7; sfx('tick'); yield 3; s.photo = null; s.finger = 0; h.pose = null; if (again) { yield .2; return; } yield .5;
   s.focus = { x: (GX + 2) * T, foot: FY }; sfx('horn', .4); yield .9; g.n = 'frGate1'; sfx('heavydoor'); s.shake(1.5); yield 1.1; s.focus = null; s.flags.open = 1; s.saved = true;                    // 두 번째 가동 신호가 닿자 선별동의 문이 저절로 열린다
 }
 export const field2 = {
@@ -74,5 +74,6 @@ export const field2 = {
   *enter(s) { s.fadeTo = 0; yield .2; },
   tick(s, dt) { steps(s, dt); bells(s); runTrain(s, dt); },
   mark: s => s.cp < 1 && !s.cleared.has(0) ? null : !s.cleared.has(0) ? null : !s.flags.log ? [PX + 3, 9.6] : s.flags.open ? [GX + 2.4, 9.4] : null,
-  over(g, s, W, H) { if (!s.photo || !s.finger) return; const x = Math.round((W - 288) / 2), y = Math.round((H - 184) / 2) - 20, on = (s.t - s.finger) % .8 < .55; if (!on) return; g.strokeStyle = '#ffb84a'; g.lineWidth = 2; g.strokeRect(x + 54, y + 42, 40, 96); },
+  /** 먼저 갑자기 솟은 첫 번째 빛을, 다음에 그 옆의 안내판을 짚는다 */
+  over(g, s, W, H) { if (!s.photo || !s.finger) return; const x = Math.round((W - 438) / 2), y = Math.round((H - 184) / 2) - 20, k = s.t - s.finger, q = k < 1.7 ? [74, 50, 34, 102] : [291, 30, 150, 124]; if ((k < 1.7 ? k : k - 1.7) % .8 >= .55) return; g.strokeStyle = '#ffb84a'; g.lineWidth = 2; g.strokeRect(x + q[0], y + q[1], q[2], q[3]); },
 };

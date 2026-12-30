@@ -19,8 +19,8 @@ const between = (s, x) => ({ get x() { return (s.player.cx + x) / 2; }, foot: FY
 function* arrive(s) {
   const h = s.player, w = s.her, d = s.last; s.flags.saw = 1; h.place(16 * T, FY - 176); h.face = 1; h.pose = ['fall', 0]; s.focus = { x: 17.2 * T, foot: FY }; s.snap(); s.fadeTo = 0; yield () => h.ground; h.pose = ['down', 0]; sfx('thud'); s.shake(3); s.fx.dust(h.cx, FY); yield .4; h.pose = ['land', 1]; yield .2; h.pose = null; yield .5;
   h.face = -1; s.focus = { x: LAD + 5 * T, foot: FY }; yield .8; d.slip = .5; sfx('clink', .6); yield .7; yield* s.say(d, '데메테르 님, 제발요! 차가 와요!', 1.4);
-  h.face = 1; s.focus = { x: 19 * T, foot: FY }; yield .6; yield* s.say(h, '저 사람 안 보여? 분기기부터 돌려!', 1.4); yield .5; yield* s.say(w, '보여. 아까부터 보고 있었어.', 1.6); yield .3;
-  w.face = 1; s.focus = { x: HOUSE + 5 * T, foot: FY }; yield .8; yield* s.say(w, '이쪽으로 돌리면 온실이 부서져. 내년에 뿌릴 씨앗이 전부 이 안에 있어.', 2); w.face = -1; yield .3; yield* s.say(w, '한 사람 때문에 내년 농사를 버릴 순 없어. 나는 안 돌려.', 2);
+  h.face = 1; s.focus = { x: 19 * T, foot: FY }; yield .6; yield* s.say(h, '저 사람 안 보여? 분기기부터 돌려!', 1.4); yield .5; yield* s.say(w, '보인다. 아까부터 보고 있었다.', 1.6); yield .3;
+  w.face = 1; s.focus = { x: HOUSE + 5 * T, foot: FY }; yield .8; yield* s.say(w, '이쪽으로 돌리면 온실이 무너진다. 내년에 뿌릴 씨앗이 모두 이 안에 있다.', 2); w.face = -1; yield .3; yield* s.say(w, '한 사람을 살리자고 내년 농사를 버릴 수는 없다. 나는 돌리지 않는다.', 2.2);
   s.focus = { x: 17.2 * T, foot: FY }; s.come = .001; sfx('horn', .6); s.shake(1.5); yield 1.3; h.face = -1; yield .5; h.face = 1; yield* s.say(h, '그럼 내가 돌릴게.', 1.3); s.focus = null; s.flags.asked = 1;
 }
 const DT = 1 / 120, NOSE = ENG, SAFE = 7.2 * T, WALL = 300;                                       // 대본의 한 걸음, 기관차의 길이, 굴 왼쪽의 안전한 자리, 짚 울타리가 서는 자리
@@ -32,7 +32,7 @@ function* pull(s) {
   // ① 위에서 내려다본 분기기
   s.fork = { t: 0 }; yield SNAP; sfx('lever'); sfx('clang', 1, .8); yield .2; for (let i = 0; i < 6; i++) { sfx('clack', .6 + i * .06); yield (FORK - SNAP - .2) / 6; } s.fork = null; s.tie = 0; h.pose = null;
   // ② 주인공은 굴 왼쪽으로 비키고, 데메테르는 온실 앞을 막는다
-  s.come = Math.max(s.come, 4.5); s.rush = 1; sfx('horn'); s.shake(3); s.focus = { x: 18 * T, foot: FY }; h.auto = { x: SAFE, v: 235 }; w.face = -1; w.pose('turn', 0); yield .25; yield* s.say(w, '안 돼! 거긴 온실이야!', .55);
+  s.come = Math.max(s.come, 4.5); s.rush = 1; sfx('horn'); s.shake(3); s.focus = { x: 18 * T, foot: FY }; h.auto = { x: SAFE, v: 235 }; w.face = -1; w.pose('turn', 0); yield .25; yield* s.say(w, '안 된다! 그쪽은 온실이다!', .55);
   s.focus = { x: 20 * T, foot: FY }; w.pose('knock', 0); yield .26; w.pose('knock', 1); sfx('thunk'); s.shake(5); s.fx.dust(WALL + 14, FY); m.wall = { x: WALL, k: 0 }; m.grow(0); yield .13; m.grow(1); yield .13; m.grow(2); yield .16; w.pose('brace', 0); sfx('horn'); yield .4; yield () => !h.auto; h.face = 1;
   // ③ 울타리에 걸려 느려졌다가, 그대로 뚫는다
   const q = s.run_ = { x: -NOSE + PORT, spin: 0 }, nose = () => q.x + NOSE, skid = n => { for (let i = 0; i < n; i++) s.fx.sparks(q.x + 60 + Math.random() * 170, FY - 2, '#ffb84a', 2, 200); }; s.come = 0; s.rush = 0; s.flashy = .45; sfx('train', 1); sfx('brake'); s.shake(6); s.focus = { get x() { return Math.max(20 * T, nose() + 34); }, foot: FY }; const x0 = q.x, x1 = WALL - 18 - NOSE;
@@ -60,8 +60,8 @@ const stand = a => a.pose('stand' + a.k, -1, 4);
 function* gleanBy(s, w) { let i = 0; while (!s.swat) { w.pose('kneel', [0, 1, 2, 1, 2, 3, 3][i++ % 7]); if (i % 7 === 6) sfx('seed', .9); yield .34; } }
 function* swat(s) {
   const h = s.player, w = s.her; h.auto = { x: 23.9 * T, v: 58 }; yield () => !h.auto; h.face = 1; yield .5; yield* s.say(h, '나도 같이 주울게.', 1); h.pose = ['lean', 0]; yield .95; s.swat = 1; w.pose('swat', 0); yield .16; w.pose('swat', 1); sfx('swing'); sfx('thunk'); s.shake(3); s.fx.spark(h.cx + 18, FY - 30); chaff(s, h.cx + 16, FY - 26, 6, -1, 60); h.pose = ['land', 0]; let v = -120, was = s.t; while (v < -4) { const dt = s.t - was; was = s.t; h.x += v * dt; v += 420 * dt; yield .008; } yield .2; w.pose('swat', 2); yield .5; h.pose = null; yield 1;
-  yield* s.say(w, '그 손으로 돌렸지. 어느 쪽에 뭐가 있는지 알고.', 2.4); yield .7; yield* s.say(h, '알았어. 거기 아직 한 사람이 있었어.', 2.3); yield .7;
-  yield* s.say(w, '그 한 사람 때문에 내년 밭이 전부 비었어.', 2); yield .4; yield* s.say(w, '밭을 망친 손은 거둬 가겠어.', 1.8); yield .5; yield* rise(s, w);
+  yield* s.say(w, '그 손으로 돌렸지. 어느 쪽에 무엇이 있는지 알면서도.', 2.4); yield .7; yield* s.say(h, '알았어. 거기 아직 한 사람이 있었어.', 2.3); yield .7;
+  yield* s.say(w, '그 한 사람 때문에 내년 밭이 모두 비었다.', 2); yield .4; yield* s.say(w, '밭을 망친 손은 내가 거두겠다.', 1.8); yield .5; yield* rise(s, w);
 }
 /** 낫을 고쳐 쥔다. 여기서 처음으로 체력 막대가 뜬다 */
 function* rise(s, w) { w.pose('grip', 0); sfx('straw', .5); yield .5; w.pose('grip', 1); sfx('clink', .5); yield .4; w.pose('grip', 2); sfx('scythe', .7); s.shake(4); chaff(s, w.x, FY - 8, 30, 0, 150); s.fx.wave(w.x, FY - 40); s.title = { t: 0, zone: ZONE, name: NAME }; ambience('vault'); yield 1.8; begin(s, w.x, w.face); }

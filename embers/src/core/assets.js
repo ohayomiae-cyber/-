@@ -52,6 +52,19 @@ export function drawChar(ctx, name, anim, frame, x, y, face, { sheet = '', alpha
 
 export function drawProp(ctx, name, x, y, flip = false) { const [sx, sy, w, h] = atlas.props[name], g = raw(ctx), X = at(ctx, x), Y = at(ctx, y); if (!flip) { g.drawImage(img.props, sx, sy, w, h, X, Y, w, h); return; } g.save(); g.translate(X + w, Y); g.scale(-1, 1); g.drawImage(img.props, sx, sy, w, h, 0, 0, w, h); g.restore(); }
 
+/** 소품의 바깥에 밝은 테두리를 한 도트 두르고, 배경에 묻히지 않게 어두운 줄을 한 번 더 두른다. 안쪽 구멍과 좁은 틈에는 그리지 않아 모양이 그대로 남는다 */
+const rims = new Map();
+export function drawRim(ctx, name, x, y, color, edge = '#04070c') {
+  const M = 5, key = name + color + edge; let c = rims.get(key);
+  if (!c) {
+    const [sx, sy, sw, sh] = atlas.props[name], w = sw + M * 2, h = sh + M * 2; let g;[c, g] = makeCanvas(w, h); g.drawImage(img.props, sx, sy, sw, sh, M, M, sw, sh); const px = g.getImageData(0, 0, w, h).data;
+    const near = (m, v) => m.map((q, i) => { const X = i % w; return q === v || X && m[i - 1] === v || X < w - 1 && m[i + 1] === v || m[i - w] === v || m[i + w] === v ? v : q; }); let m = new Uint8Array(w * h).map((_, i) => px[i * 4 + 3] ? 1 : 0); m = near(near(near(near(m, 1), 1), 0), 0);
+    const out = new Uint8Array(w * h), todo = [0]; while (todo.length) { const i = todo.pop(); if (i < 0 || i >= w * h || out[i] || m[i]) continue; out[i] = 1; const X = i % w; if (X) todo.push(i - 1); if (X < w - 1) todo.push(i + 1); todo.push(i - w, i + w); }
+    let q = out.map(v => 1 - v); for (const s of [color, edge]) { const n = near(q, 1); g.fillStyle = s; n.forEach((v, i) => { if (v && !q[i]) g.fillRect(i % w, i / w | 0, 1, 1); }); q = n; } rims.set(key, c);
+  }
+  raw(ctx).drawImage(c, at(ctx, x) - M, at(ctx, y) - M);
+}
+
 /** 이펙트 프레임. (x, y) = 중심 */
 export function drawFx(ctx, name, frame, x, y, face = 1) {
   const f = atlas.fx[name]; if (frame >= f.n) return; const g = raw(ctx);

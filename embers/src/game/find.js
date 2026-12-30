@@ -1,5 +1,5 @@
 // 스테이지에 놓인 부품. 밟으면 줍고, 손이 닿지 않으면 케우스로 물어 온다. 한 번 주운 것은 다시 나오지 않는다. 부품 치트로 가진 동안에도 나오지 않고, 끄면 그 자리에 다시 나온다. 방의 parts: [[이름, x, 줄, { when, drop }], …]
-import { drawProp } from '../core/assets.js';
+import { drawRim, glow } from '../core/assets.js';
 import { sfx } from '../core/audio.js';
 import { PARTS, has, partsOf } from './gear.js';
 
@@ -26,7 +26,13 @@ export class Find {
     sfx('latch'); sfx('clink', .8); s.fx.sparks(this.x, this.y - 6, '#ffd66b', 14, 150); const all = partsOf(no), n = all.filter(k => e.parts.includes(k)).length; s.say2(`${name}${eul(name)} 주웠다 · 이 스테이지의 부품 ${n} / ${all.length}${first ? '\n대기실의 모루에서 공구와 작업복을 고칠 수 있습니다.' : ''}`, first ? 6 : 3); s.saved = true;
   }
   draw(ctx, cam) {
-    if (!this.on) return; const x = this.x - cam.x, y = this.y - cam.y; drawProp(ctx, 'pt_' + this.id, x - 6.7, y - 13);
+    if (!this.on) return; const x = this.x - cam.x, y = this.y - cam.y; ctx.globalCompositeOperation = 'lighter'; glow(ctx, x, y - 6, 34, '#ffb648', .84 + Math.sin(this.t * 3) * .16); ctx.globalCompositeOperation = 'source-over';           // 빛은 부품 뒤에 깔아 색이 바래지 않는다
+    drawRim(ctx, 'pt_' + this.id, x - 6.7, y - 13, Math.sin(this.t * 5) > .4 ? '#fffdf0' : '#ffe27a');
     const k = (this.t * .6 + this.x * .013) % 1; if (k < .16) { const r = k < .05 || k > .11 ? 1 : 2; ctx.fillStyle = '#fffbe0'; ctx.dots(x + 4, y - 11, -r, 0, r * 2 + 1, 1); ctx.dots(x + 4, y - 11, 0, -r, 1, r * 2 + 1); }          // 이따금 반짝인다
+  }
+  /** 부품 위에서 까딱이는 화살표. 앞을 가리는 소품이나 적보다 위에 그린다 */
+  drawTip(ctx, cam) {
+    if (!this.on || this.pull || this.y !== this.y1) return; const x = this.x - cam.x, y = this.y - 21 - cam.y, b = Math.round(Math.sin(this.t * 4) * 2);
+    for (const [c, r, d] of [['#04070c', 7, 0], ['#ffe27a', 5, 1], ['#fffdf0', 2, 1]]) { ctx.fillStyle = c; for (let i = 0; i <= r; i++) ctx.dots(x, y, i - r, b + d + i - 6, (r - i) * 2 + 1, 1); }
   }
 }

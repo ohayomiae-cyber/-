@@ -33,7 +33,7 @@ function* play(s) {
   sfx('gasp'); for (const [i, a] of q.entries()) { drop(s, a, i); yield i < 4 ? .15 : .05; }
   s.shake(8); sfx('heavy'); sfx('lamp'); s.lost = .001; s.alarm = 0; s.push = 0; s.talk = null; j.pose('idle'); yield 3.6;                                                    // 오른쪽 화면이 꺼지고, 소리도 끊긴다. 왼쪽에는 텅 빈 계단과 야누스만 남는다
   for (const a of q) a.gone = true; s.light('r', 0); s.dark = 1; s.focus = { x: 22 * T, foot: F * T }; s.cx = 8 * T; s.split = null; s.lost = 0; yield .8; yield j.walk((LEVER + 1.7) * T, 46); yield .5; j.face = -1; j.pose('lever', 2); yield .9; for (const k of [1, 2]) { j.pose('kneel', k); yield .2; } yield .9;
-  yield* s.say(j, '…내가 열었어.', 1.4); yield* s.say(j, '문만 안 열었으면, 아무도 안 다쳤을 텐데.', 1.9); j.pose('kneel', 1); yield .25; j.pose('lever', 2); yield .9;
+  yield* s.say(j, '…내가 열었어.', 1.9); yield .7; j.pose('kneel', 1); yield .25; j.pose('lever', 2); yield .9;
   j.pose('lever', 1); yield .07; j.pose('lever', 0); s.prop('lever').n = 'lever0'; sfx('lever'); yield .3; doors(s, false); yield 2.4;                      // 말없이 닫힌 문 앞에 남는다
   tune(s, 9); yield .8; s.fadeTo = 1; yield .5; s.exit ??= { ...s.keep, room: 'stairs', flags: { ...s.flags, tape: 1 } }; yield 9;
 }

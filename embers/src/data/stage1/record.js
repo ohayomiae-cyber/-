@@ -34,7 +34,7 @@ function* play(s) {
   s.shake(8); sfx('heavy'); sfx('lamp'); s.lost = .001; s.alarm = 0; s.push = 0; s.talk = null; j.pose('idle'); yield 3.6;                                                    // 오른쪽 화면이 꺼지고, 소리도 끊긴다. 왼쪽에는 텅 빈 계단과 야누스만 남는다
   for (const a of q) a.gone = true; s.light('r', 0); s.dark = 1; s.focus = { x: 22 * T, foot: F * T }; s.cx = 8 * T; s.split = null; s.lost = 0; yield .8; yield j.walk((LEVER + 1.7) * T, 46); yield .5; j.face = -1; j.pose('lever', 2); yield .9; for (const k of [1, 2]) { j.pose('kneel', k); yield .2; } yield .9;
   yield* s.say(j, '…내가 열었어.', 1.4); yield* s.say(j, '문만 안 열었으면, 아무도 안 다쳤을 텐데.', 1.9); j.pose('kneel', 1); yield .25; j.pose('lever', 2); yield .9;
-  j.pose('lever', 1); yield .07; j.pose('lever', 0); s.prop('lever').n = 'lever0'; sfx('lever'); yield .3; doors(s, false); yield 1.3; yield* s.say(j, '다시는, 안 연다.', 1.8);
+  j.pose('lever', 1); yield .07; j.pose('lever', 0); s.prop('lever').n = 'lever0'; sfx('lever'); yield .3; doors(s, false); yield 2.4;                      // 말없이 닫힌 문 앞에 남는다
   tune(s, 9); yield .8; s.fadeTo = 1; yield .5; s.exit ??= { ...s.keep, room: 'stairs', flags: { ...s.flags, tape: 1 } }; yield 9;
 }
 
@@ -54,7 +54,7 @@ export default {
     if (s.slate) { ctx.fillStyle = '#04080a'; ctx.fillRect(0, 0, W, H); } if (s.lost) { ctx.fillStyle = '#020405'; ctx.fillRect(M + 3, 0, M, H); }
     ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = s.alarm && Math.floor(s.t * 2.6) % 2 ? '#c8a48c' : '#8fc8a8'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(2,8,6,.26)'; for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
     const b = Math.round(s.t * 70 % (H + 60)) - 60; ctx.fillStyle = 'rgba(160,240,200,.05)'; ctx.fillRect(0, b, W, 60); const n = s.noise ? 260 : 18; for (let i = 0; i < n; i++) { ctx.fillStyle = i % 3 ? 'rgba(190,240,214,.5)' : 'rgba(2,8,6,.7)'; ctx.fillRect(Math.random() * W | 0, Math.random() * H | 0, s.noise ? 6 + Math.random() * 60 | 0 : 3, 1); }
-    ctx.fillStyle = '#04070c'; for (const [x, y, w, h] of [[0, 0, W, 8], [0, H - 8, W, 8], [0, 0, 8, H], [W - 8, 0, 8, H]]) ctx.fillRect(x, y, w, h); const o = O, t = 10 + s.t; text(ctx, `23:52:${String(Math.floor(t % 60)).padStart(2, '0')}`, W - 20, H - 25, { ...o, align: 'right' }); if (Math.floor(s.t * 2) % 2) { ctx.fillStyle = '#e2472b'; ctx.fillRect(20, H - 21, 8, 8); } text(ctx, '기록 재생', 34, H - 25, o); text(ctx, '몇 년 전, 사고가 난 밤 / 중앙 개찰구', 20, 9, o);
+    ctx.fillStyle = '#04070c'; for (const [x, y, w, h] of [[0, 0, W, 8], [0, H - 8, W, 8], [0, 0, 8, H], [W - 8, 0, 8, H]]) ctx.fillRect(x, y, w, h); const o = O, t = 10 + s.t; text(ctx, `23:${52 + Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`, W - 20, H - 25, { ...o, align: 'right' }); if (Math.floor(s.t * 2) % 2) { ctx.fillStyle = '#e2472b'; ctx.fillRect(20, H - 21, 8, 8); } text(ctx, '기록 재생', 34, H - 25, o); text(ctx, '몇 년 전, 사고가 난 밤 / 중앙 개찰구', 20, 9, o);
     if (s.slate) { const y = (H >> 1) - 26; text(ctx, '방재실 감시 기록', M, y, { ...o, align: 'center' }); text(ctx, '몇 년 전, 사고가 난 밤의 중앙 개찰구', M, y + 26, { font: 'Galmuri11', color: '#e4e7df', align: 'center' }); return; }
     const y = v => Math.round((v * T - s.cam.y) * 1.5), j = s.master; if (j && !j.gone) { const [x, a, c] = s.screenX(j.x); tag(ctx, '역장 야누스', x, y(F) + 8, '#2b5f78', a, c); }
     if (s.split) {                                                    // 두 계단을 나란히. 둘 다 열려 있다

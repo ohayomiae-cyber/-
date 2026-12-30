@@ -42,12 +42,13 @@ export const LEVELS = [
   { name: '어려움', hurt: 1.4, might: .9, heal: .6, rest: .5, about: ['받는 피해가 늘고 회복이 줄어듭니다.', '보스가 거의 쉬지 않고 공격합니다.'] },
 ];
 
-/** 개조 한 칸에 오르는 값. 칸 이름은 gear.js 의 NODES 와 같다. 도면 첫 장은 1~5스테이지에서, 나머지 두 장은 그 뒤의 열 몇 스테이지에 걸쳐 찍으므로 값이 작다.
- *  끝까지 찍으면 피해 +44%, 속도 +30%, 거리 +22%, 세 번째 공격 +44%, 체력 188, 받는 피해 -21%. brace: 체력이 low 이하일 때만, pouch: 적 하나에 차는 체력 */
+/** 개조 한 칸에 오르는 값. 칸 이름은 gear.js 의 NODES 와 같다. 스테이지마다 네 개씩 다 모으며 왔을 때 다음 보스가 편해지되, 앞 보스보다 쉬워지지는 않게 맞추었다.
+ *  바꾸면 node tools/balance.mjs 로 스테이지마다 얼마나 세지는지 다시 본다. brace: 체력이 LOW 이하일 때만, pouch: 적 하나에 차는 체력
+ *  끝까지 찍으면 피해 +28%, 속도 +18%, 거리 +18%, 세 번째 공격 +27%, 체력 140, 받는 피해 -18% */
 export const GEAR = {
-  power: .05, pace: .04, reach: .06, last: .1, hp: 10, guard: .03, mend: .25, calm: .15,
-  plumb: .03, air: .06, gnaw: .04, rewind: .03, quilt: 6, brace: .08, pouch: 1, plate: .02,
-  temper: .03, third: .05, oil: .03, pin: .08, felt: 6, shin: .02, vein: .2, sole: .1,
+  power: .03, pace: .02, reach: .05, last: .06, hp: 4, guard: .02, mend: .15, calm: .1,
+  plumb: .02, air: .04, gnaw: .02, rewind: .02, quilt: 3, brace: .05, pouch: 1, plate: .02,
+  temper: .02, third: .04, oil: .02, pin: .05, felt: 3, shin: .02, vein: .15, sole: .1,
 }, LOW = .33;
 
 export const SHADE = { w: 16, h: 44, hp: 16, speed: 240, dmg: 10, stand: 1.7, chime: .95, drop: 1 };

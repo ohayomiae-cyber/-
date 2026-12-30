@@ -9,6 +9,9 @@ import { gather, start as reap } from './gather.js';
 const LIFT = [-90, -45], RISE = TILE / 2;                  // RISE: 계단 한 칸의 높이와 깊이
 const toward = (v, to, d) => v < to ? Math.min(to, v + d) : Math.max(to, v - d);
 
+/** 배 위의 자리. 배가 움직이면 함께 움직인다 */
+class Berth { constructor(deck, o) { this.deck = deck; this.o = o; } get x() { return this.deck.x + this.o; } get y() { return this.deck.top(this.x); } }
+
 export class Player {
   w = P.w; h = P.h; vx = 0; vy = 0; face = 1; hp = P.hp; hpLag = P.hp;
   ground = false; wall = 0; airJumps = P.airJumps; dashes = 1; dead = false;
@@ -65,7 +68,7 @@ export class Player {
     this.attack(dt, stage);
     this.hazards(stage);
     // 돌아올 안전한 자리
-    if (this.ground && !r2.oneway && !stage.cutscene && map.solidPx(this.x - 6, this.foot + 2) && map.solidPx(this.x + this.w + 6, this.foot + 2)) { this.still += dt; if (this.still > .08) this.safe = { x: this.cx, y: this.foot }; } else this.still = 0;
+    const dk = this.deck; if (this.ground && !stage.cutscene && (dk ? this.x > dk.x0 + 8 && this.x + this.w < dk.x1 - 8 : !r2.oneway && map.solidPx(this.x - 6, this.foot + 2) && map.solidPx(this.x + this.w + 6, this.foot + 2))) { this.still += dt; if (this.still > .08) this.safe = dk ? new Berth(dk, this.cx - dk.x) : { x: this.cx, y: this.foot }; } else this.still = 0;
     this.finish(dt);
   }
 
@@ -96,8 +99,8 @@ export class Player {
       else if (this.airJumps > 0) { this.airJumps--; this.jump(-P.doubleJump); this.flip = .3; sfx('jump2'); stage.fx.ring(this.cx, this.foot); }
     }
     // 가속
-    const slow = (this.atk || this.reap) && this.ground, max = slow ? 26 : this.auto ? this.auto.v : stage.pace || P.run;
-    if (slow && !stage.map.solidPx(this.cx + this.face * 9, this.foot + 2) && !stage.onPlatform(this)) this.vx = 0;      // 베면서 낭떠러지로 밀려나지 않게
+    const slow = (this.atk || this.reap) && this.ground, max = ch.state === 'brace' ? 0 : slow ? 26 : this.auto ? this.auto.v : stage.pace || P.run;
+    if (slow && !stage.map.footing(this.cx + this.face * 9, this.foot) && !stage.onPlatform(this)) this.vx = 0;      // 베면서 낭떠러지로 밀려나지 않게
     if (swing && !this.ground) {
       this.vx += mx * SNAKE.swingAccel * dt * (this.cy > ch.tip.y ? 1 : .2);
     } else if (this.lock <= 0) {
@@ -105,7 +108,7 @@ export class Player {
       if (mx && Math.abs(this.vx) > max && Math.sign(this.vx) === mx && !this.ground) this.vx = toward(this.vx, mx * max, 130 * dt);     // 사슬로 얻은 속도는 천천히 줄어든다
       else this.vx = toward(this.vx, mx * max, a * dt);
     }
-    if (mx && !this.atk && !this.reap && !swing) this.face = mx;
+    if (mx && !this.atk && !this.reap && !swing && ch.state !== 'brace') this.face = mx;
     // 중력
     let g = P.gravity; if (this.vy > 0) g *= P.fallMul; else if (!input.held.jump && this.cut) g *= P.cutMul; else if (Math.abs(this.vy) < 45 && !swing) g *= .62;
     if (this.atk && !this.ground && this.vy > 0 && this.airHits < 2) g *= .55;      // 첫 공중 베기만 살짝 천천히 떨어진다
@@ -117,7 +120,7 @@ export class Player {
 
   /** 케우스 버튼 하나로: 빈손이면 던지고, 매달려 있으면 놓고(겨눈 쪽에 다른 고리나 적이 있으면 그리로 갈아탄다), 적을 물고 있으면 끌려가 들이받는다. 점용접은 버튼 없이 위나 아래(snake.seal) */
   hook(stage) {
-    const c = this.snake; if (c.state === 'zip' || c.mute > 0) return; if (c.state === 'hold') { const t = c.find(stage, c.target?.ring); this.letGo(false); if (t?.foe || t?.thing) c.fire(stage, t); return; } if (c.state === 'grip') return c.yank(stage);
+    const c = this.snake; if (c.state === 'zip' || c.mute > 0) return; if (c.state === 'hold') { const t = c.find(stage, c.target?.ring); this.letGo(false); if (t?.foe || t?.thing) c.fire(stage, t); return; } if (c.state === 'grip') return c.yank(stage); if (c.state === 'brace') return c.release();
     if (c.state === 'fly' && c.target) { if (c.target.foe) c.next = 'zip'; return; } if (this.dashT > 0) this.dashT = 0; c.fire(stage);
   }
   /** 매달린 채 발이 땅에 닿으면 줄을 감아 다시 띄운다. 아래를 누르고 있으면 내려선다 */
@@ -149,7 +152,7 @@ export class Player {
   attack(dt, stage) {
     if (this.reap) { if (this.dashT > 0 || this.hurtT > 0 || !this.ground || stage.cutscene) this.reap = null; else { this.atkBuf = 0; gather(dt, this, stage); return; } }
     if (this.atkBuf > 0 && !this.dead && this.dashT <= 0 && this.snake.state !== 'zip' && this.hurtT <= 0) {
-      const a = this.atk; if (this.snake.state === 'grip') this.snake.release(); if (!a || a.f > a.d.hit + (a.air ? 1 : 0)) {          // 공중 베기는 끝까지 휘둘러야 다음으로 이어진다
+      const a = this.atk; if (this.snake.state === 'grip' || this.snake.state === 'brace') this.snake.release(); if (!a || a.f > a.d.hit + (a.air ? 1 : 0)) {          // 공중 베기는 끝까지 휘둘러야 다음으로 이어진다
         const name = this.ground ? (this.comboT > 0 && this.combo !== 'air' ? this.combo : 'atk1') : 'air', d = ATTACKS[name];
         if (input.aimMode === 'mouse' && input.held.attack) this.face = Math.sign(input.aim.x / U + stage.cam.x - this.cx) || this.face; else if (input.x && this.snake.state !== 'hold') this.face = input.x;
         this.atk = { name, d, f: 0, t: 0, hit: new Set(), air: !this.ground, live: false }; this.atkBuf = 0;
@@ -168,6 +171,7 @@ export class Player {
   }
 
   hazards(stage) {
+    const W = stage.water; if (W && !this.ground && this.vy > 0 && this.foot > W.at(this.cx) + 26 && this.cx > W.x0 && this.cx < W.x1) { W.splash(this.cx, 1.1); this.damage(10, 0, stage, true); const q = this.safe.deck?.hide ? stage.shore(this.cx) : this.safe; stage.warp(q.x, q.y); return; }                    // 물에 빠졌다
     if (this.foot > stage.map.ph + 40 || stage.touchSpike(this)) { this.damage(10, 0, stage, true); stage.warp(this.safe.x, this.safe.y); }                    // 떨어져서 쓰러져도 마지막으로 딛고 있던 자리에서 무릎을 꿇는다
   }
   damage(n, dir, stage, force = false) {
@@ -190,6 +194,7 @@ export class Player {
     if (this.riseT > 0 && this.ground && Math.abs(this.vx) < 24 && !this.atk && this.hurtT <= 0 && c.state === 'idle') return ['down', this.riseT > .34 ? 1 : 0]; this.riseT = 0;                    // 다시 일어난다. 움직이면 바로 끝난다
     if (this.hurtT > 0) return ['hurt', 0]; if (this.reap) return ['atk3', this.reap.t < .4 ? 3 : 4]; if (this.atk) return [this.atk.name, this.atk.f];
     if (c.state === 'zip') return ['zip', Math.floor(this.t * 12) % 2]; if (this.dashT > 0) return ['dash', this.dashT > P.dashTime - .035 ? 0 : 1 + Math.floor(this.dashT * 20) % 2]; if (c.state === 'fly' && this.ground) return ['throw', 0]; if (c.state === 'grip' && this.ground && Math.abs(this.vx) < 24) { this.face = Math.sign(c.tip.x - this.cx) || this.face; return ['throw', 0]; }
+    if (c.state === 'brace' && this.ground) { this.face = Math.sign(c.tip.x - this.cx) || this.face; return ['pull', 1]; }
     if (c.state === 'hold' && !this.ground) { const d = this.vx * this.face; return ['swing', d > 90 ? 2 : d < -90 ? 0 : 1]; }
     if (this.wall) return ['wall', 0]; if (!this.ground) { if (this.flip > 0) return ['flip', 0]; return this.vy < -70 ? ['jump', 0] : this.vy < 60 ? ['jump', 1] : ['fall', Math.floor(this.t * 9) % 2]; }
     if (this.brake > 0 && !this.pushing && this.mx !== this.dashDir && this.face === this.dashDir) return ['dash', this.brake > P.dashBrake * .5 ? 3 : 4];           // 달리지 않으면 앞발로 버티며 멈춰 선다

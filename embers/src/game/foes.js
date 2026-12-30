@@ -10,7 +10,7 @@ const sign = Math.sign, abs = Math.abs;
 export const LAMP = { red: '#ff5a3c', green: '#39f0a0' };
 
 // ───────── 소환진 ─────────
-const hueOf = h => h === 'R' ? '#ff5a3c' : h === 'G' ? '#f0b040' : '#8f7fe0';
+const HUE = { R: '#ff5a3c', G: '#f0b040', V: '#8f7fe0', W: '#38c8b8' }, hueOf = h => HUE[h] || HUE.V;
 /** 전투 구간에서 아직 화면 밖에 있는 소환진 쪽을 화면 가장자리에 가리킨다(좁은 화면). d: -1 왼쪽, 1 오른쪽 */
 export function drawPoint(ctx, x, y, d, t, hue) {
   const c = hueOf(hue), o = Math.floor(t * 3) % 2 * 2; ctx.globalCompositeOperation = 'lighter'; glow(ctx, x, y, 22, c, .5 + .2 * Math.sin(t * 6)); ctx.globalCompositeOperation = 'source-over';
@@ -24,7 +24,7 @@ export function drawRune(ctx, cam, x, foot, k, t, hue) {
   ctx.globalCompositeOperation = 'lighter'; glow(ctx, X, Y - 4, 46, c, .25 + .45 * k); if (late) glow(ctx, X, Y - 30, 60, c, .8); ctx.globalCompositeOperation = 'source-over'; return c;
 }
 /** 몹이 나오기 전에 뜨는 표시. k 0..1: 도장이 펴지고 → 빛기둥 속에서 발끝부터 모습이 차오르고 → 하얗게 번쩍이며 터진다.
- *  who = [그림, 동작, 장면, 방향], hue: R(개찰원) | V(그림자) */
+ *  who = [그림, 동작, 장면, 방향], hue: R(개찰원) | V(그림자) | G(악기와 농기구) | W(물가의 것) */
 export function drawSign(ctx, cam, x, foot, k, t, who, hue, tall = 74) {
   const c = drawRune(ctx, cam, x, foot, k, t, hue); if (!c) return; const X = x - cam.x, Y = foot - cam.y, [sheet, a, f, face] = who;
   const up = Math.max(0, Math.min(1, (k - .24) / .5)); if (up > 0) {
@@ -46,7 +46,7 @@ export class Foe {
   stir() { this.rune = 0; sfx('arrive'); }
   /** 표시를 먼저 띄우고 SIGN 초 뒤에 나온다. delay: 여럿일 때 차례로 */
   arrive(stage, delay = 0) { this.spawning = SIGN + delay; this.barT = this.flash = 0; if (abs(this.cx - stage.player.cx) < 330 && stage.t - (stage.signT ?? -1) > .1) { stage.signT = stage.t; sfx('arrive'); } return this; }
-  appear(stage) { this.set(this.st); this.vy = 0; stage.fx.smoke(this.cx, this.cy, 18, { R: ['#3d0f16', '#7c1a1e', '#c5341f'], G: ['#604c2a', '#a8803c', '#f0c45e'] }[this.hue]); stage.fx.sparks(this.cx, this.cy, { R: '#ff6a44', G: '#f0c45e' }[this.hue] || '#a99be0', 12, 170); if (abs(this.cx - stage.player.cx) < 330) sfx('appear'); }
+  appear(stage) { this.set(this.st); this.vy = 0; stage.fx.smoke(this.cx, this.cy, 18, { R: ['#3d0f16', '#7c1a1e', '#c5341f'], G: ['#604c2a', '#a8803c', '#f0c45e'], W: ['#123a40', '#1f7f80', '#7fe8d6'] }[this.hue]); stage.fx.sparks(this.cx, this.cy, { R: '#ff6a44', G: '#f0c45e', W: '#7fe8d6' }[this.hue] || '#a99be0', 12, 170); if (abs(this.cx - stage.player.cx) < 330) sfx('appear'); }
   /** 소환진이 화면 밖으로 벗어나면 다시 보일 때까지 멈춰 있는다 */
   waiting(dt, stage) { if (this.spawning <= 0) return false; if (this.due || !stage.cutscene && !stage.sees(this)) return true; this.spawning -= dt; if (this.spawning <= 0) { this.spawning = 0; this.appear(stage); } return true; }
   drawSign(ctx, cam) { drawSign(ctx, cam, this.cx, this.foot, 1 - this.spawning / SIGN, this.t, this.shape(), this.hue, this.c.tall); }

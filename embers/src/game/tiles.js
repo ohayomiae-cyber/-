@@ -10,7 +10,7 @@ const CH = 512, D = T * U;            // D: 타일 한 칸의 도트 수(24)
 export class TileArt {
   /** o: { theme: 'city' | 'metro', tact: [[x0, x1]] 점자블록 구간, band: 색띠가 지나는 줄 } */
   constructor(map, o = {}) {
-    this.map = map; this.o = o; this.metro = o.theme !== 'city'; this.paint = o.theme === 'dawn' ? this.dawnPaint : this.metro ? this.metroPaint : this.cityPaint; this.chunks = []; this.spikes = [];
+    this.map = map; this.o = o; this.metro = o.theme !== 'city'; this.paint = o.theme === 'canal' ? this.canalPaint : o.theme === 'dawn' ? this.dawnPaint : this.metro ? this.metroPaint : this.cityPaint; this.chunks = []; this.spikes = [];
     for (let x = 0; x < map.pw; x += CH) { const [c, g] = makeCanvas(CH * U, map.ph * U); this.chunks.push(c); this.paint(new Pen(g), x / T, CH / T); }
   }
   put(g, name, x, y) { const i = atlas.tiles[name]; g.g.drawImage(img.tiles, i % 8 * D, (i >> 3) * D, D, D, Math.round(x * U), Math.round(y * U), D, D); }
@@ -33,6 +33,17 @@ export class TileArt {
         if (!wall(x, y - 1) && y > 0) p(o.rail?.some(([a, b]) => x >= a && x < b) ? 'mrail' + rnd(x, y, 4) : (o.tact?.some(([a, b]) => x >= a && x < b) ? 'mtact' : 'mtop') + rnd(x, y, 4));
         if (!wall(x - 1, y) && x > 0) p('mL'); if (!wall(x + 1, y) && x < m.w - 1) p('mR'); if (!wall(x, y + 1)) p('mB');
       }
+    }
+    for (const r of m.ramps) this.stairs(g, r, x0 * T);
+  }
+  /** 5스테이지: 젖은 돌과 쇠격자. ':' 뒷벽, 'C' 철길의 들보(위에 매달릴 수 있다) */
+  canalPaint(g, x0, n) {
+    const m = this.map, o = this.o, wall = (x, y) => y >= m.h || x < 0 || x >= m.w || '#C'.includes(m.at(x, y)), rnd = pick;
+    for (let y = 0; y < m.h; y++) for (let x = Math.max(0, x0); x < Math.min(m.w, x0 + n); x++) {
+      const c = m.at(x, y), X = (x - x0) * T, Y = y * T, p = k => this.put(g, k, X, Y); if (c === '.') continue; if (c === ':' || c === '=' && m.at(x, y - 1) === ':') { p('nw' + (y === o.band ? 3 : rnd(x, y, 13) ? 0 : 1 + rnd(x, y + 5, 2))); if (wall(x, y - 1)) { g.fillStyle = 'rgba(5,8,16,.5)'; g.fillRect(X, Y, T, 5); g.fillStyle = 'rgba(5,8,16,.25)'; g.fillRect(X, Y + 5, T, 6); } if (c === ':') continue; }
+      if (c === '=') { if (!o.bare?.some(([a, b, r]) => r === y && x >= a && x < b)) p('ng' + (m.at(x - 1, y) !== '=' ? 'L' : m.at(x + 1, y) !== '=' ? 'R' : 'M')); continue; } if (c === 'C') { p(m.at(x, y + 1) === 'C' ? 'nf0' : 'nb' + (x % 5 ? 0 : 1)); continue; }
+      if (c !== '#') continue; const top = !wall(x, y - 1) && y > 0, d = [1, 2].find(r => !wall(x - r, y) || !wall(x + r, y) || !wall(x, y - r) || !wall(x, y + r)); if (top) p('nt' + rnd(x, y, 4)); else if (d) p('nf' + (rnd(x, y, 6) ? 0 : 1 + rnd(x, y + 9, 2))); else { g.fillStyle = '#0a0e18'; g.fillRect(X, Y, T, T); if (!rnd(x, y, 5)) { g.fillStyle = '#131a29'; g.fillRect(X + 3, Y + 7, 9, 1); } }
+      if (!wall(x - 1, y)) p('nL'); if (!wall(x + 1, y)) p('nR'); if (!wall(x, y + 1)) p('nB');
     }
     for (const r of m.ramps) this.stairs(g, r, x0 * T);
   }

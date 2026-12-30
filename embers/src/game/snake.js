@@ -11,7 +11,7 @@ const shut = (f, stage) => f === stage.boss && !!f.guarded;
 const angDiff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
 export class Snake {
-  state = 'idle';            // idle | fly | hold(지형에 매달림) | grip(적을 걸고 있음) | zip | back | door(문 너머로 뻗는 중)
+  state = 'idle';            // idle | fly | hold(지형에 매달림) | grip(적을 걸고 있음) | zip | back | door(문 너머로 뻗는 중) | brace(난간을 붙잡고 버팀)
   next = null;               // 날아가는 동안 미리 누른 다음 동작: 'zip' | 'weld'
   mute = 0;                  // 막 용접하고 케우스를 거둔 직후. 위아래와 케우스 버튼을 함께 눌러도 다시 던지지 않는다
   link = null;               // 물고 있는 단자. 꼬리가 거기 물린 채로도 머리는 자유롭게 쓴다
@@ -77,7 +77,7 @@ export class Snake {
       if (!this.target) return this.release();
       sfx('clink'); stage.fx.sparks(this.tip.x, this.tip.y, '#dff', 6);
       if (this.target.foe) return this.bite(stage);
-      if (this.target.thing && this.target.thing.kind !== 'ring') { const t = this.target.thing, k = t.onHook(stage, this); if (k === 'door') { this.state = 'door'; this.door = t; this.t = 0; this.far = { x: t.other.x, y: t.other.y, d: 0 }; } else this.release(); return; }
+      if (this.target.thing && this.target.thing.kind !== 'ring') { const t = this.target.thing, k = t.onHook(stage, this); if (k === 'door') { this.state = 'door'; this.door = t; this.t = 0; this.far = { x: t.other.x, y: t.other.y, d: 0 }; } else if (k === 'brace') { this.state = 'brace'; this.t = 0; p.vx = 0; stage.shake(1); } else this.release(); return; }
       p.refresh();
       this.state = 'hold'; this.boosted = false; this.len = Math.hypot(this.tip.x - o.x, this.tip.y - o.y);
       if (p.ground) { this.len -= 16; if (p.vy >= 0) p.vy = -120; }
@@ -88,9 +88,12 @@ export class Snake {
     } else if (this.state === 'door') {                  // 반대편 문에서 나온 머리가 계속 뻗는다
       this.tip = { x: this.door.x, y: this.door.y }; const f = this.far, dir = this.door.other.dir; f.d += SNAKE.speed * .5 * dt; f.x = this.door.other.x + dir * f.d;
       if (stage.boss?.snaked(f, dir, stage) || f.d > SNAKE.doorReach) { this.far = null; this.release(); }
+    } else if (this.state === 'brace') {                 // 두 발을 딛고 줄을 당겨 버틴다. 발이 떨어지거나 버틸 일이 끝나면 놓는다
+      const t = this.target.thing; this.tip = { x: t.x, y: t.y }; if (!t.on() || !p.ground && this.t > .06 || p.dashT > 0 || p.hurtT > 0 || Math.hypot(t.x - o.x, t.y - o.y) > SNAKE.range * 1.1) this.release();
     } else if (this.state === 'back') {
       const dx = o.x - this.tip.x, dy = o.y - this.tip.y, d = Math.hypot(dx, dy), s = SNAKE.speed * 1.3 * dt; if (d <= s || this.t > .4) this.state = 'idle'; else { this.tip.x += dx / d * s; this.tip.y += dy / d * s; }
     } else if (this.state === 'hold') {
+      const r = this.target?.ring; if (r) { if (r.gone) return this.release(); this.tip = { x: r.x, y: r.y }; }                  // 배에 달린 고리는 배와 함께 움직인다
       if (!stage.map.clear(o.x, o.y, this.tip.x + Math.sign(o.x - this.tip.x), this.tip.y + Math.sign(o.y - this.tip.y))) { this.cut = (this.cut || 0) + dt; if (this.cut > .3) this.release(); } else this.cut = 0;
     }
   }

@@ -9,8 +9,14 @@ export class TileMap {
   at(x, y) { if (x < 0 || x >= this.w) return '#'; if (y < 0 || y >= this.h) return '.'; return this.rows[y][x]; }
   set(x, y, c) { this.rows[y][x] = c; }
   rampY(x, y, up = 6) { let best = null; for (const r of this.ramps) if (x >= r.x0 && x <= r.x1) { const v = r.y0 + (r.y1 - r.y0) * (x - r.x0) / (r.x1 - r.x0); if (y <= v + up && (best === null || v < best)) best = v; } return best; }
+  decks = [];                                             // 물에 뜬 갑판(game/water.js 의 Deck). 위에서만 밟힌다
+  /** (x, y) 에서 디딜 수 있는 갑판. up: 이만큼 갑판 아래에 있어도 올라선 것으로 본다 */
+  deckAt(x, y, up = 6) { let best = null; for (const d of this.decks) if (!d.hide && x >= d.x0 && x <= d.x1 && y <= d.top(x) + up && (!best || d.top(x) < best.top(x))) best = d; return best; }
+  /** 발밑에 디딜 것이 있는가(땅 또는 갑판) */
+  footing(x, foot) { if (this.solidPx(x, foot + 2)) return true; const d = this.deckAt(x, foot); return !!d && d.top(x) < foot + 8; }
   /** (x, y) 아래의 바닥 높이 */
-  floor(x, y) { const r = this.rampY(x, y, 20); let j = Math.floor(y / TILE), i = Math.floor(x / TILE); while (j < this.h && !this.solid(i, j) && this.at(i, j) !== '=') j++; return r !== null ? Math.min(r, j * TILE) : j * TILE; }
+  floor(x, y) { const r = this.rampY(x, y, 20), d = this.decks.length ? this.deckAt(x, y, 20) : null; if (d) { const t = d.top(x), g = this.floor0(x, y, r); return Math.min(t, g); } return this.floor0(x, y, r); }
+  floor0(x, y, r) { let j = Math.floor(y / TILE), i = Math.floor(x / TILE); while (j < this.h && !this.solid(i, j) && this.at(i, j) !== '=') j++; return r !== null ? Math.min(r, j * TILE) : j * TILE; }
   solid(x, y) { return SOLID.has(this.at(x, y)); }
   solidPx(x, y) { return this.solid(Math.floor(x / TILE), Math.floor(y / TILE)); }
 
@@ -50,8 +56,12 @@ export class TileMap {
       const y = this.rampY(b.x + b.w / 2, b.y + b.h - dy); if (y !== null && b.y + b.h >= y - (b.onRamp ? 5 : 0)) { b.y = y - b.h; r.down = r.oneway = r.ramp = true; const top = Math.floor((b.y + b.h - .001) / TILE) * TILE - b.h; if (this.hits(b.x, b.y, b.w, b.h) && !this.hits(b.x, top, b.w, b.h)) b.y = top; }
     }
     if (dy) b.onRamp = !!r.ramp;
+    if (dy && this.decks.length) { const was = b.deck, d = dy >= 0 && !drop && !r.down ? this.landing(b, b.y + b.h - dy, was) : null; b.deck = d; if (d) { b.y = d.top(b.x + b.w / 2) - b.h; r.down = r.oneway = true; r.deck = d; } }
     return r;
   }
+
+  /** 내려오던 발이 닿은 갑판. was: 이미 딛고 있던 갑판(흔들려도 떨어지지 않는다) */
+  landing(b, foot0, was) { const x = b.x + b.w / 2; for (const d of this.decks) { if (d.hide || b.x + b.w < d.x0 + 3 || b.x > d.x1 - 3) continue; const t = d.top(x), on = d === was; if (foot0 <= t + (on ? 12 : 4) && b.y + b.h >= t - (on ? 9 : 0)) return d; } return null; }
 
   /** 광선이 처음 닿는 고체 타일. {x, y, tile, nx, ny, d} 또는 null */
   ray(x, y, dx, dy, max) {

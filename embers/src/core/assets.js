@@ -4,7 +4,7 @@ import { U } from './view.js';
 export const img = {};
 export let atlas = null;
 
-const IMAGES = ['title', 'hero', 'mate', 'pal', 'duo', 'chief', 'shade', 'soul', 'vendor', 'gateman', 'signal', 'janus', 'janus2', 'tiles', 'props', 'fx', 'asclepius', 'sickbed', 'bed', 'stitch', 'drip', 'viper', 'apollo', 'apollo2', 'wings', 'shaft', 'sun', 'crow', 'cymbal', 'puppet', 'hunter', 'stair', 'lykeios', 'm_plat', 'm_tunnel', 'm_hall', 'm_ward', 'm_plant', 'sky', 'sky_lit', 'colossus', 'far', 'mid', 'near', 'fore', 'd_sky0', 'd_sky1', 'd_sky2', 'd_sky3', 'd_colossus', 'd_far', 'd_mid', 'd_near', 'd_row', 'd_hall', 'd_seats', 'demeter', 'demeter2', 'hound', 'farmer', 'moth', 'wheelbot', 'crew', 'wheat', 'd_sky4', 'd_hill', 'd_ranks', 'd_mill'];
+const IMAGES = ['title', 'hero', 'mate', 'pal', 'duo', 'chief', 'shade', 'soul', 'vendor', 'gateman', 'signal', 'janus', 'janus2', 'tiles', 'props', 'fx', 'asclepius', 'sickbed', 'bed', 'stitch', 'drip', 'viper', 'apollo', 'apollo2', 'wings', 'shaft', 'sun', 'crow', 'cymbal', 'puppet', 'hunter', 'stair', 'lykeios', 'm_plat', 'm_tunnel', 'm_hall', 'm_ward', 'm_plant', 'sky', 'sky_lit', 'colossus', 'far', 'mid', 'near', 'fore', 'd_sky0', 'd_sky1', 'd_sky2', 'd_sky3', 'd_colossus', 'd_far', 'd_mid', 'd_near', 'd_row', 'd_hall', 'd_seats', 'demeter', 'demeter2', 'hound', 'farmer', 'moth', 'wheelbot', 'crew', 'wheat', 'd_sky4', 'd_hill', 'd_ranks', 'd_mill', 'c_far', 'c_arch', 'c_near', 'c_dock', 'charon', 'charon2', 'dragon', 'drakemane', 'drakeclaw', 'coat', 'barnacle', 'hawser', 'diver'];
 const FONTS = [['Galmuri7', 'Galmuri7'], ['Galmuri9', 'Galmuri9'], ['Galmuri11', 'Galmuri11'], ['Galmuri11B', 'Galmuri11-Bold']];
 
 export async function loadAssets(onProgress) {
@@ -15,8 +15,8 @@ export async function loadAssets(onProgress) {
     ...IMAGES.map(image),
     ...FONTS.map(([n, f]) => new FontFace(n, `url(${new URL('fonts/' + f + '.woff2', base)})`).load().then(f => document.fonts.add(f)).catch(() => { }).then(tick)),
   ]);
-  for (const n of ['hero', 'gateman', 'signal', 'janus', 'janus2', 'shade', 'bed', 'stitch', 'drip', 'viper', 'apollo', 'apollo2', 'wings', 'crow', 'cymbal', 'puppet', 'lykeios', 'demeter', 'demeter2', 'hound', 'farmer', 'moth', 'wheelbot']) img[n + '_white'] = tint(img[n], '#ffffff');
-  img.hero_ghost = tint(img.hero, '#1f8f8c'); img.janus_ghost = tint(img.janus, '#4a4478'); img.janus2_ghost = tint(img.janus2, '#a02a2c'); img.gateman_sign = tint(img.gateman, '#8f2419'); img.signal_sign = tint(img.signal, '#8f2419'); img.shade_sign = tint(img.shade, '#5a4f8c'); for (const n of ['bed', 'stitch', 'drip', 'viper', 'crow', 'cymbal', 'puppet', 'hound', 'farmer', 'moth', 'wheelbot']) img[n + '_sign'] = tint(img[n], '#8a6428');
+  for (const n of ['hero', 'gateman', 'signal', 'janus', 'janus2', 'shade', 'bed', 'stitch', 'drip', 'viper', 'apollo', 'apollo2', 'wings', 'crow', 'cymbal', 'puppet', 'lykeios', 'demeter', 'demeter2', 'hound', 'farmer', 'moth', 'wheelbot', 'charon', 'charon2', 'coat', 'barnacle', 'hawser', 'diver']) img[n + '_white'] = tint(img[n], '#ffffff');
+  img.drakeclaw_dim = wash('drakeclaw', '#170a26', .5); img.hero_ghost = tint(img.hero, '#1f8f8c'); img.janus_ghost = tint(img.janus, '#4a4478'); img.janus2_ghost = tint(img.janus2, '#a02a2c'); img.gateman_sign = tint(img.gateman, '#8f2419'); img.signal_sign = tint(img.signal, '#8f2419'); img.shade_sign = tint(img.shade, '#5a4f8c'); for (const n of ['bed', 'stitch', 'drip', 'viper', 'crow', 'cymbal', 'puppet', 'hound', 'farmer', 'moth', 'wheelbot']) img[n + '_sign'] = tint(img[n], '#8a6428'); for (const n of ['coat', 'barnacle', 'hawser']) img[n + '_sign'] = tint(img[n], '#1f7f80');
 }
 
 export function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; return [c, x]; }
@@ -43,10 +43,10 @@ export function anchor(name, anim, frame, key) { return atlas.chars[name].anims[
 export const frames = (name, anim) => { const a = atlas.chars[name].anims[anim]; return a.base || a.n; };
 export const propSize = n => atlas.props[n].slice(2).map(v => v / U);
 
-/** 캐릭터 한 장면. (x, y) = 발 중앙. 장면마다 크기가 달라도 된다. turn: 90도 단위 회전(공중제비) */
-export function drawChar(ctx, name, anim, frame, x, y, face, { sheet = '', alpha = 1, turn = 0 } = {}) {
+/** 캐릭터 한 장면. (x, y) = 발 중앙. 장면마다 크기가 달라도 된다. turn: 90도 단위 회전(공중제비), pivot: 도는 가운데가 발에서 얼마나 위인가(도트) */
+export function drawChar(ctx, name, anim, frame, x, y, face, { sheet = '', alpha = 1, turn = 0, pivot = 44 } = {}) {
   const [sx, sy, w, h, ox, oy] = atlas.chars[name].anims[anim].f[frameOf(name, anim, frame)], g = raw(ctx);
-  g.save(); g.globalAlpha = alpha; g.translate(at(ctx, x), at(ctx, y)); if (face < 0) g.scale(-1, 1); if (turn) { g.translate(0, -44); g.rotate(turn * Math.PI / 2); g.translate(0, 44); }
+  g.save(); g.globalAlpha = alpha; g.translate(at(ctx, x), at(ctx, y)); if (face < 0) g.scale(-1, 1); if (turn) { g.translate(0, -pivot); g.rotate(turn * Math.PI / 2); g.translate(0, pivot); }
   g.drawImage(img[name + sheet], sx, sy, w, h, -ox, -oy, w, h); g.restore();
 }
 

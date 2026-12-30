@@ -13,7 +13,7 @@ const toward = (v, to, d) => v < to ? Math.min(to, v + d) : Math.max(to, v - d);
 class Berth { constructor(deck, o) { this.deck = deck; this.o = o; } get x() { return this.deck.x + this.o; } get y() { return this.deck.top(this.x); } }
 
 export class Player {
-  w = P.w; h = P.h; vx = 0; vy = 0; face = 1; hp = P.hp; hpLag = P.hp;
+  w = P.w; h = P.h; vx = 0; vy = 0; face = 1; max = P.hp; hp = P.hp; hpLag = P.hp;
   ground = false; wall = 0; airJumps = P.airJumps; dashes = 1; dead = false;
   coyote = 0; wallT = 0; wallSide = 0; buffer = 0; lock = 0; inv = 0; blink = 0; hurtT = 0; dashT = 0; dashCd = 0; dashDir = 1; drop = 0; land = 0; brake = 0; flip = 0; run = 0; still = 0; deadT = 0; riseT = 0;
   atk = null; reap = null; atkBuf = 0; comboT = 0; combo = 'atk1'; ghosts = []; t = 0; anim = ['idle', 0]; safe = null;
@@ -26,6 +26,7 @@ export class Player {
   place(x, y) { this.x = x - this.w / 2; this.y = y - this.h; this.vx = this.vy = 0; this.safe = { x, y }; this.snake.state = 'idle'; this.snake.link = null; this.onRamp = false; this.climb = null; }
   get cx() { return this.x + this.w / 2; }
   get foot() { return this.y + this.h; }
+  owe = 0;                           // 철판이 막아 준 뒤 남은 한 자리 아래의 피해. 다음에 맞을 때 셈한다
   airHits = 0; lifts = 0;            // 떠 있는 동안 휘두른 횟수, 맞혀서 떠오른 횟수
   refresh() { this.airHits = this.lifts = 0; this.airJumps = P.airJumps; this.dashes = 1; }
 
@@ -159,10 +160,10 @@ export class Player {
       }
     }
     const a = this.atk; if (!a) return; if (a.air && this.ground) { this.atk = null; return; }
-    a.t += dt;
+    a.t += dt * stage.gear.pace;
     while (a.t >= a.d.t[a.f]) { a.t -= a.d.t[a.f]; a.f++; if (a.f === a.d.hit) { a.live = true; if (this.ground) this.vx = this.face * a.d.lunge; else { this.airHits++; if (this.vy > 0 && this.airHits === 1) this.vy *= .5; } stage.fx.slash(a.d.fx, this); sfx(a.d.heavy ? 'heavy' : 'slash'); this.combo = a.d.next; this.comboT = .5; } if (a.f === a.d.hit + 1 && a.name === 'atk3' && stage.reaps && this.ground && input.held.attack) { reap(this); return; } if (a.f >= a.d.t.length) { this.atk = null; return; } }
     if (a.live && a.f <= a.d.hit + 1) {
-      const [bx, by, bw, bh] = a.d.box, box = { x: this.face > 0 ? this.cx + bx : this.cx - bx - bw, y: this.foot + by, w: bw, h: bh }; this.box = box;
+      const [bx, by, w0, bh] = a.d.box, bw = w0 + (w0 + bx) * (stage.gear.reach - 1), box = { x: this.face > 0 ? this.cx + bx : this.cx - bx - bw, y: this.foot + by, w: bw, h: bh }; this.box = box;
       const r = stage.strike(box, a, this); if (r) {
         const air = !this.ground && this.snake.state !== 'hold', lift = air && r === 'hit' ? LIFT[this.lifts] : 0;      // 맞히면 떠오르는 것은 한 번 뛸 때 두 번까지. 막히면 떠오르지 않는다
         if (lift) { this.lifts++; this.vy = Math.min(this.vy, lift); } stage.freeze(air && !lift ? .02 : a.d.stop); stage.shake(a.d.shake); if (r === 'block' && this.ground) this.vx = -this.face * 150;
@@ -176,7 +177,7 @@ export class Player {
   }
   damage(n, dir, stage, force = false) {
     if (this.dead || (!force && this.inv > 0) || stage.cutscene || stage.env.cheats?.god) return false;
-    n = Math.max(1, Math.round(n * stage.level.hurt)); this.hp = Math.max(0, this.hp - n); this.inv = this.blink = P.hurtInv; this.hurtT = .24; this.atk = null; this.dashT = 0; this.snake.release(); this.vx = dir * 170; this.vy = -170; this.cut = false; this.ground = false;
+    const g = stage.gear, m = Math.max(1, Math.round(n * stage.level.hurt)) * g.guard + this.owe; n = Math.max(1, Math.floor(m + 1e-6)); this.owe = Math.max(0, m - n); this.hp = Math.max(0, this.hp - n); this.inv = this.blink = P.hurtInv + g.calm; this.hurtT = .24; this.atk = null; this.dashT = 0; this.snake.release(); this.vx = dir * 170; this.vy = -170; this.cut = false; this.ground = false;
     sfx('hurt'); stage.freeze(.08); stage.shake(5); stage.flashHurt(); stage.fx.pop(this.cx, this.y - 4, n, '#ff8fb0');
     if (!this.hp) { this.dead = true; this.deadT = 0; stage.onDeath(); } return true;
   }

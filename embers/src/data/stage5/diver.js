@@ -45,7 +45,7 @@ function* down(s) {
 function tied(s) { const b = s.suit, [A, B] = b.d; [A, B].forEach((d, i) => { d.x = d.home = TIED[i]; d.go(TIED[i], 46); }); b.base = [...TIED]; b.on = B; b.stand(B, B.x - 34); b.face = -1; b.st = 'cut'; b.act = ['fold', 3]; b.alive = b.hidden = false; b.tie = b.tight = b.limp = 1; }
 
 export const diver = {
-  id: 'diver', tune: 'diver', theme: 'canal', amb: 'canal', floor: F, rows: p.rows, start: [2.4, F], air: { ...TUNNEL, dx: 640 }, ...WET,
+  id: 'diver', parts: [['brass', 45, F, { when: s => s.flags.dived, drop: 120 }]], tune: 'diver', theme: 'canal', amb: 'canal', floor: F, rows: p.rows, start: [2.4, F], air: { ...TUNNEL, dx: 640 }, ...WET,
   water: { y: WL, x0: 14, x1: 41, lamps: [[11, '#ffcf7a'], [43.6, '#ffcf7a']] }, boats: [['lighter', 20.5], ['lighter2', 34.5]],
   props: [post(8.6), ['qPump', 3.6, F], bulk(20, 9), bulk(33.4, 9), ['qCoil', 1.2, F], ['qDrum1', 47, F], post(43.4), ['qSignC', 50, F], ['qPile', 27.1, 22, { far: true }]],
   rings: [[27, 8.4]], cps: [[11, F]], shutters: [['L', 13, F - 7, F - 1, true], ['R', 41, F - 7, F - 1, true]],

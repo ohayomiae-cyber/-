@@ -21,7 +21,7 @@ function* look(s) {
   const t1 = s.t; while (s.t - t1 < 1.4) { f.foot = GY - UP * (1 - ease((s.t - t1) / 1.4)); yield .008; } f.foot = GY; s.water.splash(81 * T, .3); yield .4; h.face = 1; yield* s.say(h, '여기서 보이는 거면, 배에서도 보였겠네.', 1.6); s.saved = true;
 }
 export const pier = {
-  id: 'pier', theme: 'canal', amb: 'canal', floor: G, rows: p.rows, start: [6.4, G], air: { ...TUNNEL, every: 13 }, ...WET,
+  id: 'pier', parts: [['lamp', 76.6, G - 5]], theme: 'canal', amb: 'canal', floor: G, rows: p.rows, start: [6.4, G], air: { ...TUNNEL, every: 13 }, ...WET,
   water: { y: G + 1, lamps: [[31, '#ffcf7a'], [50.6, '#ffcf7a'], [83, '#ffcf7a'], [126, '#ffcf7a'], [154, '#ffcf7a']] }, boats: [['barge', 131]],
   props: [['qSignA', 12, G], ['qPump', 17.4, G], bulk(14, G - 6), bulk(24, G - 6), bulk(30.4, G - 6), ['qDrum0', 26.4, G], ['qDrum1', 28.6, G], ['qLadder', 0, G, { hide: true }], far('qPier', 54, 44), bulk(55.6, G - 8), ['qCoil', 50, G], ['qGauge', 61, G + 3.4, { far: true }], ['qLamp', 82.6, G, { glow: [11, 8, 78, '#b87c34', .95] }], ['qCrates', 95, G], far('qPier', 109, 44), bulk(110.6, G - 8), ['qNet', 104.4, G], ['qLamp', 124, G, { glow: [11, 8, 78, '#b87c34', .95] }], ['qCoil', 119, G], ['qBuoy', 156.4, G], ['qLamp', 154, G, { glow: [11, 8, 78, '#b87c34', .95] }]],
   cps: [[28, G], [84.6, G], [126, G]], rings: [[41, G - 10], [66, G - 9]], shutters: [['L', 100, G - 7, G - 1, true], ['R', 123, G - 7, G - 1, true]],

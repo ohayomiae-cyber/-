@@ -38,7 +38,7 @@ export class Effects {
     for (const w of this.waves) w.t += dt; this.waves = this.waves.filter(w => w.t < .42);
     for (const m of this.motes) {
       m.t += dt; if (m.t < .45) { m.vy += 620 * dt; m.x += m.vx * dt; m.y += m.vy * dt; if (m.vy > 0 && map.solidPx(m.x, m.y + 2)) { m.vy *= -.5; m.vx *= .7; } continue; }
-      const dx = pl.cx - m.x, dy = pl.cy - m.y, d = Math.hypot(dx, dy) || 1, s = 120 + (m.t - .45) * 900; m.x += dx / d * s * dt; m.y += dy / d * s * dt; if (d < 9 && !pl.dead) { m.dead = 1; pl.hp = Math.min(100, pl.hp + this.stage.level.heal); sfx('charge1'); }
+      const dx = pl.cx - m.x, dy = pl.cy - m.y, d = Math.hypot(dx, dy) || 1, s = 120 + (m.t - .45) * 900; m.x += dx / d * s * dt; m.y += dy / d * s * dt; if (d < 9 && !pl.dead) { m.dead = 1; pl.hp = Math.min(pl.max, pl.hp + this.stage.level.heal * this.stage.gear.mend); sfx('charge1'); }
     }
     this.motes = this.motes.filter(m => !m.dead);
   }
@@ -47,7 +47,7 @@ export class Effects {
     for (const w of this.waves) for (const [lag, z, c] of [[.07, 2, '#c63628'], [.03, 3, '#ff7e36'], [0, 2, '#ffe9b0']]) { const k = (w.t - lag) / .35; if (k <= 0 || k >= 1) continue; const r = 14 + (1 - (1 - k) ** 2) * 150, h = Math.max(1, Math.round(z * (1.4 - k))); ctx.fillStyle = c; for (let i = 0, n = Math.round(r * 5); i < n; i++) { const a = i / n * 6.283; ctx.dots(w.x + Math.cos(a) * r - cam.x, w.y + Math.sin(a) * r * .8 - cam.y, 0, 0, h, h); } }
     for (const s of this.s) {
       const f = Math.floor(s.t * s.fps);
-      if (s.who) { s.x = s.who.cx + s.f * 6; s.y = s.who.foot - 30; } drawFx(ctx, s.k, f, s.x - cam.x, s.y - cam.y, s.f);
+      if (s.who) { s.x = s.who.cx + s.f * (6 + (this.stage.gear.reach - 1) * 66); s.y = s.who.foot - 30; } drawFx(ctx, s.k, f, s.x - cam.x, s.y - cam.y, s.f);
     }
     for (const p of this.p) { ctx.fillStyle = p.c; const x = p.x - cam.x, y = p.y - cam.y, z = p.z + (p.z > 1); ctx.dots(x, y, 0, 0, z, z); if (p.tail) ctx.dots(x - p.vx * .012, y - p.vy * .012, 0, 0, 1, 1); }
     for (const m of this.motes) drawFx(ctx, 'mote', Math.floor((m.t + 1) * 10) % 4, m.x - cam.x, m.y - cam.y);

@@ -28,12 +28,14 @@ import { wipe } from './hud.js';
 import { FALL } from './fall.js';
 import { Deck, Water } from './water.js';
 import { Canal } from './canal.js';
+import { Find } from './find.js';
+import { tuned } from './gear.js';
 
 const abs = Math.abs, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), LIT = '#a9d8c0', mum = s => /^\.+$/.test(s), pace = s => mum(s) ? .28 : .06;          // pace: 한 글자가 나오는 시간. 점뿐인 말(대답하지 못함)은 하나씩 천천히 찍힌다
 
 export class Stage {
   kills = 0; time = 0; deaths = 0;
-  foes = []; relics = []; shots = []; hooks = []; squads = []; actors = []; lights = []; props = []; shutters = {}; boss = null; doors = null;
+  finds = []; owe = 0; foes = []; relics = []; shots = []; hooks = []; squads = []; actors = []; lights = []; props = []; shutters = {}; boss = null; doors = null;
   hold = 0; quake = 0; hurtFx = 0; fade = 1; fadeTo = 0; cutscene = false; bars = 0; manual = false; t = 0; done = false; exit = null; dead = 0; arena = null; bounds = null; frame = null; debug = false; shakeOn = true; split = null; focus = null; talk = null; cast = null; photo = null; orders = null; near = null; script = null; aside = null; ask = null; trains = []; wrecks = []; husks = []; hearts = []; pace = null; wire = [];          // wire: 아직 하지 않은 무전 [[누가, 글, 머무는 시간]], wrecks: 다시 일어날 수 있는 기구, hearts: 심전도, pace: 침대를 미는 동안의 속도
 
   /** keep: 부활하거나 방을 옮길 때 이어받는 값(again: 쓰러졌다가 다시 일어나는 참), env: 저장된 값 { used: 한 번 해 본 조작, … } */
@@ -42,11 +44,12 @@ export class Stage {
     this.art = new TileArt(this.map, def); this.back = def.theme === 'city' ? new Backdrop() : def.theme === 'dawn' ? new Dawn(def, this) : def.theme === 'canal' ? new Canal(def, this) : new Metro(def.theme, def.floor * T); this.fx = new Effects(this);
     this.water = def.water ? new Water(this, def.water) : null; this.decks = this.map.decks; for (const [k, x, o] of def.boats || []) this.addDeck(k, x * T, o);
     this.cps = (def.cps || []).map(([x, y], i) => ({ x: x * T, y: y * T, lit: i <= this.cp, t: 9 }));
-    const c = this.cps[this.cp], s = c ? { x: c.x + 18, y: c.y } : { x: def.start[0] * T, y: def.start[1] * T }; this.player = new Player(s.x, s.y); this.player.ground = true; if (this.again = !!keep.again) this.player.riseT = 1.05;
+    const c = this.cps[this.cp], s = c ? { x: c.x + 18, y: c.y } : { x: def.start[0] * T, y: def.start[1] * T }; this.player = new Player(s.x, s.y); this.player.ground = true; this.wear(); if (this.again = !!keep.again) this.player.riseT = 1.05;
     for (const [n, x, row, o] of def.props || []) this.addProp(n, x, row, o); for (const [n, x, row, o] of def.signs || []) this.props.push({ n, x: Math.round(x * T), y: Math.round(row * T), ...o });
     for (const [x, row, on = 1, g = ''] of def.lamps || []) this.lights.push({ x: x * T, y: row * T, on, g, ph: Math.random() * 9, k: on ? 1 : 0 });
     for (const [x, y] of def.rings || []) this.hooks.push({ kind: 'ring', x: x * T + 8, y: y * T + 16, hit: 0, on: () => true });
     for (const [id, x, y0, y1, open] of def.shutters || []) { this.shutters[id] = { x, y0, y1, open: true, k: 0, min: open === 'half' ? .5 : .16 }; if (!open) this.shut(id, true); if (open === 'half') for (let y = y0; y < (y0 + y1) >> 1; y++) this.map.set(x, y, 'S'); }
+    this.finds = (def.parts || []).filter(q => !env.parts?.includes(q[0])).map(([id, x, y, o]) => new Find(this, id, x * T, y * T, o)); this.hooks.push(...this.finds.map(q => q.hook));
     this.wheat = def.wheat ? new Wheat(this, def.wheat) : null;
     for (const [k, x, row, face] of def.foes || []) { const f = new FOES[k](x * T, row * T, this); if (face) f.face = face; f.id = 'f' + this.foes.length; this.foes.push(f); }
     (def.squads || []).forEach((q, i) => { const g = new Squad(this, q); g.m.forEach((m, j) => { m.id = `s${i}.${j}`; }); this.squads.push(g); });
@@ -69,6 +72,11 @@ export class Stage {
   get level() { return LEVELS[this.env.level ?? 1]; }
   /** 주는 피해에 난이도와 치트를 셈한다 */
   might(n) { return Math.max(1, Math.round(n * this.level.might * (this.env.cheats?.power || 1))); }
+
+  /** 개조한 장비를 몸에 맞춘다. 방에 들어올 때와 모루에서 고친 다음에 부른다 */
+  wear() { const p = this.player; this.gear = tuned(this.env); p.max = this.gear.max; p.hp = p.hpLag = p.max; }
+  /** 기본 공격 한 번의 피해. 한 자리 아래는 다음 공격으로 넘겨서, 조금씩 오른 것도 빠짐없이 들어간다 */
+  blow(a) { const n = this.might(a.d.dmg) * this.gear.power * (a.d.heavy ? this.gear.last : 1) + this.owe, k = Math.floor(n + 1e-6); this.owe = Math.max(0, n - k); return k; }
 
   // ── 물에 뜬 것 ──
   addDeck(kind, x, o) { const d = new Deck(this, kind, x, o); this.decks.push(d); return d; }
@@ -132,7 +140,7 @@ export class Stage {
   touchSpike(p) { for (let j = Math.floor(p.y / T); j <= Math.floor((p.foot - .01) / T); j++) for (let i = Math.floor(p.x / T); i <= Math.floor((p.x + p.w - .01) / T); i++) if (this.map.at(i, j) === '^' && p.foot > j * T + 7) return true; return false; }
   strike(box, a, pl) {
     let hit = '', all = this.boss?.alive && !this.boss.hidden ? [...this.foes, this.boss] : this.foes;
-    for (const f of all) if (f.alive && !f.spawning && !a.hit.has(f) && this.overlap(box, f)) { a.hit.add(f); const r = f.hurt(this.might(a.d.dmg), pl.face * a.d.kb, a.d.heavy ? -150 : -50, { heavy: a.d.heavy, stage: this, from: pl.cx }); if (r === 'hit') { hit = 'hit'; this.fx.spark((f.cx + pl.cx + pl.face * 24) / 2, clamp(pl.cy, f.y + 8, f.foot - 8)); this.fx.sparks(f.cx, clamp(pl.cy, f.y + 8, f.foot - 8), '#7fe8d6', 7); } else if (r) hit ||= 'block'; else a.hit.delete(f); }
+    for (const f of all) if (f.alive && !f.spawning && !a.hit.has(f) && this.overlap(box, f)) { a.hit.add(f); const r = f.hurt(this.blow(a), pl.face * a.d.kb, a.d.heavy ? -150 : -50, { heavy: a.d.heavy, stage: this, from: pl.cx }); if (r === 'hit') { hit = 'hit'; this.fx.spark((f.cx + pl.cx + pl.face * 24) / 2, clamp(pl.cy, f.y + 8, f.foot - 8)); this.fx.sparks(f.cx, clamp(pl.cy, f.y + 8, f.foot - 8), '#7fe8d6', 7); } else if (r) hit ||= 'block'; else a.hit.delete(f); }
     for (const q of this.shots) if (!a.hit.has(q) && this.overlap(box, q) && q.parry(this, pl)) { a.hit.add(q); hit ||= 'hit'; }
     return hit;
   }
@@ -149,7 +157,8 @@ export class Stage {
     this.wheat?.update(dt); for (const a of this.actors) a.update(dt); this.actors = this.actors.filter(a => !a.gone);
     this.fx.update(dt); for (const r of this.hooks) if (r.hit) r.hit = Math.max(0, r.hit - dt * 2); for (const s of Object.values(this.shutters)) s.k += clamp((s.open ? 0 : 1) - s.k, -dt * 2.2, dt * 5);
     for (const l of this.lights) { l.k += (l.on - l.k) * Math.min(1, dt * 14); if (l.on && l.on < 1 && Math.random() < dt * 3) l.k = .1; }
-    this.cps.forEach((c, i) => { c.t += dt; if (!c.lit && !p.dead && abs(p.cx - c.x) < 18 && abs(p.foot - c.y) < 34) { c.lit = true; c.t = 0; this.cp = Math.max(this.cp, i); p.hp = 100; sfx('lamp'); this.fx.sparks(c.x, c.y - 28, '#fff3c4', 22, 170); this.say2('비상등을 켰다', 2); this.saved = true; } });
+    this.cps.forEach((c, i) => { c.t += dt; if (!c.lit && !p.dead && abs(p.cx - c.x) < 18 && abs(p.foot - c.y) < 34) { c.lit = true; c.t = 0; this.cp = Math.max(this.cp, i); p.hp = p.max; sfx('lamp'); this.fx.sparks(c.x, c.y - 28, '#fff3c4', 22, 170); this.say2('비상등을 켰다', 2); this.saved = true; } });
+    for (const q of this.finds) q.update(dt); if (this.finds.some(q => q.got)) this.finds = this.finds.filter(q => !q.got);
     this.near = null; if (!this.cutscene && !p.dead) for (const u of this.uses) if (abs(p.cx - u.x * T) < (u.r || 1.6) * T && abs(p.foot - u.y * T) < 40 && (!u.when || u.when(this)) && (!this.near || abs(p.cx - u.x * T) < abs(p.cx - this.near.x * T))) this.near = u;
     if (this.near && input.pressed.use && p.ground) { p.vx = 0; this.near.act(this); this.near = null; }
     if (this.title && (this.title.t += dt) > 3.4) this.title = null; if (this.msg && !this.title && !this.card && (this.msg.t -= dt) <= 0) this.msg = null; if (this.bounds) for (const [a, b] of [this.bounds]) { if (p.x < a) { p.x = a; p.vx = Math.max(0, p.vx); } if (p.x + p.w > b) { p.x = b - p.w; p.vx = Math.min(0, p.vx); } }
@@ -215,6 +224,7 @@ export class Stage {
     for (const c of this.cps) if (on(c.x - 12, 24)) drawProp(ctx, c.lit ? 'em1' : 'em0', c.x - 12 - cam.x, c.y - 35 - cam.y);
     for (const r of this.hooks) if (r.kind === 'ring' && on(r.x - 12, 24)) { const x = r.x - cam.x, y = r.y - cam.y; ctx.fillStyle = '#28313b'; let j = Math.floor(r.y / T) - 1; while (j > 0 && !this.map.solid(Math.floor(r.x / T), j)) j--; ctx.fillRect(x - 1, (j + 1) * T - cam.y, 2, y - 14 - ((j + 1) * T - cam.y)); drawProp(ctx, 'ring', x - 11, y - 16 + Math.sin(this.t * 2 + r.x)); }
     for (const s of Object.values(this.shutters)) if (on(s.x * T - 10, 36)) this.drawShutter(ctx, cam, s);
+    for (const q of this.finds) if (on(q.x - 12, 24)) q.draw(ctx, cam);
     if (hint) { this.drawHints(ctx.g, cam); this.drawNext(ctx.g, cam); } for (const a of this.actors) if (!a.behind && !a.front) { a.draw(ctx, cam); if (a.sheet === 'janus' && a.alpha > .9 && a.to === null) drawEyes(ctx, cam, a.x, a.y, a.face, a.anim, Math.max(0, a.frame), a.eye || 0); }
     this.def.fore?.(ctx, cam, this); if (this.husks.length) drawHusks(ctx, cam, this); for (const w of this.wrecks) if (on(w.x - 50, 100)) w.draw(ctx, cam);
     for (const q of this.relics) if (on(q.x - 60, 120)) drawChar(ctx, q.sheet, q.anim, typeof q.f === 'function' ? q.f(q.t || 0) : q.f, q.x - cam.x, q.y - cam.y, q.face, { alpha: q.life ? clamp((q.life - (q.t || 0)) * 2.4, 0, 1) : 1 });
@@ -225,6 +235,7 @@ export class Stage {
     for (const l of this.lights) if (l.k > .06 && on(l.x - 110, 220)) { glow(ctx, l.x - cam.x, l.y + 10 - cam.y, 40, LIT, l.k * .55); glow(ctx, l.x - cam.x, l.y + 78 - cam.y, 96, this.def.pool || '#41685c', l.k * .75); }
     for (const c of this.cps) if (c.lit && on(c.x - 60, 120)) glow(ctx, c.x - cam.x, c.y - 28 - cam.y, 46, '#e6c559', .75);
     for (const p of this.props) if (p.glow && !p.hide && on(p.x - 80, propSize(p.n)[0] + 160)) { const [dx, dy, r, c, a = .8] = p.glow; glow(ctx, p.x + dx - cam.x, p.y + dy - cam.y, r, c, a); }
+    for (const q of this.finds) if (q.on && on(q.x - 40, 80)) glow(ctx, q.x - cam.x, q.y - 6 - cam.y, 26, '#d98a2b', .5 + Math.sin(this.t * 3 + q.x) * .14);
     for (const p of this.props) if (p.gate) glow(ctx, p.x + (p.flip ? 15.5 : 28.5) - cam.x, p.y + 4 - cam.y, p.n === 'turn1' ? 42 : 16, p.n === 'turn1' ? '#27b37f' : '#c4432f', p.n === 'turn1' ? 1 : .5);
     if (this.doors) this.doors.forEach((d, i) => { if (d.p.n === 'exit1') glow(ctx, d.x - cam.x, d.y - 6 - cam.y, 60, '#1f7f80', .7 + Math.sin(this.t * 4 + i) * .15 + (this.boss?.doorGlow[i] || 0) * .5); });
     for (const r of this.hooks) if (r.kind === 'ring' && on(r.x - 40, 80)) glow(ctx, r.x - cam.x, r.y - cam.y, 24, '#b98f2e', .4 + r.hit * .5 + Math.sin(this.t * 3 + r.x) * .1);

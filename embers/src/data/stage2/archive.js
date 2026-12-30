@@ -20,7 +20,7 @@ function* dig(s) {
   s.photo = null; yield .8; h.pose = null; yield* s.say(h, '그래도 위에 있는 사람들은 아직 살아 있어. 가서 말해 보자.', 2); s.focus = { x: (EL + 2.7) * T, foot: F * T }; yield .6; s.prop('elev').glow = [44, 50, 70, '#a8842e', .8]; sfx('green'); yield 1; s.focus = null; s.flags.dug = 1; s.saved = true;
 }
 export default {
-  id: 'archive', theme: 'ward', skin: 'y', amb: 'ward', floor: F, rows: p.rows, band: BAND, aura: '#2a4448', pool: '#46685e', start: [3.4, F],
+  id: 'archive', parts: [['pull', 84, F]], theme: 'ward', skin: 'y', amb: 'ward', floor: F, rows: p.rows, band: BAND, aura: '#2a4448', pool: '#46685e', start: [3.4, F],
   props: [['swingO1', .8, F], ['shelf0', 7.6, F], ['shelf1', 19.8, F], ['shelf0', 24.6, F], ['shelf2', 29.4, F], ['crates', 33, F], ['shelf1', 43.8, F], ['shelf0', 48.6, F], ['archdesk', DESK, F, { id: 'desk', glow: [76, 6, 60, '#b98f2e', .9] }], ['cork', DESK + .6, 12.4], ['shelf2', 67.4, F], ['shelf1', 70.8, F], ['signPlant', EL - 6.4, 9.2], ['elev0', EL, F, { id: 'elev' }]],
   lamps: [[9, 8, 1], [25, 8, .6], [36, 8, 1], [51, 8, .6], [63, 8, 1, 'd'], [EL + 2.7, 8, 1]], cps: [[56.6, F]], foes: [['c', 31, F]],
   hints: [{ x: 12, y: 9.6, far: 6, label: '서가 손잡이를 케우스로 당긴다', kb: '{hook}', pad: 'RB', touch: '케우스', when: s => !s.flags.mv0 }],

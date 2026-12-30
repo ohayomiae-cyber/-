@@ -29,7 +29,7 @@ function* descend(s) {
   h.pose = null; yield .3; const q = h.hand(); s.fx.sparks(q.x, q.y, '#ffd66b', 9, 90); sfx('pluck', .5, 1.4); yield .5; yield* s.say(h, '…이제 다 식었네. 쓸 수 있겠다.', 1.5); s.focus = null; s.saved = true;
 }
 export const field1 = {
-  id: 'field1', theme: 'dawn', skin: 'farm', amb: 'farm', floor: G, rows: p1.rows, start: [6.4, G], air: CAVE, ...GOLD, bare: bare(HAY1),
+  id: 'field1', parts: [['joint', 55, G - 6]], theme: 'dawn', skin: 'farm', amb: 'farm', floor: G, rows: p1.rows, start: [6.4, G], air: CAVE, ...GOLD, bare: bare(HAY1),
   wheat: [[60, 75, G], [89, 98, G], [106, 118, G]],
   props: [far('frSignA', 11, G), ['frTank', 15.4, G], far('frHay3', 19.6, G), ['frCart', 72.4, G], ...hay1, ['frSack3', 41, G], ['frSack1', 43.6, G], ['frDuct', 57.6, G - 2, { far: true }], ['frSack3', 125, G], ['frBell0', 132, G, { bell: 1 }], ['frBell0', 146, G, { bell: 1, flip: true }], ['frSignB', 134.4, G], ['frSignD', 30.4, G]],
   signs: [18, 38, 64, 92, 112, 138].flatMap((x, i) => mirror(x + (i % 2), 26)),
@@ -60,7 +60,7 @@ function* look(s) {
   s.focus = { x: (GX + 2) * T, foot: FY }; sfx('horn', .4); yield .9; g.n = 'frGate1'; sfx('heavydoor'); s.shake(1.5); yield 1.1; s.focus = null; s.flags.open = 1; s.saved = true;                    // 두 번째 가동 신호가 닿자 선별동의 문이 저절로 열린다
 }
 export const field2 = {
-  id: 'field2', theme: 'dawn', skin: 'farm', amb: 'farm', floor: F, rows: p2.rows, start: [3, F], air: { ...CAVE, dx: 410 }, ...GOLD, bare: bare(HAY2),
+  id: 'field2', parts: [['cog', 73.8, F - 3]], theme: 'dawn', skin: 'farm', amb: 'farm', floor: F, rows: p2.rows, start: [3, F], air: { ...CAVE, dx: 410 }, ...GOLD, bare: bare(HAY2),
   wheat: [[31, 46, F], [77, 87, F], [95, 108, F]],
   props: [['frSignC', 7, F], ['frSack3', 12, F], far('frHay3', 14.6, F), ['frCart', 28, F, { flip: true }], ...hay2, ['frTank', 65.4, F], ['frSack3', 69, F], ['frSack1', 85, F], ['frCart', 116, F], ['frPanel', PX, F, { glow: [32, 16, 40, '#c8b04a', .6] }], ['frSack3', 128.4, F], far('frGate0', GX, F, { id: 'gate' }), ['frHay1', 139, F]],
   signs: [5, 24, 41, 66, 81, 101, 124].flatMap((x, i) => mirror(x + (i % 2), 2)),

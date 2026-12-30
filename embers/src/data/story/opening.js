@@ -5,7 +5,7 @@ import { sfx } from '../../core/audio.js';
 import { glow, drawProp } from '../../core/assets.js';
 import { view } from '../../core/view.js';
 import { tap } from '../stage1/platform.js';
-import { room, props as home, lights } from './lobby.js';
+import { STOVE, room, props as home, lights } from './lobby.js';
 
 const F = 17, calm = { calm: true, next: 'lobby', nextFlags: { first: 1 } };
 const go = (s, r, flags) => { s.env.seen = 1; s.saved = 'store'; s.leave(r, flags); };
@@ -68,7 +68,7 @@ export const bedside = {
     yield* s.say(null, '헤르메스의 지팡이. 거기 묶여 있던 쇠로 된 뱀, 케우스가 팔에 감겼다.', 2); st.n = 'staffLay0'; st.glow = null; c.x = 47 * T; c.alphaTo = 1; s.photo = null; h.pose = null; yield .5; yield* s.say(h, '…풀렸다. 배운 적도 없는데.', 1.3); c.walk(54.6 * T, 84); yield () => c.to === null; h.face = -1; yield* s.say(c, '손은 안 잊어버렸나 보네.', 1.1);
     yield* s.say(c, '갈 데 없으면 여기 있어라. 야간은 늘 손이 모자라다.', 1.7); yield .4; yield* s.say(null, '이 손은 대장장이 신 헤파이스토스에게서 물려받은 것이라고, 그날부터 그렇게 믿고 있다.', 2.6); s.photo = { n: 'photoBig', t: 0 }; sfx('ui'); yield .8; yield* s.say(null, '그렇게 야간 전기반의 한 사람이 되었다.', 2); yield* out(s, 'crew');
   },
-  tick(s, dt) { const b = s.prop('sofa'); if (b && b.n !== 'sofa') b.n = 'sofaBed' + (s.t * .55 % 1 > .5 ? 1 : 0); if (Math.random() < dt * 2) s.fx.ember(70.4 * T, 15.4 * T); },
+  tick(s, dt) { const b = s.prop('sofa'); if (b && b.n !== 'sofa') b.n = 'sofaBed' + (s.t * .55 % 1 > .5 ? 1 : 0); if (Math.random() < dt * 2) s.fx.ember(STOVE * T, 15.4 * T); },
 };
 
 // ───────── 4. 살아 있던 동료 ─────────

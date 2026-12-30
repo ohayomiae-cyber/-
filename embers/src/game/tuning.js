@@ -42,6 +42,9 @@ export const LEVELS = [
   { name: '어려움', hurt: 1.4, might: .9, heal: .6, rest: .5, about: ['받는 피해가 늘고 회복이 줄어듭니다.', '보스가 거의 쉬지 않고 공격합니다.'] },
 ];
 
+/** 개조 한 칸에 오르는 값. power·last: 기본 공격과 세 번째 공격의 피해, pace: 휘두르는 빠르기, reach: 닿는 거리, hp: 최대 체력, guard: 줄어드는 피해, mend: 빛 조각 회복, calm: 맞은 뒤 무적(초) */
+export const GEAR = { power: .05, last: .1, pace: .04, reach: .06, hp: 10, guard: .03, mend: .25, calm: .15 };
+
 export const SHADE = { w: 16, h: 44, hp: 16, speed: 240, dmg: 10, stand: 1.7, chime: .95, drop: 1 };
 export const GATEMAN = { w: 22, h: 50, hp: 62, walk: 38, sight: 250, near: 92, red: 1.25, green: .5, stuck: 1.15, turn: .5, dmg: 14, drop: 8 };
 export const SIGNAL = { w: 18, h: 52, hp: 46, walk: 40, sight: 300, near: 66, far: 185, wind: .72, load: .46, reach: 58, rest: .8, cool: 1.7, hop: 1.5, dmg: 11, drop: 7 };

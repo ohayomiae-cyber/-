@@ -7,7 +7,7 @@ const W = 158, STEPS = [[89, F - 3], [89, F - 6]], p = corridor(W).box(104, 8, 1
 /** 정비 사다리가 내려온다 */
 const ladder = (s, now) => { s.flags.ladder = 1; STEPS.forEach(([x, y], i) => { s.prop('step' + i).hide = false; for (let k = 0; k < 3; k++) s.map.set(x + k, y, '='); }); if (!now) { sfx('shutter'); s.shake(2); s.mutter('정비 사다리다. 위로 넘어가자.', 2.4); } };
 export default {
-  id: 'prep', theme: 'ward', skin: 'x', amb: 'ward', floor: F, rows: p.rows, band: BAND, aura: '#2a4a48', pool: '#4f7a6a', start: [4, F],
+  id: 'prep', parts: [['clamp', 107.4, 8]], theme: 'ward', skin: 'x', amb: 'ward', floor: F, rows: p.rows, band: BAND, aura: '#2a4a48', pool: '#4f7a6a', start: [4, F],
   props: [['swingN1', .8, F], ['posterH0', 9, 12.6], ['scrub', 12, F], ['tray', 20, F], ['cabinet', 29, F], ['curtain0', 33.6, F - .4], ['vent', 45, 10], ['cabinet', 51, F], ['curtain1', 55, F - .4], ['tray', 62, F], ['scrub', 71, F], ['vent', 77, 10], ['swingO0', 97.6, F], ['oplamp', 98.2, 10, { glow: [39, 12, 50, '#c4432f', .8] }],
     ['step', 89, F - 3 + .8, { id: 'step0', hide: true }], ['step', 89, F - 6 + .8, { id: 'step1', hide: true }], ['vent', 97, 5], ['crates', 104, 8], ['vent', 110, 5], ['cabinet', 118.6, F], ['curtain0', 124, F - .4], ['tray', 136, F], ['signArch', 144.6, 9.9], ['swingR0', 150, F, { id: 'exit' }]],
   lamps: [[9, 8, 1], [16, 8, .6], [31, 8, 1], [46, 8, 1], [59, 8, 1], [73, 8, 1], [95.8, 9, .6], [101, 2, 1], [114, 2, 1], [122, 8, 1], [141, 8, 1], [153, 8, 1]],

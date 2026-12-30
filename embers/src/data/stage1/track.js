@@ -15,7 +15,7 @@ function* first(s) {
   tr.rider = null; tr.slow = 1; tr.t = 0; yield .5; yield* s.say(h, '방금, 창문에….', 1.1); s.focus = null; s.flags.train1 = 1; s.radio(['r', '방금 뭐 지나갔냐? 여기 바닥이 다 울렸어.', 1.7], ['h', '막차. 사람들이 타고 있어.', 1.4], ['r', '…얼른 열고 와.', 1.6]);
 }
 export default {
-  id: 'track', theme: 'tunnel', floor: F, rows: p.rows, start: [3, F], band: 99, rail: [[6, 121], [135, W]], niches: NICHE,
+  id: 'track', parts: [['bolt', 103.6, 10]], theme: 'tunnel', floor: F, rows: p.rows, start: [3, F], band: 99, rail: [[6, 121], [135, W]], niches: NICHE,
   signs: [['plateTrk', 1.1, 8.6], ['linemap', 61.6, 8.6]],
   props: [...NICHE.map(x => ['niche', x - 2.37, F]), ...[14.5, 43, 74, 101].map(x => ['sig0', x, F, { sig: 1 }]), ['bench', 65.4, F], ['lost1', 119, F]],
   lamps: [[3, 3, 1], [16, 3, .5], [29, 3, 0], [42, 3, 1], [54, 3, .4], [65, 3, 1], [82, 3, .5], [95, 3, 1], [110, 3, .4], [120, 3, 1], [139, 3, 1], [147, 3, 1]],

@@ -20,7 +20,7 @@ function* tug(s) {
 }
 function* sum(s) { if (seen(s.flags) < 3) return; yield .4; yield* s.say(s.player, '살려 놓고 도로 빼 간다고? …어디다 쓰는 거지.', 1.8); s.saved = true; }
 export default {
-  id: 'ward', theme: 'ward', skin: 'x', amb: 'ward', floor: F, rows: p.rows, band: BAND, aura: '#2a4a48', pool: '#4f7a6a', start: [3.4, F],
+  id: 'ward', parts: [['caster', 92, F]], theme: 'ward', skin: 'x', amb: 'ward', floor: F, rows: p.rows, band: BAND, aura: '#2a4a48', pool: '#4f7a6a', start: [3.4, F],
   props: [['swingE1', .8, F], ...ROOMS.flatMap(([n, x]) => bay(n, x)), ['clip', FOOT(7) + .2, 15.1], ['clip', FOOT(18) + .2, 15.1], ['doorW307', 41, F], ['cp', 45, F], ['hseats', 52, F], ['posterH0', 60.4, 12.6], ['vent', 65, 10], ['cabinet', 74, F], ['vent', 79, 10], ['tray', 87, F], ['doorW308', 113, F], ['signNurse', 118.6, 9.9], ['swingN0', 124, F, { id: 'exit' }]].filter(q => q[0] !== 'cp'),
   lamps: [[11, 8, 1, 'a'], [22, 8, 1, 'b'], [33, 8, 1, 'c'], [44, 8, .6], [55, 8, 1], [66, 8, 1], [77, 8, .6], [88, 8, 1], [95, 8, 1, 'q'], [106, 8, 1, 'r'], [116, 8, 1], [127, 8, 1]],
   cps: [[45.4, F]], shutters: [['L', 48, 8, 16, true], ['R', 85, 8, 16, true]], arenas: [{ x0: 49, x1: 85, floor: F, L: 'L', R: 'R', waves: [[['b', 77, F, -1]]] }],

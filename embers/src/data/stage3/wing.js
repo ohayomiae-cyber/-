@@ -25,7 +25,7 @@ function* open(s) {
 }
 
 export const wing = {
-  id: 'wing', theme: 'dawn', skin: 'dock', amb: 'dock', floor: F, rows: p.rows, start: [3.6, F], air: { sky: 1, layers: [] }, aura: '#4a3a66', pool: '#7a5a5e', fence: true, dado: F - 5, bare: [[CLOUD[0], CLOUD[0] + 5, CLOUD[1]], [STEP[0], STEP[0] + 5, STEP[1]], [30, 34, F - 3], [31, 34, F - 5], [134, 139, F - 4]],
+  id: 'wing', parts: [['clip', CLOUD[0] + 2.4, CLOUD[1]]], theme: 'dawn', skin: 'dock', amb: 'dock', floor: F, rows: p.rows, start: [3.6, F], air: { sky: 1, layers: [] }, aura: '#4a3a66', pool: '#7a5a5e', fence: true, dado: F - 5, bare: [[CLOUD[0], CLOUD[0] + 5, CLOUD[1]], [STEP[0], STEP[0] + 5, STEP[1]], [30, 34, F - 3], [31, 34, F - 5], [134, 139, F - 4]],
   props: [['wgDoor2', 1, F], ['wgCall', 7.2, F - 4.4], ['wgRoom1', 12, F], van(16), ['wgRoom2', 24.6, F], ['dkCrate2', 30, F], ['dkCrate1', 31, F - 3], ['wgPost0', 27.9, F - 3.4], van(35.2), lamp(10.2, 19.7), lamp(28.6, 19.7), lamp(43, 19.7), ['dkCase', 8, F],
     ['wgScaf', 47.4, F], ['wgDrop', 65.2, 15.2], ['wgWinch', 92, F], ['wgWarn', 57.2 - 2.75, F], ['wgWalk0', 52, A + 98 / 24 - 40 / 24], ['wgWalk1', 87, A + 98 / 24 - 40 / 24], ['dkRack', 97, F], lamp(48.8, 5.7), lamp(99.2, 5.7),
     ['wgGear0', PIT[0], H + 1.1, { gear: 0 }], ['wgGear0', PIT[0] + 16.5, H + 1.1, { gear: 3 }],

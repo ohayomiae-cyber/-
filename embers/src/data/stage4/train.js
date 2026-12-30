@@ -46,7 +46,7 @@ function* away(s) {
 }
 
 export const train = {
-  id: 'train', theme: 'dawn', skin: 'farm', amb: 'rail', floor: F, rows: p.rows, start: [at(0) + 5, F], air: { ...CAVE, lights: false }, ...GOLD,
+  id: 'train', parts: [['pin', at(4) + 9, F - 3]], theme: 'dawn', skin: 'farm', amb: 'rail', floor: F, rows: p.rows, start: [at(0) + 5, F], air: { ...CAVE, lights: false }, ...GOLD,
   props: [['frSack3', at(0) + 1.2, F], ['frHay1', at(0) + 10.4, F], ['frHay1', at(2) + 10.6, F], ['frSack1', at(2) + 1, F], ['frHay2', at(5) + .4, F], ['frBell0', BELL, F, { id: 'bell' }], ['frSack3', at(5) + 10, F], ['hvBrake0', BRAKE, F, { id: 'brake', glow: [20, 6, 30, '#e0463a', .7] }]],
   cps: [[at(2) + 2, F], [at(5) + 8.6, F], [ENG + 1.6, F]],
   foes: [['m', at(1) + 6, F - 9, -1], ['f', at(1) + 10, F - 3, -1], ['o', at(2) + 5, F, -1], ['o', at(2) + 7.2, F, -1], ['o', at(2) + 9.4, F, -1], ['h', at(3) + 10, F - 3, -1], ['f', at(3) + 6, F - 3, -1], ['m', at(4) + 3, F - 10, -1], ['h', at(4) + 7, F - 3, -1], ['m', at(4) + 11, F - 9, -1], ['o', at(6) + 4, F - 3, -1], ['o', at(6) + 6.2, F - 3, -1], ['f', at(6) + 10.6, F - 3, -1]],

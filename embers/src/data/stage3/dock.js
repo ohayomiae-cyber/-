@@ -31,7 +31,7 @@ function* open(s) {
 function* above(s, x0, y) { for (let i = 0; i < 8; i++) { sfx('roof', .34, 1.5); grit(s, x0 + i * 40, y, 5); yield .3; } }
 
 export const dock = {
-  id: 'dock', theme: 'dawn', skin: 'dock', amb: 'dock', floor: F, rows: p.rows, start: [DX / T, F], air: { sky: 1, layers: [] }, aura: '#4a3a66', pool: '#7a5a5e', fence: true, bare: LOAD.map(([, x, n, r]) => [x, x + n, r]),
+  id: 'dock', parts: [['cargo', 74.6, 9]], theme: 'dawn', skin: 'dock', amb: 'dock', floor: F, rows: p.rows, start: [DX / T, F], air: { sky: 1, layers: [] }, aura: '#4a3a66', pool: '#7a5a5e', fence: true, bare: LOAD.map(([, x, n, r]) => [x, x + n, r]),
   props: [['dkIn', DOOR, F, { id: 'in' }], ['dkWin', 11.6, F - 6.4], ['dkCase', 10.6, F], ['dkShelf', 17.2, F], lamp(8.7, 8.7), lamp(20.2, 8.7),
     ['dkTree', 26.6, F], ['dkWin', 34.4, F - 6.6], ['dkWave', 35.8, F], ['dkCol', 43.4, F], ['dkRack', 49.4, UP], lamp(30, 5.7), lamp(43.4, 5.7), ['dkMoon', 52.8, 9.25],
     ['dkShelf', 60.4, UP], ['dkSun', 75.4, UP], ['dkCase', 82, UP], lamp(63.4, 6.7), lamp(82, 6.7), ['dkLimbs', 66, 8], ['dkRack', 88.4, F], ['dkCol', 103.4, F], ['dkWin', 95, F - 6.4], lamp(91.4, 6.7), lamp(102.4, 6.7), ['dkRope', 99.8, 11.9], ['dkRope', 28.6, 10.9], ...LOAD.map(([n, x, , , row]) => [n, x, row]), ['lfDoor0', EX - 64 / 24, F, { id: 'stage' }], lamp(117.4, 8.7), ['dkCase', 117, F]],

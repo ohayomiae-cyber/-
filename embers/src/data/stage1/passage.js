@@ -18,7 +18,7 @@ function* relight(s) {                                            // 끊어진 �
 const term = (s, k, x) => ({ kind: 'term', k, x: x * T, y: 13.8 * T, on: () => !s.flags.lit && s.player.snake.link?.k !== k, onHook(st, sn) { sfx('spark'); st.fx.sparks(x * T, 13.8 * T, '#7fe8d6', 14); if (sn.link) st.run(relight(st)); else { sn.link = this; st.prop('t' + k).n = 'term1'; st.mutter('물었다. 반대쪽 단자까지 끌고 가면 이어지겠다.', 3); } } });
 
 export default {
-  id: 'passage', theme: 'platform', floor: F, rows: p.rows, start: [4, F], band: 12, glass: GL,
+  id: 'passage', parts: [['spring', 47, F], ['chain', 91.4, 12]], theme: 'platform', floor: F, rows: p.rows, start: [4, F], band: 12, glass: GL,
   signs: [['plateOld', 12, 5], ['poster0', 14, 8.4], ['poster2', 24, 8.4], ['poster1', 31, 8.4], ['plateOld', 52, 5], ['poster1', 62, 8.4], ['clock', 70, 5], ['poster2', 101, 8.4], ['exitOff', 118.4, 6.4], ['exitR', 148.3, 6.4]],
   props: [['door1', 2.2, F], ['bench', 20.5, F], ['bench', 40, F], ['turn0', 53, F], ['turn0', 56.2, F], ['turn0', 63, F], ['bench', 99, F], ['term0', 122.6, 14.7, { id: 'tA' }], ['term0', 144.5, 14.7, { id: 'tB' }]],
   lamps: [[7, 5, 1], [21, 5, .6], [35, 5, 1], [51, 5, 1], [62, 5, .5], [78, 5, 1], [92, 5, .6], [103, 5, 1], [121, 5, 0, 'end'], [128, 5, 0, 'end'], [135, 5, 0, 'end'], [142, 5, 0, 'end'], [149, 5, 0, 'end']],

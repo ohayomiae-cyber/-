@@ -34,7 +34,7 @@ function* cut(s) {
   const h = s.player; h.vx = 0; h.auto = { x: GATE * T - 17, v: 90 }; yield () => !h.auto; h.face = 1; h.pose = ['use', 0]; yield .2; h.pose = ['use', 1]; sfx('weld'); for (let i = 0; i < 16; i++) { const q = h.hand(); s.fx.sparks(GATE * T - 4, q.y + 4, i % 2 ? '#ffd66b' : '#ffb84a', 3, 130); s.arc = 1; yield .06; } s.arc = 0; s.flags.cut = 1; sfx('snap'); sfx('clink'); s.shake(2); for (let i = 0; i < 9; i++) s.fx.p.push({ x: GATE * T - 4, y: FY - 34, vx: -20 - Math.random() * 90, vy: -Math.random() * 120, g: 640, l: .9, c: ['#6b7a84', '#a0adb0', '#ffb84a'][i % 3], z: 3, solid: 1 }); h.pose = null; yield .3; s.open('G'); s.flags.cut = 1; s.saved = true; yield .5;
 }
 export const wait = {
-  id: 'wait', theme: 'canal', amb: 'canal', floor: F, rows: p.rows, start: [2.4, F], air: { ...TUNNEL, dx: 380, every: 14 }, ...WET,
+  id: 'wait', parts: [['fender', 101, F]], theme: 'canal', amb: 'canal', floor: F, rows: p.rows, start: [2.4, F], air: { ...TUNNEL, dx: 380, every: 14 }, ...WET,
   water: { y: WL, lamps: [[12.4, '#ffcf7a'], [48.6, '#ffcf7a'], [80.6, '#ffcf7a'], [103, '#ffcf7a']] }, boats: [['barge', 29, { nest: true }], ['scow', 36], ['barge', 56.6, { nest: true }], ['scow', 65]],
   props: [post(12), ['qBuoy', 7.4, F], ['qDrum1', 18.4, F], post(48), far('qPier', 47.6, H5 + .1), post(80.2), ...[84, 88, 96, 100].map(x => far('qPile', x, H5 + 4)), post(102.6), ['qHut', HUT, F, { glow: [79, 27, 62, '#b87c34', .8] }], ['qSignB', 118, F], ['qCrates', 126, F], bulk(127.6, 10), ['qCoil', 130, F], ...[33.5, 61.9].map(x => far('qPile', x - .8, H5 + .4))],
   cps: [[49.6, F], [82, F], [116, F]], shutters: [['G', GATE, F - 7, F - 1]],

@@ -34,7 +34,7 @@ function drift(s, dt) {
   if (Math.abs(R.x - OVER) < 1.5) { s.cross = null; R.pull = 5; R.slam(R.x1, .7); s.water.splash(R.x1 + 2, .5); sfx('bump', .8); s.shake(2); }
 }
 export const lane = {
-  id: 'lane', theme: 'canal', amb: 'canal', floor: F, rows: p.rows, start: [2.4, F], air: { ...TUNNEL, dx: 820, every: 15 }, ...WET, bare: [...HANG.map(([x, y]) => [x, x + 6, y]), [50, 56, 14], [58, 64, 11], [66, 72, 14]],
+  id: 'lane', parts: [['shackle', 61, 11]], theme: 'canal', amb: 'canal', floor: F, rows: p.rows, start: [2.4, F], air: { ...TUNNEL, dx: 820, every: 15 }, ...WET, bare: [...HANG.map(([x, y]) => [x, x + 6, y]), [50, 56, 14], [58, 64, 11], [66, 72, 14]],
   water: { y: WL, lamps: [[9.8, '#ffcf7a'], [47.8, '#ffcf7a'], [64.8, '#ffcf7a'], [129.8, '#ffcf7a'], [143, '#ffcf7a']] }, boats: [['raft', NEAR / T]],
   props: [['qNet', 3.6, F], post(9.2), ['qCrates', 12, F], bulk(17.4, 9), ['qBuoy', 19.4, F], far('qPile', 25.4, H5 + 3), far('qWreck', 29.6, WL + 3), bulk(33.4, 8.6), far('qPile', 42.4, H5 + 2),
     post(47.2), ['qCareen0', 49.5, F], ['qTar0', 56, F, { id: 'tar', glow: [15, 26, 44, '#e0641e', .8] }], ['qBench', 58.9, F], ['qRack', 57.75, F], post(64.2), ['qCareen1', 65.5, F], bulk(53, 8.4), bulk(70.6, 8.4), ['qSignR', 72.9, F], ['qStay', STAY[0], F],

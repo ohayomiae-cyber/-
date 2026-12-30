@@ -7,7 +7,7 @@ const PIPES = [{ pts: [[10.2, 16.6], [10.2, 16.1], [21, 16.1], [21, 8.6], [32, 8
 /** 압력계 바늘 */
 const needle = s => { const g = s.prop('gauge'); return [g.x + 17.5 / U, g.y + 17.5 / U]; };
 export default {
-  id: 'plant', theme: 'plant', amb: 'metro', floor: F, rows: p.rows, band: 99, aura: '#2a4a48', pool: '#3a5a52', start: [8.6, F], pipes: PIPES,
+  id: 'plant', parts: [['valve', 77.5, 13]], theme: 'plant', amb: 'metro', floor: F, rows: p.rows, band: 99, aura: '#2a4a48', pool: '#3a5a52', start: [8.6, F], pipes: PIPES,
   props: [['elev1', 2, F, { id: 'elev', glow: [44, 50, 70, '#a8842e', .8] }], ['gauge', GX, 16, { id: 'gauge' }], ['boiler', 47, F], ['boiler', 72, F], ['crates', 90, F], ['signIcu', 101.4, 8.4], ['swingI0', 107, F, { id: 'exit' }]],
   lamps: [[6, 6, 1], [17, 6, 1], [30, 6, .6], [48, 6, 1], [64, 6, 1], [82, 6, .6], [103, 6, 1]], cps: [[34.6, F], [63.6, F], [101, F]],
   shutters: [['L', 66, 6, 16, true], ['R', 98, 6, 16, true]], foes: [['i', 27, F, -1], ['n', 48, 8]], arenas: [{ x0: 67, x1: 98, floor: F, L: 'L', R: 'R', waves: [[['n', 82, 8], ['b', 92, F, -1]], [['n', 82, 8], ['i', 90, F, -1], ['b', 74, F, 1]]] }],

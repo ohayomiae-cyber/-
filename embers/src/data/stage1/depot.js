@@ -13,7 +13,7 @@ function* note(s) {                                               // 한쪽만 �
   const h = s.player; h.face = 1; h.pose = ['use', 0]; yield .5; s.photo = { n: 'writing', t: 0 }; sfx('ui'); yield 1.4; yield* s.say(null, '동료의 글씨다. 매일 밤, 여기까지는 혼자 왔던 거다.', 2.2); s.photo = null; h.pose = null; yield .3; s.flags.note = 1; s.prop('door').n = 'cardoor1'; sfx('doors'); yield .4;
 }
 export default {
-  id: 'depot', theme: 'tunnel', floor: F, rows: p.rows, start: [3, F], band: 99, tact: [[0, 9]],
+  id: 'depot', parts: [['grip', 146.6, F]], theme: 'tunnel', floor: F, rows: p.rows, start: [3, F], band: 99, tact: [[0, 9]],
   signs: [['writing', 137.6, 12.1], ['exitOff', 1.2, 11.6]],
   props: [['seats', 11, F], ['seats', 20, F], ['seats', 29.5, F], ['seats', 63, F], ['seats', 73, F], ['seats', 83, F], ['seats', 119.6, F], ['seats', 128, F], ['seatsHalf', 136.6, F], ['cardoor0', 143.6, F, { id: 'door' }]],
   lamps: [[4, 10, 1], [14, 11, .5], [28, 11, 1], [38, 11, 1], [66, 11, .3], [92, 11, .3], [122, 11, 1], [132, 11, .5], [141, 11, 1]],

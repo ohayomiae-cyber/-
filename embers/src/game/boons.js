@@ -16,17 +16,20 @@ export const BOONS = {
 };
 export const ORDER = Object.keys(BOONS);
 
+// 치트 mods.boons: 모두 얻은 것으로 치고 어느 스테이지에서나 쓴다. 그동안 더하고 뗀 것은 toy 에 따로 두어, 끄면 원래대로 돌아온다
+const fake = env => !!env.cheats?.boons, real = (env, k) => (env.cleared || 0) >= BOONS[k].won;
+const box = env => fake(env) ? (env.toy ??= {}).boons ??= Object.fromEntries(ORDER.map(k => [k, 1])) : env.boons ??= {};
 /** 얻었는가 */
-export const won = (env, k) => !!BOONS[k] && (env.cleared || 0) >= BOONS[k].won;
+export const won = (env, k) => !!BOONS[k] && (fake(env) || real(env, k));
 /** 케우스에 더했는가 */
-export const added = (env, k) => won(env, k) && !!env.boons?.[k];
+export const added = (env, k) => won(env, k) && !!box(env)[k];
 /** 얻고 나서 아직 한 번도 더하지 않은 것 */
-export const fresh = env => ORDER.filter(k => won(env, k) && env.boons?.[k] === undefined);
+export const fresh = env => ORDER.filter(k => won(env, k) && box(env)[k] === undefined);
 /** no 번째 스테이지에서 쓸 수 있는가. 신을 만나지 않고 건너뛰어 온 판(치트)에서는 더한 것으로 친다 */
-export const usable = (env, k, no) => no >= BOONS[k].from && (!won(env, k) || added(env, k));
+export const usable = (env, k, no) => (fake(env) || no >= BOONS[k].from) && (!won(env, k) || added(env, k));
 /** 더하거나 뗀다. 할 수 없으면 false */
-export function toggle(env, k) { if (!won(env, k)) return false; (env.boons ??= {})[k] = added(env, k) ? 0 : 1; return true; }
+export function toggle(env, k) { if (!won(env, k)) return false; box(env)[k] = added(env, k) ? 0 : 1; return true; }
 /** 특수 모루가 생기기 전의 저장: 이미 쓰고 있던 강화는 더해진 채로 이어 간다 */
-export const carry = env => Object.fromEntries(ORDER.filter(k => won(env, k)).map(k => [k, 1]));
-/** 저장된 값을 다듬는다 */
-export const neat = env => { env.boons = Object.fromEntries(ORDER.filter(k => won(env, k) && env.boons?.[k] !== undefined).map(k => [k, env.boons[k] ? 1 : 0])); };
+export const carry = env => Object.fromEntries(ORDER.filter(k => real(env, k)).map(k => [k, 1]));
+/** 저장된 값을 다듬는다. 치트를 바꾼 다음에도 부른다 */
+export const neat = env => { env.boons = Object.fromEntries(ORDER.filter(k => real(env, k) && env.boons?.[k] !== undefined).map(k => [k, env.boons[k] ? 1 : 0])); if (!fake(env)) { if (env.toy) delete env.toy.boons; } else { const b = box(env); env.toy.boons = Object.fromEntries(ORDER.map(k => [k, b[k] ? 1 : 0])); } };

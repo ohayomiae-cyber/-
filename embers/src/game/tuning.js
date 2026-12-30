@@ -42,8 +42,13 @@ export const LEVELS = [
   { name: '어려움', hurt: 1.4, might: .9, heal: .6, rest: .5, about: ['받는 피해가 늘고 회복이 줄어듭니다.', '보스가 거의 쉬지 않고 공격합니다.'] },
 ];
 
-/** 개조 한 칸에 오르는 값. power·last: 기본 공격과 세 번째 공격의 피해, pace: 휘두르는 빠르기, reach: 닿는 거리, hp: 최대 체력, guard: 줄어드는 피해, mend: 빛 조각 회복, calm: 맞은 뒤 무적(초) */
-export const GEAR = { power: .05, last: .1, pace: .04, reach: .06, hp: 10, guard: .03, mend: .25, calm: .15 };
+/** 개조 한 칸에 오르는 값. 칸 이름은 gear.js 의 NODES 와 같다. 도면 첫 장은 1~5스테이지에서, 나머지 두 장은 그 뒤의 열 몇 스테이지에 걸쳐 찍으므로 값이 작다.
+ *  끝까지 찍으면 피해 +44%, 속도 +30%, 거리 +22%, 세 번째 공격 +44%, 체력 188, 받는 피해 -21%. brace: 체력이 low 이하일 때만, pouch: 적 하나에 차는 체력 */
+export const GEAR = {
+  power: .05, pace: .04, reach: .06, last: .1, hp: 10, guard: .03, mend: .25, calm: .15,
+  plumb: .03, air: .06, gnaw: .04, rewind: .03, quilt: 6, brace: .08, pouch: 1, plate: .02,
+  temper: .03, third: .05, oil: .03, pin: .08, felt: 6, shin: .02, vein: .2, sole: .1,
+}, LOW = .33;
 
 export const SHADE = { w: 16, h: 44, hp: 16, speed: 240, dmg: 10, stand: 1.7, chime: .95, drop: 1 };
 export const GATEMAN = { w: 22, h: 50, hp: 62, walk: 38, sight: 250, near: 92, red: 1.25, green: .5, stuck: 1.15, turn: .5, dmg: 14, drop: 8 };

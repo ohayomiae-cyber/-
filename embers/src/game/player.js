@@ -1,4 +1,4 @@
-import { PLAYER as P, SNAKE, ATTACKS, TILE } from './tuning.js';
+import { PLAYER as P, SNAKE, ATTACKS, TILE, LOW } from './tuning.js';
 import { input } from '../core/input.js';
 import { anchor, drawChar, frames } from '../core/assets.js';
 import { U } from '../core/view.js';
@@ -177,7 +177,7 @@ export class Player {
   }
   damage(n, dir, stage, force = false) {
     if (this.dead || (!force && this.inv > 0) || stage.cutscene || stage.env.cheats?.god) return false;
-    const g = stage.gear, m = Math.max(1, Math.round(n * stage.level.hurt)) * g.guard + this.owe; n = Math.max(1, Math.floor(m + 1e-6)); this.owe = Math.max(0, m - n); this.hp = Math.max(0, this.hp - n); this.inv = this.blink = P.hurtInv + g.calm; this.hurtT = .24; this.atk = null; this.dashT = 0; this.snake.release(); this.vx = dir * 170; this.vy = -170; this.cut = false; this.ground = false;
+    const g = stage.gear, m = Math.max(1, Math.round(n * stage.level.hurt)) * g.guard * (this.hp <= this.max * LOW ? g.low : 1) + this.owe; n = Math.max(1, Math.floor(m + 1e-6)); this.owe = Math.max(0, m - n); this.hp = Math.max(0, this.hp - n); this.inv = this.blink = P.hurtInv + g.calm; this.hurtT = .24; this.atk = null; this.dashT = 0; this.snake.release(); this.vx = dir * 170; this.vy = -170; this.cut = false; this.ground = false;
     sfx('hurt'); stage.freeze(.08); stage.shake(5); stage.flashHurt(); stage.fx.pop(this.cx, this.y - 4, n, '#ff8fb0');
     if (!this.hp) { this.dead = true; this.deadT = 0; stage.onDeath(); } return true;
   }

@@ -149,6 +149,7 @@ const SFX = {
   chirp: () => { for (const [d, f] of [[0, 2300], [.11, 2700], [.2, 2450]]) tone('sine', f, f * 1.12, .07, .035, d); },
   heavydoor: () => { noise('lowpass', 260, 60, .6, .9, .6); tone('sawtooth', 62, 44, .8, .09); tone('triangle', 180, 90, .2, .2, .75); },
   // 4스테이지
+  paper: () => { noise('highpass', 1800, 4200, .8, .15, .13); noise('bandpass', 700, 1500, .9, .1, .08, .07); },
   rustle: () => { for (let i = 0; i < 6; i++) noise('highpass', 2600 + Math.random() * 1600, 3600, .7, .12, .1 + (i % 2) * .05, i * .07); },
   scrape: () => { noise('bandpass', 1300, 480, 1.6, .16, .5); noise('lowpass', 420, 120, .7, .12, .4, .03); },
   snarl: () => { tone('sawtooth', 92, 70, .42, .16); tone('sawtooth', 138, 98, .36, .08); noise('bandpass', 620, 320, 2, .4, .24); },

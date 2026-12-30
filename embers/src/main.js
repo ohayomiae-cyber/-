@@ -11,7 +11,7 @@ import { Menu, panel } from './game/menu.js';
 import { Arcade } from './game/arcade.js';
 import { Keymap } from './game/keymap.js';
 import { Forge } from './game/forge.js';
-import { mended, partsOf } from './game/gear.js';
+import { PARTS, TOTAL, mended, partsOf } from './game/gear.js';
 import { BOONS, carry, fresh, neat } from './game/boons.js';
 import { music, prepare } from './core/music.js';
 import { fits } from './core/lock.js';
@@ -31,21 +31,21 @@ STAGES.forEach((s, i) => { for (const d of Object.values(s.rooms)) d.no = i + 1;
 const stageOf = room => STAGES.findIndex(s => room in s.rooms);
 /** 이 방의 연출을 건너뛸 수 있는가. 건너뛴 자리가 지금 이 자리면 건너뛸 것이 없다 */
 const skips = ({ def: d, flags }) => d.next && !(d.next === d.id && Object.keys(d.nextFlags || {}).every(k => flags[k]));
-const KEEP = ['sfx', 'amb', 'bgm', 'shake', 'level', 'keys', 'other', 'best', 'best2', 'best3', 'best4', 'best5', 'run', 'seen', 'cleared', 'heard', 'slip', 'unplug', 'call', 'used', 'parts', 'gear', 'forged', 'boons', 'key', 'mods'];         // 저장하는 값
-const PLAIN = { god: 0, skip: 0, power: 1 }, POWER = [1, 3, 10];                       // 치트를 끈 상태, 고를 수 있는 공격력 배수
+const KEEP = ['sfx', 'amb', 'bgm', 'shake', 'level', 'keys', 'other', 'best', 'best2', 'best3', 'best4', 'best5', 'run', 'seen', 'cleared', 'heard', 'slip', 'unplug', 'call', 'used', 'parts', 'gear', 'forged', 'boons', 'toy', 'key', 'mods'];         // 저장하는 값
+const PLAIN = { god: 0, skip: 0, power: 1, parts: 0, boons: 0 }, POWER = [1, 3, 10];   // 치트를 끈 상태(parts 는 gear.js, boons 는 boons.js 가 읽는다), 고를 수 있는 공격력 배수
 /** 치트로 바로 갈 수 있는 곳. met 류의 진행 표시를 켜 두면 보스와 마주 선 자리에서 시작한다 */
 const JUMPS = [['1스테이지 처음부터', { room: 'start1' }], ['보스전 · 야누스', { room: 'gates', flags: { met: 1 } }], ['2스테이지 처음부터', { room: 'start2' }], ['보스전 · 아스클레피오스', { room: 'icu', flags: { met: 1 } }], ['3스테이지 처음부터', { room: 'start3' }], ['보스전 · 뤼키오스', { room: 'loft', flags: { lmet: 1 } }], ['보스전 · 아폴론', { room: 'theater', flags: { met: 1, saw: 1 } }], ['4스테이지 처음부터', { room: 'start4' }], ['보스전 · 제1선별기', { room: 'sift', flags: { smet: 1 } }], ['보스전 · 데메테르', { room: 'vault', flags: { met: 1 } }], ['5스테이지 처음부터', { room: 'start5' }], ['보스전 · 계류장의 잠수부', { room: 'diver', flags: { dmet: 1 } }], ['보스전 · 카론', { room: 'ferry', flags: { cmet: 1 } }]];
 const save = {
-  // run: 하던 스테이지, seen: 오프닝을 봤는가, cleared: 마친 스테이지, heard: 반장에게 떨어진 밤을 물었는가, slip: 빈 지시서에 행선지를 적었는가, unplug: 죽은 동료의 충전기를 뽑았는가, call: 다친 동료를 병원에 데려가라는 말을 들었는가, used: 한 번 해 본 조작, parts: 주운 부품, gear: 모루에서 찍은 칸 { 칸: 횟수 }, forged: 모루를 써 봤는가, boons: 특수 모루에서 케우스에 더한 강화 { 이름: 1 더함 | 0 뗌 }, key: 오락기에서 얻은 열쇠(맞는 코드로만 만들어진다), mods: 켜 둔 치트
+  // run: 하던 스테이지, seen: 오프닝을 봤는가, cleared: 마친 스테이지, heard: 반장에게 떨어진 밤을 물었는가, slip: 빈 지시서에 행선지를 적었는가, unplug: 죽은 동료의 충전기를 뽑았는가, call: 다친 동료를 병원에 데려가라는 말을 들었는가, used: 한 번 해 본 조작, parts: 주운 부품, gear: 모루에서 찍은 칸 { 칸: 횟수 }, forged: 모루를 써 봤는가, boons: 특수 모루에서 케우스에 더한 강화 { 이름: 1 더함 | 0 뗌 }, key: 오락기에서 얻은 열쇠(맞는 코드로만 만들어진다), mods: 켜 둔 치트, toy: 부품·강화 치트를 켠 동안 찍고 더한 것(끄면 버린다)
   // level: 난이도, keys: 바꾼 키 배치, other: 보통이 아닌 난이도의 최고 기록 { '난이도-스테이지': 초 }
-  ...DEFAULTS, level: 1, keys: null, other: {}, best: 0, best2: 0, best3: 0, best4: 0, best5: 0, run: null, seen: 0, cleared: 0, heard: 0, slip: 0, unplug: 0, call: 0, used: {}, parts: [], gear: {}, forged: 0, boons: {}, key: '', mods: { ...PLAIN }, open: false,
+  ...DEFAULTS, level: 1, keys: null, other: {}, best: 0, best2: 0, best3: 0, best4: 0, best5: 0, run: null, seen: 0, cleared: 0, heard: 0, slip: 0, unplug: 0, call: 0, used: {}, parts: [], gear: {}, forged: 0, boons: {}, toy: {}, key: '', mods: { ...PLAIN }, open: false,
   /** 지금 듣는 치트. 열쇠가 맞지 않으면 아무것도 켜지지 않는다 */
   get cheats() { return this.open ? this.mods : PLAIN; },
-  load() { try { const o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('fallen-olympus') || '{}'); if (o.sound === false) o.sfx = o.amb = 0; for (const k of KEEP) if (k in o) this[k] = o[k]; if (this.run && !ROOMS[this.run.room]) this.run = null; if (this.best || this.run) this.seen = 1; if (this.best) this.cleared ||= 1; this.mods = { ...PLAIN, ...this.mods }; this.open = fits(this.key); mended(this); if (!('boons' in o)) this.boons = carry(this); neat(this); if (!LEVELS[this.level]) this.level = 1; this.other ||= {}; keys.load(this.keys); } catch { } },
+  load() { try { const o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem('fallen-olympus') || '{}'); if (o.sound === false) o.sfx = o.amb = 0; for (const k of KEEP) if (k in o) this[k] = o[k]; if (this.run && !ROOMS[this.run.room]) this.run = null; if (this.best || this.run) this.seen = 1; if (this.best) this.cleared ||= 1; this.mods = { ...PLAIN, ...this.mods }; this.toy ||= {}; this.open = fits(this.key); mended(this); if (!('boons' in o)) this.boons = carry(this); neat(this); if (!LEVELS[this.level]) this.level = 1; this.other ||= {}; keys.load(this.keys); } catch { } },
   record(no, level) { return level === 1 ? this[BEST[no]] : this.other[level + '-' + no] || 0; },
   keep(no, level, t) { if (level === 1) this[BEST[no]] = t; else this.other[level + '-' + no] = t; },
   /** 새로 시작한다. 이야기의 진행과 모은 부품을 지우고 설정, 키 배치, 최고 기록, 치트는 남긴다 */
-  fresh() { Object.assign(this, { run: null, seen: 0, cleared: 0, heard: 0, slip: 0, unplug: 0, call: 0, used: {}, parts: [], gear: {}, forged: 0, boons: {} }); this.store(); },
+  fresh() { Object.assign(this, { run: null, seen: 0, cleared: 0, heard: 0, slip: 0, unplug: 0, call: 0, used: {}, parts: [], gear: {}, forged: 0, boons: {}, toy: {} }); this.store(); },
   store() { try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(KEEP.map(k => [k, this[k]])))); } catch { } },
 };
 
@@ -90,16 +90,20 @@ const game = {
     return [{ label: q[0].split(' · ')[1] + ' 앞까지 건너뛰기', act: () => this.go(() => this.play({ ...s.keep, cp: -1, cleared: [], room: q[1].room, flags: { ...s.flags, ...q[1].flags }, cheated: 1 })) }];
   },
   /** 치트 메뉴. 오락기와 멈춤 화면이 같은 것을 연다 */
-  cheats(back) {
-    const m = save.mods, flip = (label, k) => ({ label, value: () => m[k] ? '켬' : '끔', set: () => { m[k] = m[k] ? 0 : 1; save.store(); } }), here = () => this.cheats(back);
-    this.menu = new Menu([flip('무적', 'god'), flip('스토리 건너뛰기', 'skip'), { label: '공격력', value: () => m.power + '배', set: d => { m.power = POWER[(POWER.indexOf(m.power) + d + POWER.length) % POWER.length]; save.store(); } },
-      ...this.ahead(), { label: '바로 가기', act: () => { this.menu = new Menu([...JUMPS.map(([label, keep]) => ({ label, act: () => this.go(() => this.play({ ...keep, cheated: 1 })) })), { label: '뒤로', act: here }], { back: here, title: '바로 가기', gap: 19 }); } },
-      { label: '치트 모드 끄기', act: () => { save.key = ''; save.open = false; save.mods = { ...PLAIN }; save.store(); back(); } }, { label: '뒤로', act: back }], { back, title: '치트', width: 210 });
+  cheats(back, at = 0) {
+    const m = save.mods, flip = (label, k) => ({ label, value: () => m[k] ? '켬' : '끔', set: () => { m[k] = m[k] ? 0 : 1; save.store(); } }), here = () => this.cheats(back, now), n = Object.keys(PARTS).length; let now = 0;
+    const refit = () => { mended(save); neat(save); this.stage.wear(); if (!this.stage.def.calm) this.stage.cheated = true; save.store(); }, open = act => () => { now = this.menu.i; act(); };          // 부품과 강화가 바뀌었으니 다시 걸친다
+    const gear = { label: '부품 모두 얻기', value: () => ['끔', n + '개', '끝까지'][m.parts], set: d => { m.parts = (m.parts + d + 3) % 3; refit(); } }, boon = { label: '12신 강화 모두 얻기', value: () => m.boons ? '켬' : '끔', set: () => { m.boons = m.boons ? 0 : 1; refit(); } };
+    const about = { [gear.label]: () => ['지금은 직접 모은 부품만 씁니다.', `지금까지 나온 부품 ${n}개를 모두 가집니다.`, `모루의 칸을 끝까지(${TOTAL}번) 찍을 수 있습니다.`][m.parts], [boon.label]: () => m.boons ? '모든 스테이지에서 강화를 쓸 수 있습니다.' : '지금은 직접 얻은 강화만 씁니다.', '모루 열기': () => '대기실에 가지 않고 여기서 찍습니다.' };
+    this.menu = new Menu([flip('무적', 'god'), flip('스토리 건너뛰기', 'skip'), { label: '공격력', value: () => m.power + '배', set: d => { m.power = POWER[(POWER.indexOf(m.power) + d + POWER.length) % POWER.length]; save.store(); } }, gear, boon,
+      { label: '모루 열기', act: open(() => { if (!this.stage.def.calm) this.stage.cheated = true; this.bench(0, here); }) }, ...this.ahead(), { label: '바로 가기', act: open(() => { this.menu = new Menu([...JUMPS.map(([label, keep]) => ({ label, act: () => this.go(() => this.play({ ...keep, cheated: 1 })) })), { label: '뒤로', act: here }], { back: here, title: '바로 가기', gap: 19 }); }) },
+      { label: '치트 모드 끄기', act: () => { const on = m.parts || m.boons; save.key = ''; save.open = false; save.mods = { ...PLAIN }; if (on) refit(); else save.store(); back(); } }, { label: '뒤로', act: back }], { back, title: '치트', width: 230, gap: 20, notes: 1, note: () => [about[this.menu.items[this.menu.i]?.label]?.() || ''] }); this.menu.i = at;
   },
   /** 대기실의 오락기: 코드를 넣으면 치트 모드가 켜지고, 이미 켜져 있으면 바로 치트 메뉴가 나온다 */
   arcade() { this.paused = true; const back = () => this.pause(false); save.open ? this.cheats(back) : this.menu = new Arcade({ back, open: key => { save.key = key; save.open = true; save.store(); this.cheats(back); } }); },
   /** 대기실의 모루: 주운 부품을 찍는다 */
-  forge(page) { this.paused = true; this.menu = new Forge({ env: save, page, back: () => this.pause(false), change: () => { this.stage.wear(); save.store(); } }); },
+  forge(page) { this.paused = true; this.bench(page, () => this.pause(false)); },
+  bench(page, back) { this.menu = new Forge({ env: save, page, back, change: () => { this.stage.wear(); save.store(); } }); },
   /** 이 스테이지에서 찾은 부품 */
   finds() { const all = partsOf(this.no + 1); return all.filter(k => save.parts.includes(k)).length + ' / ' + all.length; },
   pause(on) {
@@ -122,7 +126,7 @@ const game = {
     if (this.paused) { this.menu.update(dt); return; } input.tap = null;
     this.cardT += dt; const cut = s.cutscene; s.update(dt);
     this.fast = s.cutscene && !s.done && (input.held.jump || input.held.confirm || input.held.attack) ? this.fast + dt : 0; if (this.fast > .45) for (let i = 0; i < 4 && s.cutscene && !s.exit && !s.done; i++) { input.pressed = {}; s.update(dt); }      // 연출 중에 꾹 누르면 빨리 감기
-    if (!s.def.calm) s.low = Math.min(s.low, save.level); const C = save.cheats; if (!s.def.calm && (C.god || C.skip || C.power > 1)) s.cheated = true; const skim = C.skip && !this.watch && s.cutscene && !s.done;       // 치트를 쓴 판은 최고 기록에 남기지 않는다
+    if (!s.def.calm) s.low = Math.min(s.low, save.level); const C = save.cheats; if (!s.def.calm && (C.god || C.skip || C.power > 1 || C.parts || C.boons)) s.cheated = true; const skim = C.skip && !this.watch && s.cutscene && !s.done;       // 치트를 쓴 판은 최고 기록에 남기지 않는다
     if (skim) { hush(true); const t0 = performance.now(); while (s.cutscene && !s.exit && !s.done && !s.ask && performance.now() - t0 < 5) { input.pressed = { confirm: true }; s.update(dt); } input.pressed = {}; hush(false); } this.skim = skim ? this.skim + dt : 0; this.veil = this.skim > .04 ? 1 : Math.max(0, this.veil - dt * 4);
     if (cut && !s.cutscene && s.flags.intro && !s.flags.carded) { s.flags.carded = 1; this.cardT = 0; } if (s.ask) { const q = s.ask; s.ask = null; this.asking(q); return; }
     s.card = !s.cutscene && this.cardT < 3.4; if (s.saved) { s.saved === true && !s.def.calm ? this.record() : save.store(); s.saved = false; } if (s.exit && !this.next) this.go(() => this.play(s.exit), false);

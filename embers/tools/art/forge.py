@@ -106,7 +106,43 @@ def i_mend(c, r):
     r(4, 3, 18, 3, CU[1]); r(4, 3, 18, 1, CU[3]); r(4, 20, 18, 3, CU[1]); r(4, 20, 18, 1, CU[3]); [(r(6, y, 14, 2, CU[2]), r(6, y, 14, 1, CU[3])) for y in range(6, 20, 3)]; [r(6, y + 2, 14, 1, CU[0]) for y in range(6, 18, 3)]; path(c, [(15, 7), (11, 13), (15, 13), (11, 19)], OUT, 4); path(c, [(15, 7), (11, 13), (15, 13), (11, 19)], '#a3f3ea', 2)
 def i_calm(c, r):
     r(2, 8, 22, 3, LT[1]); r(2, 8, 22, 1, LT[3]); r(2, 17, 22, 3, LT[1]); r(2, 17, 22, 1, LT[3]); poly(c, [(8, 2), (18, 2), (21, 8), (21, 17), (17, 24), (9, 24), (5, 17), (5, 8)], RB[2]); poly(c, [(8, 2), (12, 2), (9, 8), (9, 17), (12, 24), (9, 24), (5, 17), (5, 8)], RB[3]); r(9, 2, 9, 1, RB[4]); r(10, 8, 6, 1, RB[4]); r(10, 13, 6, 1, RB[1]); r(10, 18, 6, 1, RB[1])
-ICONS = dict(power=i_power, pace=i_pace, reach=i_reach, last=i_last, hp=i_hp, guard=i_guard, mend=i_mend, calm=i_calm)
+# 둘째 도면
+def i_plumb(c, r):
+    poly(c, [(6, 6), (21, 6), (24, 14), (3, 14)], RB[4]); poly(c, [(3, 14), (24, 14), (22, 23), (5, 23)], RB[2]); r(6, 6, 15, 1, '#b9c4c8'); r(3, 14, 21, 1, RB[3]); poly(c, [(9, 8), (18, 8), (19, 12), (8, 12)], RB[3]); r(9, 8, 9, 1, RB[1]); r(5, 22, 17, 1, RB[1]); r(8, 17, 5, 2, RB[1]); r(15, 17, 4, 2, RB[1]); r(6, 7, 1, 5, '#b9c4c8')
+def i_air(c, r):
+    r(10, 1, 7, 7, LT[2]); r(10, 1, 2, 7, LT[3]); r(10, 3, 7, 1, LT[1]); path(c, [(9, 8), (17, 8), (20, 13), (18, 21), (13, 23), (8, 21), (6, 13)], ST[2], 3, True); path(c, [(9, 8), (6, 13), (8, 21)], ST[4], 1); path(c, [(19, 13), (18, 20)], BR[2], 3); path(c, [(20, 13), (19, 20)], BR[3], 1); r(17, 11, 3, 2, ST[1])
+def i_gnaw(c, r):
+    Y, X = np.mgrid[:26, :26]; d = np.hypot(X - 12.5, Y - 12.5); t = np.degrees(np.arctan2(Y - 12.5, X - 12.5)) % 45; c.a[d <= 11.4 - t * .1] = (*rgb(ST[2]), 255); c.a[(d <= 11.4 - t * .1) & (X + Y < 22)] = (*rgb(ST[3]), 255); disc(c, 12.5, 12.5, 6, ST[1]); ring(c, 12.5, 12.5, 6, 1.2, ST[0]); disc(c, 12.5, 12.5, 2.4, BR[2]); r(11, 11, 2, 1, BR[4]); c.a[(d <= 11.4 - t * .1) & (d > 10.2 - t * .1)] = (*rgb(ST[4]), 255)
+def i_rewind(c, r):
+    t = np.linspace(0, 6 * np.pi, 150); q = 10.6 - t * .47; P = [(12.5 + v * np.cos(k), 12.5 + v * np.sin(k)) for k, v in zip(t, q)]; path(c, P, ST[1], 3); path(c, P, ST[3], 1); path(c, P[40:60], ST[4], 1); path(c, P[90:105], ST[4], 1); r(20, 12, 5, 4, BR[2]); r(20, 12, 5, 1, BR[4]); disc(c, 12.5, 12.5, 2, BR[2])
+def i_quilt(c, r):
+    r(7, 2, 17, 17, '#5c3a26'); r(7, 2, 17, 1, '#b98352'); r(23, 2, 1, 17, '#2e1d14'); r(2, 7, 17, 17, '#6b3a34'); r(2, 7, 17, 1, '#c98a74'); r(2, 7, 1, 17, '#a5604e'); r(2, 23, 17, 1, '#32181a')
+    Y, X = np.mgrid[:26, :26]; q = (X >= 3) & (X < 18) & (Y >= 8) & (Y < 23); c.a[q & ((X + Y) % 6 == 0)] = (*rgb('#4c2626'), 255); c.a[q & ((X - Y) % 6 == 0)] = (*rgb('#4c2626'), 255); c.a[q & ((X + Y) % 6 == 3) & ((X - Y) % 6 == 3)] = (*rgb('#e6b79c'), 255); r(19, 7, 1, 17, OUT); r(7, 6, 13, 1, OUT)
+def i_brace(c, r):
+    r(1, 9, 24, 8, RD[1]); r(1, 9, 24, 1, RD[3]); r(1, 16, 24, 1, RD[0]); [r(x, 12, 1, 2, RD[0]) for x in (2, 5, 21, 23)]; path(c, [(8, 6), (18, 6), (18, 19), (8, 19)], ST[3], 3, True); path(c, [(7, 5), (18, 5)], ST[4], 1); path(c, [(7, 5), (7, 19)], ST[4], 1); r(11, 12, 10, 2, ST[4]); r(11, 14, 10, 1, ST[1])
+def i_pouch(c, r):
+    poly(c, [(8, 7), (18, 7), (23, 14), (22, 22), (18, 25), (8, 25), (4, 22), (3, 14)], LT[1]); poly(c, [(8, 7), (13, 7), (9, 14), (9, 24), (5, 22), (4, 14)], LT[2]); poly(c, [(5, 2), (10, 4), (13, 2), (16, 4), (21, 2), (18, 7), (8, 7)], LT[2]); r(8, 6, 10, 2, BR[2]); r(8, 6, 10, 1, BR[4]); disc(c, 13, 16, 4.6, '#c63628'); disc(c, 13, 17, 3.3, '#ff7e36'); disc(c, 13, 17, 1.8, '#ffe19a'); r(5, 4, 2, 1, LT[4])
+def i_plate(c, r):
+    Y, X = np.mgrid[:26, :26]; m = (np.hypot((X - 12.5) / 11.5, (Y - 17) / 14) <= 1) & (Y < 17); c.a[m] = (*rgb(ST[2]), 255); c.a[m & (X + Y * .6 < 15)] = (*rgb(ST[3]), 255); arc(c, 12.5, 17, 10.5, 13, 185, 300, ST[4], 1); r(1, 16, 23, 4, ST[2]); r(1, 16, 23, 1, ST[4]); r(1, 19, 23, 1, ST[1]); r(3, 20, 19, 4, ST[1]); r(3, 20, 19, 1, ST[3]); [disc(c, x, 17.5, 1.3, BR[3]) for x in (4, 20)]; arc(c, 12.5, 17, 6, 8, 190, 350, ST[1], 1)
+# 셋째 도면
+def i_temper(c, r):
+    r(1, 16, 24, 8, '#1d4f66'); r(1, 16, 24, 1, '#7fd0e6'); r(1, 18, 24, 1, '#2f7a94'); r(3, 21, 8, 1, '#2f7a94'); r(15, 22, 7, 1, '#2f7a94'); ring(c, 13, 8, 7, 3, '#f2622a', '#ffce70'); ring(c, 13, 8, 5.2, 1, '#c63628'); ring(c, 13, 17, 5.4, 2.6, '#8e2f22', '#c9503a'); [r(x, y, 2, 2, '#bfe6ee') for x, y in ((3, 11), (21, 12), (5, 7), (22, 6))]
+def i_third(c, r):
+    Y, X = np.mgrid[:26, :26]; u = (X - Y) / 1.4142; v = (X + Y - 25) / 1.4142; q = np.hypot(np.maximum(np.abs(u) - 8.4, 0), v); m = q <= 5; c.a[m] = (*rgb(ST[2]), 255); c.a[m & (v < -1.6)] = (*rgb(ST[3]), 255); c.a[m & (v > 3)] = (*rgb(ST[1]), 255); c.a[(q <= 5) & (q > 4) & (v < -2)] = (*rgb(ST[4]), 255); c.a[(np.abs(u) < 4.6) & (np.abs(v) < 1.7)] = (*rgb(OUT), 255); [(disc(c, 12.5 + d * 6, 12.5 - d * 6, 1.9, BR[2]), r(int(11.5 + d * 6), int(11.5 - d * 6), 1, 1, BR[4])) for d in (-1, 1)]
+def i_oil(c, r):
+    poly(c, [(4, 12), (16, 12), (18, 24), (2, 24)], CU[1]); poly(c, [(4, 12), (9, 12), (8, 24), (2, 24)], CU[2]); r(2, 23, 16, 1, CU[0]); r(4, 11, 12, 2, CU[3]); r(8, 7, 4, 4, CU[1]); r(8, 7, 2, 4, CU[3]); path(c, [(11, 8), (17, 3), (22, 5)], CU[2], 2); r(21, 5, 2, 2, CU[3]); poly(c, [(22, 10), (25, 15), (22, 18), (19, 15)], BR[2]); r(21, 13, 1, 3, BR[4]); r(6, 16, 7, 4, BR[1]); r(6, 16, 7, 1, BR[3])
+def i_pin(c, r):
+    poly(c, [(16, 3), (23, 10), (19, 14), (12, 7)], ST[2]); poly(c, [(16, 3), (19, 6), (15, 10), (12, 7)], ST[3]); path(c, [(13, 12), (8, 17)], ST[2], 5); path(c, [(12, 11), (7, 16)], ST[4], 1); path(c, [(8, 17), (4, 21)], BR[2], 3); path(c, [(7, 17), (3, 21)], BR[4], 1); [r(x, y, 2, 2, '#ffce70') for x, y in ((1, 16), (9, 23), (1, 24))]; r(16, 3, 2, 1, ST[4])
+def i_felt(c, r):
+    r(3, 3, 20, 20, '#8b98a0'); r(3, 3, 20, 1, '#eef4f2'); r(3, 22, 20, 1, '#3a454a'); Y, X = np.mgrid[:26, :26]; q = (X >= 4) & (X < 22) & (Y >= 4) & (Y < 22); c.a[q & ((X + Y * 2) % 11 < 3)] = (*rgb('#c9d6d8'), 255); [r(3, y, 20, 1, '#5d6a70') for y in (9, 16)]; r(3, 3, 1, 20, '#dfeae6'); poly(c, [(13, 23), (23, 13), (23, 23)], '#c96f3c'); path(c, [(13, 22), (22, 13)], '#ffd9b0', 1)
+def i_shin(c, r):
+    poly(c, [(7, 2), (19, 2), (21, 9), (17, 24), (9, 24), (5, 9)], ST[2]); poly(c, [(7, 2), (13, 2), (13, 24), (9, 24), (5, 9)], ST[3]); r(12, 3, 2, 20, ST[4]); r(7, 2, 12, 1, ST[4]); r(3, 9, 20, 3, LT[2]); r(3, 9, 20, 1, LT[4]); r(5, 18, 16, 3, LT[2]); r(5, 18, 16, 1, LT[4]); r(16, 9, 3, 3, BR[3]); r(15, 18, 3, 3, BR[3])
+def i_vein(c, r):
+    r(2, 4, 14, 3, LT[2]); r(2, 4, 14, 1, LT[4]); r(2, 20, 14, 3, LT[2]); r(2, 20, 14, 1, LT[4]); [(r(4, y, 10, 2, '#b9c8d0'), r(4, y, 10, 1, '#f4faf8')) for y in range(7, 20, 3)]; [r(4, y + 2, 10, 1, '#5f7480') for y in range(7, 19, 3)]; path(c, [(23, 2), (19, 23)], ST[4], 2); r(22, 3, 1, 3, OUT); path(c, [(13, 18), (17, 21), (20, 14), (22, 5)], '#a3f3ea', 1)
+def i_sole(c, r):
+    poly(c, [(8, 1), (15, 1), (19, 6), (18, 13), (17, 18), (17, 25), (8, 25), (7, 17), (5, 11), (5, 5)], RB[2]); poly(c, [(8, 1), (12, 1), (8, 6), (8, 12), (10, 18), (10, 25), (8, 25), (7, 17), (5, 11), (5, 5)], RB[3]); [r(8, y, 8, 2, CU[2]) for y in (5, 9)]; [r(8, y, 8, 1, CU[3]) for y in (5, 9)]; r(9, 13, 7, 1, RB[1]); [(r(10, y, 6, 2, CU[2]), r(10, y, 6, 1, CU[3])) for y in (17, 21)]; r(8, 1, 6, 1, RB[4])
+ICONS = dict(power=i_power, pace=i_pace, reach=i_reach, last=i_last, hp=i_hp, guard=i_guard, mend=i_mend, calm=i_calm, plumb=i_plumb, air=i_air, gnaw=i_gnaw, rewind=i_rewind, quilt=i_quilt, brace=i_brace, pouch=i_pouch, plate=i_plate, temper=i_temper, third=i_third, oil=i_oil, pin=i_pin, felt=i_felt, shin=i_shin, vein=i_vein, sole=i_sole)
+TOOL = ('power', 'pace', 'reach', 'last', 'plumb', 'air', 'gnaw', 'rewind', 'temper', 'third', 'oil', 'pin')
 
 # ───── 도면 ───── 작업대 위에 펴 놓은 청사진. 왼쪽은 케우스를 쥐는 손잡이, 오른쪽은 작업복
 W, H = 520, 170; PB = ['#132338', '#1a2f4a', '#223c5c', '#3a5a7e', '#7fa8c4', '#cfe4ee']
@@ -141,7 +177,24 @@ def over(k):
         if k == 'guard': path(big, [(Z - 14, 44), (Z - 3, 47), (Z - 3, 62), (Z - 14, 62)], HOT, 1, True); path(big, [(Z + 14, 44), (Z + 7, 47), (Z + 7, 62), (Z + 14, 62)], HOT, 1, True); [r(x, y, 2, 2, HT) for x in (Z - 12, Z - 6, Z + 9, Z + 12) for y in (49, 58)]
         if k == 'mend': path(big, [(Z - 21, 42), (Z - 31, 73)], HOT); path(big, [(Z + 21, 42), (Z + 31, 73)], HOT); path(big, [(Z - 1, 43), (Z - 1, 93)], HOT); [r(Z - 3, y, 5, 1, HT) for y in range(46, 92, 5)]; [(r(int(Z - 23 - i * 3), 47 + i * 8, 4, 1, HT), r(int(Z + 20 + i * 3), 47 + i * 8, 4, 1, HT)) for i in range(4)]
         if k == 'calm': [(path(big, [(x - 6, 114), (x + 6, 114), (x + 7, 128), (x, 132), (x - 7, 128)], HOT, 1, True), r(x - 5, 120, 11, 1, HT), r(x - 5, 125, 11, 1, HT)) for x in (Z - 11, Z + 11)]
-        x, y = (30, 20) if k in ('power', 'pace', 'reach', 'last') else (280, 28); c = D(86, 134); c.a = big.a[y:y + 134, x:x + 86].copy(); return c
+        tail = [(round(X + 13 - 13 * np.cos(i / 11 * np.pi * 1.25) + 6 * i / 11), round(46 - 22 * np.sin(i / 11 * np.pi))) for i in range(12)]
+        if k == 'plumb': path(big, [(X - 4, 75), (X + 4, 75), (X + 4, 125), (X - 4, 125)], HOT, 1, True); [big.ln(X - 3, y + 6, X + 3, y, HT) for y in range(76, 119, 6)]
+        if k == 'air': r(X + 8, 131, 6, 1, HT); path(big, [(X + 15, 128), (X + 21, 128), (X + 24, 133), (X + 22, 142), (X + 18, 144), (X + 14, 141), (X + 13, 132)], HOT, 1, True); r(X + 21, 133, 3, 6, HT)
+        if k == 'gnaw': x, y = tail[-1]; path(big, [(x - 5, y + 1), (x - 7, y + 12), (x - 3, y + 8)], HOT); path(big, [(x + 5, y + 1), (x + 8, y + 12), (x + 3, y + 8)], HOT); [r(x + d, y + 6 + i * 3, 2, 2, HT) for i in range(2) for d in (-4 - i, 3 + i)]
+        if k == 'rewind': [big.ln(X - 25 + (i % 2) * 7, 74 + i * 6, X - 25 + ((i + 1) % 2) * 7, 80 + i * 6, HOT, 2) for i in range(8)]; r(X - 27, 72, 12, 2, HT); r(X - 27, 123, 12, 2, HT)
+        if k == 'temper': [disc(big, x, y, 1.6, HT if i % 2 else HOT) for i, (x, y) in enumerate(tail)]
+        if k == 'third': x, y = tail[-1]; [(path(big, [(x - 3, y + 5 + i * 13), (x + 3, y + 5 + i * 13), (x + 4, y + 8 + i * 13), (x + 4, y + 13 + i * 13), (x + 3, y + 16 + i * 13), (x - 3, y + 16 + i * 13), (x - 4, y + 13 + i * 13), (x - 4, y + 8 + i * 13)], HOT, 1, True), r(x, y + 8 + i * 13, 1, 6, HT)) for i in range(2)]
+        if k == 'oil': disc(big, X, 59, 2, HOT); [(r(X + d - 1, y, 2, 3, HT), r(X + d, y - 1, 1, 1, HT)) for d, y in ((-7, 60), (7, 60), (-10, 55), (10, 55))]
+        if k == 'pin': path(big, [(X - 31, 56), (X - 22, 56), (X - 22, 63), (X - 31, 63)], HOT, 1, True); r(X - 21, 59, 6, 2, HT); [r(X - 29 + i * 3, 58, 1, 4, HT) for i in range(2)]
+        if k == 'quilt': [(big.ln(x + i * 5, 111, x + 5 + i * 5, 99, HOT), big.ln(x + i * 5, 99, x + 5 + i * 5, 111, HT)) for x in (Z - 17, Z + 6) for i in range(2)]
+        if k == 'brace': r(Z - 18, 84, 37, 1, HOT); r(Z - 18, 91, 37, 1, HOT); path(big, [(Z - 5, 82), (Z + 5, 82), (Z + 5, 93), (Z - 5, 93)], HT, 2, True); r(Z - 2, 87, 7, 2, HOT)
+        if k == 'pouch': path(big, [(Z + 11, 94), (Z + 23, 94), (Z + 24, 106), (Z + 10, 106)], HOT, 1, True); r(Z + 11, 98, 13, 1, HOT); disc(big, Z + 17, 102, 2, HT)
+        if k == 'plate': [(arc(big, x, 48, 9, 12, 180 + a, 330 + a, HOT, 2), arc(big, x, 49, 5, 7, 185 + a, 325 + a, HT)) for x, a in ((Z - 21, 0), (Z + 21, 30))]
+        if k == 'felt': path(big, [(Z - 9, 32), (Z - 3, 30), (Z, 37), (Z + 3, 30), (Z + 9, 32)], HOT, 2); [path(big, [(Z + d * 32, 73), (Z + d * 23, 78)], HOT, 2) for d in (-1, 1)]; [path(big, [(Z + d * 30, 68), (Z + d * 21, 73)], HT) for d in (-1, 1)]
+        if k == 'shin': [(path(big, [(x - 5, 133), (x + 5, 133), (x + 4, 146), (x - 4, 146)], HOT, 1, True), r(x, 134, 1, 12, HOT), r(x - 6, 136, 13, 1, HT), r(x - 5, 142, 11, 1, HT)) for x in (Z - 12, Z + 12)]
+        if k == 'vein': [(path(big, [(Z + d * 19, 97), (Z + d * 21, 147)], HOT), [r(Z + d * 20 - 2, y, 5, 1, HT) for y in range(100, 146, 6)]) for d in (-1, 1)]
+        if k == 'sole': [(path(big, [(x - 9, 150), (x + 9, 150), (x + 10, 155), (x - 10, 155)], HOT, 1, True), [r(x - 7 + i * 4, 152, 2, 2, HT) for i in range(4)]) for x in (Z - 12, Z + 12)]
+        x, y = (30, 20) if k in TOOL else (280, 28); c = D(86, 134); c.a = big.a[y:y + 134, x:x + 86].copy(); return c
     return g
 
 # ───── 대기실의 모루 ─────

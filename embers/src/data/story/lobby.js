@@ -1,7 +1,7 @@
 // 야간 정비반 대기실: 걸어 다니는 로비. 지시서를 읽고 승강기를 타면 스테이지가 시작된다
 import { TILE as T } from '../../game/tuning.js';
 import { Plan } from '../plan.js';
-import { ready, spare } from '../../game/gear.js';
+import { owned, ready, spare } from '../../game/gear.js';
 import { BOONS, fresh } from '../../game/boons.js';
 import { sfx } from '../../core/audio.js';
 import { drawProp, glow, propSize, text } from '../../core/assets.js';
@@ -84,7 +84,7 @@ function* locker(s) {
 }
 /** 모루: 주워 온 부품으로 공구와 작업복을 고치고, 12신에게서 얻은 강화를 케우스에 더한다. 처음 쓸 때는 반장이 한마디 한다 */
 function* smith(s) {
-  const h = s.player, c = chief(s), e = s.env; h.face = Math.sign(ANVIL * T - h.cx) || 1; h.pose = ['use', 0]; sfx('tap'); yield .3; const gift = fresh(e).length > 0; if (!e.parts?.length && !gift) { if (!s.flags.bare) { s.flags.bare = 1; yield* s.say(h, '공구도 작업복도 손볼 데가 많다. 쓸 만한 부품만 있으면 고칠 텐데.', 1.6); } }
+  const h = s.player, c = chief(s), e = s.env; h.face = Math.sign(ANVIL * T - h.cx) || 1; h.pose = ['use', 0]; sfx('tap'); yield .3; const gift = fresh(e).length > 0; if (!owned(e).length && !gift) { if (!s.flags.bare) { s.flags.bare = 1; yield* s.say(h, '공구도 작업복도 손볼 데가 많다. 쓸 만한 부품만 있으면 고칠 텐데.', 1.6); } }
   else if (!e.forged) {
     e.forged = 1; s.saved = 'store'; if (e.cleared === 1 && !e.run) { yield* s.say(h, '이것만 조이고 바로 갈게.', 1.1); s.focus = c; yield .6; yield* s.say(c, '그래, 서둘러라.', 1); }
     else { s.focus = c; yield .5; c.face = 1; yield* s.say(c, '또 뜯냐. 새로 타 온 지 얼마나 됐다고.', 1.5); s.focus = null; yield .5; yield* s.say(h, '손에 맞게 고쳐 쓰는 게 편해.', 1.2); }

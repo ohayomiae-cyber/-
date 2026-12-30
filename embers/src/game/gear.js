@@ -62,6 +62,7 @@ const fake = env => env.cheats?.parts || 0;
 const rack = env => fake(env) ? (env.toy ??= {}).gear ??= { ...env.gear } : env.gear ??= {};
 /** 가진 부품 */
 export const owned = env => fake(env) ? Object.keys(PARTS) : env.parts || [];
+export const has = (env, id) => fake(env) ? !!PARTS[id] : !!env.parts?.includes(id);
 export const rank = (env, k) => rack(env)[k] || 0;
 export const spent = env => Object.keys(NODES).reduce((n, k) => n + rank(env, k), 0);
 /** 아직 쓰지 않은 부품 */

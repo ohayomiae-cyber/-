@@ -11,7 +11,7 @@ import { Menu, panel } from './game/menu.js';
 import { Arcade } from './game/arcade.js';
 import { Keymap } from './game/keymap.js';
 import { Forge } from './game/forge.js';
-import { PARTS, TOTAL, mended, partsOf } from './game/gear.js';
+import { PARTS, TOTAL, has, mended, partsOf } from './game/gear.js';
 import { BOONS, carry, fresh, neat } from './game/boons.js';
 import { music, prepare } from './core/music.js';
 import { fits } from './core/lock.js';
@@ -94,7 +94,7 @@ const game = {
     const m = save.mods, flip = (label, k) => ({ label, value: () => m[k] ? '켬' : '끔', set: () => { m[k] = m[k] ? 0 : 1; save.store(); } }), here = () => this.cheats(back, now), n = Object.keys(PARTS).length; let now = 0;
     const refit = () => { mended(save); neat(save); this.stage.wear(); if (!this.stage.def.calm) this.stage.cheated = true; save.store(); }, open = act => () => { now = this.menu.i; act(); };          // 부품과 강화가 바뀌었으니 다시 걸친다
     const gear = { label: '부품 모두 얻기', value: () => ['끔', n + '개', '끝까지'][m.parts], set: d => { m.parts = (m.parts + d + 3) % 3; refit(); } }, boon = { label: '12신 강화 모두 얻기', value: () => m.boons ? '켬' : '끔', set: () => { m.boons = m.boons ? 0 : 1; refit(); } };
-    const about = { [gear.label]: () => ['지금은 직접 모은 부품만 씁니다.', `지금까지 나온 부품 ${n}개를 모두 가집니다.`, `모루의 칸을 끝까지(${TOTAL}번) 찍을 수 있습니다.`][m.parts], [boon.label]: () => m.boons ? '모든 스테이지에서 강화를 쓸 수 있습니다.' : '지금은 직접 얻은 강화만 씁니다.', '모루 열기': () => '대기실에 가지 않고 여기서 찍습니다.' };
+    const about = { [gear.label]: () => ['지금은 직접 모은 부품만 씁니다.', `부품 ${n}개를 가집니다. 스테이지에는 나오지 않습니다.`, `모루의 칸을 끝까지(${TOTAL}번) 찍을 수 있습니다.`][m.parts], [boon.label]: () => m.boons ? '모든 스테이지에서 강화를 쓸 수 있습니다.' : '지금은 직접 얻은 강화만 씁니다.', '모루 열기': () => '대기실에 가지 않고 여기서 찍습니다.' };
     this.menu = new Menu([flip('무적', 'god'), flip('스토리 건너뛰기', 'skip'), { label: '공격력', value: () => m.power + '배', set: d => { m.power = POWER[(POWER.indexOf(m.power) + d + POWER.length) % POWER.length]; save.store(); } }, gear, boon,
       { label: '모루 열기', act: open(() => { if (!this.stage.def.calm) this.stage.cheated = true; this.bench(0, here); }) }, ...this.ahead(), { label: '바로 가기', act: open(() => { this.menu = new Menu([...JUMPS.map(([label, keep]) => ({ label, act: () => this.go(() => this.play({ ...keep, cheated: 1 })) })), { label: '뒤로', act: here }], { back: here, title: '바로 가기', gap: 19 }); }) },
       { label: '치트 모드 끄기', act: () => { const on = m.parts || m.boons; save.key = ''; save.open = false; save.mods = { ...PLAIN }; if (on) refit(); else save.store(); back(); } }, { label: '뒤로', act: back }], { back, title: '치트', width: 230, gap: 20, notes: 1, note: () => [about[this.menu.items[this.menu.i]?.label]?.() || ''] }); this.menu.i = at;
@@ -105,7 +105,7 @@ const game = {
   forge(page) { this.paused = true; this.bench(page, () => this.pause(false)); },
   bench(page, back) { this.menu = new Forge({ env: save, page, back, change: () => { this.stage.wear(); save.store(); } }); },
   /** 이 스테이지에서 찾은 부품 */
-  finds() { const all = partsOf(this.no + 1); return all.filter(k => save.parts.includes(k)).length + ' / ' + all.length; },
+  finds() { const all = partsOf(this.no + 1); return all.filter(k => has(save, k)).length + ' / ' + all.length; },
   pause(on) {
     this.paused = on; input.typed = null; if (!on) { this.menu = null; return; } const d = this.stage.def, to = (label, keep) => ({ label, act: () => this.go(() => this.play(keep)) });
     this.menu = new Menu([...(skips(this.stage) ? [to('장면 건너뛰기', { ...this.stage.keep, room: d.next, flags: { ...this.stage.flags, ...d.nextFlags } })] : []), { label: '이어하기', act: () => this.pause(false) }, { label: '설정', act: () => this.settings() }, ...(save.open ? [{ label: '치트', act: () => this.cheats(() => this.pause(true)) }] : []), ...(d.calm ? [] : [to('이 스테이지 처음부터', { room: 'start' + (this.no + 1) }), to('대기실로', { room: 'lobby' })]), { label: '새로하기', act: () => this.begin() }, to('타이틀로', { room: 'title' })], { title: '멈춤', gap: 22, note: d.calm ? null : () => ['이 스테이지에서 찾은 부품  ' + this.finds()], notes: d.calm ? 0 : 1 });

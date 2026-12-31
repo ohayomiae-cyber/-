@@ -115,4 +115,18 @@ const charon = {
   ] },
 };
 
-export const TUNES = { janus, asclepius, lykeios, apollo, sifter, demeter, diver, charon };
+// ── 아르고스: 야경꾼의 딱따기와 시계, 멀리서 구르는 화차. 2페이즈에서는 같은 순찰 노래가 쉬지 않는 발차로 바뀐다 ──
+const WATCH = 'c#5 _ _ f#5 _ _ e5 _ | d5 _ _ a4 _ _ _ . | b4 _ _ d5 _ _ f#5 _ | f5 _ _ c#5 _ _ _ . | c#5 _ _ f#5 _ _ a5 _ | g#5 _ _ e5 _ _ _ . | f#5 _ d5 _ b4 _ d5 _ | c#5 _ _ f5 _ _ g#5 _';
+const WATCH2 = 'a5 _ g#5 _ f#5 _ c#5 _ | f#5 _ _ _ d5 _ a4 _ | b4 _ c#5 d5 _ f#5 _ b5 | a5 _ g#5 _ f5 _ c#5 _ | a5 _ _ b5 _ a5 g#5 _ | e5 _ _ a5 _ _ c#6 _ | b5 _ a5 _ f#5 _ d5 _ | f5 _ g#5 _ c#6 _ _ _';
+const argus = {
+  a: { bpm: 114, beats: 4, room: { size: 1.4, tail: 2.6, damp: .45 }, parts: [
+    { ch: 'F#m D Bm C# F#m A Bm C#', play: [['wood', { s: 4, v: 1.1, pan: .35, wet: .5 }, 'x..x............|........x..x....'], ['tick', { s: 4, v: .8, pan: -.4 }, 'x...o...x...o...'], ['rail', { s: 4, v: .8, pan: -.2 }, 'x.......o.......'], ['kick', { s: 4, v: .75 }, 'x.........x.....'], ['deep', { s: 4, o: 30, v: 1, duck: .3 }, 'r _ . . . . r . . . r _ . . 1 .'], ['pizz', { s: 4, o: 54, v: .8, pan: -.25, wet: .35 }, '0 . 2 . 1 . 2 . 3 . 2 . 1 . 2 .'], ['reed', { s: 2, up: -12, v: .9, wet: .4 }, WATCH], ['strings', { s: 1, c: 57, v: .35, wet: .5 }, '* _ _ _']] },
+    { ch: 'F#m D Bm C# A E Bm C#', play: [...beatKit(.85), ['wood', { s: 4, v: 1.1, pan: .35, wet: .4 }, 'x..x....x..x....'], ['rail', { s: 4, v: .9, pan: -.3 }, 'x...o...x...o...'], ['hat', { s: 4, pan: .3 }, '--x---x---x---x-'], ['crash', { s: 1, v: .7 }, 'x...|....|....|....'], ['bass', { s: 4, o: 30, gate: .8, duck: .35 }, 'r . r r . r r . r . r r . r 2 1'], ['pizz', { s: 4, o: 54, v: .8, pan: -.25, wet: .35 }, '0 2 1 2 3 2 1 2 4 3 2 3 1 2 1 2'], ['hum', { s: 1, c: 57, v: .8, wet: .5 }, '* _ _ _'], ['strings', { s: 2, v: 1, wet: .4 }, WATCH2]] },
+  ] },
+  b: { bpm: 140, beats: 4, loud: 1.08, room: { size: 1.35, tail: 2.2, damp: .4 }, parts: [
+    { ch: 'F#m D Bm C# F#m A Bm C#', play: [...beatKit(), ['kick', { s: 4, v: .7 }, '......x...x....x'], ['wood', { s: 4, v: 1.1, pan: .35, wet: .35 }, 'x..x....x..x..x.'], ['clank', { s: 4, v: .8, pan: -.35, wet: .35 }, '....x..x....x...'], ['rail', { s: 4, pan: -.3 }, 'x...x...x...x...'], ['hat', { s: 4, pan: .3 }, 'x-x-x-x-x-x-x-x-'], ['crash', { s: 1, v: .9 }, 'x...|....|....|....'], ['grind', { s: 4, o: 30, gate: .78, duck: .4 }, 'r r . r r . r r . r r . r r 2 1'], ['bow', { s: 4, o: 54, v: .5, pan: -.2, wet: .25 }, '0 1 2 1 3 2 1 2'], ['brass', { s: 2, v: .85, wet: .35 }, WATCH], ['choir', { s: 1, c: 62, v: .7, wet: .5 }, '* _ _ _']] },
+    { ch: 'F#m D Bm C# A E Bm C#', play: [...beatKit(), ['kick', { s: 4, v: .8 }, '..x...x...x...x.'], ['low', { s: 4, pan: .2 }, '............x.xo'], ['wood', { s: 4, v: 1, pan: .35, wet: .35 }, 'x..x..x.x..x..x.'], ['rail', { s: 4, pan: -.3 }, 'x...x...x...x...'], ['ride', { s: 4, pan: .3 }, 'x.o.x.o.x.o.x.o.'], ['crash', { s: 1 }, 'x...|....|....|....'], ['grind', { s: 4, o: 30, gate: .78, duck: .4 }, 'r r r r . r r . r r r r . r 2 1'], ['strings', { s: 1, c: 64, v: .6, wet: .35 }, '* _ _ _'], ['lead', { s: 2, wet: .3 }, WATCH2], ['reed', { s: 2, up: -12, v: .8, pan: -.35 }, WATCH2], ['choir', { s: 2, v: .7, wet: .45 }, WATCH]] },
+  ] },
+};
+
+export const TUNES = { janus, asclepius, lykeios, apollo, sifter, demeter, diver, charon, argus };

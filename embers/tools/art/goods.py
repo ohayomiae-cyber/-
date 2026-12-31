@@ -17,15 +17,16 @@ def bogie(c, x, y, a, r=11):
     """바퀴 두 개와 틀"""
     for d in (-17, 17): wheel(c, x + d, y - r, r, a)
     c.r(x - 25, y - r - 5, 51, 8, K0); c.r(x - 24, y - r - 4, 49, 6, ST[2]); c.r(x - 24, y - r - 4, 49, 1, ST[4]); [c.r(x + d - 4, y - r - 3, 8, 8, K0) or c.r(x + d - 3, y - r - 2, 6, 6, ST[3]) for d in (-17, 17)]; c.r(x - 9, y - r - 15, 19, 11, K0); [c.r(x - 7 + i * 4, y - r - 15, 3, 10, ST[3]) for i in range(4)]; c.r(x - 25, y - r - 5, 51, 1, K0)
-def wagon(k):
+def wagon(k, left=False):
     """빈 화차: 뚜껑 없는 낮은 짐칸"""
     W, H = 186, 72; c = D(W, H); r = c.r; P = BOX['r']; a = k * 60
     for x in (40, 146): bogie(c, x, H, a)
     r(6, H - 34, 174, 10, K0); r(7, H - 33, 172, 8, ST[1]); r(7, H - 33, 172, 2, ST[3]); [r(x, H - 29, 2, 2, ST[4]) for x in range(14, 176, 12)]
     r(10, 6, 166, 33, K0); r(11, 7, 164, 31, P[2]); r(11, 7, 164, 3, P[4]); r(11, 10, 164, 1, P[1]); r(11, 34, 164, 4, P[1])
     for x in range(11, 176, 27): r(x, 5, 6, 35, K0); r(x + 1, 6, 4, 33, P[3]); r(x + 1, 6, 1, 33, P[4])
-    g = G(4); [r(int(g.integers(14, 168)), int(g.integers(13, 30)), int(g.integers(4, 13)), int(g.integers(1, 4)), RS[int(g.integers(1, 3))]) for _ in range(22)]; r(72, 15, 44, 14, P[1]); c.tx('폐 07', 94, 16, '#d8c9a0', 'Galmuri11')
+    g = G(4); [r(int(g.integers(14, 168)), int(g.integers(13, 30)), int(g.integers(4, 13)), int(g.integers(1, 4)), RS[int(g.integers(1, 3))]) for _ in range(22)]; label = lambda x: (r(x - 22, 15, 44, 14, P[1]), c.tx('폐 07', x, 16, '#d8c9a0', 'Galmuri11')); left or label(94)
     for s in (0, 1): x = 0 if not s else W - 10; r(x, H - 32, 10, 7, K0); r(x + 1, H - 31, 8, 5, ST[3]); r(x + (0 if not s else 6), H - 35, 4, 13, K0); r(x + (1 if not s else 7), H - 34, 2, 11, ST[4])
+    if left: c.a[:] = c.a[:, ::-1].copy(); label(W - 94)                                                                                       # 왼쪽으로 가는 화차: 글자는 뒤집지 않는다
     return c
 def big(k):
     """대형 화차: 고철을 가득 실은 높은 짐칸"""
@@ -184,13 +185,13 @@ def bossbar():
         else:
             for s in (-1, 1):
                 x = 75 + s * 50; r(x - 13, 16, 27, 50, K0); r(x - 12, 17, 25, 49, ST[2]); r(x - 12, 17, 3, 49, ST[4]); c.ds(x, 34, 11, K0); c.ds(x, 34, 10, RS[3]); c.ds(x, 34, 8, '#0a0810'); r(x - 6, 32, 13, 5, '#e6ebe2'); r(x - 5, 31, 11, 7, '#f4f6ee'); c.ds(x, 34, 2.6, '#6b8894'); r(x, 34, 1, 1, K0); r(x - 8, 29, 17, 2, '#6d5a4a'); r(x - 16, 12, 33, 6, K0); r(x - 15, 13, 31, 4, ST[3]); r(x - 15, 13, 31, 1, ST[5]); [c.ds(x + d, 54, 4, K0) or c.ds(x + d, 54, 2.6, RS[1]) for d in (-6, 6)]
-        p = Cel(150, 170, 75, 60); k = 1.12; C = V(-9, 32); T = Trunk(C + V(-6, 36) * k, C, k); q = Head(V(*T(9.6, 33)) + V(0, 0), -2 if not hot else 4, k * .9); A.collar(p, T, 0); A.body(p, T, hot); A.neck(p, T, q); A.face(p, q, 'on', 0, .6 * hot); A.hair(p, q); A.collar(p, T, 1); p.rim('170f1a'); a = p.a[36:36 + H].copy(); a[H - 1:] = 0; X = np.abs(np.arange(150) - 75); a[(X > 31)[None].repeat(H, 0)] = 0; m = a[..., 3] > 0; c.a[m] = a[m]; out['bossFaceG' + ('2' if hot else '')] = c
+        p = Cel(150, 170, 75, 60); k = 1.12; C = V(-9, 32); T = Trunk(C + V(-6, 36) * k, C, k); q = Head(V(*T(9.6, 33)) + V(0, 0), -2 if not hot else 4, k * .9); A.collar(p, T, 0); A.body(p, T, hot); A.neck(p, T, q); A.face(p, q, 'on', 0, .6 * hot); A.hair(p, q); A.collar(p, T, 1); p.rim('170f1a'); a = p.a[36:36 + H].copy(); a[H - 1:] = 0; X = np.abs(np.arange(150) - 75); a[(X > 31)[None].repeat(H, 0)] = 0; m = a[..., 3] > 0; c.a[m] = a[m]; out['bossFaceY' + ('2' if hot else '')] = c
         j = D(38, 34); r = j.r; P = [ST[1], ST[3], ST[5]] if not hot else [A.LINE[1], A.LINE[3], A.LINE[4]]; P = [h if h.startswith('#') else '#' + h for h in P]                                                                                  # 양 끝: 신호등 / 뜬 눈
         r(4, 3, 26, 28, K0); r(5, 4, 24, 26, P[0]); r(5, 4, 24, 2, P[2]); r(5, 4, 2, 26, P[1]); j.ds(17, 17, 10, K0); j.ds(17, 17, 9, '#f4f6ee'); j.ds(17, 17, 5, '#c5341f' if hot else '#6b8894'); j.ds(17, 17, 2.2, K0); r(14, 13, 2, 2, '#ffffff')
         if not hot: r(8, 7, 19, 6, P[1]); r(8, 12, 19, 1, K0); r(8, 21, 19, 6, P[1]); r(8, 21, 19, 1, K0)
-        out['bossJawG' + ('2' if hot else '')] = j
+        out['bossJawY' + ('2' if hot else '')] = j
     return out
-THINGS = dict(yWagon0=lambda: wagon(0), yWagon1=lambda: wagon(1), yBig0=lambda: big(0), yBig1=lambda: big(1), yCoach=coach, yBuffer0=lambda: buffer(0), yBuffer1=lambda: buffer(1), yLever0=lambda: lever(0), yLever1=lambda: lever(1), yLever2=lambda: lever(2), yArrow0=lambda: arrow(0), yArrow1=lambda: arrow(1),
+THINGS = dict(yWagon0=lambda: wagon(0), yWagon1=lambda: wagon(1), yWagonL0=lambda: wagon(0, True), yWagonL1=lambda: wagon(1, True), yBig0=lambda: big(0), yBig1=lambda: big(1), yCoach=coach, yBuffer0=lambda: buffer(0), yBuffer1=lambda: buffer(1), yLever0=lambda: lever(0), yLever1=lambda: lever(1), yLever2=lambda: lever(2), yArrow0=lambda: arrow(0), yArrow1=lambda: arrow(1),
     yMast=lampmast, yMast0=lambda: lampmast(0), yLamp=walllamp, yStack0=lambda: stack(1, 2), yStack1=lambda: stack(2, 1), yStack2=lambda: stack(5, 3), yDrums0=lambda: drums(0), yDrums1=lambda: drums(1), ySacks0=lambda: sacks(0), ySacks1=lambda: sacks(1), yHeap0=lambda: heap(0), yHeap1=lambda: heap(1), yCrane=hookc,
     ySignA=lambda: signb('선착장', 74), ySignB=lambda: signb('하역 선로', 96, '진입 금지', 1), ySignC=lambda: signb('사무소', 74, '계단 폐쇄', 2), ySignD=lambda: signb('차량 보관소', 116, '눈이 멈추면 출발', 0), yGate=gate, yOffice=office, yRoster=roster, yLog1=lambda: note(0), yLog2=lambda: note(1), yDesk=table, yLocker=locker, yBunk=bunk, yWindow=window, yEyebox=eyehole, yStool=stool, yHang=hang, yBollard=bollard, yHook0=lambda: ghook(0), yHook1=lambda: ghook(1), yCable=cable, yBox=switchbox, yHand0=lambda: handA(0), yHand1=lambda: handA(1), yHand2=lambda: handA(2), yHand3=lambda: handA(3),
     **{f'yBigS{i}': (lambda d: lambda: turned(big(0), d))(d) for i, d in enumerate((8, 16, 24, 30))}, **{f'yWagonS{i}': (lambda d: lambda: turned(wagon(0), d))(d) for i, d in enumerate((8, 16, 24, 30))})

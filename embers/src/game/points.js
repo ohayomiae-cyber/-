@@ -33,7 +33,7 @@ export class Points {
   shine(ctx, cam) { if (this.hot > 0) { const [x, y] = this.tip; glow(ctx, x - cam.x, y - cam.y, 60, '#ffb84a', this.hot); } }
 }
 
-const KIND = { wagon: { n: 'yWagon', slope: 'yWagonS', len: 124, h: 44, base: 40, wheel: 35 }, big: { n: 'yBig', slope: 'yBigS', len: 174, h: 60, base: 58, wheel: 53 } }, DEG = [8, 16, 24, 30];
+const KIND = { wagon: { n: 'yWagon', left: 'yWagonL', slope: 'yWagonS', len: 124, h: 44, base: 40, wheel: 35 }, big: { n: 'yBig', slope: 'yBigS', len: 174, h: 60, base: 58, wheel: 53 } }, DEG = [8, 16, 24, 30];
 /** 선로를 달리는 화차. x: 한가운데, dir: 가는 쪽, up: 비탈로 들어섰는가 */
 export class Wagon {
   alive = true; t = 0; roll = 0; up = false; past = false; did = false; stop = false; dmg = 0;
@@ -49,8 +49,8 @@ export class Wagon {
     if (this.end !== undefined && (this.tail - this.end) * this.dir > 0) this.alive = false;
   }
   draw(ctx, cam) {
-    const [y, deg] = this.seat(), k = this.k, a = abs(deg), i = a < 4 ? -1 : DEG.reduce((b, d, j) => abs(d - a) < abs(DEG[b] - a) ? j : b, 0), n = i < 0 ? k.n + Math.floor(this.roll / 14) % 2 : k.slope + i, [w, h] = propSize(n), X = this.x - cam.x, Y = y - cam.y; if (X < -160 || X > view.ww + 160) return;
-    if (i < 0) drawProp(ctx, n, X - w / 2, Y - h + .7, this.dir < 0 && !this.keep); else { const t = DEG[i] * Math.PI / 180, H = propSize(k.n + 0)[1] / 2; drawProp(ctx, n, X - Math.sin(t) * H - w / 2, Y - Math.cos(t) * H - h / 2, deg < 0); }
+    const [y, deg] = this.seat(), k = this.k, a = abs(deg), i = a < 4 ? -1 : DEG.reduce((b, d, j) => abs(d - a) < abs(DEG[b] - a) ? j : b, 0), L = this.dir < 0 && !this.keep, n = i < 0 ? (L && k.left || k.n) + Math.floor(this.roll / 14) % 2 : k.slope + i, [w, h] = propSize(n), X = this.x - cam.x, Y = y - cam.y; if (X < -160 || X > view.ww + 160) return;
+    if (i < 0) drawProp(ctx, n, X - w / 2, Y - h + .7, L && !k.left); else { const t = DEG[i] * Math.PI / 180, H = propSize(k.n + 0)[1] / 2; drawProp(ctx, n, X - Math.sin(t) * H - w / 2, Y - Math.cos(t) * H - h / 2, deg < 0); }
   }
   /** 앞을 비추는 등 */
   shine(ctx, cam) { if (this.up || !this.v) return; const x = this.nose - cam.x, y = this.y - this.k.h * .5 - cam.y; glow(ctx, x, y, 46, '#ffcf7a', .9); glow(ctx, x + this.dir * 40, y + 8, 60, '#c98a3a', .5); }

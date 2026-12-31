@@ -1,7 +1,6 @@
 // 아르고스의 눈. 신호등과 화차의 창문, 외투 안쪽에 박힌 눈이 모두 이 그림을 쓴다.
 // 반쯤 뜬 눈은 주인공을 따라다니고(look), 눈꺼풀이 다 벌어지며 동공이 작아진 눈(lock)은 그 자리를 보고 멈춘 것이다. 멈춘 눈은 붉게 달아올라 멀리서도 구별된다.
 import { glow } from '../core/assets.js';
-import { U } from '../core/view.js';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const SKIN = ['#3c2633', '#6b4454', '#9a6d74', '#c49a94'], WHITE = ['#8ea3a6', '#d5ddd2', '#f7f8ee'], CALM = ['#17303c', '#3d6d80', '#7fb4bd'], LOCK = ['#5c1118', '#d8442a', '#ffb04a'], PUPIL = '#0a0810';

@@ -121,6 +121,7 @@ export class Semaphor extends Dock {
   constructor(x, y) { super(x, y, SEMAPHOR); this.eye = new Eye(9); this.k = 0; this.dorm = true; this.set('shut'); this.cd = .3; }
   get asleep() { return !!this.dorm; } seams = [0]; shape() { return ['semaphor', 'idle', 0, this.face]; } get light() { return false; }
   set(s) { super.set(s === 'guard' ? 'shut' : s); }
+  hide() { this.dorm = false; return super.hide(); }                             // 소환진에서 나오는 것은 이미 깨어 있다
   get at() { return [this.cx, this.foot - 63.3]; }
   hookAt() { return { x: this.cx, y: this.foot - 62 }; } onHook() { this.set('stun'); return 'zip'; }
   onHurt() { if (this.st !== 'go') { this.set('hurt'); this.k = Math.max(0, this.k - .5); } }

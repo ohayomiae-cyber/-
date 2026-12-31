@@ -12,6 +12,7 @@ export const PARTS = {
   pulley: ['셔터 도르래', 3], cargo: ['짐 갈고리', 3], balls: ['까마귀가 모은 쇠구슬', 3], clip: ['조명 집게', 3],
   joint: ['급수관 이음쇠', 4], cog: ['농부 로봇의 톱니', 4], motor: ['선별기 모터', 4], pin: ['열차 연결핀', 4],
   lamp: ['등불 걸이', 5], fender: ['뱃전 고무', 5], shackle: ['닻줄 고리', 5], brass: ['잠수 헬멧 죔쇠', 5],
+  lock: ['컨테이너 잠금쇠', 6], shoe: ['제동륜 굽쇠', 6], lens: ['신호등 렌즈', 6], joiner: ['선로 이음판', 6],
 };
 export const partsOf = no => Object.keys(PARTS).filter(k => PARTS[k][1] === no);
 /** 부품이 놓여 있는 마지막 스테이지 */

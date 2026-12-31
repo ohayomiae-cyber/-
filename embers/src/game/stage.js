@@ -29,6 +29,8 @@ import { FALL } from './fall.js';
 import { usable } from './boons.js';
 import { Deck, Water } from './water.js';
 import { Canal } from './canal.js';
+import { Freight } from './freight.js';
+import './dockers.js';
 import { Find } from './find.js';
 import { tuned } from './gear.js';
 
@@ -42,7 +44,7 @@ export class Stage {
   /** keep: 부활하거나 방을 옮길 때 이어받는 값(again: 쓰러졌다가 다시 일어나는 참), env: 저장된 값 { used: 한 번 해 본 조작, … } */
   constructor(def, keep = {}, env = {}) {
     this.def = def; this.env = env; this.used = env.used ??= {}; this.usedAt = {}; this.map = new TileMap(def.rows, def.ramps); this.flags = { ...keep.flags }; this.cleared = new Set(keep.cleared || []); this.cp = keep.cp ?? -1; this.slain = new Set(keep.slain?.[0] === def.id ? keep.slain.slice(1) : []); for (const k of ['kills', 'time', 'deaths']) this[k] = keep[k] || 0; this.fed = this.kills; this.cheated = !!keep.cheated; this.low = keep.low ?? env.level ?? 1;          // low: 이 스테이지를 하는 동안 가장 낮았던 난이도
-    this.art = new TileArt(this.map, def); this.back = def.theme === 'city' ? new Backdrop() : def.theme === 'dawn' ? new Dawn(def, this) : def.theme === 'canal' ? new Canal(def, this) : new Metro(def.theme, def.floor * T); this.fx = new Effects(this);
+    this.art = new TileArt(this.map, def); this.back = def.theme === 'city' ? new Backdrop() : def.theme === 'dawn' ? new Dawn(def, this) : def.theme === 'canal' ? new Canal(def, this) : def.theme === 'freight' ? new Freight(def, this) : new Metro(def.theme, def.floor * T); this.fx = new Effects(this);
     this.water = def.water ? new Water(this, def.water) : null; this.decks = this.map.decks; for (const [k, x, o] of def.boats || []) this.addDeck(k, x * T, o);
     this.cps = (def.cps || []).map(([x, y], i) => ({ x: x * T, y: y * T, lit: i <= this.cp, t: 9 }));
     const c = this.cps[this.cp], s = c ? { x: c.x + 18, y: c.y } : { x: def.start[0] * T, y: def.start[1] * T }; this.player = new Player(s.x, s.y); this.player.ground = true; this.wear(); if (this.again = !!keep.again) this.player.riseT = 1.05;

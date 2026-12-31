@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 from pix import Canvas, U
 OUT = os.path.abspath(os.path.join(HERE, '..', '..', 'assets'))
-CAST = dict(hero='people', mate='folk', pal='pal', duo='pal', shade='mobs', soul='folk', vendor='folk', gateman='mobs', signal='mobs', janus='janus', janus2='janus', chief='folk', asclepius='asclepius', apollo='apollo', apollo2='apollo', wings='apollo', shaft='apollo', sun='sun', crow='crow', cymbal='strings', puppet='strings', hunter='hunter', stair='hunter', lykeios='lykeios', demeter='demeter', demeter2='demeter', hound='hound', moth='harvest', farmer='robots', wheelbot='robots', wheat='farm', crew='folk', charon='charon', charon2='charon', dragon='dragon', drakemane='dragon', drakeclaw='dragon', coat='rivermobs', barnacle='rivermobs', hawser='rivermobs', diver='diver', sickbed='asclepius', bed='instruments', stitch='instruments', drip='instruments', viper='instruments', serpent='serpent')
+CAST = dict(hero='people', mate='folk', pal='pal', duo='pal', shade='mobs', soul='folk', vendor='folk', gateman='mobs', signal='mobs', janus='janus', janus2='janus', chief='folk', asclepius='asclepius', apollo='apollo', apollo2='apollo', wings='apollo', shaft='apollo', sun='sun', crow='crow', cymbal='strings', puppet='strings', hunter='hunter', stair='hunter', lykeios='lykeios', demeter='demeter', demeter2='demeter', hound='hound', moth='harvest', farmer='robots', wheelbot='robots', wheat='farm', crew='folk', charon='charon', charon2='charon', dragon='dragon', drakemane='dragon', drakeclaw='dragon', coat='rivermobs', barnacle='rivermobs', hawser='rivermobs', diver='diver', argus='argus', argus2='argus', docker='dockmobs', brakeman='dockmobs', semaphor='dockmobs', sickbed='asclepius', bed='instruments', stitch='instruments', drip='instruments', viper='instruments', serpent='serpent')
 
 def _mod(name): return getattr(__import__(CAST[name]), name)
 def _frame(a): return _mod(a[0]).draw(a[1])
@@ -59,7 +59,7 @@ def main():
     want = set(sys.argv[1:]); os.makedirs(OUT, exist_ok=True); p = f'{OUT}/atlas.json'; at = json.load(open(p)) if os.path.exists(p) else {}
     go = lambda n: not want or n in want
     with ProcessPoolExecutor() as pool:
-        kits = {m: pool.submit(_items, m) for m in ('story', 'records', 'hospital', 'metro', 'lobby', 'deep', 'waiting', 'street', 'plaza', 'dock', 'loft', 'theater', 'wing', 'arcade', 'forge', 'boons', 'fall', 'farmyard', 'mill', 'crash', 'swathe', 'reaper', 'wharf', 'slipway', 'nightbar', 'castoff')} if go('props') else {}
+        kits = {m: pool.submit(_items, m) for m in ('story', 'records', 'hospital', 'metro', 'lobby', 'deep', 'waiting', 'street', 'plaza', 'dock', 'loft', 'theater', 'wing', 'arcade', 'forge', 'boons', 'fall', 'farmyard', 'mill', 'crash', 'swathe', 'reaper', 'wharf', 'slipway', 'nightbar', 'castoff', 'goods')} if go('props') else {}
         for n in CAST:
             if go(n): at.setdefault('chars', {})[n] = character(n, pool); print(n)
         fs = []
@@ -67,8 +67,8 @@ def main():
         if go('city'): import city; fs += [('mid', city.mid), ('near', city.near), ('fore', city.fore)]
         if go('metro'): import metro; fs += list(metro.BACK.items())
         if go('hospital'): import hospital; fs += list(hospital.BACK.items())
-        import dawn, theater, farm, mill, canal
-        B3 = {**dawn.BACK, **theater.BACK, **farm.BACK, **mill.BACK, **canal.BACK}; fs += [(k, f) for k, f in B3.items() if go('dawn') or k in want]; at['roof'] = dict(h=dawn.RH, w=dawn.RW, at=dawn.ROOF)
+        import dawn, theater, farm, mill, canal, freight
+        B3 = {**dawn.BACK, **theater.BACK, **farm.BACK, **mill.BACK, **canal.BACK, **freight.BACK}; fs += [(k, f) for k, f in B3.items() if go('dawn') or k in want]; at['roof'] = dict(h=dawn.RH, w=dawn.RW, at=dawn.ROOF)
         for n, c in zip([f[0] for f in fs], pool.map(_call, [f[1] for f in fs])): c.save(f'{OUT}/{n}.png'); print(n)
     if go('title'):
         import title; parts, meta = title.build(); y = 0; pos = {}
@@ -76,10 +76,10 @@ def main():
         s = np.zeros((y, title.FULL_W, 4), np.uint8)
         for n, a in parts.items(): x, y, w, h = pos[n]; s[y:y + h, x:x + w] = a
         s[s[..., 3] == 0] = 0; Image.fromarray(s).save(f'{OUT}/title.png', optimize=True); at['title'] = {**pos, **meta}; print('title')
-    if go('tiles'): import tiles, metro, lobby, hospital, street, theater, wing, farm, canal; tiles.TILES += metro.TILES + lobby.TILES + hospital.TILES + street.TILES + theater.TILES + wing.TILES + farm.TILES + canal.TILES; c, names = tiles.build(); c.save(f'{OUT}/tiles.png'); at['tiles'] = names
+    if go('tiles'): import tiles, metro, lobby, hospital, street, theater, wing, farm, canal, freight; tiles.TILES += metro.TILES + lobby.TILES + hospital.TILES + street.TILES + theater.TILES + wing.TILES + farm.TILES + canal.TILES + freight.TILES; c, names = tiles.build(); c.save(f'{OUT}/tiles.png'); at['tiles'] = names
     if go('props'):
         import props as P
-        items = dict(aircon=P.aircon(), hud=P.hud(), **P.bossbar(), **{k: c for m in ('metro', 'lobby', 'deep', 'story', 'hospital', 'records', 'waiting', 'street', 'plaza', 'dock', 'loft', 'theater', 'wing', 'arcade', 'forge', 'boons', 'fall', 'farmyard', 'mill', 'crash', 'swathe', 'reaper', 'wharf', 'slipway', 'nightbar', 'castoff') for k, c in kits[m].result().items()}); pos, H = pack([(c.W, c.H) for c in items.values()], 2052); s = Canvas(2052 / U, H / U); at['props'] = {}
+        items = dict(aircon=P.aircon(), hud=P.hud(), **P.bossbar(), **{k: c for m in ('metro', 'lobby', 'deep', 'story', 'hospital', 'records', 'waiting', 'street', 'plaza', 'dock', 'loft', 'theater', 'wing', 'arcade', 'forge', 'boons', 'fall', 'farmyard', 'mill', 'crash', 'swathe', 'reaper', 'wharf', 'slipway', 'nightbar', 'castoff', 'goods') for k, c in kits[m].result().items()}); pos, H = pack([(c.W, c.H) for c in items.values()], 2052); s = Canvas(2052 / U, H / U); at['props'] = {}
         for (n, c), (x, y) in zip(items.items(), pos): s.a[y:y + c.H, x:x + c.W] = c.a; at['props'][n] = [x, y, c.W, c.H]
         s.save(f'{OUT}/props.png')
         fx = dict(slash1=P.slash(120, -50, 34, 62, .74), slash2=P.slash(-55, 130, 34, 63, .8), slash3=P.slash(165, -62, 38, 74, .8), slashAir=P.slash(140, -120, 34, 60, .88), spark=P.spark(), dust=P.dust(), mote=P.mote(), signR=P.sign('R'), signV=P.sign('V', 52, 20, 22, 7), signG=P.sign('G'), beamG=P.beam('G'), beamR=P.beam('R'), beamV=P.beam('V', 38), signW=P.sign('W'), beamW=P.beam('W'), flare=P.flare(), burst=P.burst(), burn=P.burn(), mark=P.mark())

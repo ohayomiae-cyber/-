@@ -19,8 +19,8 @@ export function unlockAudio() {
     for (const [f, k] of [[146.8, 'sawtooth'], [147.7, 'sawtooth'], [220.3, 'triangle']]) { const v = ac.createOscillator(); v.type = k; v.frequency.value = f; v.connect(veil); v.start(); } veil.connect(q).connect(drone).connect(bed); ambience(place);
   } catch { ac = null; }
 }
-/** 배경 소리: rain(빗소리) | metro(변압기 울림과 터널 바람) | room(난로가 있는 대기실) | ward(병원 환기구) | dawn(새벽 거리의 바람) | chase(쫓기는 동안: 바람과 떨리는 현) | dock(벽 너머로 들리는 추격) | farm(지하 밀밭의 바람) | mill(선별동의 기계 울림) | rail(달리는 열차) | vault(종자 보관고) | none(아무 소리도 없음) */
-const PLACE = { rain: [1900, .05, 0], metro: [260, .05, .05], room: [420, .05, .018], ward: [620, .022, .014], dawn: [900, .026, 0], chase: [1300, .036, 0, .05, 1000], dock: [330, .034, .02, .042, 240], farm: [760, .03, .012], mill: [300, .04, .045], rail: [460, .085, .034], vault: [520, .02, .006], canal: [340, .045, .008], night: [300, .05, 0, .03, 260], none: [260, 0, 0] };
+/** 배경 소리: rain(빗소리) | metro(변압기 울림과 터널 바람) | room(난로가 있는 대기실) | ward(병원 환기구) | dawn(새벽 거리의 바람) | chase(쫓기는 동안: 바람과 떨리는 현) | dock(벽 너머로 들리는 추격) | farm(지하 밀밭의 바람) | mill(선별동의 기계 울림) | rail(달리는 열차) | vault(종자 보관고) | canal(지하 물길) | night(밤나루) | quay(비 오는 밤의 부두) | yard(차량 보관소의 안마당) | none(아무 소리도 없음) */
+const PLACE = { rain: [1900, .05, 0], metro: [260, .05, .05], room: [420, .05, .018], ward: [620, .022, .014], dawn: [900, .026, 0], chase: [1300, .036, 0, .05, 1000], dock: [330, .034, .02, .042, 240], farm: [760, .03, .012], mill: [300, .04, .045], rail: [460, .085, .034], vault: [520, .02, .006], canal: [340, .045, .008], night: [300, .05, 0, .03, 260], quay: [420, .05, .022], yard: [300, .048, .034, .03, 250], none: [260, 0, 0] };
 export function ambience(p) { place = p; if (!ac) return; const t = ac.currentTime, [f, w, h, d = 0, v = 900] = PLACE[p] || PLACE.metro; air.frequency.setTargetAtTime(f, t, .4); wind.gain.setTargetAtTime(w, t, p === 'none' ? .12 : .8); hum.gain.setTargetAtTime(h, t, p === 'none' ? .12 : .6); drone.gain.setTargetAtTime(d, t, p === 'none' ? .08 : .7); veil.frequency.setTargetAtTime(v, t, .3); }
 export function setVolume(sfx, amb, bgm = audio.bgm) { audio.sfx = sfx; audio.amb = amb; audio.bgm = bgm; if (master) { master.gain.setTargetAtTime(sfx * .62, ac.currentTime, .02); bed.gain.setTargetAtTime(amb * .72, ac.currentTime, .05); } }
 
@@ -195,6 +195,12 @@ const SFX = {
   still: () => { tone('sine', 62, 58, 2.2, .22); noise('lowpass', 160, 60, .6, 2, .3); },
   roar: () => { tone('sawtooth', 62, 44, 2, .34); tone('sawtooth', 93, 60, 1.8, .2); tone('square', 186, 116, 1.3, .06, .1); noise('lowpass', 900, 160, .6, 2, .7); noise('bandpass', 420, 240, 1.6, 1.7, .4, .06); for (let i = 0; i < 16; i++) noise('bandpass', 700, 420, 2, .05, .22, i * .09); },
   surge: () => { noise('lowpass', 240, 1900, .5, 1, .8); noise('lowpass', 1900, 80, .5, 1.2, .9, .7); tone('sine', 44, 72, 1.4, .3); },
+  trolley: () => { noise('lowpass', 420, 900, .6, .9, .5); for (let i = 0; i < 9; i++) { noise('bandpass', 1500 + (i % 2) * 400, 700, 3, .04, .3, i * .085); tone('triangle', 210, 120, .05, .1, i * .085); } },
+  peep: () => { noise('bandpass', 700, 1900, 3, .09, .22); tone('sine', 420, 760, .12, .09); },
+  gaze: () => { tone('sine', 1320, 1318, .36, .16); tone('triangle', 1976, 1970, .24, .07, .03); noise('bandpass', 2200, 900, 3, .06, .3); tone('square', 110, 108, .2, .06); },
+  points: () => { noise('lowpass', 1500, 120, .7, .1, .8); tone('triangle', 1250, 700, .16, .2); tone('square', 210, 80, .16, .2); noise('bandpass', 2400, 900, 2, .14, .5, .09); tone('triangle', 880, 820, .5, .16, .1); tone('sine', 1760, 1700, .4, .07, .1); },
+  freight: () => { noise('lowpass', 160, 700, .5, 1.5, .9); tone('sawtooth', 46, 74, 1.4, .14); for (let i = 0; i < 12; i++) { noise('lowpass', 520, 110, .8, .07, .5, i * .11 + (i % 2) * .03); tone('triangle', 260, 120, .05, .09, i * .11); } },
+  collide: () => { noise('lowpass', 2400, 40, .4, 1.6, 1.1); noise('bandpass', 1400, 260, .7, .7, .6); tone('sine', 104, 24, 1, .6); for (let i = 0; i < 10; i++) tone('triangle', 380 + Math.random() * 1500, 220, .4, .12, Math.random() * .4); },
   ui: () => { tone('triangle', 620, 760, .05, .12); },
   start: () => { noise('lowpass', 1600, 60, .5, 1, .7); tone('sawtooth', 110, 55, .8, .16); tone('triangle', 660, 220, .5, .1); },
 };

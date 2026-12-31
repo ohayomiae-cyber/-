@@ -10,7 +10,7 @@ const CH = 512, D = T * U;            // D: 타일 한 칸의 도트 수(24)
 export class TileArt {
   /** o: { theme: 'city' | 'metro', tact: [[x0, x1]] 점자블록 구간, band: 색띠가 지나는 줄 } */
   constructor(map, o = {}) {
-    this.map = map; this.o = o; this.metro = o.theme !== 'city'; this.paint = o.theme === 'canal' ? this.canalPaint : o.theme === 'dawn' ? this.dawnPaint : this.metro ? this.metroPaint : this.cityPaint; this.chunks = []; this.spikes = [];
+    this.map = map; this.o = o; this.metro = o.theme !== 'city'; this.paint = o.theme === 'freight' ? this.freightPaint : o.theme === 'canal' ? this.canalPaint : o.theme === 'dawn' ? this.dawnPaint : this.metro ? this.metroPaint : this.cityPaint; this.chunks = []; this.spikes = [];
     for (let x = 0; x < map.pw; x += CH) { const [c, g] = makeCanvas(CH * U, map.ph * U); this.chunks.push(c); this.paint(new Pen(g), x / T, CH / T); }
   }
   put(g, name, x, y) { const i = atlas.tiles[name]; g.g.drawImage(img.tiles, i % 8 * D, (i >> 3) * D, D, D, Math.round(x * U), Math.round(y * U), D, D); }
@@ -37,6 +37,19 @@ export class TileArt {
     for (const r of m.ramps) this.stairs(g, r, x0 * T);
   }
   /** 5스테이지: 젖은 돌과 쇠격자. ':' 뒷벽, 'C' 철길의 들보(위에 매달릴 수 있다) */
+  /** 6스테이지. '#' 콘크리트(def.rails 구간은 선로), 'C' 컨테이너(가로 일곱 칸, 세로 세 칸이 하나), '=' 작업 발판, ':' 사무소의 안벽. o.hues: 컨테이너의 색 [[x0, x1, 색]] */
+  freightPaint(g, x0, n) {
+    const m = this.map, o = this.o, box = (x, y) => m.at(x, y) === 'C' && x >= 0 && x < m.w, wall = (x, y) => y >= m.h || x < 0 || x >= m.w || '#C'.includes(m.at(x, y)), con = (x, y) => y >= m.h || x < 0 || x >= m.w || m.at(x, y) === '#', rnd = pick, on = (x, y) => (o.rails || []).concat(o.tracks || []).some(([a, b, r]) => r === y && x >= Math.floor(a) && x < Math.ceil(b));
+    for (let y = 0; y < m.h; y++) for (let x = Math.max(0, x0); x < Math.min(m.w, x0 + n); x++) {
+      const c = m.at(x, y), X = (x - x0) * T, Y = y * T, p = k => this.put(g, k, X, Y); if (c === '.') continue;
+      if (c === ':' || c === '=' && m.at(x, y - 1) === ':') { p('yw' + (y === o.band ? 3 : y > o.band ? (wall(x, y + 1) ? 5 : 4) : rnd(x, y, 17) ? 0 : 1 + rnd(x, y + 5, 2))); if (wall(x, y - 1)) { g.fillStyle = 'rgba(5,8,16,.5)'; g.fillRect(X, Y, T, 5); g.fillStyle = 'rgba(5,8,16,.25)'; g.fillRect(X, Y + 5, T, 6); } if (c === ':') continue; }
+      if (c === '=') { if (!o.bare?.some(([a, b, r]) => r === y && x >= a && x < b)) p('yg' + (m.at(x - 1, y) !== '=' ? 'L' : m.at(x + 1, y) !== '=' ? 'R' : 'M')); continue; }
+      if (c === 'C') { let l = 0, d = 0; while (box(x - l - 1, y)) l++; while (box(x, y + d + 1)) d++; const e = !box(x + 1, y), q = l % 7, r = d % 3, bx = x - q, by = Math.floor(d / 3), col = (o.hues || []).find(([a, b]) => x >= a && x < b)?.[2] || 'rbgow'[rnd(bx, y + d - by * 3 + by * 7, 5)]; p('yb' + col + (q === 0 ? 'L' : q === 6 || e ? 'R' : 'M') + (r === 0 ? 'b' : r === 2 || !box(x, y - 1) ? 't' : 'c')); continue; }
+      if (c !== '#') continue; const up = !con(x, y - 1) && y > 0, d = [1, 2].find(r => !con(x - r, y) || !con(x + r, y) || !con(x, y - r) || !con(x, y + r)); if (up) p(o.skin === 'office' ? 'yd' + (x & 1) : on(x, y) ? 'yr' + (rnd(x, y, 9) ? 0 : 1) : 'yt' + rnd(x, y, 4)); else if (d) p('yf' + rnd(x, y, 4)); else { g.fillStyle = '#0b0e17'; g.fillRect(X, Y, T, T); if (!rnd(x, y, 5)) { g.fillStyle = '#141925'; g.fillRect(X + 3, Y + 7, 9, 1); } }
+      if (!con(x - 1, y)) p('yL'); if (!con(x + 1, y)) p('yR'); if (!con(x, y + 1)) p('yB'); if (up && box(x, y - 1)) { g.fillStyle = 'rgba(5,8,16,.45)'; g.fillRect(X, Y, T, 3); }
+    }
+    for (const r of m.ramps) this.stairs(g, r, x0 * T);
+  }
   canalPaint(g, x0, n) {
     const m = this.map, o = this.o, wall = (x, y) => y >= m.h || x < 0 || x >= m.w || '#C'.includes(m.at(x, y)), rnd = pick;
     for (let y = 0; y < m.h; y++) for (let x = Math.max(0, x0); x < Math.min(m.w, x0 + n); x++) {

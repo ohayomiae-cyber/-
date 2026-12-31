@@ -1,4 +1,4 @@
-"""모루와 개조 화면: 작업 도면, 도면 위의 칸과 그림, 스테이지에서 줍는 부품 스무 개. 좌표는 도트(D)."""
+"""모루와 개조 화면: 작업 도면, 도면 위의 칸과 그림, 스테이지에서 줍는 부품(스테이지마다 네 개). 좌표는 도트(D)."""
 import numpy as np
 from pix import *
 from hospital import D
@@ -66,7 +66,14 @@ def shackle(c, r):
     arc(c, 10, 8, 6, 6, 180, 360, ST[2], 3); arc(c, 10, 8, 6, 6, 190, 280, ST[4], 1); r(3, 8, 3, 8, ST[2]); r(3, 8, 1, 8, ST[4]); r(15, 8, 3, 8, ST[1]); r(1, 14, 18, 3, ST[3]); r(1, 14, 18, 1, ST[4]); r(1, 13, 3, 5, ST[2])
 def brass(c, r):
     r(2, 3, 5, 7, BR[2]); r(2, 3, 5, 1, BR[4]); r(13, 3, 5, 7, BR[2]); r(13, 3, 5, 1, BR[4]); r(6, 7, 8, 7, BR[2]); r(6, 7, 3, 7, BR[3]); r(12, 8, 2, 6, BR[1]); r(5, 14, 10, 4, BR[1]); r(5, 14, 10, 1, BR[3]); r(9, 9, 3, 3, OUT)
-PARTS = dict(spring=coil, bolt=bolt, grip=grip, chain=chain, caster=caster, clamp=clamp, pull=pull, valve=valve, pulley=pulley, cargo=cargo, balls=balls, clip=clip, joint=joint, cog=cog, motor=motor, pin=pin, lamp=lampHook, fender=fender, shackle=shackle, brass=brass)
+def shoe(c, r):
+    [r(int(10 + 7.4 * np.cos(a)) - 1, int(16 + 11 * np.sin(a)) - 1, 4, 4, ST[2]) for a in np.linspace(np.pi, 2 * np.pi, 22)]; [r(int(10 + 7.4 * np.cos(a)) - 1, int(16 + 11 * np.sin(a)) - 1, 2, 2, ST[3 if a < 4.6 else 2]) for a in np.linspace(np.pi, 2 * np.pi, 22)]; r(2, 15, 5, 4, RB[1]); r(14, 15, 5, 4, RB[1]); r(2, 15, 5, 1, RB[4]); r(14, 15, 5, 1, RB[3]); r(8, 2, 5, 4, BR[2]); r(8, 2, 5, 1, BR[4]); r(10, 3, 1, 2, OUT)
+def lock(c, r):
+    r(8, 1, 4, 18, ST[2]); r(8, 1, 1, 18, ST[4]); r(4, 3, 12, 4, ST[2]); r(4, 3, 12, 1, ST[4]); r(4, 13, 12, 4, ST[1]); r(4, 13, 12, 1, ST[3]); r(6, 8, 8, 4, RD[2]); r(6, 8, 8, 1, RD[3]); r(12, 9, 7, 3, RD[2]); r(12, 9, 7, 1, RD[3]); r(18, 8, 1, 5, RD[1])
+def lens(c, r): disc(c, 10, 10, 8.4, BR[1]); ring(c, 10, 10, 8.4, 2, BR[2], BR[4]); disc(c, 10, 10, 6, '#17626a'); disc(c, 9, 9, 4.4, '#2fa39a'); disc(c, 8, 8, 2.6, '#8fe6cf'); r(6, 6, 3, 2, '#ffffff'); r(13, 13, 2, 2, '#8fe6cf'); [r(x, y, 2, 2, BR[0]) for x, y in ((9, 1), (9, 17), (1, 9), (17, 9))]
+def joiner(c, r):
+    c.ln(2, 15, 18, 8, ST[1], 7); c.ln(2, 14, 18, 7, ST[2], 5); c.ln(2, 12, 18, 5, ST[4], 1); [(disc(c, x, y, 1.8, OUT), r(x - 1, y - 1, 1, 1, ST[1])) for x, y in ((5, 14), (10, 12), (15, 9))]; r(1, 14, 3, 5, ST[1])
+PARTS = dict(shoe=shoe, lock=lock, lens=lens, joiner=joiner, spring=coil, bolt=bolt, grip=grip, chain=chain, caster=caster, clamp=clamp, pull=pull, valve=valve, pulley=pulley, cargo=cargo, balls=balls, clip=clip, joint=joint, cog=cog, motor=motor, pin=pin, lamp=lampHook, fender=fender, shackle=shackle, brass=brass)
 
 # ───── 칸 ───── 38 x 38 도트의 쇠판과, 그 안의 26 x 26 그림
 def plate(k):

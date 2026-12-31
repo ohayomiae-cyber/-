@@ -126,7 +126,7 @@ def roster():
 def note(k):
     """야간 근무 일지 두 쪽. 아르고스가 쓴 것"""
     W, H = 284, 150; c = D(W, H); r = c.r; r(0, 0, W, H, K0); r(1, 1, W - 2, H - 2, '#2a3a40'); r(6, 5, W - 12, H - 10, '#8b866f'); r(6, 5, W - 12, H - 12, '#e2dcc4'); r(6, 5, W - 12, 20, '#cfc8ab'); c.tx('야간 근무 일지', W // 2, 9, '#3a3a3c', 'Galmuri7'); r(26, 25, 1, H - 32, '#c08a7a')
-    L = (['배가 들어왔다. 내린 자들이 사람을 찾는다.', '지팡이와 함께 떨어진 남자라고 한다.', '살아 있으면 여기를 지나갈 거라고 한다.', '오면 붙잡아 두라고 했다.'], ['신호등마다 눈을 하나씩 붙였다.', '화차 창문에도 붙였다. 이상 없음.', '남자는 아직 오지 않았다.', '교대할 사람도 오늘 오지 않았다.'])[k]
+    L = (['배가 들어왔다. 내린 자들이 사람을 찾는다.', '지팡이와 함께 떨어진 남자라고 한다.', '붙잡으면 교대를 보내 주겠다고 했다.', '밤을 혼자 서는 것도 이제 끝이다.'], ['부두 곳곳에 눈을 붙여 두었다.', '화차 창문에도 붙였다. 이상 없음.', '남자는 아직 오지 않았다.', '교대할 사람도 아직 오지 않았다.'])[k]
     for i, n in enumerate(L): y = 34 + i * 27; r(12, y + 17, W - 24, 1, '#b9b396'); c.tx(n, 34, y, '#33404a', 'Galmuri7', False)
     return c
 def table(k=0):
@@ -191,7 +191,17 @@ def bossbar():
         if not hot: r(8, 7, 19, 6, P[1]); r(8, 12, 19, 1, K0); r(8, 21, 19, 6, P[1]); r(8, 21, 19, 1, K0)
         out['bossJawY' + ('2' if hot else '')] = j
     return out
-THINGS = dict(yWagon0=lambda: wagon(0), yWagon1=lambda: wagon(1), yWagonL0=lambda: wagon(0, True), yWagonL1=lambda: wagon(1, True), yBig0=lambda: big(0), yBig1=lambda: big(1), yCoach=coach, yBuffer0=lambda: buffer(0), yBuffer1=lambda: buffer(1), yLever0=lambda: lever(0), yLever1=lambda: lever(1), yLever2=lambda: lever(2), yArrow0=lambda: arrow(0), yArrow1=lambda: arrow(1),
+def load():
+    """삭도에 매달려 오는 짐. 위에는 줄을 거는 쇠막대, 아래에는 빛을 되쏘는 경고 띠"""
+    c = D(104, 88); r = c.r; r(8, 0, 88, 8, K0); r(9, 1, 86, 6, ST[2]); r(9, 1, 86, 1, ST[5]); r(48, 0, 9, 8, K0); r(49, 1, 7, 6, ST[4])
+    for x0, x1 in ((14, 5), (89, 98)): c.ln(x0, 7, x1, 22, K0, 4); c.ln(x0, 7, x1, 21, ST[4], 2)
+    crate(c, 1, 20, 102, 62, BOX['o'], G(11), True); r(1, 78, 102, 9, K0); r(2, 79, 100, 7, '#e2c84a')
+    for x in range(-4, 104, 14): [r(max(2, x + 6 - j), 79 + j, min(7, 102 - max(2, x + 6 - j)), 1, '#1c1511') for j in range(7) if 2 <= x + 6 - j < 101]
+    r(2, 79, 100, 1, '#fff0b0'); return c
+def pulley():
+    """삭도의 도르래 두 개와 틀"""
+    c = D(46, 30); r = c.r; r(3, 10, 40, 11, K0); r(4, 11, 38, 9, '#8a672f'); r(4, 11, 38, 2, '#c9a23a'); [c.ds(x, 9, 9, K0) or c.ds(x, 9, 8, ST[3]) or c.ds(x, 9, 5, ST[1]) or c.ds(x, 9, 2.4, ST[5]) for x in (12, 34)]; r(18, 19, 10, 11, K0); r(19, 19, 8, 10, ST[3]); r(20, 19, 2, 10, ST[5]); return c
+THINGS = dict(yLoad=load, yPulley=pulley, yWagon0=lambda: wagon(0), yWagon1=lambda: wagon(1), yWagonL0=lambda: wagon(0, True), yWagonL1=lambda: wagon(1, True), yBig0=lambda: big(0), yBig1=lambda: big(1), yCoach=coach, yBuffer0=lambda: buffer(0), yBuffer1=lambda: buffer(1), yLever0=lambda: lever(0), yLever1=lambda: lever(1), yLever2=lambda: lever(2), yArrow0=lambda: arrow(0), yArrow1=lambda: arrow(1),
     yMast=lampmast, yMast0=lambda: lampmast(0), yLamp=walllamp, yStack0=lambda: stack(1, 2), yStack1=lambda: stack(2, 1), yStack2=lambda: stack(5, 3), yDrums0=lambda: drums(0), yDrums1=lambda: drums(1), ySacks0=lambda: sacks(0), ySacks1=lambda: sacks(1), yHeap0=lambda: heap(0), yHeap1=lambda: heap(1), yCrane=hookc,
     ySignA=lambda: signb('선착장', 74), ySignB=lambda: signb('하역 선로', 96, '진입 금지', 1), ySignC=lambda: signb('사무소', 74, '계단 폐쇄', 2), ySignD=lambda: signb('차량 보관소', 116, '눈이 멈추면 출발', 0), yGate=gate, yOffice=office, yRoster=roster, yLog1=lambda: note(0), yLog2=lambda: note(1), yDesk=table, yLocker=locker, yBunk=bunk, yWindow=window, yEyebox=eyehole, yStool=stool, yHang=hang, yBollard=bollard, yHook0=lambda: ghook(0), yHook1=lambda: ghook(1), yCable=cable, yBox=switchbox, yHand0=lambda: handA(0), yHand1=lambda: handA(1), yHand2=lambda: handA(2), yHand3=lambda: handA(3),
     **{f'yBigS{i}': (lambda d: lambda: turned(big(0), d))(d) for i, d in enumerate((8, 16, 24, 30))}, **{f'yWagonS{i}': (lambda d: lambda: turned(wagon(0), d))(d) for i, d in enumerate((8, 16, 24, 30))})

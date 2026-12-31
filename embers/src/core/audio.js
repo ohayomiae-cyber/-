@@ -198,6 +198,7 @@ const SFX = {
   trolley: () => { noise('lowpass', 420, 900, .6, .9, .5); for (let i = 0; i < 9; i++) { noise('bandpass', 1500 + (i % 2) * 400, 700, 3, .04, .3, i * .085); tone('triangle', 210, 120, .05, .1, i * .085); } },
   peep: () => { noise('bandpass', 700, 1900, 3, .09, .22); tone('sine', 420, 760, .12, .09); },
   gaze: () => { tone('sine', 1320, 1318, .36, .16); tone('triangle', 1976, 1970, .24, .07, .03); noise('bandpass', 2200, 900, 3, .06, .3); tone('square', 110, 108, .2, .06); },
+  ray: () => { tone('sawtooth', 1500, 180, .2, .16); tone('sine', 760, 90, .26, .22); noise('bandpass', 3200, 500, 1.2, .2, .4); noise('lowpass', 900, 120, .7, .24, .4, .03); },
   points: () => { noise('lowpass', 1500, 120, .7, .1, .8); tone('triangle', 1250, 700, .16, .2); tone('square', 210, 80, .16, .2); noise('bandpass', 2400, 900, 2, .14, .5, .09); tone('triangle', 880, 820, .5, .16, .1); tone('sine', 1760, 1700, .4, .07, .1); },
   freight: () => { noise('lowpass', 160, 700, .5, 1.5, .9); tone('sawtooth', 46, 74, 1.4, .14); for (let i = 0; i < 12; i++) { noise('lowpass', 520, 110, .8, .07, .5, i * .11 + (i % 2) * .03); tone('triangle', 260, 120, .05, .09, i * .11); } },
   collide: () => { noise('lowpass', 2400, 40, .4, 1.6, 1.1); noise('bandpass', 1400, 260, .7, .7, .6); tone('sine', 104, 24, 1, .6); for (let i = 0; i < 10; i++) tone('triangle', 380 + Math.random() * 1500, 220, .4, .12, Math.random() * .4); },

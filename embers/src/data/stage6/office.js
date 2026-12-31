@@ -11,7 +11,7 @@ const p = new Plan(W, H).box(0, 0, W - 1, H - 1, '#').box(1, TOP, W - 1, F - 1, 
 function* roster(s) { const h = s.player; h.vx = 0; h.pose = ['use', 0]; yield* show(s, 'yRoster', 2.6); yield* s.say(h, '낮에는 이름이 다 다른데… 밤은 전부 한 사람이야.', 1.8); s.photo = null; h.pose = null; yield .2; s.flags.rost = 1; }
 /** 야간 근무 일지. 두 쪽을 읽고 나면 벽의 눈들이 한꺼번에 뜬다 */
 function* log(s) {
-  const h = s.player; h.vx = 0; h.auto = { x: 23 * T, v: 80 }; yield () => !h.auto; h.face = 1; yield .1; h.pose = ['use', 0]; yield* show(s, 'yLog1', 4.4); yield* s.say(h, '지팡이와 함께 떨어진 남자. …나잖아.', 1.7); yield* show(s, 'yLog2', 4.4); yield* s.say(h, '여길 지키면서, 내가 오기를 기다리고 있었던 거네.', 1.8); s.photo = null; h.pose = null; yield .5;
+  const h = s.player; h.vx = 0; h.auto = { x: 23 * T, v: 80 }; yield () => !h.auto; h.face = 1; yield .1; h.pose = ['use', 0]; yield* show(s, 'yLog1', 4.4); yield* s.say(h, '지팡이와 함께 떨어진 남자. …나잖아.', 1.7); yield* show(s, 'yLog2', 4.4); yield* s.say(h, '날 붙잡으면 교대가 온다고 믿고, 여길 지키고 있는 거야.', 2); s.photo = null; h.pose = null; yield .5;
   s.eyes.forEach(e => { e.wide = 1; }); sfx('gaze'); sfx('still'); yield 1; h.face = -1; yield .35; h.face = 1; yield .5; yield* s.say(h, '……언제부터 보고 있었어.', 1.4); s.eyes.forEach(e => { e.wide = 0; e.shut = 1; }); sfx('hush'); yield .7; s.flags.log6 = 1; s.saved = true;
 }
 export const office = {

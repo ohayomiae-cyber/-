@@ -14,7 +14,7 @@ export const barn = {
   foes: [['e', 17.6, F, -1], ['Q', 24, F], ['e', 41.6, F, -1], ['q', 54, F], ['j', 46.4, F - 4, -1], ['j', 70, F, -1], ['j', 111, F - 3, -1], ['e', 118.4, F, -1], ['q', 134.4, F], ['j', 130.6, F - 7, -1]],
   *enter(s) { s.fadeTo = 0; yield .2; },
   tick(s, dt) {
-    steps(s, dt); runBuffers(s, dt); const h = s.player, x = h.cx / T; if (s.cutscene || h.dead) return; if (s.foes.find(f => f.id === 'f0')?.st === 'lock') s.once('locked', () => s.mutter('눈이 멈췄어—', .8)); if (x > W - 2) s.leave('yard');
+    steps(s, dt); runBuffers(s, dt); const h = s.player, x = h.cx / T; if (s.cutscene || h.dead) return; if (x > W - 2) s.leave('yard');
   },
   under(ctx, cam, s) { gateposts(ctx, cam, s); },
   mid(ctx, cam, s) { drawBuffers(ctx, cam, s); },

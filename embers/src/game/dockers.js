@@ -1,11 +1,13 @@
 // 6스테이지의 몹. 갈고리 하역꾼은 발목 높이로 갈고리를 던졌다가 같은 길로 거두고, 제동수는 손수레를 선로 끝까지 몰고 가 완충기에 부딪히며,
-// 눈붙이 신호등은 주인공을 따라 보다가 동공이 멈추는 순간 같은 선로의 제동수를 출발시킨다.
+// 눈붙이 신호등은 주인공을 따라 보다가 동공이 멈추면 그 자리로 빛을 쏘고, 레일로 신호를 보내 같은 선로의 제동수를 출발시킨다.
 import { DOCKER, BRAKEMAN, SEMAPHOR, TILE as T } from './tuning.js';
 import { FOES, Foe } from './foes.js';
 import { anchor, drawChar, drawProp, glow, propSize } from '../core/assets.js';
 import { cord } from './water.js';
 import { Eye, shineEye } from './gaze.js';
+import { Ray } from './ray.js';
 import { sfx } from '../core/audio.js';
+import { U } from '../core/view.js';
 
 const sign = Math.sign, abs = Math.abs, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), R = (a, b) => a + Math.random() * (b - a);
 const heard = (stage, x, r = 330) => abs(x - stage.player.cx) < r;
@@ -116,7 +118,7 @@ export class Brakeman extends Dock {
 export class Parked extends Brakeman { constructor(...a) { super(...a); this.dorm = true; } get asleep() { return !!this.dorm; } think(dt, stage, p) { if (this.dorm) { if (this.sees(stage, p) && stage.sees(this) && !stage.resting) { this.dorm = false; this.stir(); } return; } super.think(dt, stage, p); } }
 
 // ───────── 눈붙이 신호등 ─────────
-/** 반쯤 뜬 눈이 주인공을 따라온다(track). 가려지면 눈이 감기고, 계속 보이면 눈꺼풀이 다 벌어지며 동공이 멈춘다(lock). 그 순간 같은 선로에서 기다리던 제동수에게 출발 신호를 보낸다(go) */
+/** 반쯤 뜬 눈이 주인공을 따라온다(track). 가려지면 눈이 감기고, 계속 보이면 눈꺼풀이 다 벌어지며 동공이 멈춘다(lock). 멈춘 자리로 붉은 선이 그어지고, 곧 그 선을 따라 빛을 쏘면서 같은 선로에서 기다리던 제동수에게 출발 신호를 보낸다(go). 눈이 멈춘 뒤에 때리거나 물면 빛이 나가지 않는다 */
 export class Semaphor extends Dock {
   constructor(x, y) { super(x, y, SEMAPHOR); this.eye = new Eye(9); this.k = 0; this.dorm = true; this.set('shut'); this.cd = .3; }
   get asleep() { return !!this.dorm; } seams = [0]; shape() { return ['semaphor', 'idle', 0, this.face]; } get light() { return false; }
@@ -132,7 +134,7 @@ export class Semaphor extends Dock {
     if (this.dorm) { if (see && stage.sees(this) && !stage.resting) { this.dorm = false; this.stir(); this.cd = .9; } return; }
     if (s === 'stun' || s === 'hurt') { e.hold = false; e.want = s === 'stun' ? 0 : .3; if (this.stT > (s === 'stun' ? .9 : .3)) this.set('shut'); return; }
     if (s === 'shut') { e.hold = false; e.want = see ? .34 : 0; if (see && this.cd <= 0 && this.stT > .15) { this.set('track'); if (heard(stage, x)) sfx('peep', .7); } return; }
-    if (s === 'track') { e.want = .5 + .1 * Math.min(1, this.k / c.track); if (see) this.k += dt; else { this.k -= dt * 2.6; if (this.k <= 0) { this.k = 0; this.set('shut'); if (heard(stage, x)) sfx('hush', .6); return; } } if (this.k >= c.track) { this.set('lock'); e.hold = true; e.want = 1; this.k = 0; if (heard(stage, x, 420)) sfx('gaze'); } return; }
+    if (s === 'track') { e.want = .5 + .1 * Math.min(1, this.k / c.track); if (see) this.k += dt; else { this.k -= dt * 2.6; if (this.k <= 0) { this.k = 0; this.set('shut'); if (heard(stage, x)) sfx('hush', .6); return; } } if (this.k >= c.track) { this.set('lock'); e.hold = true; e.want = 1; this.k = 0; if (heard(stage, x, 420)) sfx('gaze'); stage.shots.push(new Ray(stage, x, y, p.cx, p.cy, { aim: c.lock, dmg: c.ray, on: () => this.alive && !(this.welded > 0) && (this.st === 'lock' || this.st === 'go') })); } return; }
     if (s === 'lock') { if (this.stT > c.lock) { this.set('go'); if (heard(stage, x, 420)) { sfx('signal', .6); sfx('latch', .8); } for (const f of stage.foes) if (f instanceof Brakeman && f.alive && this.guards(f)) f.go(stage); } return; }
     if (s === 'go') { if (this.stT > c.go) { e.hold = false; e.want = 0; this.set('shut'); this.cd = c.cool; } return; }
   }
@@ -140,7 +142,8 @@ export class Semaphor extends Dock {
   fixed(dt, stage) { super.fixed(dt, stage); this.eye.update(dt, 0, 0, 1, 0); }
   die(stage, dir) { super.die(stage, dir); const [x, y] = this.at; scrap(stage, x, y, 16, dir); sfx('glass', .6); stage.relics.push({ sheet: 'semaphor', anim: 'out', f: 0, x: this.cx, y: this.foot, face: this.face }); }
   pose() { const s = this.st, t = this.stT; if (s === 'hurt' || s === 'stun') return ['hurt', 0]; if (s === 'go') return ['go', t < .06 ? 0 : t < .12 ? 1 : 2]; return ['idle', 0]; }
-  draw(ctx, cam) {
+  draw(ctx, cam, stage) {
+    if (this.st === 'go' && this.stT < .6 && stage) for (const q of stage.foes) if (q instanceof Brakeman && q.alive && this.guards(q)) { const d = sign(q.cx - this.cx) || 1; const k = clamp(this.stT / .3, 0, 1), x = this.cx + (q.cx - this.cx) * k - cam.x, y = this.foot - 2 - cam.y, g = ctx.g, z = k < 1 ? 1 : 1 - (this.stT - .3) / .3; for (let i = 0; i < 9; i++) { g.globalAlpha = (1 - i / 9) * z; g.fillStyle = i < 2 ? '#fff3c4' : i < 5 ? '#ffb84a' : '#e0632e'; g.fillRect(Math.round((x - d * i * 5) * U) - 4, Math.round(y * U) - 1, 8, i < 5 ? 4 : 2); } g.globalAlpha = 1; ctx.globalCompositeOperation = 'lighter'; glow(ctx, x, y, 46, '#ffb84a', z); ctx.globalCompositeOperation = 'source-over'; }          // 출발 신호가 레일을 타고 제동수에게 간다
     const [a, f] = this.pose(); this.look(ctx, cam, 'semaphor', a, f); const q = anchor('semaphor', a, f, 'eye') || [0, -63.3], x = this.cx + this.face * q[0] - cam.x, y = this.foot + q[1] - cam.y, e = this.eye; if (this.flash > 0) return; e.draw(ctx, x, y, { lid: true }); if (e.open < .15) return;
     ctx.globalCompositeOperation = 'lighter'; shineEye(ctx, x, y, e.hold ? 54 : 34, e.lock, e.open); ctx.globalCompositeOperation = 'source-over';
   }

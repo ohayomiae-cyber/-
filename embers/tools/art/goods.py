@@ -120,8 +120,8 @@ def office():
     r(176, 60, 44, 114, K0); r(178, 62, 40, 112, '#5a3a2a'); r(180, 64, 36, 44, '#d9a24a'); r(180, 64, 36, 14, '#f0c878'); r(210, 116, 4, 8, BR := '#c9a45e'); r(100, 0, 120, 22, K0); r(101, 1, 118, 20, '#1f3f46'); c.tx('야간 하역 사무소', 160, 5, '#f4f1d8', 'Galmuri11'); r(0, 172, W, 8, K0); r(1, 173, W - 2, 5, ST[3]); r(1, 173, W - 2, 1, ST[5]); return c
 def roster():
     """근무 교대표. 낮 근무 칸은 이름이 모두 다르고, 밤 근무 칸은 한 사람뿐이다"""
-    W, H = 156, 118; c = D(W, H); r = c.r; r(0, 0, W, H, K0); r(1, 1, W - 2, H - 2, OW[3]); r(1, 1, W - 2, 2, OW[5]); r(5, 5, W - 10, H - 10, '#d9d3bc'); r(5, 5, W - 10, 18, '#2f4a50'); c.tx('근무 교대표', W // 2, 8, '#f4f1d8', 'Galmuri7'); c.tx('낮', 44, 26, '#3a3a3c', 'Galmuri7'); c.tx('밤', 110, 26, '#3a3a3c', 'Galmuri7'); r(9, 39, W - 18, 1, '#6d6856')
-    for i, n in enumerate(['한 씨', '서 씨', '오 씨', '강 씨', '문 씨']): y = 42 + i * 14; r(9, y + 12, W - 18, 1, '#a9a48e'); c.tx(n, 44, y, '#55564f', 'Galmuri7'); c.tx('아르고스', 110, y, '#8a2f26', 'Galmuri7')
+    W, H = 156, 118; c = D(W, H); r = c.r; r(0, 0, W, H, K0); r(1, 1, W - 2, H - 2, OW[3]); r(1, 1, W - 2, 2, OW[5]); r(5, 5, W - 10, H - 10, '#d9d3bc'); r(5, 5, W - 10, 18, '#2f4a50'); c.tx('근무 교대표', W // 2, 8, '#f4f1d8', 'Galmuri7'); c.tx('낮', 41, 26, '#3a3a3c', 'Galmuri7'); c.tx('밤', 110, 26, '#3a3a3c', 'Galmuri7'); r(9, 39, W - 18, 1, '#6d6856')
+    for i, n in enumerate(['니코스', '디미트리스', '엘레니', '코스타스', '마놀리스']): y = 42 + i * 14; r(9, y + 12, W - 18, 1, '#a9a48e'); c.tx(n, 41, y, '#55564f', 'Galmuri7'); c.tx('아르고스', 110, y, '#8a2f26', 'Galmuri7')
     r(75, 25, 1, 88, '#8b866f'); return c
 def note(k):
     """야간 근무 일지 두 쪽. 아르고스가 쓴 것"""
@@ -185,7 +185,7 @@ def bossbar():
         else:
             for s in (-1, 1):
                 x = 75 + s * 50; r(x - 13, 16, 27, 50, K0); r(x - 12, 17, 25, 49, ST[2]); r(x - 12, 17, 3, 49, ST[4]); c.ds(x, 34, 11, K0); c.ds(x, 34, 10, RS[3]); c.ds(x, 34, 8, '#0a0810'); r(x - 6, 32, 13, 5, '#e6ebe2'); r(x - 5, 31, 11, 7, '#f4f6ee'); c.ds(x, 34, 2.6, '#6b8894'); r(x, 34, 1, 1, K0); r(x - 8, 29, 17, 2, '#6d5a4a'); r(x - 16, 12, 33, 6, K0); r(x - 15, 13, 31, 4, ST[3]); r(x - 15, 13, 31, 1, ST[5]); [c.ds(x + d, 54, 4, K0) or c.ds(x + d, 54, 2.6, RS[1]) for d in (-6, 6)]
-        p = Cel(150, 170, 75, 60); k = 1.12; C = V(-9, 32); T = Trunk(C + V(-6, 36) * k, C, k); q = Head(V(*T(9.6, 33)) + V(0, 0), -2 if not hot else 4, k * .9); A.collar(p, T, 0); A.body(p, T, hot); A.neck(p, T, q); A.face(p, q, 'on', 0, .6 * hot); A.hair(p, q); A.collar(p, T, 1); p.rim('170f1a'); a = p.a[36:36 + H].copy(); a[H - 1:] = 0; X = np.abs(np.arange(150) - 75); a[(X > 31)[None].repeat(H, 0)] = 0; m = a[..., 3] > 0; c.a[m] = a[m]; out['bossFaceY' + ('2' if hot else '')] = c
+        p = Cel(150, 170, 75, 60); k = 1.12; C = V(-9, 32); T = Trunk(C + V(-6, 36) * k, C, k); q = Head(V(*T(9.6, 33)) + V(0, 0), -2 if not hot else 4, k * .9); A.collar(p, T, 0); A.body(p, T, hot); A.neck(p, T, q); A.collar(p, T, 1); A.face(p, q, 'on', 0, .6 * hot); A.hair(p, q); p.rim('170f1a'); a = p.a[36:36 + H].copy(); a[H - 1:] = 0; X = np.abs(np.arange(150) - 75); a[(X > 31)[None].repeat(H, 0)] = 0; m = a[..., 3] > 0; c.a[m] = a[m]; out['bossFaceY' + ('2' if hot else '')] = c
         j = D(38, 34); r = j.r; P = [ST[1], ST[3], ST[5]] if not hot else [A.LINE[1], A.LINE[3], A.LINE[4]]; P = [h if h.startswith('#') else '#' + h for h in P]                                                                                  # 양 끝: 신호등 / 뜬 눈
         r(4, 3, 26, 28, K0); r(5, 4, 24, 26, P[0]); r(5, 4, 24, 2, P[2]); r(5, 4, 2, 26, P[1]); j.ds(17, 17, 10, K0); j.ds(17, 17, 9, '#f4f6ee'); j.ds(17, 17, 5, '#c5341f' if hot else '#6b8894'); j.ds(17, 17, 2.2, K0); r(14, 13, 2, 2, '#ffffff')
         if not hot: r(8, 7, 19, 6, P[1]); r(8, 12, 19, 1, K0); r(8, 21, 19, 6, P[1]); r(8, 21, 19, 1, K0)

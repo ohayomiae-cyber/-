@@ -31,7 +31,7 @@ export default {
   hints: [{ x: TA, y: C - 4.6, f: C, label: '단자에 케우스를 물린다', kb: '{hook}', pad: 'RB', touch: '케우스', far: 2.2, when: s => !s.flags.boot && !s.player.snake.link }],
   uses: [{ x: 15.6, y: D, r: 2.4, h: 6.55, label: '게시판을 본다', act: s => s.run(board(s)) }],
   setup(s) { s.hooks.push(term(s, 'A', TA), term(s, 'B', TB)); if (s.flags.boot) { for (const k of ['A', 'B']) s.prop('t' + k).n = 'term1'; s.prop('con').n = 'console1'; s.light('cctv', 1); } },
-  *enter(s) { if (s.flags.tape === 1) return yield* back(s); s.fadeTo = 0; yield .5; s.once('up', () => s.radio(['h', '개찰구 바로 밑이야. 사고 난 데가 여기였지.', 1.8], ['r', '…어.', 2.2])); },
+  *enter(s) { if (s.flags.tape === 1) return yield* back(s); s.fadeTo = 0; yield .5; s.once('below', () => s.radio(['h', '개찰구 바로 밑이야. 사고 난 데가 여기였지.', 1.8], ['r', '…어.', 2.2])); },
   tick(s) {
     const h = s.player; if (s.cutscene) return; if (h.foot < (D + 1) * T && h.cx < 1.8 * T) s.leave('gates');
     if (!s.flags.boot && h.foot < (C + 1) * T && h.foot > (D + 2) * T && h.cx > 54 * T) { h.x = 54 * T - h.w / 2; h.vx = Math.min(0, h.vx); s.once('dark', () => s.mutter('위층은 불이 나갔다. 방재실 회로부터 이어야겠어.', 2.6)); }

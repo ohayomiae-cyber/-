@@ -33,6 +33,6 @@ export default {
   fore(ctx, cam, s) { for (const q of s.props) if (q.n === 'mover' && !q.open) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, q.x + 24 - cam.x, q.y + 78 - cam.y, 34, '#b98f2e', .55 + Math.sin(s.t * 3) * .15); ctx.globalCompositeOperation = 'source-over'; } },
   tick(s, dt) {
     for (const q of s.props) if (q.n === 'mover' && q.open && q.k < 1) { q.k = Math.min(1, q.k + dt * 1.1); q.x = q.x0 + (1 - (1 - q.k) ** 2) * 3.6 * T; if ((q.t += dt) > .14) { q.t = 0; sfx('roll'); s.fx.dust(q.x + 8, F * T); } if (q.k === 1) { sfx('land'); s.shake(2); } }
-    if (s.later && (s.later[0] -= dt) <= 0) { s.later[1](); s.later = null; } const h = s.player, x = h.cx / T; if (s.cutscene) return; if (x > EL - .6 && !s.flags.dug) { h.x -= 2; h.vx = 0; s.once('wait', () => s.mutter('기록부터 보고 내려가자.', 1.8)); }
+    if (s.later && (s.later[0] -= dt) <= 0) { s.later[1](); s.later = null; } const h = s.player, x = h.cx / T; if (s.cutscene) return; if (x > EL - .6 && !s.flags.dug) { h.x -= 2; h.vx = 0; s.once('read', () => s.mutter('기록부터 보고 내려가자.', 1.8)); }
   },
 };

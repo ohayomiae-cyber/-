@@ -41,6 +41,6 @@ export default {
     }
   },
   tick(s) {
-    const h = s.player, x = h.cx / T; if (s.cutscene) return; if (x > 48.4 && !s.flags.known) { h.x -= 2; h.vx = 0; s.once('wait', () => s.mutter('아직 이유를 몰라. 간호사실을 더 살펴보자.', 2.2)); } if (x > 53.4) { s.fadeTo = 1; s.leave('prep'); }
+    const h = s.player, x = h.cx / T; if (s.cutscene) return; if (x > 48.4 && !s.flags.known) { h.x -= 2; h.vx = 0; s.once('stay', () => s.mutter('아직 이유를 몰라. 간호사실을 더 살펴보자.', 2.2)); } if (x > 53.4) { s.fadeTo = 1; s.leave('prep'); }
   },
 };

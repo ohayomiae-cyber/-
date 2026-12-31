@@ -22,7 +22,7 @@ export const wharf = {
   *enter(s) { if (s.flags.ashore) { s.fadeTo = 0; yield .2; return; } yield* arrive(s); },
   tick(s, dt) {
     steps(s, dt); const h = s.player, A = s.decks[0], x = h.cx / T; if (!s.flags.ashore && Math.random() < dt * 16) s.water.foam(A.x0 - 2, 2); if (!s.flags.ashore && s.lever && s.t - (s.put || 0) > .3) { s.put = s.t; sfx('motor', .16); } if (s.cutscene || h.dead) return;
-    if (!s.foes.some(f => f.id === 'f0') && x < 48) s.once('first6', () => s.mutter('말을 걸 틈도 없이 갈고리부터 날아오네.', 2)); if (x > W - 2.4) s.leave('track');
+    if (!s.foes.some(f => f.id === 'f0') && x < 48) s.once('first6', () => s.mutter('말을 걸 틈도 없이 갈고리부터 날아오네.', 2)); if (x > W - 2.4) s.leave('spur');
   },
   under(ctx, cam, s) { gateposts(ctx, cam, s); ctx.globalCompositeOperation = 'lighter'; for (const x of [22, 55.4, 71, 99, 129.6]) beam(ctx, cam, x * T + 22, FY - 138, 138); ctx.globalCompositeOperation = 'source-over'; },
 };

@@ -69,10 +69,13 @@ TALKS.grain = [
 TALKS.boat = [
   [['c', '찾았냐. 배에서 본 사람.'], ['h', '우리가 떠난 뒤에 누가 내려왔었대. 날 찾으려고.'], ['c', '…우리 말고?'], ['h', '응. 폐화물 부두에서 내렸대.']],
   [['c', '어젯밤에도 등 하나가 지나가더라.'], ['h', '벌써 다시 켰네.'], ['c', '그 시간에 건너야 하는 사람은 늘 있으니까.']]];
+TALKS.dock = [
+  [['c', '폐화물 부두 불이 꺼졌더라. 하룻밤도 꺼진 적이 없는 데였는데.'], ['h', '교대했어.'], ['c', '…누구랑?'], ['h', '오래 못 잔 사람이랑.']],
+  [['c', '그래서, 널 찾는다던 자들은.'], ['h', '정비선을 타고 위로 갔대.'], ['c', '위 어디까지.'], ['h', '아직 몰라. 거기서부턴 본 눈이 없어.']]];
 const PAL = [[['m', '그 녀석 사물함, 한 달째 그대로지.'], ['h', '응.'], ['m', '나도 못 열겠더라. 너 떨어지던 밤에도 제일 먼저 뛰어간 녀석인데.'], ['m', '…됐다. 일이나 하자.']], [['m', '이 작업대 반은 네 자리다. 좀 치워라.'], ['h', '네가 어질러 놓은 거잖아.'], ['m', '증거 있냐?']], [['m', '지시서 왔더라. 게시판 봐 봐.']]];
 function* lines(s, list, who) { for (const [w, line] of list) yield* s.say(w === 'h' ? s.player : who, line, 1.5); }
 function* talk(s) {
-  const h = s.player, c = chief(s), k = s.env.cleared > 4 ? 'boat' : s.env.cleared > 3 ? 'grain' : s.env.cleared > 2 ? 'dawn' : s.env.cleared > 1 ? 'home' : s.env.cleared ? 'back' : s.flags.read || s.env.run ? 'after' : 'before', list = TALKS[k], n = s.flags['t_' + k] || 0; h.face = Math.sign(c.x - h.cx) || 1; c.face = -h.face; c.pose('idle');
+  const h = s.player, c = chief(s), k = s.env.cleared > 5 ? 'dock' : s.env.cleared > 4 ? 'boat' : s.env.cleared > 3 ? 'grain' : s.env.cleared > 2 ? 'dawn' : s.env.cleared > 1 ? 'home' : s.env.cleared ? 'back' : s.flags.read || s.env.run ? 'after' : 'before', list = TALKS[k], n = s.flags['t_' + k] || 0; h.face = Math.sign(c.x - h.cx) || 1; c.face = -h.face; c.pose('idle');
   yield* lines(s, list[Math.min(n, list.length - 1)], c); s.flags['t_' + k] = n + 1; if (k === 'before') { c.face = -1; c.pose('point', 0); yield .15; c.pose('point', 1); yield 1; c.pose('idle'); }
 }
 function* chat(s) { const h = s.player, m = pal(s), n = s.flags.t_pal || 0; h.face = Math.sign(m.x - h.cx) || 1; m.face = -h.face; yield* lines(s, PAL[Math.min(n, PAL.length - 1)], m); s.flags.t_pal = n + 1; }
@@ -99,7 +102,7 @@ function* ride(s, to) {
 function board(s) {
   const e = s.env, sel = (label, room) => [label, () => s.run(ride(s, room))]; if (!s.flags.read && !e.run && !e.cleared) { sfx('deny'); s.mutter('지시서부터 확인하자. 게시판에 붙어 있을 거다.'); return; }
   const n = e.cleared || 0; if (n === 4 && !e.run && !e.slip) { sfx('deny'); s.mutter('행선지부터 적자. 게시판에 빈 지시서가 있다.'); return; }
-  const go = [e.run && ['하던 곳부터', 'resume'], n > 3 && [n > 4 ? '하부 수로로 다시 가기' : '철길 아래, 하부 수로로', 'start5'], n > 2 && [n > 3 ? '지하 재배단지로 다시 가기' : '약국 셔터의 화살을 뽑으러', 'start4'], n > 1 && [n > 2 ? '야외공연장으로 다시 가기' : '동료가 있는 응급실로', 'start3'], n && [n > 1 ? '중앙재생병원으로 다시 가기' : '중앙재생병원으로', 'start2'], [n ? '종점역으로 다시 내려가기' : '종점역으로 처음부터', 'lift']].filter(Boolean);
+  const go = [e.run && ['하던 곳부터', 'resume'], n > 4 && [n > 5 ? '폐화물 부두로 다시 가기' : '카론이 알려 준 폐화물 부두로', 'start6'], n > 3 && [n > 4 ? '하부 수로로 다시 가기' : '철길 아래, 하부 수로로', 'start5'], n > 2 && [n > 3 ? '지하 재배단지로 다시 가기' : '약국 셔터의 화살을 뽑으러', 'start4'], n > 1 && [n > 2 ? '야외공연장으로 다시 가기' : '동료가 있는 응급실로', 'start3'], n && [n > 1 ? '중앙재생병원으로 다시 가기' : '중앙재생병원으로', 'start2'], [n ? '종점역으로 다시 내려가기' : '종점역으로 처음부터', 'lift']].filter(Boolean);
   if (e.run || n) s.ask = { title: '점검 승강기', items: go.map(q => sel(...q)) }; else s.run(ride(s, 'lift'));
 }
 export default {
@@ -126,7 +129,7 @@ export default {
       s.env.seen = 1; s.saved = 'store'; h.place(4 * T, F * T); h.face = 1; s.snap(); s.title = { t: 0, zone: '야간 전기반', name: '대기실' }; h.auto = { x: 11 * T, v: 74 }; yield () => !h.auto; yield 1.4; s.focus = { x: 42 * T, foot: F * T }; yield 1.3; yield* s.say(c, '왔냐. 관제실에서 지시서 하나 내려왔다. 읽어 봐라.', 1.6); c.pose('point', 0); yield .15; c.pose('point', 1); yield .9; c.pose('idle'); s.focus = null; yield .6;
     } else { s.title = { t: 0, zone: '야간 전기반', name: '대기실' }; yield .2; if (s.env.cleared === 1 && !s.env.run && !s.env.call) yield* carried(s); if (s.env.cleared === 4 && !s.env.run && !s.env.heard) yield* asks(s); }
   },
-  mark: s => { const e = s.env; if (fresh(e).length) return [ANVIL, 11.4]; if (e.cleared === 4 && !e.run) return e.slip ? [LIFT + 2.4, 9.6] : [40.4, 9]; if (e.cleared) return e.cleared < 2 || e.cleared < 5 && e.unplug ? [LIFT + 2.4, 9.6] : e.unplug ? null : [24.2, 11.2]; return s.flags.read || e.run ? [LIFT + 2.4, 9.6] : [40.4, 9]; },
+  mark: s => { const e = s.env; if (fresh(e).length) return [ANVIL, 11.4]; if (e.cleared === 4 && !e.run) return e.slip ? [LIFT + 2.4, 9.6] : [40.4, 9]; if (e.cleared) return e.cleared < 2 || e.cleared < 6 && e.unplug ? [LIFT + 2.4, 9.6] : e.unplug ? null : [24.2, 11.2]; return s.flags.read || e.run ? [LIFT + 2.4, 9.6] : [40.4, 9]; },
   tick(s, dt) {
     const c = chief(s), h = s.player, m = pal(s), gift = fresh(s.env)[0]; if (gift && !s.cutscene && !s.flags.told && Math.abs(h.cx - ANVIL * T) < 64) { s.flags.told = 1; s.mutter(BOONS[gift].tell); }
     if (s.flags.wait && m && m.x < 90 * T && Math.abs(m.x - s.cam.x - 214) > 260) { m.x = (LIFT - 1.6) * T; m.to = null; m.y = F * T; m.face = -1; }              // 화면 밖으로 나가면 승강기 앞에 먼저 가 있다

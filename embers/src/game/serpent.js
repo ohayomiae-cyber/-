@@ -47,7 +47,7 @@ export class Serpent {
   }
   /** 바닥이 터지고 머리가 솟는다 */
   burst(stage) {
-    const C = this.c, Y = this.y, fx = stage.fx; this.part = 'rise'; this.t = 0; this.d = 30; stage.flags.scar = 1; stage.freeze(.07); stage.shake(12); sfx('surge'); sfx('crash'); fx.sparks(C, Y - 10, GOLD[3], 46, 330);
+    const C = this.c, Y = this.y, fx = stage.fx; this.part = 'rise'; this.t = 0; this.d = 30; stage.flags.scar = 1; stage.freeze(.07); stage.shake(12); sfx('rupture'); sfx('crash'); fx.sparks(C, Y - 10, GOLD[3], 46, 330);
     for (let i = 0; i < 60; i++) { const d = i % 2 ? 1 : -1; fx.p.push({ x: C + d * R(4, WIDE), y: Y - R(0, 14), vx: d * R(20, 260), vy: R(-430, -110), g: 760, l: R(.5, 1.2), c: ['#cdd8cc', '#97a7a0', '#5a6a6c', '#36434a'][i % 4], z: 2 + i % 4, solid: 1 }); } for (const d of [-1, 1]) for (let i = 0; i < 4; i++) fx.dust(C + d * (WIDE - 8 + i * 13), Y);
   }
   /** 천장을 꿰뚫는다. 떨어져 나온 조각이 무대 곳곳에 쏟아진다 */

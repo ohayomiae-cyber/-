@@ -1,7 +1,7 @@
 // 부품을 다 모으며 왔을 때 스테이지마다 얼마나 세져 있는지, 그때 보스의 체력과 피해를 얼마로 잡으면 되는지 보여 준다: node tools/balance.mjs [스테이지 수]
 // 공격은 보스를 잡는 빠르기, 버팀은 견디는 양의 배율이다. 공구와 작업복에 번갈아 찍은 것으로 셈한다.
 import { CHARON } from '../src/game/tuning.js'; import { NODES, SHEETS, TOTAL, tuned } from '../src/game/gear.js';
-const last = +process.argv[2] || 18, HIT = 15;          // HIT: 5스테이지까지 보스의 보통 공격 한 번
+const last = +process.argv[2] || 18, HIT = 15;          // HIT: 5스테이지까지 보스의 보통 공격 한 번. 아르고스는 여기에 맞췄다
 /** 부품 n 개를 찍은 장비. first: 'tool' 이나 'suit' 를 먼저 채운다. 없으면 번갈아 */
 export function rack(n, first) {
   const g = {}, sum = () => Object.values(g).reduce((a, v) => a + v, 0), next = on => Object.keys(NODES).find(k => NODES[k].on === on && (g[k] || 0) < NODES[k].max && sum() >= SHEETS[NODES[k].sheet] && (!NODES[k].need.length || NODES[k].need.some(q => g[q])));

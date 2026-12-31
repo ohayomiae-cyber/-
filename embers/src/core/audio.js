@@ -171,7 +171,7 @@ const SFX = {
   seed: () => { noise('bandpass', 2600 + Math.random() * 1500, 2000, 4, .022, .34); tone('triangle', 900 + Math.random() * 500, 620, .03, .05); },
   glass: () => { noise('highpass', 2200, 5200, .8, .5, .6); for (let i = 0; i < 14; i++) tone('triangle', 2000 + Math.random() * 3600, 1500, .16, .06, i * .035 + Math.random() * .03); noise('lowpass', 900, 60, .5, .6, .8); },
   giant: () => { tone('sawtooth', 74, 38, 1.1, .3); tone('sawtooth', 111, 58, 1, .16); noise('lowpass', 700, 90, .5, 1.1, .6); for (let i = 0; i < 9; i++) noise('bandpass', 1400, 800, 2, .05, .2, i * .08); },
-  surge: () => { noise('lowpass', 200, 1500, .6, .5, 1); noise('highpass', 2600, 5200, .8, .9, .28, .04); tone('sawtooth', 46, 150, .55, .34); tone('sine', 60, 30, .8, .5); for (let i = 0; i < 14; i++) noise('bandpass', 700 + i * 60, 420, 4, .04, .3, .08 + i * .045); },          // 거대한 뱀이 바닥을 꿰뚫고 비늘을 끌며 솟구친다
+  rupture: () => { noise('lowpass', 200, 1500, .6, .5, 1); noise('highpass', 2600, 5200, .8, .9, .28, .04); tone('sawtooth', 46, 150, .55, .34); tone('sine', 60, 30, .8, .5); for (let i = 0; i < 14; i++) noise('bandpass', 700 + i * 60, 420, 4, .04, .3, .08 + i * .045); },          // 거대한 뱀이 바닥을 꿰뚫고 비늘을 끌며 솟구친다
   quake: () => { noise('lowpass', 520, 40, .5, .6, 1); tone('sine', 78, 28, .5, .6); tone('triangle', 150, 50, .2, .3); },
   // 5스테이지
   splash: () => { noise('lowpass', 1500, 260, .6, .26, .6); noise('bandpass', 2600, 900, .9, .34, .26, .04); for (let i = 0; i < 6; i++) tone('sine', 520 + Math.random() * 700, 900 + Math.random() * 500, .06, .035, .1 + i * .05); },

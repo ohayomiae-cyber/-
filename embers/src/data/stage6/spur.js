@@ -17,8 +17,8 @@ function* roll(s) {
   yield () => w.x > REST - 60; w.acc = 0; yield () => { w.v = Math.max(16, (REST - w.x) * 2.6); return w.x >= REST - .6; }; w.x = REST; w.stop = true; w.v = 0; sfx('clamp'); sfx('thud', .8); s.shake(3); s.flags.parked6 = 1; park(s); yield .8; s.focus = null; yield* s.say(h, '이 정도면 밟고 올라갈 수 있겠다.', 1.2); s.saved = true;
 }
 function park(s) { for (let x = DECK[0]; x <= DECK[1]; x++) s.map.set(x, DECK[2], '='); }
-export const track = {
-  id: 'track', ...NIGHT, floor: G, rows: p.rows, start: [2.4, G], air: { sx: 120, dx: 300 }, parts: [['shoe', 107, G - 4]], hues: [[47, 54, 'b']], bare: [[DECK[0], DECK[1] + 1, DECK[2]]],
+export const spur = {
+  id: 'spur', ...NIGHT, floor: G, rows: p.rows, start: [2.4, G], air: { sx: 120, dx: 300 }, parts: [['shoe', 107, G - 4]], hues: [[47, 54, 'b']], bare: [[DECK[0], DECK[1] + 1, DECK[2]]],
   rails: [[17, 44, G], [57, 86, G], [92, 115, G]], tracks: [[118, W, G]],
   props: [['ySignB', 7, G], mast(12, G), ['yStack1', 0, G, { far: true }], ['yDrums0', 13.4, G, { far: true }], mast(36, G), ['yHeap0', 48.6, G - 3, { far: true }], ['ySacks0', 54.4, G], mast(60, G), ['yStack2', 69, G, { far: true }], mast(82, G), ['yStack0', 99, G, { far: true }], mast(94, G), ['yBox', 117.4, G, { far: true }], ['ySignC', 131.4, G, { far: true }], ['yOffice', 140, OFF, { far: true, glow: [28, 50, 56, '#c98a3a', .5] }], ['yHeap1', 149, G, { far: true }], mast(121.8, G)],
   signs: [], cps: [[55.4, G], [88.6, G], [118.4, G]], shutters: [['L', 90, G - 7, G - 1, true], ['R', 116, G - 7, G - 1, true]],

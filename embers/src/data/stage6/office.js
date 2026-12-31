@@ -26,7 +26,7 @@ export const office = {
     steps(s, dt); const h = s.player, x = h.cx / T; if (s.flags.log6) for (const f of s.foes) f.lead = 0;
     // 지나갈 때만 슬그머니 눈을 뜨고 따라 보다가, 마주 보면 감는다
     for (const e of s.eyes) { const d = h.cx - e.x, near = Math.abs(d) < 120, seen = near && Math.sign(-d) === h.face && Math.abs(d) < 84; e.want = e.wide ? 1 : e.shut || seen || !near ? 0 : .5; e.k += clamp(e.want - e.k, -dt * 7, dt * (e.wide ? 9 : 3)); const to = toward(e.x, e.y, h.cx, h.cy - 8, 60); e.look = [e.look[0] + (to[0] - e.look[0]) * Math.min(1, dt * 8), e.look[1] + (to[1] - e.look[1]) * Math.min(1, dt * 8)]; }
-    if (s.cutscene || h.dead) return; if (!s.flags.log6 && x > 33) { h.x = 33 * T - h.w / 2; h.vx = Math.min(0, h.vx); if (!(s.askT > s.t)) { s.askT = s.t + 6; s.mutter('책상에 일지가 있었어. 누가 있었는지부터 보자.', 1.6); } } if (x > W - 1.6) s.leave('depot');
+    if (s.cutscene || h.dead) return; if (!s.flags.log6 && x > 33) { h.x = 33 * T - h.w / 2; h.vx = Math.min(0, h.vx); if (!(s.askT > s.t)) { s.askT = s.t + 6; s.mutter('책상에 일지가 있었어. 누가 있었는지부터 보자.', 1.6); } } if (x > W - 1.6) s.leave('barn');
   },
   mid(ctx, cam, s) { for (const e of s.eyes) if (e.k > .04) drawEye(ctx, e.x - cam.x, e.y - cam.y, 7, { open: e.k, look: e.look, lock: e.wide ? 1 : 0 }); },
   top(ctx, cam, s) { ctx.globalCompositeOperation = 'lighter'; for (const e of s.eyes) if (e.k > .1) shineEye(ctx, e.x - cam.x, e.y - cam.y, 26, e.wide ? 1 : 0, e.k); ctx.globalCompositeOperation = 'source-over'; },

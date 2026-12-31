@@ -54,7 +54,7 @@ export class Charon {
   name = '밤나루의 뱃사공, 카론';
   skin = { key: 'C', cool: ['#33256e', '#7a5fd0', '#d2c4ff'], hot: ['#6a1a48', '#d4454f', '#ffcfa0'], low: ['#c5341f', '#ff8a4a', '#fff0b0'], text: '#cdbcff', textHot: '#ffb08a', tide: true, frame: [['#b9a27a', '#6b4a3a', '#2e2131'], ['#e0a868', '#7a2f4a', '#2c0f28']] };
   hp = D.hp; hpLag = D.hp; max = D.hp; phase = 1; look = 1; alive = true; hot = false; broke = 0; deadT = 0; flash = 0; st = 'idle'; stT = 0; t = 0; face = -1; cd = 1.1; m = 0; bit = 0; hurtSum = 0; hidden = false; box = null; act = null; sink = 0;
-  q = null; i = 0; bt = 0; did = new Set(); arcs = []; cords = []; slip = 0; open = 0; flood = null; done1 = 0; re = 0; just = '';          // act: 대본이 정한 [동작, 장], cords: 튀어 오르는 중인 홋줄, open: 틈의 크기(배수), flood: 최강기
+  q = null; i = 0; bt = 0; did = new Set(); arcs = []; cords = []; slip = 0; open = 0; flood = null; done1 = 0; re = 0; just = '';          // act: 대본이 정한 [동작, 장], cords: 튀어 오르는 중인 홋줄, open: 틈의 크기(배수), flood: 권능
   /** a: { x0, x1, y, C }, decks: [점검정, 부잔교, 카론의 배] */
   constructor(a, decks, base) { this.a = a; this.d = decks; this.base = base; this.deck = decks[2]; this.off = HOME; this.px = this.deck.x + HOME; this.fy = a.y; }
   get two() { return this.phase === 2; } get big() { return this.look === 2; } get w() { return D.w; } get h() { return this.big ? D.h2 : D.h; } get x() { return this.px - this.w / 2; } get y() { return this.fy - this.h; } get cx() { return this.px; } get cy() { return this.fy - this.h * .55; } get foot() { return this.fy; } get sheet() { return this.big ? 'charon2' : 'charon'; }
@@ -179,7 +179,7 @@ export class Charon {
       [['stuck', 0], .12, s => { this.open = D.weak; sfx('clang', .7, .6); sfx('thud'); s.freeze(.05); s.shake(6); const q = this.at('blade'); for (let i = 0; i < 14; i++) s.fx.p.push({ x: q[0], y: q[1], vx: R(-150, 60), vy: R(-170, 20), g: 640, l: .8, c: ['#a37e60', '#5e4343', '#d8b98a'][i % 3], z: 3, solid: 1 }); P.slam(P.x + 46, .8); }], [() => ['stuck', 1 + Math.floor(this.bt * 5) % 2], D.stuck, () => sfx('creak', .8), (dt, t, p, s) => { F.x += clamp(P.x + Y - F.x, -40 * dt, 40 * dt); if (Math.floor(t * 1.25) !== Math.floor((t - dt) * 1.25)) { sfx('creak', .5); P.slam(P.x + 46, .25); } }], [[n, 4], .3, s => { this.open = 0; sfx('snap', .7); this.home(80); }]], () => { this.cd = .7; });
   }
 
-  // ── 최강기 〈지옥의 물길〉 ──
+  // ── 권능 〈지옥의 물길〉 ──
   do_flood(stage) {
     this.spent = 0; const n = 'heave'; this.home(80); this.go('heave', [[[n, 0], .3, () => sfx('creak')], [[n, 1], .3, s => { sfx('cloth', .7); s.shake(1); }], [[n, 2], .5, s => { sfx('still', .4); for (let i = 0; i < 12; i++) s.water.foam(this.px + R(-60, 60), 1); }], [() => [n, 2 + Math.floor(this.bt * 16) % 2], .55, () => sfx('giant', .5)], [['smash', 0], .06, () => { sfx('swing', 1, .4); this.arc(140, -40, 88, 140, 74, { blade: 1 }); }], [['smash', 1], .06], [['smash', 2], .3, s => { sfx('plunge'); sfx('thump'); sfx('roar', .35); s.shake(11); s.freeze(.08); const W = s.water; for (const d of this.d) { d.slam(d.x + (Math.random() < .5 ? -30 : 30), 3.4); d.vy -= 190; } W.splash(this.px + this.face * 92, 2.6); for (let i = -6; i < 7; i++) W.hit(this.px + i * 60, i % 2 ? 260 : -260, 30); }], [['smash', 3], .5, null, (dt, t, p, s) => { s.water.calm = Math.max(.12, 1 - t * 2); }]], s => { this.set('flood'); sfx('still'); this.flood = new Torrent(this, s); });
   }

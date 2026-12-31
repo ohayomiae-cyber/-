@@ -343,6 +343,13 @@ def do_sweep(s, c, i=0):
     if i == 3: return body(s, c, dy=9, lean=10, sway=-12, far=((21, 8), (37, 11), -4), bow=dict(deg=-4, front=1), near=((-14, 13), (-28, 23), -146, 'fist'), legs=LUNGE, arc=(-122, -8, 52))
     if i == 4: return body(s, c, dy=7, lean=9, sway=-15, far=((19, -5), (32, -17), 42), bow=dict(deg=42, front=1), near=((-14, 13), (-27, 25), -140, 'fist'), legs=LUNGE, arc=(-50, 34, 62))
     return body(s, c, dy=3, lean=2, sway=-10, far=((11, -13), (16, -30), 74), bow=dict(deg=76), near=((-12, 16), (-18, 32), -112, 'fist'), legs=((-13, 0, -24), (12, 0, 0)))
+def do_chop(s, c, i=0):
+    """되돌려 치기: 헛쳐서 머리 위로 올라간 활대를 등 뒤로 넘겼다가, 앞발을 크게 디디며 위에서 앞으로 내리긋는다. 끝에서는 활대가 바닥 가까이까지 내려가고 등이 굽는다"""
+    if i == 0: return body(s, c, dy=2, lean=-4, sway=-4, far=((6, -16), (3, -34), 104), bow=dict(deg=112), near=((8, 18), (24, 20), 8, 'open'), legs=((-13, 0, -8), (11, 0, 0)))
+    if i == 1: return body(s, c, dy=5, lean=-9, sway=4, far=((2, -17), (-9, -31), 142), bow=dict(deg=146), near=((9, 16), (25, 14), 18, 'open'), legs=((-18, 0, 0), (10, 5, 14)))
+    if i == 2: return body(s, c, dy=5, lean=4, sway=9, far=((16, -11), (29, -23), 48), bow=dict(deg=44, front=1), near=((-10, 18), (-20, 31), -124, 'fist'), legs=((-20, 0, -14), (20, 2, 8)), arc=(150, 44, 50))
+    if i == 3: return body(s, c, dy=9, lean=12, sway=11, far=((21, 6), (37, 9), -8), bow=dict(deg=-12, front=1), near=((-14, 13), (-28, 23), -146, 'fist'), legs=LUNGE, arc=(92, -14, 48))
+    return body(s, c, dy=11, lean=14, sway=3, far=((16, 17), (28, 30), -48), bow=dict(deg=-44, front=1), near=((-14, 14), (-27, 26), -138, 'fist'), legs=LUNGE, arc=(24, -50, 62))
 def do_spent(s, c, i=0):
     """헛치고 몸이 돌아가 등이 드러난 자세. 좌우를 뒤집어 쓴다. 0, 1 은 비틀거리며 버티는 장면"""
     if i == 0: return body(s, c, dy=5, lean=2, sway=10, far=((14, 11), (28, 20), -28), bow=dict(deg=-20), near=((-12, 16), (-21, 30), -122, 'fist'), legs=((-8, 5, -30), (15, 0, 0)))
@@ -552,7 +559,7 @@ class apollo(Base):
 class apollo2(Base):
     PH = 2
     @staticmethod
-    def anims(): return {**Base.common(), **{n: [dict(fn=n, i=i) for i in range(k)] for n, k in dict(sky=4, drag=15, glide=2, launch=2, stoop=4, spike=4).items()}, 'walk': [dict(fn='walk', i=i) for i in range(GAIT)], **{f'strafe{j}': [dict(fn='aim', ang=a, k=k, air=2, i=i) for i, k in enumerate((.12, .55, 1.))] + [dict(fn='aim', ang=a, loose=k, air=2) for k in (1, 2)] for j, a in enumerate(ANG[:4])}}
+    def anims(): return {**Base.common(), **{n: [dict(fn=n, i=i) for i in range(k)] for n, k in dict(sky=4, chop=5, drag=15, glide=2, launch=2, stoop=4, spike=4).items()}, 'walk': [dict(fn='walk', i=i) for i in range(GAIT)], **{f'strafe{j}': [dict(fn='aim', ang=a, k=k, air=2, i=i) for i, k in enumerate((.12, .55, 1.))] + [dict(fn='aim', ang=a, loose=k, air=2) for k in (1, 2)] for j, a in enumerate(ANG[:4])}}
 class wings(Base):
     """2페이즈의 날개. 몸 뒤에 같은 기준점으로 그리고, 몸이 숙이면 등(back)을 따라 옮긴다. flap 은 서 있을 때와 지쳤을 때, beat 는 그 밖의 자세에, gather·stroke 는 날아오를 때, stream 은 떨어질 때"""
     PH = 2

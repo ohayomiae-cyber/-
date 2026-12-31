@@ -7,6 +7,7 @@ import { Demeter } from '../../game/demeter.js';
 import { chaff, powder } from '../../game/harvest.js';
 import { CAR, ENG, GAP, WIND, drawCar } from '../../game/harvester.js';
 import { drawReap } from '../../game/gather.js';
+import { Ribs } from '../../game/reaping.js';
 import { drawChar, drawProp, glow, propSize } from '../../core/assets.js';
 import { U, view } from '../../core/view.js';
 import { ambience, sfx } from '../../core/audio.js';
@@ -108,7 +109,7 @@ export const vault = {
   hints: [{ x: 19.2, y: 8.6, label: '분기기를 당긴다', kb: '{hook}', pad: 'RB', touch: '케우스', far: 16, when: s => s.flags.asked && !s.flags.thrown }],
   mark: s => s.flags.asked && !s.flags.thrown ? [KNOB[0] / T, 10.2] : null,
   setup(s) {
-    const f = s.flags; if (f.met) f.thrown = f.saw = f.asked = 1; f.hit = f.thrown ? 1 : 0; s.smash = new Smash(s); s.bounds = [ARENA.x0, ARENA.x1]; s.lever = f.thrown ? 2 : 0; s.arrow = f.thrown ? 1 : 0; s.come = 0; s.flashy = 0; s.gang = [crew(s, 1, 0, 0, -1), crew(s, 2, 0, 0, -1)]; s.gang.forEach((a, i) => { a.x = LAD + (i ? -28 : 28); a.face = i ? 1 : -1; a.y = TOP; a.pose('reach' + a.k, 2); });          // 두 사람이 양쪽에서 사다리로 손을 내민다
+    const f = s.flags; if (f.met) f.thrown = f.saw = f.asked = 1; f.hit = f.thrown ? 1 : 0; s.smash = new Smash(s); s.ribs = new Ribs(s, [-226, -138, -50, 50, 138, 226].map(d => (ARENA.x0 + ARENA.x1) / 2 + d), 3 * T); s.bounds = [ARENA.x0, ARENA.x1]; s.lever = f.thrown ? 2 : 0; s.arrow = f.thrown ? 1 : 0; s.come = 0; s.flashy = 0; s.gang = [crew(s, 1, 0, 0, -1), crew(s, 2, 0, 0, -1)]; s.gang.forEach((a, i) => { a.x = LAD + (i ? -28 : 28); a.face = i ? 1 : -1; a.y = TOP; a.pose('reach' + a.k, 2); });          // 두 사람이 양쪽에서 사다리로 손을 내민다
     const d = s.last = crew(s, 3, 0, 0, 1); d.x = LAD; d.y = FY - 34; d.go = 1; d.pose('climb3', -1, 3);
     if (f.hit) { s.smash.settle(); s.run_ = { x: STOP, spin: 0 }; } if (f.thrown) { d.go = 0; d.y = TOP; if (f.met) for (const a of [...s.gang, d]) a.alpha = a.alphaTo = 0; }
     if (f.over) { const w = s.her = s.addActor('demeter', 23, F, { fixed: true }); w.face = -1; w.pose('kneel', 3); s.pile = { x: w.x, f: 3 }; s.player.place(w.x + 92, FY); s.player.face = -1; } else { const w = s.her = s.addActor('demeter', f.thrown ? HER / T : POST, F, { fixed: true }); w.face = -1; w.pose('idle', -1, 5); } if (f.thrown && !f.over) s.player.place(20 * T, FY);
@@ -118,14 +119,14 @@ export const vault = {
     const f = s.flags; if (f.over) { s.fadeTo = 0; s.focus = { x: s.her.x, foot: FY }; s.snap(); yield .8; if (!f.reap) { yield* learn(s, s.her); f.reap = 1; yield .6; } yield* glean(s, s.her); return; } if (f.met) { s.player.place(19 * T, FY); s.fadeTo = 0; s.focus = { x: 23 * T, foot: FY }; s.snap(); yield .4; yield* rise(s, s.her); return; } if (f.thrown) { s.her.pose('kneel', 1); s.fadeTo = 0; aside(s, gleanBy(s, s.her)); s.focus = { x: 23.4 * T, foot: FY }; s.snap(); yield .8; yield* swat(s); return; } yield* arrive(s);
   },
   tick(s, dt) {
-    steps(s, dt); s.smash.update(dt); if (s.fork) s.fork.t += dt; const h = s.player, d = s.last; s.flashy = Math.max(0, s.flashy - dt * 1.6); if (s.reap) s.reap.t += dt; if (s.lesson) s.lesson.t += dt; if (d.go) { d.slip = Math.max(0, (d.slip || 0) - dt); if (d.y < FY - 46) d.slip = .5; d.y = clamp(d.y + (d.slip ? 44 : -4) * dt, FY - 50, FY - 14); d.fps = d.slip ? 0 : 2; }                    // 지친 사람은 몇 단 오르다 도로 미끄러진다
+    steps(s, dt); s.smash.update(dt); s.ribs.update(dt); if (s.fork) s.fork.t += dt; const h = s.player, d = s.last; s.flashy = Math.max(0, s.flashy - dt * 1.6); if (s.reap) s.reap.t += dt; if (s.lesson) s.lesson.t += dt; if (d.go) { d.slip = Math.max(0, (d.slip || 0) - dt); if (d.y < FY - 46) d.slip = .5; d.y = clamp(d.y + (d.slip ? 44 : -4) * dt, FY - 50, FY - 14); d.fps = d.slip ? 0 : 2; }                    // 지친 사람은 몇 단 오르다 도로 미끄러진다
     const q = s.run_; if (q?.steam > 0) { q.steam -= dt; for (const [a, y] of [[46, 108], [222, 60]]) if (Math.random() < dt * 34) s.fx.p.push({ x: q.x + a + Math.random() * 8, y: FY - y, vx: -10 + Math.random() * 26, vy: -30 - Math.random() * 46, g: -16, l: .5 + Math.random() * .9, c: ['#b6bfcc', '#8d95a8', '#5a6278'][Math.random() * 3 | 0], z: 3 }); }          // 멈춘 기관차에서 김이 샌다
     if (s.come) { s.come += dt * (s.rush ? 3 : 1); s.shake(Math.min(1.6, s.come * .14)); if (s.t - (s.ck || 0) > .32) { s.ck = s.t; sfx('clack', Math.min(1, .3 + s.come * .07)); } if (s.t - (s.hn || s.t - 2) > 4.6) { s.hn = s.t; sfx('horn', .7); } } if (s.flags.hit && !s.flags.over && Math.random() < dt * 2.2) powder(s, HOUSE + 30 + Math.random() * 170, FY - 60 - Math.random() * 60, 1, 8);
     if (s.flow) { s.flow.t += dt; const a = HOUSE + 90, e = s.flow.to, g = sign(e - a) || 1; for (let i = 0; i < 5; i++) if (Math.random() < dt * 70) { const x = a + (e - a) * Math.random(); s.fx.p.push({ x, y: FY - 2 - Math.random() * 22, vx: g * (150 + Math.random() * 160), vy: -20 - Math.random() * 50, g: 160, l: .3 + Math.random() * .4, c: ['#6e4a22', '#c0893a', '#f0c45e', '#fff3c4'][i % 4], z: 2 + i % 2 }); } }
     if (s.lid === undefined && s.flags.met && s.gang[0].alphaTo) { s.lid = 1; for (const a of [...s.gang, d]) a.alphaTo = 0; }
   },
   mid(ctx, cam, s) {
-    const y = FY - cam.y, f = s.flags, m = s.smash; m.house(ctx, cam); drawBeds(ctx, cam); drawCome(ctx, cam, s.come, s.t);
+    const y = FY - cam.y, f = s.flags, m = s.smash; s.ribs.draw(ctx, cam); m.house(ctx, cam); drawBeds(ctx, cam); drawCome(ctx, cam, s.come, s.t);
     if (s.run_) { const q = s.run_, x = q.x, turn = q.spin; ctx.save(); ctx.beginPath(); ctx.rect(PORT + 34 / U - cam.x, 0, 900, y + 20); ctx.clip(); drawCar(ctx, cam, 'hop', x - GAP - CAR, FY + 1, turn, true); drawCar(ctx, cam, 'eng', x, FY + 1, turn); for (let i = 0; i < 6; i++) { ctx.globalAlpha = .78 - i * .13; ctx.fillStyle = '#0a0a12'; ctx.fillRect(PORT + (34 + i * 22) / U - cam.x, y - 128, 22 / U, 128); } ctx.restore(); }
     if (m.n) { ctx.save(); ctx.beginPath(); ctx.rect(HOUSE - 34 - cam.x, 0, 600, y + 20); ctx.clip(); put(ctx, cam, 'vtWreck', s.run_.x + NOSE - 79, FY + 2); ctx.restore(); } m.piles(ctx, cam);
     if (f.hit) { s.dim = Math.min(1, (s.dim ?? 1) + .01); ctx.globalAlpha = .4 * s.dim; ctx.fillStyle = '#0b0d14'; ctx.fillRect(0, 0, view.ww, y); ctx.globalAlpha = 1; } if (s.run_) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, s.run_.x + 326 / U - cam.x, y - 111 / U, 34, '#ffd98a', .8); ctx.globalCompositeOperation = 'source-over'; } if (m.heap > .5) { put(ctx, cam, 'vtGrain1', HOUSE - 30, FY + 1); put(ctx, cam, 'vtGrain0', HOUSE + 96, FY + 1); } if (m.heap === 1 && f.wreck | f.met | s.quiet) put(ctx, cam, 'vtTorn', SACK, FY + 1, true);

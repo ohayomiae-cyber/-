@@ -8,8 +8,8 @@ import { sfx } from '../core/audio.js';
 const abs = Math.abs, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), LEN = 34;          // LEN: 촉에서 깃까지(세계 단위)
 export class Shaft {
   w = 10; h = 10; alive = true; st = 'fly'; stT = 0; t = 0; glow = 0;
-  /** (x, y): 촉의 자리, (dx, dy): 날아가는 방향(길이 1). o: { speed, dmg, hot: 2페이즈 색, keep: 꽂힌 뒤 남는 시간, on: 꽂혔을 때 부를 함수 } */
-  constructor(x, y, dx, dy, o = {}) { Object.assign(this, { px: x, py: y, dx, dy }, { speed: 900, dmg: 14, hot: false, keep: Infinity, ...o }); this.sync(); }
+  /** (x, y): 촉의 자리, (dx, dy): 날아가는 방향(길이 1). o: { speed, dmg, hot: 2페이즈 색, keep: 꽂힌 뒤 남는 시간, on: 꽂혔을 때 부를 함수, pass: 이 높이보다 위에서는 천장의 철골 사이로 지나간다 } */
+  constructor(x, y, dx, dy, o = {}) { Object.assign(this, { px: x, py: y, dx, dy }, { speed: 900, dmg: 14, hot: false, keep: Infinity, pass: -Infinity, ...o }); this.sync(); }
   /** 처음부터 꽂혀 있는 화살 */
   static at(x, y, deg, face, o) { const r = deg * Math.PI / 180, s = new Shaft(x, y, Math.cos(r) * face, -Math.sin(r), o); s.set('stuck'); s.stT = 9; return s; }
   set(s) { this.st = s; this.stT = 0; }
@@ -30,7 +30,7 @@ export class Shaft {
         const s = Math.min(d, 4); d -= s; const oy = this.py; this.px += this.dx * s; this.py += this.dy * s; const i = Math.floor(this.px / T), j = Math.floor(this.py / T);
         if (this.goal && (this.px - this.goal[0]) * this.dx + (this.py - this.goal[1]) * this.dy >= 0) { [this.px, this.py] = this.goal; this.land(stage, true); break; }
         if (!this.harmless && !p.dead && crosses([this.px, this.py], [this.px - this.dx * 12, this.py - this.dy * 12], p, 1) && p.damage(this.dmg, Math.sign(this.dx) || 1, stage)) { stage.fx.sparks(this.px, this.py, CORD[4], 16, 220); this.alive = false; return; }
-        if (m.solid(i, j) || this.dy > 0 && m.at(i, j) === '=' && Math.floor(oy / T) < j) { this.px += this.dx * 3; this.py += this.dy * 3; this.land(stage, true); }
+        if (this.py < this.pass) continue; if (m.solid(i, j) || this.dy > 0 && m.at(i, j) === '=' && Math.floor(oy / T) < j) { this.px += this.dx * 3; this.py += this.dy * 3; this.land(stage, true); }
       }
       this.sync(); if (this.px < -60 || this.px > m.pw + 60 || this.py < -260 || this.py > m.ph + 20) this.alive = false; if (Math.random() < dt * 60) stage.fx.p.push({ x: this.tail[0], y: this.tail[1], vx: 0, vy: 6, g: 20, l: .3, c: CORD[3], z: 1 }); return;
     }

@@ -59,7 +59,7 @@ def main():
     want = set(sys.argv[1:]); os.makedirs(OUT, exist_ok=True); p = f'{OUT}/atlas.json'; at = json.load(open(p)) if os.path.exists(p) else {}
     go = lambda n: not want or n in want
     with ProcessPoolExecutor() as pool:
-        kits = {m: pool.submit(_items, m) for m in ('story', 'records', 'hospital', 'metro', 'lobby', 'deep', 'waiting', 'street', 'plaza', 'dock', 'loft', 'theater', 'wing', 'arcade', 'forge', 'boons', 'fall', 'farmyard', 'mill', 'crash', 'swathe', 'wharf', 'slipway', 'nightbar', 'castoff')} if go('props') else {}
+        kits = {m: pool.submit(_items, m) for m in ('story', 'records', 'hospital', 'metro', 'lobby', 'deep', 'waiting', 'street', 'plaza', 'dock', 'loft', 'theater', 'wing', 'arcade', 'forge', 'boons', 'fall', 'farmyard', 'mill', 'crash', 'swathe', 'reaper', 'wharf', 'slipway', 'nightbar', 'castoff')} if go('props') else {}
         for n in CAST:
             if go(n): at.setdefault('chars', {})[n] = character(n, pool); print(n)
         fs = []
@@ -79,7 +79,7 @@ def main():
     if go('tiles'): import tiles, metro, lobby, hospital, street, theater, wing, farm, canal; tiles.TILES += metro.TILES + lobby.TILES + hospital.TILES + street.TILES + theater.TILES + wing.TILES + farm.TILES + canal.TILES; c, names = tiles.build(); c.save(f'{OUT}/tiles.png'); at['tiles'] = names
     if go('props'):
         import props as P
-        items = dict(aircon=P.aircon(), hud=P.hud(), **P.bossbar(), **{k: c for m in ('metro', 'lobby', 'deep', 'story', 'hospital', 'records', 'waiting', 'street', 'plaza', 'dock', 'loft', 'theater', 'wing', 'arcade', 'forge', 'boons', 'fall', 'farmyard', 'mill', 'crash', 'swathe', 'wharf', 'slipway', 'nightbar', 'castoff') for k, c in kits[m].result().items()}); pos, H = pack([(c.W, c.H) for c in items.values()], 1026); s = Canvas(1026 / U, H / U); at['props'] = {}
+        items = dict(aircon=P.aircon(), hud=P.hud(), **P.bossbar(), **{k: c for m in ('metro', 'lobby', 'deep', 'story', 'hospital', 'records', 'waiting', 'street', 'plaza', 'dock', 'loft', 'theater', 'wing', 'arcade', 'forge', 'boons', 'fall', 'farmyard', 'mill', 'crash', 'swathe', 'reaper', 'wharf', 'slipway', 'nightbar', 'castoff') for k, c in kits[m].result().items()}); pos, H = pack([(c.W, c.H) for c in items.values()], 2052); s = Canvas(2052 / U, H / U); at['props'] = {}
         for (n, c), (x, y) in zip(items.items(), pos): s.a[y:y + c.H, x:x + c.W] = c.a; at['props'][n] = [x, y, c.W, c.H]
         s.save(f'{OUT}/props.png')
         fx = dict(slash1=P.slash(120, -50, 34, 62, .74), slash2=P.slash(-55, 130, 34, 63, .8), slash3=P.slash(165, -62, 38, 74, .8), slashAir=P.slash(140, -120, 34, 60, .88), spark=P.spark(), dust=P.dust(), mote=P.mote(), signR=P.sign('R'), signV=P.sign('V', 52, 20, 22, 7), signG=P.sign('G'), beamG=P.beam('G'), beamR=P.beam('R'), beamV=P.beam('V', 38), signW=P.sign('W'), beamW=P.beam('W'), flare=P.flare(), burst=P.burst(), burn=P.burn(), mark=P.mark())

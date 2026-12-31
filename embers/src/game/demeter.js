@@ -5,6 +5,7 @@ import { anchor, drawChar, drawProp, glow, propSize } from '../core/assets.js';
 import { U } from '../core/view.js';
 import { sfx } from '../core/audio.js';
 import { chaff, powder, Wheelbot } from './harvest.js';
+import { Reaping, drawBraid } from './reaping.js';
 
 const abs = Math.abs, sign = Math.sign, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = k => k * k * (3 - 2 * k), R = (a, b) => a + Math.random() * (b - a);
 // reap: 밑동 베기, hook: 이삭 걸기, cross: 베고 바로 건다, feint: 걸 듯하다가 벤다, swath: 바람을 바닥으로 보낸다, sheaf: 한 단 거두기
@@ -35,33 +36,33 @@ export class Demeter {
   name = '수확의 여신, 데메테르';
   skin = { key: 'G', cool: ['#24543c', '#4f9a54', '#c8e07a'], hot: ['#8a5a20', '#dca23c', '#ffe48a'], low: ['#c5341f', '#ff8a4a', '#fff0b0'], text: '#d8e08a', textHot: '#ffd870', wheat: true, frame: [['#c9b06a', '#6d7a3c', '#33452c'], ['#ffd870', '#a8702c', '#4a2f1a']] };
   hp = D.hp; hpLag = D.hp; max = D.hp; phase = 1; look = 1; alive = true; hot = false; broke = 0; deadT = 0; flash = 0; st = 'idle'; stT = 0; t = 0; face = -1; cd = 1; m = 0; bit = 0; hurtSum = 0; lift = 0; hidden = false; pose_ = null; box = null;
-  q = null; i = 0; bt = 0; did = new Set(); smear = null; bots = []; haul = 0; spot = null; gait = null; raged = 0; from = 0; wear = 0;          // q: 지금 하는 공격의 박자들, bt: 박자 안의 시간, did: 이번 공격에서 이미 맞힌 것, smear: 낫이 지나간 자리, haul: 바퀴를 끄는 중, spot: 내리꽂을 자리 { x, set }
+  q = null; i = 0; bt = 0; did = new Set(); smear = null; bots = []; haul = 0; spot = null; gait = null; raged = 0; from = 0; power = null; ward = 0; wardT = 0; ring = 0; reaps = 0; worn = 0; since = 0; sink = 0;          // q: 지금 하는 공격의 박자들, bt: 박자 안의 시간, did: 이번 공격에서 이미 맞힌 것, smear: 낫이 지나간 자리, haul: 바퀴를 끄는 중, spot: 내리꽂을 자리 { x, set }, power: 권능 〈가을걷이〉, ward: 권능을 쓰는 동안은 무엇이든 튕겨 낸다, reaps: 쓴 횟수, since: 그 뒤로 한 공격, sink: 화면을 위로 올리는 정도
   /** arena: { x0, x1, y } */
   constructor(arena, x) { this.a = arena; this.px = x; }
   get two() { return this.phase === 2; } get big() { return this.look === 2; } get w() { return this.big ? D.w2 : D.w; } get h() { return this.big ? this.st === 'spent' || this.st === 'down' ? 66 : D.h2 : this.st === 'reel' ? 66 : D.h; }
   get fy() { return this.a.y - this.lift; } get x() { return this.px - this.w / 2; } get y() { return this.fy - this.h; } get cx() { return this.px; } get cy() { return this.fy - this.h * .55; } get foot() { return this.fy; } get sheet() { return this.big ? 'demeter2' : 'demeter'; }
-  camX(p) { const c = p.cx + clamp((this.px - p.cx) * .5, -124, 124); if (this.st === 'sheaf' && this.bots.length) { const e = this.bots.map(f => f.cx), q = (Math.min(this.px, ...e) + Math.max(this.px, ...e)) / 2; return clamp(q, p.cx - 176, p.cx + 176); } return this.spot ? clamp((p.cx + this.spot.x) / 2, p.cx - 120, p.cx + 120) : c; }
-  set(s) { this.st = s; this.stT = 0; if (s === 'idle') { this.q = this.gait = this.box = null; this.haul = 0; this.lift = 0; this.spot = null; } }
+  camX(p) { if (this.power && !this.power.over) return (p.cx + (this.power.cut ? this.power.x : this.px)) / 2; const c = p.cx + clamp((this.px - p.cx) * .5, -124, 124); if (this.st === 'sheaf' && this.bots.length) { const e = this.bots.map(f => f.cx), q = (Math.min(this.px, ...e) + Math.max(this.px, ...e)) / 2; return clamp(q, p.cx - 176, p.cx + 176); } return this.spot ? clamp((p.cx + this.spot.x) / 2, p.cx - 120, p.cx + 120) : c; }
+  set(s) { this.st = s; this.stT = 0; if (s === 'idle') { this.q = this.gait = this.box = null; this.haul = 0; this.lift = 0; this.spot = null; this.worn = 0; } }
   inside(x, e = this.big ? 54 : 30) { return clamp(x, this.a.x0 + e, this.a.x1 - e); }
-  canHook() { return this.alive && this.bit <= 0 && this.st !== 'shift' && this.lift < 60; }
+  canHook() { return this.alive && !this.ward && this.bit <= 0 && this.st !== 'shift' && this.lift < 60; }
   hookAt() { return { x: this.px, y: this.fy - (this.big ? 72 : 56) }; }
   onHook() { this.bit = D.bite; return 'zip'; }
-  get open() { return this.st === 'reel' || this.st === 'spent'; }
+  get open() { return this.st === 'reel' || this.st === 'spent' && !this.worn; }
   hurt(n, kx, ky, { heavy = false, stage }) {
-    if (!this.alive || this.st === 'shift') return ''; if (this.open) n = Math.round(n * D.weak); this.flash = .08; sfx('hit'); stage.fx.pop(this.px, this.fy - (this.big ? 118 : 92), n, this.open ? '#ffd66b' : heavy ? '#7fe8d6' : '#eafff6'); if (this.big || this.open) chaff(stage, this.px - sign(kx) * 12, this.cy, heavy ? 8 : 4, sign(kx), 80);
-    const half = this.max / 2; if (this.phase === 1) { this.hp = Math.max(half, this.hp - n); if (this.hp <= half) { this.release(stage); this.set('shift'); stage.freeze(.14); stage.shake(5); stage.run(stage.def.shift(stage)); return 'hit'; } } else { this.hp = Math.max(0, this.hp - n); if (!this.hp) { this.fall(stage); return 'hit'; } }
+    if (!this.alive || this.st === 'shift') return ''; if (this.ward) { this.ring = .34; const d = sign(stage.player.cx - this.px) || 1; sfx('deny'); sfx('clang', .4, 1.5); stage.fx.sparks(this.px + d * 34, clamp(stage.player.cy, this.fy - 74, this.fy - 16), '#f5d28b', 12, 190); return 'block'; } if (this.open) n = Math.round(n * D.weak); this.flash = .08; sfx('hit'); stage.fx.pop(this.px, this.fy - (this.big ? 118 : 92), n, this.open ? '#ffd66b' : heavy ? '#7fe8d6' : '#eafff6'); if (this.big || this.open) chaff(stage, this.px - sign(kx) * 12, this.cy, heavy ? 8 : 4, sign(kx), 80);
+    const half = this.max / 2; if (this.phase === 1) { this.hp = Math.max(half, this.hp - n); if (this.hp <= half) { this.release(stage); this.set('shift'); stage.freeze(.14); stage.shake(5); stage.run(stage.def.shift(stage)); return 'hit'; } } else { this.hp = Math.max(this.reaps ? 0 : Math.round(this.max * .1), this.hp - n); if (!this.hp) { this.fall(stage); return 'hit'; } }
     this.hurtSum += n; return 'hit';
   }
   fall(stage) { this.alive = false; this.release(stage); this.set('shift'); this.lift = 0; this.spot = null; stage.freeze(.3); stage.shake(8); for (const q of stage.shots) if (q instanceof Swath) q.alive = false; stage.onBossDown(); }
   /** 끌던 것을 놓는다. 부른 바퀴 로봇은 남기지 않는다 */
-  release(stage) { this.haul = 0; for (const f of this.bots) if (f.alive) { f.pull = 0; f.die(stage, sign(f.cx - this.px) || 1); } this.bots = []; }
+  release(stage) { this.haul = 0; this.ward = 0; this.power?.stop(); for (const f of this.bots) if (f.alive) { f.pull = 0; f.die(stage, sign(f.cx - this.px) || 1); } this.bots = []; }
 
   update(dt, stage) {
-    const p = stage.player; this.t += dt; this.stT += dt; this.flash = Math.max(0, this.flash - dt); this.bit = Math.max(0, this.bit - dt); this.hpLag += (this.hp - this.hpLag) * Math.min(1, dt * 3); if (this.phase === 2) { this.broke += dt; this.hot = this.broke > .9; } if (this.smear && (this.smear.t += dt) > .3) this.smear = null;
+    const p = stage.player; this.t += dt; this.stT += dt; this.flash = Math.max(0, this.flash - dt); this.bit = Math.max(0, this.bit - dt); this.hpLag += (this.hp - this.hpLag) * Math.min(1, dt * 3); if (this.phase === 2) { this.broke += dt; this.hot = this.broke > .9; } if (this.smear && (this.smear.t += dt) > .3) this.smear = null; this.ring = Math.max(0, this.ring - dt); this.wardT += dt; const up = this.power && !this.power.over; this.sink += ((up ? -26 : 0) - this.sink) * Math.min(1, dt * 2.6);
     if (!this.alive) { this.deadT += dt; return; } if (this.st === 'shift') return; if (this.big && Math.random() < dt * 3) powder(stage, this.px + R(-40, 40), this.fy - R(20, 100), 1, 6);
     if (p.dead || stage.cutscene) { if (this.st !== 'idle') { this.release(stage); this.set('idle'); } this.cd = 1; return; }
     for (const f of this.bots) if (f.alive && f.spent && f.st === 'daze' && f.stT > .8) f.die(stage, f.face); this.bots = this.bots.filter(f => f.alive);
-    this.box = null; if (this.q) { this.beat(dt, stage, p); return; } this.rest(dt, stage, p);
+    if (this.power) { this.power.update(dt); if (this.power.over && !stage.wheat) this.power = null; } this.box = null; if (this.q) { this.beat(dt, stage, p); return; } this.rest(dt, stage, p);
   }
   // ── 서 있기와 걸음 ──
   rest(dt, stage, p) {
@@ -79,7 +80,7 @@ export class Demeter {
   // ── 박자 ──
   go(name, beats, done = null) { this.set(name); this.gait = null; this.lift = 0; this.spot = null; this.did.clear(); this.hurtSum = 0; this.q = beats; this.done = done; this.i = 0; this.bt = 0; this.from = this.px; this.fresh = 1; }
   beat(dt, stage, p) {
-    const Q = this.q; let b = Q[this.i]; if (this.fresh) { this.fresh = 0; b[2]?.(stage, p); if (this.q !== Q) return; } this.bt += dt; b[3]?.(dt, this.bt, p, stage); if (this.q !== Q || this.bt < b[1]) return; this.bt -= b[1]; this.i++; b = Q[this.i]; if (b) { b[2]?.(stage, p); return; } const f = this.done; this.set('idle'); this.cd = this.two ? .55 : .8; f?.(stage, p);
+    const Q = this.q; let b = Q[this.i]; if (this.fresh) { this.fresh = 0; b[2]?.(stage, p); if (this.q !== Q) return; } this.bt += dt; b[3]?.(dt, this.bt, p, stage); if (this.q !== Q || this.bt < b[1]) return; this.bt -= b[1]; this.i++; b = Q[this.i]; if (b) { b[2]?.(stage, p); return; } const f = this.done; this.set('idle'); this.cd = this.two ? .4 : .66; f?.(stage, p);
   }
   /** 앞쪽 x0~x1, 바닥에서 y0~y1 높이에 닿으면 맞는다 */
   reach(stage, p, x0, x1, y0, y1, dmg, key = 'a', dir = this.face) { const b = this.box = { x: this.face > 0 ? this.px + x0 : this.px - x1, y: this.fy - y1, w: x1 - x0, h: y1 - y0 }; if (this.did.has(key) || p.dead || !stage.overlap(b, p) || !p.damage(dmg, dir, stage)) return false; this.did.add(key); return true; }
@@ -130,7 +131,7 @@ export class Demeter {
 
   // ── 2페이즈 ──
   play2(stage, p, dist) {
-    if (!this.raged && this.hp < this.max * .2) { this.raged = 1; this.do_triple(stage, p); return; } const a = SEQ2[this.m % SEQ2.length]; if (dist > 100 && a !== 'harvest' && a !== 'triple') { this.hop(p, () => this['do_' + a](stage, p)); this.m++; return; } this.m++; this['do_' + a](stage, p);
+    this.since++; if (this.hp < this.max * (D.gather[this.reaps] ?? 0) && (!this.reaps || this.since > 4) || this.reaps && this.since > 15) { this.do_gather(stage, p); return; } if (!this.raged && this.hp < this.max * .24) { this.raged = 1; this.do_triple(stage, p); return; } const a = SEQ2[this.m % SEQ2.length]; if (dist > 100 && a !== 'harvest' && a !== 'triple') { this.hop(p, () => this['do_' + a](stage, p)); this.m++; return; } this.m++; this['do_' + a](stage, p);
   }
   high(key, pre) { return [[['sweep', 0], pre, () => sfx('straw')], [['sweep', 1], .28, s => { sfx('scythe', 1, .7); this.streak('dmClaw', 1); s.shake(2); }, (dt, t, p, s) => { if (t < .13) this.reach(s, p, -8, 98, 54, 116, D.sweep, key); }]]; }
   low(key, pre) { return [[['sweep', 2], pre, () => sfx('straw', .8)], [['sweep', 3], .07, () => { sfx('scythe', 1, .75); this.streak('dmClaw', 0); }, (dt, t, p, s) => this.reach(s, p, -8, 98, 0, 25, D.sweep, key)], [['sweep', 4], .22, s => { s.shake(3); chaff(s, this.px + this.face * 70, this.a.y - 6, 14, this.face, 130); s.fx.dust(this.px + this.face * 80, this.a.y); }, (dt, t, p, s) => { if (t < .09) this.reach(s, p, -8, 98, 0, 25, D.sweep, key); }]]; }
@@ -153,7 +154,14 @@ export class Demeter {
       [['harvest', 4], .16, s => { this.lift = 0; this.px = tx; this.spot = null; sfx('thump'); sfx('giant', .35); sfx('straw'); s.shake(9); s.freeze(.04); for (let i = -3; i < 4; i++) s.fx.dust(tx + i * 24, this.a.y); chaff(s, tx - 50, this.a.y - 6, 18, -1, 170); chaff(s, tx + 50, this.a.y - 6, 18, 1, 170); if (waves) for (const d of [-1, 1]) s.shots.push(new Swath(tx + d * 70, this.a.y, d, { a: this.a, dmg: D.wave, speed: 250, far: 230 })); }, (dt, t, p, s) => { if (t < .1) this.reach(s, p, -80, 80, 0, 36, D.harvest, key, sign(p.cx - this.px) || 1); }]];
   }
   do_harvest() { this.go('harvest', [...this.leap('a', .5, .84), [['harvest', 5], D.spent, () => { this.st = 'spent'; }]]); }
-  do_triple() { const rage = this.raged && this.hp < this.max * .2; this.go('triple', [...this.leap('a', .5, .84, rage), [['harvest', 5], .1], ...this.leap('b', .26, .76, rage), [['harvest', 5], .1], ...this.leap('c', .26, .76, true), [() => ['spent', Math.floor(this.bt * 4) % 6], D.tired, () => { this.st = 'spent'; }]]); }
+  do_triple() { const rage = this.raged && this.hp < this.max * .24; this.go('triple', [...this.leap('a', .5, .84, rage), [['harvest', 5], .1], ...this.leap('b', .26, .76, rage), [['harvest', 5], .1], ...this.leap('c', .26, .76, true), [() => ['spent', Math.floor(this.bt * 4) % 6], D.tired, () => { this.st = 'spent'; }]]); }
+  /** 권능 〈가을걷이〉. 방 가운데로 뛰어 두 손을 박고, 낫이 세 번 훑는 동안은 무엇이든 튕겨 낸다. 끝나면 지쳐서 오래 엎드려 있다 */
+  do_gather() {
+    let from = 0; const c = (this.a.x0 + this.a.x1) / 2, T = .86; this.go('gather', [[['harvest', 0], .5, s => { this.ward = 1; this.wardT = 0; this.reaps++; this.since = 0; sfx('hush'); sfx('straw'); s.shake(2); }],
+      [() => ['harvest', this.bt / T < .4 ? 1 : this.bt / T < .66 ? 2 : 3], T, s => { from = this.px; sfx('jump'); sfx('gust', .8); s.shake(3); s.fx.dust(from - 30, this.a.y); s.fx.dust(from + 30, this.a.y); chaff(s, from, this.a.y - 6, 14, 0, 120); }, (dt, t) => { const u = clamp(t / T); this.lift = D.alt * 3.4 * u * (1 - u); this.px = from + (c - from) * ease(u); }],
+      [['harvest', 4], 99, s => { this.lift = 0; this.px = c; sfx('thump'); sfx('giant', .5); s.shake(11); s.freeze(.05); s.fx.wave(c, this.a.y - 20); for (let i = -3; i < 4; i++) s.fx.dust(c + i * 24, this.a.y); this.power = new Reaping(this, s, this.reaps > 1); }, (dt, t, p, s) => { if (Math.random() < dt * 14) chaff(s, this.px + this.face * R(40, 66), this.a.y - 4, 1, 0, 50); if (this.power.over) this.bt = 99; }],
+      [() => ['spent', Math.floor(this.bt * 3) % 6], D.worn, s => { this.ward = 0; this.st = 'spent'; this.worn = 1; sfx('slack', 1, .7); chaff(s, this.px, this.a.y - 40, 20, 0, 90); }]]);
+  }
   /** 짧게 뛰어 다가선다 */
   hop(p, then) { let from = 0, to = 0; const d = sign(p.cx - this.px) || 1, T = .46; this.go('hop', [[['harvest', 0], .24, () => sfx('straw', .7)], [() => ['harvest', this.bt < .2 ? 1 : 3], T, (s, p) => { from = this.px; to = this.inside(clamp(p.cx - d * 62, from - 260, from + 260)); sfx('jump', .7); s.fx.dust(from, this.a.y); }, (dt, t) => { const u = clamp(t / T); this.lift = 200 * u * (1 - u); this.px = from + (to - from) * u; }], [['harvest', 5], .14, s => { this.lift = 0; this.px = to; sfx('thud'); s.shake(3); s.fx.dust(to - 40, this.a.y); s.fx.dust(to + 40, this.a.y); }]], (s, p) => { const f = () => then(); (p.cx - this.px) * this.face < -10 ? this.turn(f) : f(); }); }
 
@@ -163,10 +171,10 @@ export class Demeter {
   }
   at(k) { const [a, f] = this.pose(), q = anchor(this.sheet, a, f, k) || [28, -60]; return [this.px + q[0] * this.face, this.fy + q[1]]; }
   draw(ctx, cam) {
-    if (this.hidden) return; const [a, f] = this.pose(), x = this.px - cam.x, Y = this.a.y - cam.y;
+    if (this.hidden) return; const [a, f] = this.pose(), x = this.px - cam.x, Y = this.a.y - cam.y; this.power?.draw(ctx, cam);
     if (this.spot) { const s = this.spot, [w] = propSize('dmSpot0'), k = s.set || Math.floor(this.t * 12) % 2; ctx.globalAlpha = .45; ctx.fillStyle = '#0c0a12'; for (let i = -2; i <= 2; i++) { const r = 74 * Math.sqrt(1 - (i / 2.6) ** 2); ctx.fillRect(s.x - r - cam.x, Y + i * 1.4 - 1, r * 2, 1.4); } ctx.globalAlpha = 1; drawProp(ctx, 'dmSpot' + (s.set ? 1 : 0), s.x - w / 2 - cam.x, Y - 9); if (k) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, s.x - cam.x, Y - 2, 60, '#e0a040', s.set ? .8 : .35); ctx.globalCompositeOperation = 'source-over'; } }
     if (this.haul) { const h = this.at('sick'), k = this.roped ? 1 : clamp(this.bt / .45); for (const b of this.bots) if (b.alive && !b.spawning) rope(ctx, cam, h, [b.cx, b.cy], this.roped ? 3 : 16 - k * 8, k); }
-    drawChar(ctx, this.sheet, a, f, x, this.fy - cam.y, this.face, { sheet: this.flash > 0 ? '_white' : '' }); if (this.smear) this.trail(ctx, cam);
+    drawChar(ctx, this.sheet, a, f, x, this.fy - cam.y, this.face, { sheet: this.flash > 0 ? '_white' : '' }); if (this.smear) this.trail(ctx, cam); if (this.ward) drawBraid(ctx, x, this.fy - cam.y, this.wardT, this.ring, 1);
   }
   /** 낫과 갈퀴가 지나간 자리 */
   trail(ctx, cam) {

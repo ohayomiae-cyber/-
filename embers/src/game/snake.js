@@ -105,7 +105,7 @@ export class Snake {
 
   /** 진자 구속. 플레이어가 중력까지 적용한 뒤에 부른다. */
   constrain(dt, stage) {
-    const p = this.p; if (input.y) this.len = Math.max(SNAKE.minLen, Math.min(SNAKE.range, this.len + input.y * SNAKE.reel * dt));
+    const p = this.p, w = this.target?.ring?.wind; if (w && input.y <= 0) this.len = Math.max(SNAKE.minLen, this.len - w * dt); else if (input.y) this.len = Math.max(SNAKE.minLen, Math.min(SNAKE.range, this.len + input.y * SNAKE.reel * dt));
     const o = this.origin, dx = o.x - this.tip.x, dy = o.y - this.tip.y, d = Math.hypot(dx, dy) || 1; if (d <= this.len) return;
     const nx = dx / d, ny = dy / d, vn = p.vx * nx + p.vy * ny; if (vn > 0) { p.vx -= vn * nx; p.vy -= vn * ny; }
     const pull = Math.min(d - this.len, 420 * dt); stage.map.move(p, -nx * pull, -ny * pull, { drop: true });

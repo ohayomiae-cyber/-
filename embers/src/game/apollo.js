@@ -1,5 +1,5 @@
 // 3스테이지 보스: 아폴론. 한 발의 화살을 두 번 피해야 한다. 날아올 때 한 번, 꽂힌 자리에서 현에 끌려 돌아갈 때 한 번.
-// 화살이 무대에 쌓이면 활을 리라처럼 안고 그 화살을 모두 현으로 잇는다. 두 번째 줄이 닳으면 진짜 해를 무대로 끌어내리고, 그 해는 마지막에 터진다
+// 화살이 무대에 쌓이면 활을 리라처럼 안고 그 화살을 모두 현으로 잇는다. 두 번째 줄이 닳으면 권능 〈태양〉으로 진짜 해를 무대로 끌어내리고, 그 해는 마지막에 터진다
 import { APOLLO as A } from './tuning.js';
 import { anchor, drawChar, glow } from '../core/assets.js';
 import { Shaft } from './shaft.js';
@@ -10,14 +10,15 @@ import { sfx } from '../core/audio.js';
 
 const abs = Math.abs, sign = Math.sign, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = k => k * k * (3 - 2 * k), NOTE = [1, 1.122, 1.335], G = 1000, BACK = [-14.3, -78.7];
 const BEAT = 8 / 3, STAND = 3, HAUL = 48 / .68 / 12 / 1.5, SPEAR = 30;                    // BEAT: 걸음 그림 한 장에 나아가는 거리, STAND: 서 있는 모습과 이어지는 장, HAUL: 해를 끄는 걸음 한 장에 나아가는 거리, SPEAR: 박은 화살촉이 발에서 떨어진 거리
-// shot: 쏜다, two: 이어서 두 발, vault: 뛰어올라 공중에서 쏜다, lyre: 꽂힌 화살을 모두 잇는다, back: 꽂힌 화살 하나를 되감는다, three: 세 발을 쏘고 쏜 순서대로 거둔다, fly: 날아올라 내려 쏘다가 내리꽂는다
-const SEQ1 = ['shot', 'shot', 'vault', 'lyre', 'two', 'vault', 'shot', 'lyre'], SEQ2 = ['fly', 'lyre', 'shot', 'back', 'three', 'vault', 'shot', 'two', 'fly', 'lyre', 'back', 'three', 'shot', 'vault', 'lyre'];
+// shot: 쏜다, two: 이어서 두 발, vault: 뛰어올라 공중에서 쏜다, lyre: 꽂힌 화살을 모두 잇는다, back: 꽂힌 화살 하나를 되감는다, three: 세 발을 쏘고 쏜 순서대로 거둔다, fly: 날아올라 내려 쏘다가 내리꽂는다, rain: 하늘로 쏘아 올린 화살이 주인공을 따라 차례로 떨어지고, 곧바로 그 화살을 모두 잇는다
+const SEQ1 = ['shot', 'two', 'vault', 'lyre', 'two', 'vault', 'two', 'lyre'], SEQ2 = ['fly', 'rain', 'two', 'back', 'vault', 'shot', 'rain', 'three', 'fly', 'lyre', 'two', 'back', 'rain', 'vault', 'shot', 'lyre'];
 const CALM = ['idle', 'walk', 'turn'], AIR = ['launch', 'soar', 'poise', 'plunge', 'yank'], OFF = ['hop', 'vault', 'glide', ...AIR];                    // AIR: 날고 있다, OFF: 발이 땅에 없다
+const LEAP = { up: .26, hang: .84, down: 1.12, aim: .12, lock: .5, fire: .76, high: 66, rest: .22 }, PART = { up: .22, hang: .62, down: .88, aim: .06, lock: .32, fire: .54, high: 72, rest: .12 };                    // 공중에서 쏘기. LEAP: 자리를 벌리며 높이 뛰어 쏜다, PART: 물러나면서 짧게 한 발 쏜다
 export class Apollo {
   name = '태양의 신, 아폴론';
   skin = { key: 'P', cool: ['#7a4a1c', '#d9992b', '#ffe9a8'], hot: ['#8a1f1c', '#e2572f', '#ffc46a'], low: ['#c5341f', '#ff8a4a', '#fff0b0'], text: '#f2cf6e', textHot: '#ffb060', strings: true, frame: [['#d8b468', '#8a6a38', '#4a3820'], ['#ffd66b', '#b0522a', '#5a1f1c']] };
   hp = A.hp; hpLag = A.hp; max = A.hp; phase = 1; look = 1; alive = true; hot = false; broke = 0; deadT = 0; flash = 0; hum = [0, 0, 0]; st = 'idle'; stT = 0; t = 0; face = -1; cd = 1; crowd = 0; hurtSum = 0; bit = 0; m = 0; left = 0; quiver = []; sel = null; tri = null; wingT = 9; w = A.w; h = A.h; lift = 0; hidden = false;
-  vx = 0; gait = null; then = null; spun = 0; harp = null; sun = null; suns = 0; free = 0; must = 0; air = null; ripples = []; nap = 0; nova = 0; flew = 0; ward = 0; ring = 0;                    // gait: 걷는 중 { dir, n, i }, then: 돌아서거나 내려선 다음에 할 일, spun: 겨누다가 돌아선 횟수, harp: 리라 { shafts, lines, round }, sun: 끌어내린 해, free: 해를 부른 뒤 쉬는 시간, must: 활대를 휘둘렀으면 다음에는 반드시 다른 것을 한다, air: 나는 중 { d, run, v, aim, .. }, ripples: 바닥의 현을 타고 달리는 떨림, nap: 케우스에 끌려 떨어져 정신을 차리는 시간, nova: 해가 한 번 터졌다, flew: 한 번 날아올랐다, ward: 해를 부르고 끊어질 때까지 몸을 두른 불의 고리(이동안에는 상처를 입지 않는다), ring: 고리가 막아 낸 뒤 번쩍이는 시간
+  vx = 0; gait = null; then = null; spun = 0; harp = null; sun = null; suns = 0; free = 0; must = 0; air = null; ripples = []; nap = 0; nova = 0; flew = 0; ward = 0; ring = 0; twice = 0; beats = LEAP; lock = A.lock; parted = 0; rain = null; drops = []; rained = 0;                    // gait: 걷는 중 { dir, n, i }, then: 돌아서거나 내려선 다음에 할 일, spun: 겨누다가 돌아선 횟수, harp: 리라 { shafts, lines, round }, sun: 끌어내린 해, free: 해를 부른 뒤 쉬는 시간, must: 활대를 휘둘렀으면 다음에는 반드시 다른 것을 한다, air: 나는 중 { d, run, v, aim, .. }, ripples: 바닥의 현을 타고 달리는 떨림, nap: 케우스에 끌려 떨어져 정신을 차리는 시간, nova: 해가 한 번 터졌다, flew: 한 번 날아올랐다, ward: 해를 부르고 끊어질 때까지 몸을 두른 불의 고리(이동안에는 상처를 입지 않는다), ring: 고리가 막아 낸 뒤 번쩍이는 시간, twice: 헛친 활대를 한 번 되돌려 치는 중, beats: 지금 하는 공중 사격의 박자, parted: 물러나며 쏘기까지 쉬는 시간, rain: 하늘로 쏘아 올리는 중 { n, t }, drops: 떨어질 화살 { x, t, at }, rained: 화살비를 한 번 내렸다
   /** arena: { x0, x1, y }, x: 처음 서 있는 자리 */
   constructor(arena, x) { this.a = arena; this.px = x; this.fy = arena.y; }
   get x() { return this.px - this.w / 2; } get y() { return this.fy - this.h; } get cx() { return this.px; } get cy() { return this.fy - 50; } get foot() { return this.fy; }
@@ -34,8 +35,8 @@ export class Apollo {
   canHook() { return this.alive && this.bit <= 0 && !['shift', 'hop', 'vault', 'sun', 'launch', 'plunge', 'yank', 'drop', 'crash'].includes(this.st); }
   hookAt() { return { x: this.px, y: this.fy - 58 }; }
   /** 맞아도 겨누기를 멈추지 않지만, 방향이 굳기 전에 케우스가 물면 활이 흐트러진다. 리라를 타기 전에도 마찬가지다 */
-  onHook(stage) { this.bit = A.bite; if (this.st === 'soar' || this.st === 'poise') { this.air = null; this.vy = -50; this.set('yank'); sfx('slack'); sfx('flap', .8); return 'zip'; } if (['draw', 'pick'].includes(this.st) && !this.fixed || this.st === 'lyre' && this.stT < this.wait - .16) { this.let(); this.set('flinch'); sfx('slack'); } return 'zip'; }
-  let() { for (const q of this.quiver) if (q.st === 'lit') q.set('stuck'); this.sel = this.tri = this.harp = this.then = this.gait = this.air = null; this.left = 0; this.spun = 0; }
+  onHook(stage) { this.bit = A.bite; if (this.st === 'soar' || this.st === 'poise') { this.air = null; this.vy = -50; this.set('yank'); sfx('slack'); sfx('flap', .8); return 'zip'; } if (['draw', 'pick'].includes(this.st) && !this.fixed || this.st === 'rain' && !this.rain?.n || this.st === 'lyre' && this.stT < this.wait - .16) { this.let(); this.set('flinch'); sfx('slack'); } return 'zip'; }
+  let() { for (const q of this.quiver) if (q.st === 'lit') q.set('stuck'); this.drops = []; this.rain = null; this.sel = this.tri = this.harp = this.then = this.gait = this.air = null; this.left = 0; this.spun = 0; }
 
   /** 2페이즈에는 끌어내린 해가 한 번 터질 때까지 쓰러지지 않는다 */
   hurt(n, kx, ky, { heavy = false, stage }) {
@@ -47,8 +48,8 @@ export class Apollo {
   fall(stage) { this.alive = false; this.let(); this.sun = null; this.set('shift'); stage.freeze(.3); stage.shake(8); stage.shots = stage.shots.filter(q => q.stuck); stage.onBossDown(); }
 
   update(dt, stage) {
-    const p = stage.player; this.t += dt; this.stT += dt; this.wingT += dt; this.wardT += dt; this.ring = Math.max(0, this.ring - dt); this.flash = Math.max(0, this.flash - dt); this.bit = Math.max(0, this.bit - dt); this.free = Math.max(0, this.free - dt); this.hum = this.hum.map(v => Math.max(0, v - dt * 1.5)); this.hpLag += (this.hp - this.hpLag) * Math.min(1, dt * 3); if (this.phase === 2) { this.broke += dt; this.hot = this.broke > .9; }
-    if (!this.alive) { this.deadT += dt; this.float(dt); return; } this.quiver = this.quiver.filter(q => q.alive && q.st !== 'fade'); if (this.st === 'hop') { this.leap(dt, stage); return; } if (this.st === 'drop' || this.st === 'crash') { this.enter(dt, stage); return; } if (this.st === 'vault' && !p.dead && !stage.cutscene) { this.vault(dt, stage, p); return; } this.rippling(dt, stage, p); if (AIR.includes(this.st) && !p.dead && !stage.cutscene) { this.wing(dt, stage, p); return; } this.float(dt); if (this.st === 'shift') return;
+    const p = stage.player; this.t += dt; this.stT += dt; this.wingT += dt; this.wardT += dt; this.ring = Math.max(0, this.ring - dt); this.flash = Math.max(0, this.flash - dt); this.bit = Math.max(0, this.bit - dt); this.free = Math.max(0, this.free - dt); this.parted = Math.max(0, this.parted - dt); this.hum = this.hum.map(v => Math.max(0, v - dt * 1.5)); this.hpLag += (this.hp - this.hpLag) * Math.min(1, dt * 3); if (this.phase === 2) { this.broke += dt; this.hot = this.broke > .9; }
+    if (!this.alive) { this.deadT += dt; this.float(dt); return; } this.quiver = this.quiver.filter(q => q.alive && q.st !== 'fade'); if (this.drops.length) this.falling(dt, stage, p); if (this.st === 'hop') { this.leap(dt, stage); return; } if (this.st === 'drop' || this.st === 'crash') { this.enter(dt, stage); return; } if (this.st === 'vault' && !p.dead && !stage.cutscene) { this.vault(dt, stage, p); return; } this.rippling(dt, stage, p); if (AIR.includes(this.st) && !p.dead && !stage.cutscene) { this.wing(dt, stage, p); return; } this.float(dt); if (this.st === 'shift') return;
     if (p.dead || stage.cutscene) { if (this.st !== 'idle') { this.let(); this.sun = null; this.nap = 0; this.set('idle'); } this.cd = 1; return; }
     this.think(dt, stage, p);
   }
@@ -57,7 +58,7 @@ export class Apollo {
   think(dt, stage, p) {
     const two = this.two, dx = p.cx - this.px, dist = abs(dx), lvl = p.foot > this.a.y - 74; this.box = null; this.crowd = dist < A.near && lvl ? this.crowd + dt : Math.max(0, this.crowd - dt * 2);
     if (this.st === 'idle' || this.st === 'walk') {
-      if (this.hurtSum >= A.poise) { this.away(stage); return; } if (dx * this.face < -12) { this.turn(); return; } if (!this.must && this.crowd > (two ? .42 : .34)) { this.sweep(); return; } this.cd -= dt;
+      if (dx * this.face < -12) { this.turn(); return; } if (this.hurtSum >= A.poise) { if (!this.must && dist < A.near && lvl) { this.hurtSum = 0; this.sweep(); } else this.away(stage); return; } if (!this.must && this.crowd > (two ? .26 : .3)) { this.sweep(); return; } this.cd -= dt;
     }
     switch (this.st) {
       case 'idle': {
@@ -71,16 +72,19 @@ export class Apollo {
       case 'draw': {
         if (!this.fixed) {
           if (dx * this.face < -10) { if (this.spun++) { this.let(); this.away(stage); } else this.turn(() => this.nock(stage, p, .72)); return; }                    // 등 뒤로 돌아가면 쏘지 않는다. 몸을 돌려 다시 겨누고, 또 돌아가면 물러난다
-          const w = this.want(p), k = Math.min(1, dt * 10); this.target[0] += (w[0] - this.target[0]) * k; this.target[1] += (w[1] - this.target[1]) * k; if (this.stT > this.wait - A.lock) this.fix();
+          const w = this.want(p), k = Math.min(1, dt * 10); this.target[0] += (w[0] - this.target[0]) * k; this.target[1] += (w[1] - this.target[1]) * k; if (this.stT > this.wait - this.lock) this.fix();
         } else if (this.stT > this.wait) this.loose(stage); return;
       }
-      case 'loose': if (this.stT > .34) { if (this.left > 0) { this.left--; if (dx * this.face < -10) this.turn(() => this.nock(stage, p, .72)); else this.nock(stage, p, .66); return; } this.spun = 0; this.set('idle'); this.cd = two ? .35 : .95; } return;
-      case 'wind': if (this.stT > .44) { this.set('swing'); this.did = false; this.from = this.px; sfx('swoop'); sfx('swing', .8); } return;
-      case 'swing': {
-        this.px = this.inside(this.from + this.face * Math.min(1, this.stT / .1) * 16); this.box = { x: this.face > 0 ? this.px - 8 : this.px - 80, y: this.fy - 88, w: 88, h: 78 }; if (!this.did && this.stT < .12 && stage.overlap(this.box, p) && p.damage(A.bow, this.face, stage)) this.did = true;
-        if (this.stT > .2) { this.box = null; if (this.did) { this.set('idle'); this.cd = .7; this.crowd = 0; this.away(stage); } else this.set('turned'); } return;                    // 헛치면 몸이 돌아가 등이 드러난다
+      case 'loose': if (this.stT > (this.left > 0 && two ? .14 : .34)) { if (this.left > 0) { this.left--; if (dx * this.face < -10) this.turn(() => this.nock(stage, p, two ? .56 : .66)); else this.nock(stage, p, two ? .38 : .54); return; } this.spun = 0; this.set('idle'); this.cd = two ? .22 : .5; } return;
+      case 'wind': {
+        if (this.twice && this.stT < .3 && dx * this.face < -8) { this.face *= -1; this.stT = Math.min(this.stT, .06); }                    // 등 뒤로 빠졌으면 그쪽으로 돌아서며 넘긴다
+        if (this.stT > (this.twice ? .36 : .44)) { this.set('swing'); this.did = false; this.from = this.px; sfx('swoop', 1, this.twice ? .85 : 1); sfx('swing', .8); } return;
       }
-      case 'turned': if (this.stT > A.turned) { this.crowd = 0; this.face *= -1; this.away(stage); } return;                    // 돌아간 쪽을 그대로 보고 선다
+      case 'swing': {
+        this.px = this.inside(this.from + this.face * Math.min(1, this.stT / .1) * 16); this.box = this.twice ? { x: this.face > 0 ? this.px : this.px - 82, y: this.fy - 104, w: 82, h: 104 } : { x: this.face > 0 ? this.px - 8 : this.px - 80, y: this.fy - 88, w: 88, h: 78 }; if (!this.did && this.stT < .12 && stage.overlap(this.box, p) && p.damage(A.bow, this.face, stage)) this.did = true;
+        if (this.stT > .2) { this.box = null; if (this.did) { this.set('idle'); this.cd = .7; this.crowd = 0; this.away(stage, () => {}); } else if (two && !this.twice) { this.twice = 1; this.set('wind'); sfx('hush', .7); } else { if (this.twice) { stage.shake(2); stage.fx.dust(this.px + this.face * 40, this.a.y); } this.set('turned'); } } return;                    // 헛치면 몸이 돌아가 등이 드러난다. 2페이즈에는 위로 올라간 활대를 한 번 더 내리친 다음이다
+      }
+      case 'turned': if (this.stT > A.turned - two * .2) { this.crowd = 0; this.face *= -1; this.away(stage); } return;                    // 돌아간 쪽을 그대로 보고 선다
       case 'flinch': if (this.stT > .55) { this.set('idle'); this.cd = .5; } return;
       case 'pick': {                                                   // 깃이 먼저 빛나고, 그 화살과 손 사이로 금빛 선이 보인다
         const q = this.sel; if (!q?.alive) { this.next(stage, p); return; } this.fixed = this.stT > this.wait - .2; if (this.stT > this.wait) this.pluck(stage); return;
@@ -94,6 +98,7 @@ export class Apollo {
       case 'spiked': if (this.stT > A.stuck - .22 && !this.planted) { this.planted = 1; const h = this.spear, q = Shaft.at(h[0], h[1], -80, this.face, { dmg: A.shot, hot: true }); q.floor = this.a.y; this.quiver.push(q); stage.shots.push(q); } if (this.stT > A.stuck) { this.hurtSum = 0; this.set('idle'); this.cd = .3; if (dist < 104) this.away(stage); } return;                    // 화살을 바닥에 남기고 일어선다
       case 'lyre': case 'ring': this.lyre(dt, stage, p); return;
       case 'sun': this.blaze(dt, stage, p); return;
+      case 'rain': this.volley(dt, stage, p); return;
     }
   }
   /** 바라보는 쪽(+1)이나 등 뒤(-1)로 남은 자리 */
@@ -103,10 +108,10 @@ export class Apollo {
   old() { return this.quiver.filter(q => q.stuck && !q.stay); }
   /** 다음에 할 일 */
   play(stage, p) {
-    this.must = 0; const two = this.two, part = this.hp / this.max; if (two && !this.flew) { this.m = 1; this.soar(stage, p); return; } if (two && !this.free && this.suns < (part < .17 ? 2 : part < .36 ? 1 : 0)) { this.call(stage, p); return; }
+    this.must = 0; const two = this.two, part = this.hp / this.max; if (two && !this.flew) { this.m = 1; this.soar(stage, p); return; } if (two && !this.rained && part < .44) { this.act('rain', stage, p); return; } if (two && !this.free && this.suns < (part < .17 ? 2 : part < .36 ? 1 : 0)) { this.call(stage, p); return; }
     const S = two ? SEQ2 : SEQ1, a = S[this.m % S.length], old = this.old(); if (a === 'lyre') { this.m++; if (old.length > 2) this.gather(stage, p, old); else if (two) this.three(stage, p, true); else this.shoot(stage, p, 1); return; }                    // 이을 화살이 모자라면 먼저 채운다
-    if (a === 'back' && old.some(q => this.reachable(q))) { this.m++; if (abs(p.cx - this.px) < 120) { this.away(stage); this.then = () => this.rewind(stage, p); } else this.rewind(stage, p); return; }
-    this.m++; if (abs(p.cx - this.px) < 104 && a !== 'vault' && a !== 'fly') { this.away(stage); this.then = () => this.act(a, stage, p); return; } this.act(a, stage, p);                    // 붙어 있으면 물러난 다음에 쏜다
+    if (a === 'back' && old.some(q => this.reachable(q))) { this.m++; if (abs(p.cx - this.px) < 120) this.away(stage, () => this.rewind(stage, p)); else this.rewind(stage, p); return; }
+    this.m++; if (abs(p.cx - this.px) < 104 && a !== 'vault' && a !== 'fly') { this.away(stage, () => this.act(a, stage, p)); return; } this.act(a, stage, p);                    // 붙어 있으면 물러난 다음에 쏜다
   }
   reachable(q) { const d = abs(q.px - this.px); return d < 390 && d > 40; }
   /** 주인공 너머에 꽂힌 화살을 골라 되감는다 */
@@ -114,7 +119,7 @@ export class Apollo {
     const near = this.old().filter(q => this.reachable(q)); if (!near.length) { this.set('idle'); this.cd = .1; return; } const h = [this.px, this.fy - 88], far = q => { const t = q.tail, u = (p.cx - h[0]) / (t[0] - h[0] || 1), y = h[1] + (t[1] - h[1]) * u; return u > .04 && u < 1 ? abs(y - p.cy) : 400 + abs(q.px - p.cx); }; this.sel = near.sort((x, y) => far(x) - far(y))[0]; this.take(stage, .98);
   }
   act(a, stage, p) {
-    if (a === 'three') this.three(stage, p); else if (a === 'fly') this.soar(stage, p); else if (a === 'vault') this.spring(stage, p); else this.shoot(stage, p, a === 'two' ? 1 : 0);
+    if (a === 'three') this.three(stage, p); else if (a === 'rain') this.pour(stage); else if (a === 'fly') this.soar(stage, p); else if (a === 'vault') this.spring(stage, p); else this.shoot(stage, p, (a === 'two') + this.two);                    // 2페이즈에는 한 발씩 더 쏜다
   }
 
   // ── 쏘기 ──
@@ -123,9 +128,9 @@ export class Apollo {
     let x = p.cx + p.vx * .12, y = 24; if (!p.ground) { const h = Math.max(0, this.a.y - p.foot), t = Math.min(.9, (-p.vy + Math.sqrt(Math.max(0, p.vy * p.vy + 2 * G * h))) / G); x = p.cx + p.vx * t; y = 20; }
     const d = (x - this.px) * this.face; return [clamp(this.px + this.face * Math.max(60, d), this.a.x0 + 8, this.a.x1 - 8), this.a.y - y];                    // 발밑으로는 쏘지 못한다
   }
-  shoot(stage, p, more = 0) { this.left = more; this.nock(stage, p, this.two ? .9 : A.aim); }
+  shoot(stage, p, more = 0) { this.left = more; this.nock(stage, p, this.two ? .8 : A.aim); }
   /** 시위를 당겨 겨누기 시작한다. 벽을 보고 있으면 자리부터 옮긴다 */
-  nock(stage, p, wait) { if (this.room(1) + 22 < 64) { this.let(); this.away(stage); return; } this.wait = wait; this.fixed = false; this.target = this.want(p); this.set('draw'); sfx('bow'); }
+  nock(stage, p, wait) { if (this.room(1) + 22 < 64) { this.let(); this.away(stage); return; } this.wait = wait; this.lock = Math.min(A.lock, wait * .5); this.fixed = false; this.target = this.want(p); this.set('draw'); sfx('bow'); }
   fix() { this.fixed = true; sfx('lock'); this.lockT = this.t; }
   /** 어느 각도로 그린 그림을 쓸지. 활의 자리에서 과녁까지 */
   get ang() { const t = this.target || [this.px + this.face * 100, this.fy - 60]; return aimed((t[0] - this.px) * this.face - 20, t[1] - (this.fy - 76)); }
@@ -135,35 +140,41 @@ export class Apollo {
     const old = this.old(); if (old.length > A.keep) old[0].keep = 0; return q;
   }
   loose(stage, tri) { const q = this.fire(stage, tri ? 900 : A.speed); if (tri) { this.tri.shots.push(q); if (this.tri.i < 2) { this.aimTri(); return; } this.tri.k = -1; this.set('call'); sfx('wind'); return; } this.set('loose'); }
-  sweep() { this.must = 1; this.gait = null; this.set('wind'); this.box = null; sfx('hush'); }
+  sweep() { this.must = 1; this.twice = 0; this.gait = null; this.set('wind'); this.box = null; sfx('hush'); }
 
   // ── 뛰기 ──
-  /** 주인공에게서 먼 쪽으로 훌쩍 뛴다. 몰려 있으면 머리 위를 넘어간다 */
-  away(stage) { const p = stage.player, s = sign(this.px - p.cx) || 1, room = s > 0 ? this.a.x1 - 30 - p.cx : p.cx - this.a.x0 - 30; this.hopTo(this.inside(p.cx + (room > 130 ? s : -s) * (170 + Math.random() * 40))); this.cd = this.must ? .12 : this.two ? .25 : .5; }
-  hopTo(x, then = null) { this.gait = null; this.then = then; this.hurtSum = 0; this.x0 = this.px; this.y0 = this.fy; this.x1 = x; this.dur = clamp(abs(x - this.px) / 460, .34, .66); this.high = Math.min(this.look === 2 ? 64 : 72, 38 + abs(x - this.px) * .2); this.set('hop'); sfx(this.look === 2 ? 'flap' : 'jump', .7); }
+  /** 주인공에게서 먼 쪽으로 훌쩍 뛴다. 몰려 있으면 머리 위를 넘어간다. 달리 할 일(then)이 없고 주인공을 마주 본 채 물러나는 길이면, 뛰면서 한 발을 쏜다 */
+  away(stage, then = null) {
+    const p = stage.player, s = sign(this.px - p.cx) || 1, room = s > 0 ? this.a.x1 - 30 - p.cx : p.cx - this.a.x0 - 30, x = this.inside(p.cx + (room > 130 ? s : -s) * (170 + Math.random() * 40)); this.cd = this.must ? .12 : this.two ? .2 : .35;
+    if (!then && !this.parted && !this.drops.length && !this.lift && !p.dead && !stage.cutscene && s === -this.face && (x - this.px) * s > 64) { this.parted = this.two ? .9 : 2; this.bound(p, x, PART); return; } this.hopTo(x, then);
+  }
+  hopTo(x, then = null) { this.gait = null; this.then = then; this.hurtSum = 0; this.x0 = this.px; this.y0 = this.fy; this.x1 = x; const wing = this.look === 2; this.dur = clamp(abs(x - this.px) / (wing ? 540 : 460), .34, .6); this.high = wing ? Math.min(92, 62 + abs(x - this.px) * .2) : Math.min(84, 48 + abs(x - this.px) * .2); this.set('hop'); sfx(this.look === 2 ? 'flap' : 'jump', .7); }
   leap(dt, stage) {
     const k = clamp((this.stT - .1) / this.dur, 0, 1); if (this.stT < .1) return; this.px = this.x0 + (this.x1 - this.x0) * k; this.fy = this.y0 + (this.a.y - this.y0) * k - Math.sin(k * Math.PI) * this.high; this.lift = this.a.y - this.fy; if (k < 1) return; this.touch(stage);
-    if (this.stT > .1 + this.dur + .2) { this.landed = 0; if (stage.cutscene) { this.set('shift'); return; } const f = this.then; this.then = null; this.set('idle'); f?.(); }
+    if (this.stT > .1 + this.dur + (this.look === 2 ? .12 : .18)) { this.landed = 0; if (stage.cutscene) { this.set('shift'); return; } const f = this.then; this.then = null; this.set('idle'); f?.(); }
   }
   touch(stage) { if (this.landed) return; this.landed = 1; sfx('land'); stage.fx.dust(this.px - 8, this.a.y); stage.fx.dust(this.px + 8, this.a.y); }
   /** 뒤로 뛰어오르며 내려다보고 쏜다. 꼭대기에 머무는 동안 겨눈다 */
   spring(stage, p) {
-    const s = this.face, far = clamp(150 - (p.cx - this.px) * s, 0, 90), x1 = this.inside(this.px - s * far); if (abs(x1 - p.cx) < 96) { this.away(stage); return; } this.x0 = this.px; this.x1 = x1; this.high = 66; this.fixed = this.shot = false; this.target = this.want(p); this.set('vault'); sfx(this.look === 2 ? 'flap' : 'jump', .8);
+    const s = this.face, far = clamp(150 - (p.cx - this.px) * s, 0, 90), x1 = this.inside(this.px - s * far); if (abs(x1 - p.cx) < 96) { this.away(stage); return; } this.bound(p, x1, LEAP);
   }
+  bound(p, x, how) { this.gait = null; this.hurtSum = 0; this.beats = how; this.x0 = this.px; this.x1 = x; this.high = how.high * (this.look === 2 ? 1.25 : 1); this.fixed = this.shot = false; this.target = this.want(p); this.set('vault'); sfx(this.look === 2 ? 'flap' : 'jump', .8); }
   vault(dt, stage, p) {
-    const t = this.stT - .1; if (t < 0) return; const UP = .26, HANG = .84, DOWN = 1.12, y = t < UP ? 1 - (1 - t / UP) ** 2 : t < HANG ? 1 + Math.sin((t - UP) / (HANG - UP) * Math.PI) * .05 : t < DOWN ? 1 - ((t - HANG) / (DOWN - HANG)) ** 2 : 0; this.px = this.x0 + (this.x1 - this.x0) * ease(clamp(t / DOWN, 0, 1)); this.fy = this.a.y - y * this.high; this.lift = y * this.high;
-    if (t > .12 && !this.shot) { const w = this.want(p), k = Math.min(1, dt * 10); if (!this.fixed) { this.target[0] += (w[0] - this.target[0]) * k; this.target[1] += (this.a.y - 4 - this.target[1]) * k; if (t > .5) { if ((p.cx - this.px) * this.face < 10) this.shot = -1; else this.fix(); } } else if (t > .76) { this.shot = 1; this.fire(stage, A.speed); } }
-    if (t < DOWN) return; this.touch(stage); if (t > DOWN + .22) { this.landed = 0; this.set('idle'); this.cd = this.two ? .3 : .7; }
+    const t = this.stT - .1; if (t < 0) return; const q = this.beats, UP = q.up, HANG = q.hang, DOWN = q.down, y = t < UP ? 1 - (1 - t / UP) ** 2 : t < HANG ? 1 + Math.sin((t - UP) / (HANG - UP) * Math.PI) * .05 : t < DOWN ? 1 - ((t - HANG) / (DOWN - HANG)) ** 2 : 0; this.px = this.x0 + (this.x1 - this.x0) * ease(clamp(t / DOWN, 0, 1)); this.fy = this.a.y - y * this.high; this.lift = y * this.high;
+    if (t > q.aim && !this.shot) { const w = this.want(p), k = Math.min(1, dt * 10); if (!this.fixed) { this.target[0] += (w[0] - this.target[0]) * k; this.target[1] += (this.a.y - 4 - this.target[1]) * k; if (t > q.lock) { if ((p.cx - this.px) * this.face < 10) this.shot = -1; else this.fix(); } } else if (t > q.fire) { this.shot = 1; this.fire(stage, A.speed); } }
+    if (t < DOWN) return; this.touch(stage); if (t > DOWN + q.rest) { this.landed = 0; this.set('idle'); if (q === LEAP) this.cd = this.two ? .25 : .5; }
   }
 
   // ── 난다: 날개로 떠올라 무대를 가로지르며 내려 쏘고, 화살을 거꾸로 쥐고 내리꽂는다. 화살은 앞쪽으로만 나가므로 발밑이 비어 있다 ──
   soar(stage, p) { this.flew = 1; let d = sign(p.cx - this.px) || this.face; if ((d > 0 ? this.a.x1 - this.px : this.px - this.a.x0) < 190) d = -d; const go = () => { this.air = { d, run: 0, v: 0, aim: 0, cool: .1, loose: 0, turn: 0, lock: 0 }; this.vy = 0; this.set('launch'); sfx('hush'); }; d !== this.face ? this.turn(go) : go(); }
+  /** 날개를 크게 쳐서 바로 곁에 붙은 사람을 밀어낸다. 다치지는 않는다 */
+  gust(stage, p, v = 330) { this.gustT = this.t; sfx('flap', 1.4); stage.shake(4); for (const o of [-26, -10, 10, 26]) stage.fx.dust(this.px + o, this.a.y); const e = p.cx - this.px; if (abs(e) > 86 || p.dead || stage.cutscene) return; if (!p.dashT) { p.vx = (sign(e) || 1) * v; if (!p.ground) p.vy = Math.min(p.vy, -60); } }
   wing(dt, stage, p) {
     const q = this.air, t = this.stT, Y = this.a.y, up = v => { this.lift = v; this.fy = Y - v; };
     if (this.st === 'yank') { this.vy += 1150 * dt; this.px = this.inside(this.px); up(Math.max(0, this.lift - this.vy * dt)); if (this.lift) return; this.vy = 0; this.nap = 1.9; this.set('tired'); this.hurtSum = 0; stage.shake(5); sfx('thump', .8); stage.fx.dust(this.px - 14, Y); stage.fx.dust(this.px + 14, Y); return; }                    // 케우스에 물려 떨어졌다
     if (!q) { this.set('idle'); return; }
     if (this.st === 'launch') {
-      if (t < .42) return; if (!q.up) { q.up = 1; sfx('flap', 1.4); sfx('swoop', .8); stage.shake(4); for (const o of [-26, -10, 10, 26]) stage.fx.dust(this.px + o, Y); const e = p.cx - this.px; if (abs(e) < 86 && p.ground && !p.dashT) p.vx = (sign(e) || 1) * 270; }                    // 날갯바람에 떠밀린다. 다치지는 않는다
+      if (t < .42) return; if (!q.up) { q.up = 1; sfx('swoop', .8); this.gust(stage, p, 270); }
       const k = clamp((t - .42) / .46, 0, 1); up(A.alt * (1 - (1 - k) ** 2)); this.px = this.inside(this.px + q.d * 46 * k * dt); if (k >= 1) { q.v = 40; this.set('soar'); } return;
     }
     if (this.st === 'soar') {
@@ -214,10 +225,11 @@ export class Apollo {
 
   // ── 리라: 화살을 메기지 않은 활을 안고, 꽂힌 화살을 모두 현으로 잇는다 ──
   /** 화살들 사이로 자리를 옮긴다. 현이 양옆으로 퍼지게 */
+  amid(L, p) { const mid = clamp(L.reduce((a, x) => a + x, 0) / L.length, this.a.x0 + 100, this.a.x1 - 100), s = sign(mid - p.cx) || 1, x = abs(mid - p.cx) < 96 ? this.inside(p.cx + s * 96) : mid; return abs(x - p.cx) < 80 ? this.inside(p.cx - s * 96) : x; }
   gather(stage, p, old) {
-    const mid = clamp(old.reduce((a, q) => a + q.px, 0) / old.length, this.a.x0 + 100, this.a.x1 - 100), s = sign(mid - p.cx) || 1; let x = abs(mid - p.cx) < 96 ? this.inside(p.cx + s * 96) : mid; if (abs(x - p.cx) < 80) x = this.inside(p.cx - s * 96); if (abs(x - this.px) > 90) this.hopTo(x, () => this.tune(stage, this.old())); else this.tune(stage, old);
+    const x = this.amid(old.map(q => q.px), p); if (abs(x - this.px) > 90) this.hopTo(x, () => this.tune(stage, this.old())); else this.tune(stage, old);
   }
-  tune(stage, shafts) { if (!shafts.length) { this.set('idle'); this.cd = .3; return; } this.harp = { round: 0, shafts, lines: null, lit: 0 }; this.wait = this.two ? 1.15 : 1.35; this.hurtSum = 0; this.set('lyre'); stage.eyes = { x: this.px, until: stage.t + 2 }; sfx('hush'); }
+  tune(stage, shafts) { if (!shafts.length) { this.set('idle'); this.cd = .3; return; } this.harp = { round: 0, shafts, lines: null, lit: 0 }; this.wait = this.two ? 1.02 : 1.2; this.hurtSum = 0; this.set('lyre'); stage.eyes = { x: this.px, until: stage.t + 2 }; sfx('hush'); if (this.look === 2) this.gust(stage, stage.player); }
   /** 현이 지나갈 자리. 첫 번째는 활에서 화살마다 하나씩, 두 번째는 화살끼리 바닥 가까이로 잇는다 */
   get strings() {
     const h = this.harp, L = h.shafts.filter(q => q.alive); if (h.round) { const T = L.map(q => q.tail).sort((a, b) => a[0] - b[0]); return T.slice(1).map((b, i) => [T[i], b]); }
@@ -228,7 +240,29 @@ export class Apollo {
     if (this.st === 'lyre') { const n = h.shafts.length, k = h.round ? n : Math.min(n, Math.floor((t - .2) / .09)); while (h.lit < k) { h.shafts[h.lit].light(); sfx('pluck', .16, 1 + h.lit++ * .1); } if (t > this.wait) { this.set('ring'); this.hum = [1, 1, 1]; sfx('harp', 1, h.round ? 1.335 : 1); stage.shake(4); h.did = 0; for (const [, b] of h.lines) stage.fx.sparks(b[0], b[1], CORD[3], 8, 150); } return; }
     if (t < .13 && !h.did && !p.dead && h.lines.some(([a, b]) => crosses(a, b, p, 1)) && p.damage(A.harp, sign(p.cx - this.px) || 1, stage)) h.did = 1;
     if (this.two && !h.round && t > .5 && h.shafts.filter(q => q.alive).length > 1) { h.round = 1; this.wait = .8; this.set('lyre'); sfx('hush', .7); return; }                    // 두 번째 울림은 화살끼리
-    if (t > .5 && !h.gone) { h.gone = 1; for (const q of h.shafts) if (q.alive) q.set('fade'); } if (t > (this.two ? .95 : 1.25)) { this.harp = null; this.set('idle'); this.cd = .35; }
+    if (t > .5 && !h.gone) { h.gone = 1; for (const q of h.shafts) if (q.alive) q.set('fade'); } if (t > (this.two ? .8 : 1.1)) { this.harp = null; this.set('idle'); this.cd = .2; }
+  }
+
+  // ── 화살비: 하늘로 여섯 발을 잇달아 쏜다. 바닥에 금빛 자리가 하나씩 생기고, 화살이 그 자리에 차례로 떨어져 꽂힌다. 다 꽂히면 곧바로 활을 튕겨 모두 잇는다 ──
+  pour(stage) { this.rained = 1; this.rain = { n: 0 }; this.drops = []; this.taken = []; this.lean = this.face; this.hurtSum = 0; this.set('rain'); sfx('bow', 1, .85); stage.eyes = { x: this.px, until: stage.t + 1 }; }
+  volley(dt, stage, p) {
+    const r = this.rain, t = this.stT; if (!r) { this.set('idle'); return; } if (!r.gust && t > .2) { r.gust = 1; this.gust(stage, p); } if (r.n < 6) { if (t < .62 + r.n * .13) return; const a = this.at('tip'), d = (r.n - 2.5) * .05 + .3 * this.face, l = Math.hypot(d, 1), q = new Shaft(a[0], a[1], d / l, -1 / l, { speed: 1250, hot: true, harmless: true, pass: Infinity }); stage.shots.push(q); sfx('loose', .8, 1 + r.n * .06); stage.fx.sparks(a[0], a[1], CORD[3], 6, 130); this.drops.push({ x: null, t: -.1 - r.n * .1, slot: r.n }); r.n++; r.at = t; return; }
+    const dx = p.cx - this.px, wait = () => { this.set('rain'); this.stT = 9; }; if (t - r.at < .2) return; if (!r.moved) { r.moved = 1; const x = this.amid(this.taken, p); if (abs(x - this.px) > 60) { this.hopTo(x, wait); return; } }                    // 화살이 떨어지는 사이에 그 가운데로 자리를 옮긴다
+    if (dx * this.face < -12) { this.turn(wait); return; }
+    if (this.drops.length) return; this.rain = null; const old = this.old(); if (old.length > 1) { this.tune(stage, old); this.wait = .8; } else { this.set('idle'); this.cd = .3; }
+  }
+  /** 떨어질 자리는 생기는 순간의 주인공을 따라가고, 서로 겹치지 않는다. 자리가 생긴 지 .7초 뒤에 꽂힌다 */
+  falling(dt, stage, p) {
+    if (p.dead || stage.cutscene) { this.drops = []; return; } const L = this.drops, WAIT = .7, V = 1000, FALL = 330;
+    for (const q of L) {
+      q.t += dt; if (q.t < 0) continue;
+      if (q.x === null) { let x = p.cx + clamp(p.vx, -160, 160) * .3; const near = v => this.taken.some(o => abs(o - v) < 40); for (let k = 0; near(x) && k < 9; k++) x += (k % 2 ? -1 : 1) * 21 * (k + 1); q.x = clamp(x, this.a.x0 + 12, this.a.x1 - 12); this.taken.push(q.x); sfx('lock', .4, 1.1 + q.slot * .08); }
+      if (q.t >= WAIT - FALL / V && !q.gone) { q.gone = 1; const a = new Shaft(q.x - .16 * FALL * this.lean, this.a.y - FALL, .16 * this.lean, 1, { speed: V, dmg: A.rain, hot: true, pass: this.a.y - 150 }), l = Math.hypot(a.dx, a.dy); a.dx /= l; a.dy /= l; a.speed = V * l; stage.shots.push(a); this.quiver.push(a); q.s = a; const old = this.old(); if (old.length > A.keep) old[0].keep = 0; }
+    }
+    this.drops = L.filter(q => !q.gone || q.s.alive && q.s.st === 'fly');
+  }
+  drawDrops(ctx, cam) {
+    const y = this.a.y - cam.y; for (const q of this.drops) { if (q.x === null) continue; const k = clamp(q.t / .5, 0, 1), x = q.x - cam.x; shine(ctx, () => { ctx.globalAlpha = .16 + k * .3; ctx.fillStyle = '#ffb84a'; const w = 2 + k * 4; for (let i = 0; i < 12; i++) { ctx.globalAlpha = (.1 + k * .34) * (1 - i / 12); ctx.fillRect(x - w / 2, y - (i + 1) * 13, w, 13); } ctx.globalAlpha = 1; glow(ctx, x, y - 2, 20 + k * 12, '#ffb84a', .4 + k * .5); }); mark(ctx, x, y - 3, 16 - k * 12, k === 1); }
   }
 
   // ── 해: 진짜 해에 현을 걸어 무대로 끌어내린다. 천장에 매단 소품 달의 그늘만 안전하다. 끝에는 해가 터진다 ──
@@ -257,21 +291,21 @@ export class Apollo {
 
   pose() {
     const s = this.st, t = this.stT; if (this.pose_) return this.pose_; if (s === 'idle' && t < .02 && this.was) return this.was; const seq = (...L) => { let k = 0; for (const [until, f] of L) { if (t < until) return f; k = f; } return k; };
-    if (s === 'draw' || s === 'tri') { const q = s === 'tri' ? 2 : 1; return ['draw' + this.ang, t * q < .1 ? 0 : t * q < .2 ? 1 : t * q < .34 ? 2 : t * q < .5 ? 3 : 4]; } if (s === 'loose') return ['loose' + (this.shotAng ?? 5), seq([.07, 0], [.22, 1], [9, 2])];
-    if (s === 'wind') return ['sweep', t < .2 ? 0 : 1]; if (s === 'swing') return ['sweep', seq([.05, 2], [.12, 3], [9, 4])]; if (s === 'turned') return t < .1 ? ['sweep', 5] : ['spent', t < .22 ? 0 : t < .4 ? 1 : 2 + Math.floor(t * 3.4) % 4]; if (s === 'flinch') return ['hurt', seq([.12, 0], [.36, 1], [9, 2])];
-    if (s === 'hop' || s === 'vault') { const d = s === 'hop' ? this.dur : 1.12, u = t - .1, k = u / d; if (u < 0) return ['hop', 0]; if (k >= 1) return ['hop', u - d < .11 ? 4 : 5]; if (u < .06) return ['hop', 1]; if (s === 'hop') return ['hop', k < .56 ? 2 : 3]; if (this.shot < 0 || u < .2 || u > .96) return ['hop', u < .5 ? 2 : 3]; return ['air' + Math.min(5, this.shot ? this.shotAng : this.ang), this.shot ? (u < .84 ? 3 : 4) : u < .3 ? 0 : u < .44 ? 1 : 2]; }
+    if (s === 'draw' || s === 'tri') { const q = s === 'tri' ? 2 : Math.max(1, .5 / (this.wait - this.lock + .04)); return ['draw' + this.ang, t * q < .1 ? 0 : t * q < .2 ? 1 : t * q < .34 ? 2 : t * q < .5 ? 3 : 4]; } if (s === 'loose') return ['loose' + (this.shotAng ?? 5), seq([.07, 0], [.22, 1], [9, 2])];
+    if (s === 'wind') return this.twice ? ['chop', t < .16 ? 0 : 1] : ['sweep', t < .2 ? 0 : 1]; if (s === 'swing') return this.twice ? ['chop', seq([.05, 2], [.11, 3], [9, 4])] : ['sweep', seq([.05, 2], [.12, 3], [9, 4])]; if (s === 'turned') return t < .1 ? this.twice ? ['chop', 4] : ['sweep', 5] : ['spent', t < .22 ? 0 : t < .4 ? 1 : 2 + Math.floor(t * 3.4) % 4]; if (s === 'flinch') return ['hurt', seq([.12, 0], [.36, 1], [9, 2])];
+    if (s === 'hop' || s === 'vault') { const v = this.beats, d = s === 'hop' ? this.dur : v.down, u = t - .1, k = u / d; if (u < 0) return ['hop', 0]; if (k >= 1) return ['hop', u - d < .11 ? 4 : 5]; if (u < .06) return ['hop', 1]; if (s === 'hop') return ['hop', k < .56 ? 2 : 3]; if (this.shot < 0 || u < v.aim + .08 || u > v.fire + .2) return ['hop', u < v.lock ? 2 : 3]; return ['air' + Math.min(5, this.shot ? this.shotAng : this.ang), this.shot ? (u < v.fire + .08 ? 3 : 4) : u < v.aim + .16 ? 0 : u < v.lock - .06 ? 1 : 2]; }
     if (s === 'launch') return t < .42 ? ['launch', 0] : t < .58 ? ['launch', 1] : ['hop', 2]; if (s === 'soar' && this.air) { const q = this.air; if (q.aim && this.target) return ['strafe' + Math.min(3, this.ang), q.aim < .1 ? 0 : q.aim < .22 ? 1 : 2]; if (q.loose) return ['strafe' + Math.min(3, this.shotAng), q.loose > .09 ? 3 : 4]; return ['glide', Math.floor(this.t * 6) % 2]; }
     if (s === 'poise' && this.air) return this.air.lock ? ['stoop', t < .14 ? 0 : 1] : this.air.v > 90 ? ['glide', Math.floor(this.t * 6) % 2] : ['stoop', 0]; if (s === 'plunge') return ['stoop', 2 + Math.floor(t * 22) % 2]; if (s === 'spiked') return ['spike', t < .1 ? 0 : t < A.stuck - .22 ? 1 + Math.floor(this.t * 2.6) % 2 : 3]; if (s === 'yank' || s === 'drop') return ['fall', Math.floor(t * 14) % 2]; if (s === 'crash') { const h = this.hold; return ['crash', seq([.09, 0], [h, 1], [h + .26, 2], [9, 3])]; }
     if (s === 'pick') return ['pluck', this.fixed ? 1 : 0]; if (s === 'pluck') return ['pluck', t < .12 ? 2 : 3]; if (s === 'grab') return ['catch', seq([.08, 0], [.24, 1], [9, 2])]; if (s === 'call') return ['call', Math.floor(this.t * 4) % 2];
     if (s === 'tired') return ['tired', t < .16 || t > A.tired - .14 ? 0 : 1 + Math.floor(this.t * 3) % 4]; if (s === 'glide') return ['glide', Math.floor(this.t * 6) % 2]; if (s === 'turn') return ['turn', t < .08 ? 0 : 1];
     if (s === 'lyre') return ['lyre', t < (this.harp?.round ? .2 : .4) ? 0 : 1]; if (s === 'ring') return ['lyre', seq([.06, 2], [.17, 3], [.42, 4], [9, 5])];
-    if (s === 'sun' && this.sun) { const q = this.sun.part; if (q === 'aim') return ['sky', seq([.3, 0], [.62, 1], [9, 2])]; if (q === 'shot') return ['sky', 3]; if (q === 'turn') return ['turn', t < .08 ? 0 : 1]; if (q === 'haul') return ['drag', Math.floor(this.sun.i) % 12]; if (q === 'hold' || q === 'swell' || q === 'burst') return ['drag', 12 + Math.floor(this.t * 9) % 2]; return ['drag', 14]; }
+    if (s === 'rain') { const r = this.rain, k = r?.n ? t - r.at : 0; if (r?.moved) return ['idle', Math.floor(this.t * 4) % 4]; return ['sky', !r || r.n > 5 ? 3 : r.n ? k < .06 ? 3 : k < .1 ? 1 : 2 : seq([.18, 0], [.38, 1], [9, 2])]; } if (s === 'sun' && this.sun) { const q = this.sun.part; if (q === 'aim') return ['sky', seq([.3, 0], [.62, 1], [9, 2])]; if (q === 'shot') return ['sky', 3]; if (q === 'turn') return ['turn', t < .08 ? 0 : 1]; if (q === 'haul') return ['drag', Math.floor(this.sun.i) % 12]; if (q === 'hold' || q === 'swell' || q === 'burst') return ['drag', 12 + Math.floor(this.t * 9) % 2]; return ['drag', 14]; }
     if (s === 'walk' && this.gait) { const g = this.gait; if (t < .12) return ['ease', t < .06 ? 0 : 1]; if (g.i >= g.n) return ['ease', t - g.end < .06 ? 1 : 0]; return ['walk', Math.floor(STAND + g.dir * g.i)]; }
     return [s === 'shift' ? 'stand' : 'idle', Math.floor(this.t * 4) % 4];
   }
   /** 날개의 그림. 떠 있는 동안에만 힘껏 친다 */
   wings(fly) {
-    const s = this.st, t = this.stT; if (this.wingT < .62) return ['open', Math.floor(this.wingT / .104)]; if (s === 'launch') return t < .42 ? ['gather', t < .18 ? 0 : 1] : ['stroke', Math.min(4, Math.floor((t - .42) / .075))]; if (s === 'plunge' || s === 'yank') return ['stream', Math.floor(t * 18) % 2]; if (s === 'poise' && this.air?.lock) return ['gather', t < .18 ? 0 : 1];
+    const s = this.st, t = this.stT; if (this.wingT < .62) return ['open', Math.floor(this.wingT / .104)]; if (this.t - (this.gustT ?? -9) < .38) return ['stroke', Math.min(4, Math.floor((this.t - this.gustT) / .076))]; if (s === 'launch') return t < .42 ? ['gather', t < .18 ? 0 : 1] : ['stroke', Math.min(4, Math.floor((t - .42) / .075))]; if (s === 'plunge' || s === 'yank') return ['stream', Math.floor(t * 18) % 2]; if (s === 'poise' && this.air?.lock) return ['gather', t < .18 ? 0 : 1];
     return fly || s === 'soar' || s === 'poise' || s === 'sun' && this.sun?.part === 'haul' ? ['beat', Math.floor(this.t * (s === 'sun' ? 9 : 15)) % 8] : ['flap', Math.floor(this.t * (s === 'tired' || s === 'turned' || s === 'spiked' ? 4 : 6)) % 6];
   }
   draw(ctx, cam) {
@@ -280,13 +314,13 @@ export class Apollo {
       shine(ctx, () => { glow(ctx, x, y - 62, 92, '#b0521e', .55 + Math.sin(this.t * 3) * .06); glow(ctx, x, this.a.y - cam.y - 2, 46, '#c8762a', .5); }); const fly = s === 'glide' || s === 'hop' || s === 'vault', q = anchor('apollo2', a, f, 'back') || BACK, d = a === 'spent' ? -1 : 1;
       const [n, i] = this.wings(fly); drawChar(ctx, 'wings', n, i, x + (q[0] - BACK[0] * d) * this.face, y + q[1] - BACK[1], this.face * d, { sheet: white });                    // 날개는 등을 따라간다
     }
-    if (this.harp?.lines) this.drawHarp(ctx, cam); if (this.ripples.length) this.drawRipples(ctx, cam); if (s === 'poise' || s === 'plunge') { const k = this.air?.lock ? clamp(this.stT / .3, 0, 1) : 0, X = this.px + this.face * SPEAR * k, Y = this.a.y - cam.y; shine(ctx, () => { glow(ctx, X - cam.x, Y - 3, 34 + k * 16, '#ffb84a', .4 + k * .5); }); mark(ctx, X - cam.x, Y - 3, 17 - k * 13, !!this.air?.lock && k === 1); }                    // 내리꽂을 자리
+    if (this.harp?.lines) this.drawHarp(ctx, cam); if (this.ripples.length) this.drawRipples(ctx, cam); if (this.drops.length) this.drawDrops(ctx, cam); if (s === 'poise' || s === 'plunge') { const k = this.air?.lock ? clamp(this.stT / .3, 0, 1) : 0, X = this.px + this.face * SPEAR * k, Y = this.a.y - cam.y; shine(ctx, () => { glow(ctx, X - cam.x, Y - 3, 34 + k * 16, '#ffb84a', .4 + k * .5); }); mark(ctx, X - cam.x, Y - 3, 17 - k * 13, !!this.air?.lock && k === 1); }                    // 내리꽂을 자리
     if (this.tri && !this.tri.harp && ['call', 'pick', 'pluck'].includes(s)) { const h = this.at('hand'); for (const [i, q] of this.tri.shots.entries()) if (q.alive && q.stuck && i > this.tri.k) drawCord(ctx, cam, cord(h, q.tail, 26, 1.6, this.t * 30 + i), .3, .8); }          // 아직 튕기지 않은 현은 늘어져 있다
     if (s === 'pick' && this.sel?.alive) { const h = this.at('hand'), t = this.sel.tail, k = clamp((this.stT - .24) / (this.wait - .34), 0, 1); if (this.stT > .24) { drawPlan(ctx, cam, h, t, k, this.t); drawCord(ctx, cam, cord(h, t, (1 - k) * 22, 1.2 * k, this.t * 60), .35 + k * .3, .8); } shine(ctx, () => { glow(ctx, h[0] - cam.x, h[1] - cam.y, 12 + k * 8, '#ffd66b', .4 + k * .4); glow(ctx, t[0] - cam.x, t[1] - cam.y, 34, '#ffd66b', .9); }); }
     if (s === 'pluck' && this.sel?.alive) { const h = this.at('hand'); drawCord(ctx, cam, cord(h, this.sel.tail, 0, 4 * Math.exp(-this.stT * 6), this.t * 160), 1); shine(ctx, () => glow(ctx, h[0] - cam.x, h[1] - cam.y, 22, '#ffd66b', Math.max(0, 1 - this.stT * 2))); }                    // 현은 몸 뒤로 지나간다. 얼굴을 가리지 않는다
     if (this.ward && this.alive) drawHalo(ctx, x, y, this.wardT, this.ring, this.sun?.part === 'snap' ? clamp(1 - this.stT / .2, 0, 1) : 1);
     drawChar(ctx, this.sheet, a, f, x, y, this.face, { sheet: white });
-    if (s === 'draw' || s === 'tri' || s === 'vault' && this.stT > .3 && !this.shot || s === 'soar' && this.air?.aim && this.target) { const b = this.tip(), k = clamp(s === 'soar' ? this.air.aim / .25 : this.stT / (s === 'tri' ? .34 : s === 'vault' ? .6 : this.wait - A.lock), 0, 1); sight(ctx, cam, b, this.target, k, this.fixed, this.t); shine(ctx, () => glow(ctx, b[0] - cam.x, b[1] - cam.y, this.fixed ? 34 : 12 + k * 14, '#ffd66b', this.fixed ? 1 : .3 + k * .6)); }
+    if (s === 'draw' || s === 'tri' || s === 'vault' && this.stT > this.beats.aim + .18 && !this.shot || s === 'soar' && this.air?.aim && this.target) { const b = this.tip(), k = clamp(s === 'soar' ? this.air.aim / .25 : this.stT / (s === 'tri' ? .34 : s === 'vault' ? this.beats.lock + .1 : this.wait - this.lock), 0, 1); sight(ctx, cam, b, this.target, k, this.fixed, this.t); shine(ctx, () => glow(ctx, b[0] - cam.x, b[1] - cam.y, this.fixed ? 34 : 12 + k * 14, '#ffd66b', this.fixed ? 1 : .3 + k * .6)); }
     if (s === 'grab' || this.held) { const h = this.at('hand'), k = this.held ? 1 : Math.max(0, 1 - this.stT / A.grab); drawChar(ctx, 'shaft', this.look === 2 ? 'hot' : 'gold', 13, h[0] + 30 * this.face - cam.x, h[1] + 15 - cam.y, this.face); shine(ctx, () => glow(ctx, h[0] + 30 * this.face - cam.x, h[1] + 15 - cam.y, 20, '#ffd66b', k * .8)); }                    // 깃을 잡았으므로 촉은 날아온 쪽을 향한다
   }
   /** 리라의 현. 튕기기 전에는 늘어진 현과 점선이 지나갈 자리를 보여 준다 */

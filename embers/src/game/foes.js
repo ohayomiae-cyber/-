@@ -96,10 +96,10 @@ export class Foe {
     const a = stage.map.move(this, this.vx * dt, 0), b = stage.map.move(this, 0, this.vy * dt); this.ground = b.down; if (b.down || b.up) this.vy = 0; this.bump = a.left || a.right;
     if (this.y > stage.map.ph + 60) this.alive = false;
   }
-  /** 돌려주는 값: 'hit' | 'block' */
+  /** 돌려주는 값: 'hit' | 'block'. 약점 배수를 곱해 소수가 되어도 여기서 정수로 맞춘다 */
   hurt(n, kx, ky, { heavy = false, stage, from = 0 }) {
     if (this.blocks(from)) { sfx('deny'); stage.fx.sparks(this.cx + this.face * 16, this.cy - 4, '#ffd9a0', 8); this.vx = kx * .3; this.tell = .7; return 'block'; }
-    this.hp -= n; this.flash = .09; this.barT = 2.5; stage.fx.pop(this.cx, this.y, n, heavy ? '#7fe8d6' : '#eafff6'); sfx('hit'); if (!(this.welded > 0)) this.onHurt(kx, ky, heavy); if (this.hp <= 0) this.die(stage, sign(kx)); return 'hit';
+    n = Math.max(1, Math.round(n)); this.hp -= n; this.flash = .09; this.barT = 2.5; stage.fx.pop(this.cx, this.y, n, heavy ? '#7fe8d6' : '#eafff6'); sfx('hit'); if (!(this.welded > 0)) this.onHurt(kx, ky, heavy); if (this.hp <= 0) this.die(stage, sign(kx)); return 'hit';
   }
   blocks() { return false; } onHurt() { }
   /** s 쪽으로 한 걸음 앞이 낭떠러지인가 */

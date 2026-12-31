@@ -59,7 +59,7 @@ export class Hawser extends River {
   update(dt, stage) {
     this.t += dt; this.stT += dt; this.flash = Math.max(0, this.flash - dt); this.barT = Math.max(0, this.barT - dt); this.cd -= dt; if (this.waiting(dt, stage)) return; this.box = null; this.stage = stage;
     if (this.free) return this.crawl(dt, stage); this.root(stage); this.frame(); const c = this.c, s = this.st, p = stage.player, dx = p.cx - this.px, see = abs(dx) < c.wake + 40 && abs(p.foot - this.py) < 90 && !p.dead && !stage.cutscene, d = sign(dx) || this.dir;
-    if (s === 'lurk') { if (see && abs(dx) < c.wake) { this.stir(); this.wakeUp(stage); } return; }
+    if (s === 'lurk') { if (see && abs(dx) < c.wake && !stage.resting) { this.stir(); this.wakeUp(stage); } return; }
     if (s === 'wake') { if (this.stT > .5) this.set('up'); return; }
     if (s === 'hurt') { if (this.stT > .26) this.set('up'); return; }
     if (s === 'stun') { this.lie = 1; if (this.stT > .8) this.set(this.out ? 'limp' : 'up'); return; }

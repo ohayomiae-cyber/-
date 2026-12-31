@@ -36,3 +36,11 @@ export function drawNova(ctx, cam, s) {
   g.fillStyle = c; g.globalAlpha = a; g.fillRect(0, 0, W, y0); g.fillRect(0, y1, W, H - y1); for (let y = y0; y < y1; y += 2) { const l = R(C - half(y)), r = R(C + half(y)); g.fillRect(0, y, Math.max(0, l), 2); g.fillRect(r, y, W - r, 2); }
   g.fillStyle = NAVY; g.globalAlpha = a * .5; for (let y = y0; y < y1; y += 2) { const l = R(C - half(y)), r = R(C + half(y)); g.fillRect(l, y, r - l, 2); } g.globalAlpha = 1; drawProp(ctx, 'dkMoon', s.moon.x - cam.x, s.moon.y - cam.y);
 }
+/** 해를 부르는 동안 그를 두르는 불의 고리. 무엇이든 튕겨 낸다. t: 두른 뒤 흐른 시간, hit: 막아 낸 뒤 번쩍이는 시간, k: 남은 정도(현이 끊기면 흩어진다) */
+export function drawHalo(ctx, x, y, t, hit, k) {
+  const grow = clamp(t / .28, 0, 1), r = (56 + (1 - k) * 34 + (1 - grow) * 40) * U, cy = y - 50, h = clamp(hit / .34, 0, 1), a = grow * k; if (a <= 0) return;
+  shine(ctx, () => { glow(ctx, x, cy, 92, '#e2572f', a * (.5 + h * .4)); if (h > 0) glow(ctx, x, cy, 70, '#fff0b0', h * .8); }); ctx.globalAlpha = a;
+  const at = (q, d, w, c) => { ctx.fillStyle = c; ctx.dots(x, cy, R(Math.cos(q) * d - w / 2), R(Math.sin(q) * d - w / 2), w, w); }, tongues = f => { for (let i = 0; i < 16; i++) { const q = i / 16 * 6.283 + t * 1.3, n = 6 + i % 2 * 4 + R(Math.sin(t * 17 + i * 2.4) * 2) + R(h * 6); for (let j = 0; j < n; j++) f(q - j * .017, r + 2 + j * 2, Math.max(2, 9 - R(j / n * 8)), j / n); } }, hoop = (w, c) => { for (let i = 0; i < 132; i++) at(i / 132 * 6.283, r, w, c(i)); };
+  tongues((q, d, w) => at(q, d, w + 3, '#4a0f18')); hoop(9, () => '#4a0f18'); tongues((q, d, w, j) => at(q, d, w, j < .35 ? '#ffb84a' : j < .7 ? '#f0661e' : '#c02f1c')); hoop(6, () => h > .3 ? '#fff0b0' : '#ffb84a'); hoop(2, i => h > .3 || (i + Math.floor(t * 40)) % 22 < 9 ? '#fffbe0' : '#ffe28a');                    // 고리와 돌아가는 불꽃
+  if (h > 0) { ctx.globalAlpha = a * h; for (let i = 0; i < 120; i++) at(i / 120 * 6.283, r + (1 - h) * 60, 3, '#fffbe0'); } ctx.globalAlpha = 1;
+}

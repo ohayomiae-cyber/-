@@ -5,13 +5,13 @@ import { input } from '../core/input.js';
 import { sfx } from '../core/audio.js';
 import { clock, wipe } from './hud.js';
 
-export const VERSION = '0.244';
+export const VERSION = '0.245';
 
 const LAMP = [499, 273], EYE = [529, 100], GREEN = [411, 174], RED = [496, 183];             // 그림 안의 자리
 
 export class Title {
   t = 0; open = 0; fade = 1; fadeTo = 0; embers = []; keep = {};
-  /** 그림의 왼쪽 위가 화면의 어디에 오는가. 세로로 든 휴대폰에서는 인물 쪽을 보여 주고 로고를 위로 옮긴다 */
+  /** 그림의 왼쪽 위가 화면의 어디에 오는가. 세로로 든 태블릿에서는 인물 쪽을 보여 주고 로고를 위로 옮긴다 */
   get place() {
     const { w, h } = view, tall = w < 552 && h > 420, y = h > 360 ? h - 360 : Math.round((h - 360) * .55);
     if (tall) return { x: (w >> 1) - 440, y, logo: [w - 304 >> 1, 10], cx: (w >> 1) - 42, cy: y + 96, tall };

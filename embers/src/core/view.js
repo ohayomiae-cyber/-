@@ -15,7 +15,7 @@ export function initView(canvas) {
 
 function resize(W, H) {
   W = Math.max(1, W); H = Math.max(1, H); let s;
-  if (H > W) s = Math.max(1, Math.floor(W / 480));                       // 세로로 든 휴대폰
+  if (H > W) s = Math.max(1, Math.floor(W / 480));                       // 세로로 든 태블릿
   else { s = Math.max(1, Math.round(Math.min(W / BASE[0], H / BASE[1]))); while (s > 1 && (W / s < MIN[0] || H / s < MIN[1])) s--; while (W / s > MAX[0] * 1.15 && H / s > MAX[1] * 1.15) s++; }
   view.w = Math.max(480, Math.min(MAX[0], Math.ceil(W / s))); view.h = Math.max(300, Math.min(MAX[1], Math.ceil(H / s))); view.ww = view.w / U; view.wh = view.h / U; view.scale = s; view.dpr = W / (view.canvas.clientWidth || W);
   if (W < view.w * s * .98 || H < view.h * s * .98) view.scale = Math.min(W / view.w, H / view.h);      // 화면이 아주 작을 때만 줄인다

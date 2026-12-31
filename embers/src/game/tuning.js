@@ -56,7 +56,7 @@ export const GATEMAN = { w: 22, h: 50, hp: 62, walk: 38, sight: 250, near: 92, r
 export const SIGNAL = { w: 18, h: 52, hp: 46, walk: 40, sight: 300, near: 66, far: 185, wind: .72, load: .46, reach: 58, rest: .8, cool: 1.7, hop: 1.5, dmg: 11, drop: 7 };
 export const FLARE = { g: 900, dmg: 11, back: 26, fire: 1.7, burn: 8 };      // 신호수가 던지는 불씨. back: 되받아쳤을 때 주는 피해, fire: 바닥에 불이 남는 시간
 export const STRAP = { reach: 13, warn: .3, lash: .09, out: 1.2, cool: .9, hp: 18, dmg: 14, drop: 4 };
-export const JANUS = { w: 30, h: 78, hp: 620, dmg: 15, crowd: 13, fist: 14, leap: 14, stuck: 1.15, land: .66, daze: 2.7, bite: 2.4 };      // bite: 케우스에 물린 뒤 다시 물 수 있을 때까지
+export const JANUS = { w: 30, h: 78, hp: 620, dmg: 15, crowd: 13, fist: 14, leap: 14, scorn: 12, poise: 60, stuck: 1.15, land: .66, daze: 2.7, bite: 2.4 };      // bite: 케우스에 물린 뒤 다시 물 수 있을 때까지, poise: 이만큼 이어 맞으면 떨쳐 낸다(scorn)
 export const TRAIN = { every: 5.2, warn: 1.9, speed: 820, dmg: 22, foe: 40, niche: 24 };       // 선로를 지나가는 막차
 export const SIGN = 1;                  // 몹이 나오기 전에 나올 자리를 알려 주는 시간
 // 2스테이지
@@ -64,13 +64,13 @@ export const GURNEY = { w: 56, h: 23, hp: 52, shell: .45, roll: 24, sight: 236, 
 export const STITCH = { w: 44, h: 40, hp: 48, sight: 130, rail: 84, slide: 150, track: .55, aim: .95, grip: 1.7, hold: .7, cool: 1.1, lift: 24.7, dmg: 11, drop: 7, hang: 4 };
 export const DRIP = { w: 18, h: 74, hp: 34, walk: 34, sight: 270, seek: 330, gap: 44, feed: 2, wind: .42, reach: 48, cool: 1.5, dmg: 9, drop: 7 };
 export const VIPER = { w: 8, h: 8, hp: 30, sight: 210, step: .24, peek: .42, reach: 92, taut: 1.15, pulled: 1.7, cool: .9, dmg: 11, drop: 6 };
-export const ASCLEPIUS = { hp: 560, knots: 4, fang: 13, taut: 1.45, expose: 2.1 };
+export const ASCLEPIUS = { hp: 560, knots: 4, fang: 13, surge: 26, rubble: 9, taut: 1.45, expose: 2.1 };          // surge: 솟구치는 거대한 뱀, rubble: 천장에서 떨어지는 조각
 // 3스테이지
 export const CROW = { w: 26, h: 26, hp: 26, tall: 50, sight: 250, warn: .62, dive: 400, tired: 1.4, fly: 200, cool: 1.1, dmg: 11, drop: 5 };
 export const CYMBAL = { w: 30, h: 76, hp: 74, tall: 92, walk: 36, sight: 300, near: 66, wind: .56, lock: 1.75, turn: .55, cool: .7, dmg: 16, drop: 9 };
 export const PUPPET = { w: 24, h: 66, hp: 46, tall: 80, sight: 340, reach: 430, cast: .42, hold: .95, snap: .13, rest: 1.15, dmg: 12, drop: 8 };
 export const APOLLO = { w: 26, h: 92, hp: 1040, shot: 14, bow: 16, speed: 780, near: 72, aim: 1.02, lock: .32, turned: 1.2, grab: 1.25, tired: 3.4, bite: 5, poise: 40, keep: 6, harp: 15, burn: 9, shade: 36, nova: 40, swell: 1.3, alt: 56, spike: 18, ripple: 10, stuck: 1.5 };      // lock: 방향이 굳고 나서 쏠 때까지, turned: 헛쳐서 등이 드러나는 시간, grab: 돌아온 화살을 받는 시간, tired: 세 줄을 다 튕기고 활을 내린 시간, bite: 케우스가 다시 물 수 있을 때까지, poise: 이만큼 맞으면 훌쩍 물러난다, keep: 무대에 남는 화살 수, harp: 리라의 현에 닿았을 때, burn: 해에 데었을 때, shade: 달 그늘의 반폭, nova: 해가 터질 때 그늘 밖에 있으면, swell: 해가 하얗게 죄어드는 시간, alt: 날아오른 높이, spike: 내리꽂을 때, ripple: 바닥의 현을 타고 달리는 떨림, stuck: 박은 화살에 매달려 있는 시간
-export const LYKEIOS = { hp: 640, dive: 15, skim: 13, plume: 9, slap: 14, crow: 10, stuck: 1.75, daze: 1.35, bite: 7, poise: 46, home: 62 };          // stuck: 부리가 바닥에 박혀 있는 시간, daze: 케우스에 끌려 내려와 정신이 없는 시간, bite: 케우스가 다시 물 수 있을 때까지, poise: 이만큼 맞으면 자리를 옮긴다, home: 떠 있을 때의 높이
+export const LYKEIOS = { hp: 640, dive: 15, skim: 13, plume: 9, slap: 14, spite: 19, crow: 10, stuck: 1.75, daze: 1.35, bite: 7, poise: 40, home: 62 };          // stuck: 부리가 바닥에 박혀 있는 시간, daze: 케우스에 끌려 내려와 정신이 없는 시간, bite: 케우스가 다시 물 수 있을 때까지, poise: 이만큼 이어 맞으면 되받아친다(땅에서는 날개로 치고, 떠 있으면 물러나며 깃을 뿌린다), home: 떠 있을 때의 높이
 // 4스테이지
 export const HOUND = { w: 34, h: 34, hp: 36, tall: 52, sight: 260, near: 60, warn: .84, walk: 92, dash: 410, reach: 262, tired: 1.15, cool: .8, dmg: 12, drop: 6 };      // reach: 한 번에 내달리는 거리
 export const FARMER = { w: 30, h: 62, hp: 54, tall: 74, sight: 210, reach: 72, low: 15, near: 60, warn: .46, wind: .34, plant: 1.35, walk: 46, cool: .9, dmg: 12, drop: 7 };      // low: 바닥을 훑는 낫의 높이, plant: 바닥에 박힌 낫을 뽑는 데 걸리는 시간

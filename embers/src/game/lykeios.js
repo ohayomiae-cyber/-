@@ -43,7 +43,7 @@ export function plume(stage, x, y, n = 10, wide = 14, c = DOWN) { for (let i = 0
 export class Lykeios {
   name = '우두머리, 뤼키오스'; mini = true;
   skin = { key: 'K', cool: ['#3a2c68', '#7a68b8', '#d8d0f6'], hot: ['#8a5a1c', '#e0a030', '#fff0b0'] };
-  hp = A.hp; hpLag = A.hp; max = A.hp; phase = 1; alive = true; hot = false; deadT = 0; flash = 0; st = 'sit'; stT = 0; t = 0; face = -1; cd = 1.1; m = 0; hurtSum = 0; bit = 0; vx = 0; vy = 0; hidden = false; left = 0; pose_ = null; shade = null; eyes = []; wind = 0; pull = 0; cut = 0;
+  hp = A.hp; hpLag = A.hp; max = A.hp; phase = 1; alive = true; hot = false; deadT = 0; flash = 0; st = 'sit'; stT = 0; t = 0; face = -1; cd = 1.1; m = 0; hurtSum = 0; bit = 0; vx = 0; vy = 0; hidden = false; left = 0; pose_ = null; shade = null; eyes = []; wind = 0; pull = 0; cut = 0; mad = 0;                    // mad: 이어 맞고 되받아치는 날개
   /** arena: { x0, x1, y }, perch: [x, y] 까마귀가 앉는 나무 */
   constructor(arena, perch) { this.a = arena; this.perch = perch; [this.px, this.fy] = perch; this.rail = this.px; this.top = arena.y - 214; }
   get two() { return this.phase === 2; } get air() { return AIR.includes(this.st); }
@@ -65,11 +65,11 @@ export class Lykeios {
     if (!this.alive || ['rage', 'sit', 'cut'].includes(this.st)) return ''; const open = this.st === 'stuck' || this.st === 'daze'; if (open) n = Math.round(n * 1.2); this.flash = .08; sfx('hit'); stage.fx.pop(this.px, this.fy - 84, n, open ? '#ffd66b' : heavy ? '#7fe8d6' : '#eafff6'); plume(stage, this.cx, this.cy, heavy ? 7 : 3, 24);
     this.hp = Math.max(0, this.hp - n); if (!this.hp) { this.alive = false; this.shade = null; this.hidden = false; this.set('cut'); stage.freeze(.24); stage.shake(7); stage.shots = []; stage.onBossDown(); return 'hit'; }
     if (this.phase === 1 && this.hp <= this.max / 2) { this.hp = this.max / 2; this.phase = 2; this.rageUp(stage); return 'hit'; }
-    if (!open) { this.hurtSum += n; if (this.hurtSum >= A.poise && ['hover', 'stand', 'land'].includes(this.st)) { this.hurtSum = 0; this.flee(stage); } } return 'hit';
+    if (!open) { this.hurtSum += n; if (this.hurtSum >= A.poise && ['hover', 'stand', 'land'].includes(this.st)) { this.hurtSum = 0; this.spite(stage); } } return 'hit';
   }
 
   update(dt, stage) {
-    const p = stage.player; this.t += dt; this.stT += dt; this.flash = Math.max(0, this.flash - dt); this.bit = Math.max(0, this.bit - dt); this.pull = Math.max(0, this.pull - dt * 1.4); this.hpLag += (this.hp - this.hpLag) * Math.min(1, dt * 3); this.rail += (clamp(this.px, this.a.x0 + 20, this.a.x1 - 20) - this.rail) * Math.min(1, dt * 2.4); for (const e of this.eyes) e.t -= dt; this.eyes = this.eyes.filter(e => e.t > 0);
+    const p = stage.player; this.t += dt; this.stT += dt; this.flash = Math.max(0, this.flash - dt); this.bit = Math.max(0, this.bit - dt); this.pull = Math.max(0, this.pull - dt * 1.4); this.hpLag += (this.hp - this.hpLag) * Math.min(1, dt * 3); this.hurtSum = Math.max(0, this.hurtSum - dt * 12); this.rail += (clamp(this.px, this.a.x0 + 20, this.a.x1 - 20) - this.rail) * Math.min(1, dt * 2.4); for (const e of this.eyes) e.t -= dt; this.eyes = this.eyes.filter(e => e.t > 0);
     if (!this.alive) { this.deadT += dt; return; } if (this.st === 'sit' || this.st === 'cut') return; if (this.st === 'rage') { this.rage(dt, stage); return; }
     if (p.dead || stage.cutscene) { if (this.st !== 'hover') { this.hidden = false; this.shade = null; this.set('hover'); this.fy = Math.min(this.fy, this.a.y - A.home); this.px = this.inside(this.px); } this.cd = 1; this.float(dt, this.px, this.a.y - A.home); return; }
     this.think(dt, stage, p);
@@ -105,7 +105,7 @@ export class Lykeios {
         this.fy = Y; if (dist > 14) this.face = sign(dx); if (dist < 78 && p.foot > Y - 60 && this.stT > .22 && this.slaps < 2) { this.slaps++; this.set('slap'); sfx('hush', .6); return; } if (this.stT > this.rest) { this.set('hover'); this.vy = -120; this.cd = two ? .45 : .8; sfx('wings', .6); } return;
       }
       case 'slap': {
-        const t = this.stT; this.fy = Y; if (t < .3 && dist > 14) this.face = sign(dx); if (t > .46 && !this.swung) { this.swung = 1; sfx('swing'); sfx('swoop', .7); stage.shake(2); } if (t > .46 && t < .62) { this.box = { x: this.face > 0 ? this.px + 6 : this.px - 94, y: Y - 58, w: 88, h: 58 }; if (!this.did && stage.overlap(this.box, p) && p.damage(A.slap, this.face, stage)) { this.did = true; p.vx = this.face * 260; } } if (t > 1.12) { this.swung = 0; this.did = false; this.set('stand'); this.rest = .3; } return;
+        const t = this.stT; this.fy = Y; if (t < .3 && dist > 14) this.face = sign(dx); if (t > .46 && !this.swung) { this.swung = 1; sfx('swing'); sfx('swoop', .7); stage.shake(2); } if (t > .46 && t < .62) { this.box = { x: this.face > 0 ? this.px + 6 : this.px - 94, y: Y - 58, w: 88, h: 58 }; if (!this.did && stage.overlap(this.box, p) && p.damage(this.mad ? A.spite : A.slap, this.face, stage)) { this.did = true; p.vx = this.face * (this.mad ? 340 : 260); } } if (t > 1.12) { this.swung = this.mad = 0; this.did = false; this.set('stand'); this.rest = .3; } return;
       }
       case 'out': {                                                    // 무대 밖으로 나갔다가, 눈이 빛난 높이로 가로지른다
         if (!this.fly(dt, this.gate, Y - 96, 360 + this.stT * 500)) return; this.hidden = true; this.set('warn'); const e = this.way > 0 ? this.a.x0 + 12 : this.a.x1 - 12; this.eyes.push({ x: e, y: Y - (this.high ? 88 : 40), t: this.wait, n: this.wait, big: 1 }); sfx('croak', .5, 1.2); return;
@@ -135,6 +135,8 @@ export class Lykeios {
   }
   /** 박힌 부리를 기준으로 몸을 세운다 */
   hold(n) { const b = this.beak('stuck', n); this.px = this.spot - b[0]; this.fy = this.a.y; }
+  /** 땅에 있으면 곧바로 날개로 치고, 떠 있으면 물러나며 깃을 뿌린다 */
+  spite(stage) { if (this.fy < this.a.y - 6) { this.left = 0; this.again = 1; this.shot = this.tel = 0; this.vx = sign(this.px - stage.player.cx) * 300; this.vy = -160; this.set('volley'); sfx('wings'); sfx('croak', .6, 1.4); plume(stage, this.px, this.cy, 10, 40); return; } this.fy = this.a.y; this.slaps = 2; this.set('slap'); this.mad = 1; this.stT = .1; sfx('hush', .8); sfx('croak', .5, 1.4); }
   flee(stage) { this.set('hover'); this.vy = -260; this.vx = sign(this.px - stage.player.cx) * 240; this.cd = this.two ? .5 : .8; sfx('wings'); plume(stage, this.px, this.cy, 10, 40); }
   /** 무대 밖에서 돌아온다 */
   back(stage) { this.hidden = false; this.px = clamp(this.px, this.a.x0 - 70, this.a.x1 + 70); this.fy = this.a.y - 120; this.set('hover'); this.vx = -sign(this.px - stage.player.cx) * 120; this.cd = this.two ? .75 : 1.15; }

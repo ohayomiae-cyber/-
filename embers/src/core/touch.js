@@ -1,4 +1,4 @@
-// 휴대폰용 조작판. 왼쪽 절반은 떠다니는 스틱, 오른쪽은 버튼 네 개.
+// 태블릿용 조작판. 왼쪽 절반은 떠다니는 스틱, 오른쪽은 버튼 네 개.
 import { input } from './input.js';
 
 export function initTouch(root) {

@@ -75,6 +75,7 @@ export class Sifter {
   onHook() { this.bit = this.gape ? 1.2 : A.bite; return 'zip'; }
   hurt(n, kx, ky, { heavy = false, stage }) {
     if (!this.alive || ['still', 'rage', 'cut'].includes(this.st)) return ''; const g = this.gape, x = clamp(stage.player.cx + stage.player.face * 26, this.x + 14, this.x + this.w - 14); n = Math.max(1, Math.round(n * [A.shut, A.ajar, A.open][g])); this.flash = g ? .08 : .03; this.jolt = Math.max(this.jolt, heavy ? 3 : 1.6); sfx(g ? 'brass' : 'clang', g ? .5 : .34, g ? R(1, 1.2) : 1); sfx('hit', g ? 1 : .5); stage.fx.pop(g ? this.px : x, this.a.y - 84, n, g > 1 ? '#ffd66b' : g ? '#fff0c0' : '#9aa6a0'); stage.fx.sparks(g ? this.px : x, this.cy, g ? '#ffd66b' : '#b8c4cc', g ? 9 : 4, 150);
+    if (!g) this.crowd += heavy ? .3 : .16;
     this.hp = Math.max(0, this.hp - n); if (!this.hp) { this.alive = false; this.set('cut'); this.calm(stage); stage.freeze(.24); stage.shake(8); stage.onBossDown(); return 'hit'; }
     if (this.phase === 1 && this.hp <= this.max / 2) { this.hp = this.max / 2; this.phase = 2; this.rage(stage); } return 'hit';
   }
@@ -107,7 +108,7 @@ export class Sifter {
       }
       case 'vent': {                                                   // 곁에 오래 붙어 있으면 바닥 양쪽으로 김을 뺀다
         this.jolt = 1.4; if (this.stT < .62) { if (Math.random() < dt * 40) for (const d of [-1, 1]) this.puff(stage, C + d * 58, Y - R(4, 14), d * .3); return; } if (!this.n) { this.n = 1; sfx('steam'); sfx('gust', .6, 1.4); stage.shake(2.5); }
-        const L = 128 * Math.min(1, (this.stT - .62) * 7); for (const d of [-1, 1]) if (Math.random() < dt * 120) this.puff(stage, C + d * R(30, L), Y - R(2, 24), d); const b = this.box = { x: C - L, y: Y - 28, w: L * 2, h: 28 }; if (!this.did && !p.dead && stage.overlap(b, p) && p.damage(A.steam, sign(p.cx - C) || 1, stage)) this.did = 1; if (this.stT > 1.15) { this.did = 0; this.rest(two ? .5 : .8); } return;
+        const L = 128 * Math.min(1, (this.stT - .62) * 7); for (const d of [-1, 1]) if (Math.random() < dt * 120) this.puff(stage, C + d * R(30, L), Y - R(2, 24), d); const b = this.box = { x: C - L, y: Y - 28, w: L * 2, h: 28 }; if (!this.did && !p.dead && stage.overlap(b, p)) { const s = sign(p.cx - C) || 1; if (p.damage(A.steam, s, stage)) { this.did = 1; p.vx = s * 340; p.vy = -170; } } if (this.stT > 1.15) { this.did = 0; this.rest(two ? .5 : .8); } return;
       }
       case 'lean': {                                                   // 축이 기운다. 그쪽으로 체가 쏠린다
         this.leanTo = this.dir; this.jolt = Math.max(this.jolt, .8); if (this.stT > (two ? .6 : .8)) { this.set('beat'); this.beats = two ? 3 : 2; } return;

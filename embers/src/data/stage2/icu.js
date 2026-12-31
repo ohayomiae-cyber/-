@@ -3,6 +3,7 @@
 import { F, H, T, Plan, cool, drawWeld, mine, weldAt } from './common.js';
 import { Asclepius, drawTubes, drawWard, tubesOf } from '../../game/asclepius.js';
 import { addHeart, goldTube } from '../../game/hospital.js';
+import { drawScar } from '../../game/serpent.js';
 import { glow } from '../../core/assets.js';
 import { U } from '../../core/view.js';
 import { ambience, sfx } from '../../core/audio.js';
@@ -20,7 +21,7 @@ function* meet(s) {
   b.pose('finger', 0); yield .5; b.pose('finger', 1); yield .2; b.pose('finger', 2); s.flags.pulse = 44; s.showPulse = 1; sfx('beep', 1, .8); yield 1; b.pose('finger', 1); yield .2; b.pose('finger', 0); yield .5;                    // 손가락이 정말로 움직인다. 같은 순간 동료의 숫자가 떨어진다
   h.pose = ['use', 0]; yield 1; h.pose = null; b.pose('old', 0); yield* s.say(h, '…동료가 위에 있어. 여기서 끊어야겠다.', 1.5); s.showPulse = 0; s.title = { t: 0, zone: '의술의 신', name: '아스클레피오스' }; sfx('rattle'); yield 1.9; begin(s);
 }
-function begin(s) { s.flags.met = 1; s.bounds = [ARENA.x0, ARENA.x1]; s.boss = new Asclepius(ARENA, s, man(s), bed(s)); s.tubes = s.boss.tubes; s.ward = s.boss.ward; s.saved = true; }
+function begin(s) { s.flags.met = 1; s.flags.scar = 0; s.bounds = [ARENA.x0, ARENA.x1]; s.boss = new Asclepius(ARENA, s, man(s), bed(s)); s.tubes = s.boss.tubes; s.ward = s.boss.ward; s.saved = true; }
 
 function* down(s) {                                                    // 마지막 관이 끊어진 뒤에도 그는 자기 힘으로 몇 번 더 기운을 불어넣는다
   const h = s.player, m = man(s), b = bed(s), who = MAN(m); s.msg = s.aside = null; h.vx = 0; s.flags.over = 1; for (const q of s.hearts) if (q.id !== 'mine') q.mute = 1; m.pose('strain', 0); yield 1.2; s.boss = null; s.focus = { x: C * T, foot: F * T }; h.auto = { x: (h.cx < C * T ? C - 7.4 : C + 7.4) * T, v: 80 }; yield () => !h.auto; h.face = Math.sign(C * T - h.cx) || 1;
@@ -71,7 +72,7 @@ export default {
   },
   mid(ctx, cam, s) {
     const m = s.hearts[0], on = s.flags.over ? 0 : 1; goldTube(ctx, cam, [[0, 8.35 * T], [X0 * T, 8.35 * T]], m.ph, on); const k = s.lift * s.lift * (3 - 2 * s.lift), y = WY + (9.5 * T - WY) * k, a = (PX - 1.1) * T, b = (PX + 2.4) * T; goldTube(ctx, cam, [[0, 8.95 * T], [a, 8.95 * T], [a, y], [b, y], [b, 8.95 * T], [X0 * T, 8.95 * T]], m.ph, on);             // 한 줄이 벽에서 내려와 산소 배관을 뚫고 지나간다
-    const g = s.prop('gauge'), gx = g.x + 17.5 / U - cam.x, gy = g.y + 17.5 / U - cam.y, q = s.gv + (s.flags.oxy ? Math.sin(s.t * 2.3) * .05 : 0); ctx.fillStyle = '#17242a'; for (let i = 0; i < 11; i++) ctx.dots(gx, gy, Math.round(Math.sin(q) * i), -Math.round(Math.cos(q) * i), 2, 2); ctx.fillStyle = '#c4432f'; ctx.dots(gx, gy, -1, -1, 4, 4); drawTubes(ctx, cam, s.tubes, m.ph, 1); drawWard(ctx, cam, s.prop('ward'), s.ward, s.t); drawWeld(ctx, cam, s);
+    const g = s.prop('gauge'), gx = g.x + 17.5 / U - cam.x, gy = g.y + 17.5 / U - cam.y, q = s.gv + (s.flags.oxy ? Math.sin(s.t * 2.3) * .05 : 0); ctx.fillStyle = '#17242a'; for (let i = 0; i < 11; i++) ctx.dots(gx, gy, Math.round(Math.sin(q) * i), -Math.round(Math.cos(q) * i), 2, 2); ctx.fillStyle = '#c4432f'; ctx.dots(gx, gy, -1, -1, 4, 4); drawTubes(ctx, cam, s.tubes, m.ph, 1); drawWard(ctx, cam, s.prop('ward'), s.ward, s.t); drawWeld(ctx, cam, s); if (s.flags.scar && (!s.boss?.big || s.boss.big.part === 'omen')) drawScar(ctx, cam, C * T, F * T); s.boss?.paint(ctx, cam);
   },
   fore(ctx, cam, s) { const k = s.flags.over ? s.glowK : .55 + .45 * (s.hearts[0].kick || 0); if (k > .02) handGlow(ctx, C * T - cam.x, F * T - 30 - cam.y, k); },
   down,

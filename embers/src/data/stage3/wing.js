@@ -45,7 +45,7 @@ export const wing = {
     const h = s.player, x = h.cx / T; steps(s, dt); s.gearT += dt; for (const q of s.props) if (q.gear !== undefined) q.n = 'wgGear' + (Math.floor(s.gearT * 9) + q.gear) % 6;
     for (const v of s.vans) if (!v.k && h.cx > v.x + 20) { v.k = 1; sfx('lamp', .5); aside(s, (function* () { for (const q of [0, 1, 0, 1]) { v.glow = q ? v.lit : null; yield .07; } })()); }
     if (s.cutscene || h.dead) return;
-    for (const d of s.foes) { if (d.st === 'limp' && Math.abs(d.cx - h.cx) < (d.foot < FY - 20 ? 7.5 : 9.5) * T && Math.abs(d.foot - h.foot) < 90 && s.sees(d)) d.wake(); if (d.st === 'off' && h.cx > d.cx + 2.6 * T && s.sees(d)) d.wake(s); }
+    if (!s.resting) for (const d of s.foes) { if (d.st === 'limp' && Math.abs(d.cx - h.cx) < (d.foot < FY - 20 ? 7.5 : 9.5) * T && Math.abs(d.foot - h.foot) < 90 && s.sees(d)) d.wake(); if (d.st === 'off' && h.cx > d.cx + 2.6 * T && s.sees(d)) d.wake(s); }
     if (x > 20) s.once('many', () => s.mutter('끊어도 끊어도 또 있네. 전부 저 앞으로 이어져 있어.', 2.4)); if (x > 47.6) s.once('tower', () => s.mutter('무대 장치가 저 혼자 돌고 있어. 위로 건너자.', 2.2));
     if (x > 153.6 && s.cleared.has(0)) s.once('empty', () => s.mutter('여기까지 한 사람도 없었어. 여기라면 휘말릴 사람이 없다.', 2.6));
     // 저절로 울리는 현: 차례로 한 줄씩, 먼저 점선이 짙어진 다음 튕긴다

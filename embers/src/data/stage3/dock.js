@@ -48,7 +48,7 @@ export const dock = {
     const h = s.player, x = h.cx / T, S = s.str; steps(s, dt); if (s.slip && s.slat < 1) { s.fallV = (s.fallV || 0) + dt * 9; s.slat = Math.min(1, s.slat + s.fallV * dt); if (s.slat === 1) { sfx('crash'); s.shake(8); for (let i = -4; i <= 4; i++) s.fx.dust(DX + i * 10, FY); } }
     if (S?.st === 'drop') S.k = Math.min(1, S.k + dt * 2.2); if (S?.hum) S.hum = Math.max(0, S.hum - dt * 1.4); if (S && S.st === 'taut') { const d = doll(s, 17); if (!d) { s.str = null; const q = quiver(s); if (q) q.bare = false; sfx('slack'); } else if (d.st === 'flick' && d.stT < .05) { S.hum = 1; s.once('snap', () => s.mutter('저 소리가 날 때 줄이 팽팽해진다.', 2.2)); } }
     if (s.pulse >= 0 && (s.pulse += dt * 620) > LINE.at(-1)[0]) s.pulse = -1; if (s.cutscene || h.dead) return;
-    for (const d of s.foes) if (d.st === 'limp' && Math.abs(d.cx - h.cx) < 11 * T && s.sees(d)) { s.pulse = Math.max(LINE[0][0], d.cx - 200); d.wake(); }
+    for (const d of s.foes) if (d.st === 'limp' && !s.resting && Math.abs(d.cx - h.cx) < 11 * T && s.sees(d)) { s.pulse = Math.max(LINE[0][0], d.cx - 200); d.wake(); }
     if (x > 44) s.once('roofA', () => aside(s, above(s, h.cx - 70, 3 * T))); if (x > 88) s.once('roofB', () => aside(s, above(s, h.cx - 60, 4 * T))); if (s.cleared.has(0) && !s.loose) { s.loose = .001; sfx('slack'); } if (s.loose) s.loose = Math.min(1, s.loose + dt * .9);
   },
   under(ctx, cam, s) {

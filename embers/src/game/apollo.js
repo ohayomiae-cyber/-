@@ -4,6 +4,7 @@ import { APOLLO as A } from './tuning.js';
 import { anchor, drawChar, glow } from '../core/assets.js';
 import { Shaft } from './shaft.js';
 import { aimed, mark, sight, tipOf } from './bow.js';
+import { drawHalo } from './eclipse.js';
 import { cord, crosses, drawCord, drawPlan, shine, CORD } from './thread.js';
 import { sfx } from '../core/audio.js';
 
@@ -16,7 +17,7 @@ export class Apollo {
   name = '태양의 신, 아폴론';
   skin = { key: 'P', cool: ['#7a4a1c', '#d9992b', '#ffe9a8'], hot: ['#8a1f1c', '#e2572f', '#ffc46a'], low: ['#c5341f', '#ff8a4a', '#fff0b0'], text: '#f2cf6e', textHot: '#ffb060', strings: true, frame: [['#d8b468', '#8a6a38', '#4a3820'], ['#ffd66b', '#b0522a', '#5a1f1c']] };
   hp = A.hp; hpLag = A.hp; max = A.hp; phase = 1; look = 1; alive = true; hot = false; broke = 0; deadT = 0; flash = 0; hum = [0, 0, 0]; st = 'idle'; stT = 0; t = 0; face = -1; cd = 1; crowd = 0; hurtSum = 0; bit = 0; m = 0; left = 0; quiver = []; sel = null; tri = null; wingT = 9; w = A.w; h = A.h; lift = 0; hidden = false;
-  vx = 0; gait = null; then = null; spun = 0; harp = null; sun = null; suns = 0; free = 0; must = 0; air = null; ripples = []; nap = 0; nova = 0; flew = 0;                    // gait: 걷는 중 { dir, n, i }, then: 돌아서거나 내려선 다음에 할 일, spun: 겨누다가 돌아선 횟수, harp: 리라 { shafts, lines, round }, sun: 끌어내린 해, free: 해를 부른 뒤 쉬는 시간, must: 활대를 휘둘렀으면 다음에는 반드시 다른 것을 한다, air: 나는 중 { d, run, v, aim, .. }, ripples: 바닥의 현을 타고 달리는 떨림, nap: 케우스에 끌려 떨어져 정신을 차리는 시간, nova: 해가 한 번 터졌다, flew: 한 번 날아올랐다
+  vx = 0; gait = null; then = null; spun = 0; harp = null; sun = null; suns = 0; free = 0; must = 0; air = null; ripples = []; nap = 0; nova = 0; flew = 0; ward = 0; ring = 0;                    // gait: 걷는 중 { dir, n, i }, then: 돌아서거나 내려선 다음에 할 일, spun: 겨누다가 돌아선 횟수, harp: 리라 { shafts, lines, round }, sun: 끌어내린 해, free: 해를 부른 뒤 쉬는 시간, must: 활대를 휘둘렀으면 다음에는 반드시 다른 것을 한다, air: 나는 중 { d, run, v, aim, .. }, ripples: 바닥의 현을 타고 달리는 떨림, nap: 케우스에 끌려 떨어져 정신을 차리는 시간, nova: 해가 한 번 터졌다, flew: 한 번 날아올랐다, ward: 해를 부르고 끊어질 때까지 몸을 두른 불의 고리(이동안에는 상처를 입지 않는다), ring: 고리가 막아 낸 뒤 번쩍이는 시간
   /** arena: { x0, x1, y }, x: 처음 서 있는 자리 */
   constructor(arena, x) { this.a = arena; this.px = x; this.fy = arena.y; }
   get x() { return this.px - this.w / 2; } get y() { return this.fy - this.h; } get cx() { return this.px; } get cy() { return this.fy - 50; } get foot() { return this.fy; }
@@ -38,6 +39,7 @@ export class Apollo {
 
   /** 2페이즈에는 끌어내린 해가 한 번 터질 때까지 쓰러지지 않는다 */
   hurt(n, kx, ky, { heavy = false, stage }) {
+    if (this.alive && this.ward) { this.ring = .34; const s = sign(stage.player.cx - this.px) || 1; sfx('deny'); sfx('clang', .4, 1.5); stage.fx.sparks(this.px + s * 30, clamp(stage.player.cy, this.fy - 74, this.fy - 16), '#ffd66b', 12, 190); return 'block'; }
     if (!this.alive || ['shift', 'drop', 'crash'].includes(this.st)) return ''; const back = this.st === 'turned'; if (back) n = Math.round(n * 1.3); this.flash = .08; sfx('hit'); stage.fx.pop(this.px, this.fy - 96, n, back ? '#ffd66b' : heavy ? '#7fe8d6' : '#eafff6'); if (back) stage.fx.sparks(this.px, this.fy - 56, CORD[3], 8, 170);
     const half = this.max / 2; if (this.phase === 1) { this.hp = Math.max(half, this.hp - n); if (this.hp <= half) { this.let(); this.crowd = 0; this.set('shift'); stage.freeze(.14); stage.shake(5); stage.run(stage.def.shift(stage)); return 'hit'; } } else { const low = this.nova ? 0 : this.max * .22; this.hp = Math.max(low, this.hp - n); if (low && this.hp <= low && !OFF.includes(this.st) && this.st !== 'sun') { this.hurtSum = 0; stage.freeze(.1); stage.shake(4); this.call(stage, stage.player); return 'hit'; } if (!this.hp) { this.fall(stage); return 'hit'; } }
     this.hurtSum += n; if (CALM.includes(this.st) && this.hurtSum >= A.poise) this.away(stage); return 'hit';
@@ -45,7 +47,7 @@ export class Apollo {
   fall(stage) { this.alive = false; this.let(); this.sun = null; this.set('shift'); stage.freeze(.3); stage.shake(8); stage.shots = stage.shots.filter(q => q.stuck); stage.onBossDown(); }
 
   update(dt, stage) {
-    const p = stage.player; this.t += dt; this.stT += dt; this.wingT += dt; this.flash = Math.max(0, this.flash - dt); this.bit = Math.max(0, this.bit - dt); this.free = Math.max(0, this.free - dt); this.hum = this.hum.map(v => Math.max(0, v - dt * 1.5)); this.hpLag += (this.hp - this.hpLag) * Math.min(1, dt * 3); if (this.phase === 2) { this.broke += dt; this.hot = this.broke > .9; }
+    const p = stage.player; this.t += dt; this.stT += dt; this.wingT += dt; this.wardT += dt; this.ring = Math.max(0, this.ring - dt); this.flash = Math.max(0, this.flash - dt); this.bit = Math.max(0, this.bit - dt); this.free = Math.max(0, this.free - dt); this.hum = this.hum.map(v => Math.max(0, v - dt * 1.5)); this.hpLag += (this.hp - this.hpLag) * Math.min(1, dt * 3); if (this.phase === 2) { this.broke += dt; this.hot = this.broke > .9; }
     if (!this.alive) { this.deadT += dt; this.float(dt); return; } this.quiver = this.quiver.filter(q => q.alive && q.st !== 'fade'); if (this.st === 'hop') { this.leap(dt, stage); return; } if (this.st === 'drop' || this.st === 'crash') { this.enter(dt, stage); return; } if (this.st === 'vault' && !p.dead && !stage.cutscene) { this.vault(dt, stage, p); return; } this.rippling(dt, stage, p); if (AIR.includes(this.st) && !p.dead && !stage.cutscene) { this.wing(dt, stage, p); return; } this.float(dt); if (this.st === 'shift') return;
     if (p.dead || stage.cutscene) { if (this.st !== 'idle') { this.let(); this.sun = null; this.nap = 0; this.set('idle'); } this.cd = 1; return; }
     this.think(dt, stage, p);
@@ -230,7 +232,7 @@ export class Apollo {
   }
 
   // ── 해: 진짜 해에 현을 걸어 무대로 끌어내린다. 천장에 매단 소품 달의 그늘만 안전하다. 끝에는 해가 터진다 ──
-  call(stage, p) { this.suns++; this.let(); const x = this.a.x0 + 300, go = () => { if (this.face < 0) { this.turn(() => this.reach(stage)); return; } this.reach(stage); }; abs(x - this.px) > 40 ? this.hopTo(x, go) : go(); }
+  call(stage, p) { this.suns++; this.ward = 1; this.wardT = 0; this.let(); const x = this.a.x0 + 300, go = () => { if (this.face < 0) { this.turn(() => this.reach(stage)); return; } this.reach(stage); }; abs(x - this.px) > 40 ? this.hopTo(x, go) : go(); }
   reach(stage) { this.sun = { part: 'aim', k: 0, hot: 0, heat: 0, S: 0, v: 0, i: 0, end: this.suns > 1 ? 6.4 : 5.2, speed: this.suns > 1 ? 104 : 88 }; this.set('sun'); sfx('bow', 1, .8); stage.eyes = { x: this.px, until: stage.t + 3 }; }
   blaze(dt, stage, p) {
     const s = this.sun, t = this.stT, go = q => { s.part = q; this.stT = 0; }; if (!s) { this.set('idle'); return; } this.hurtSum = 0;
@@ -250,7 +252,7 @@ export class Apollo {
       go('burst'); this.nova = 1; stage.boom = 0; stage.boomX = s.S; sfx('nova'); stage.shake(14); for (let i = 0; i < 46; i++) stage.fx.ember(this.a.x0 + Math.random() * (this.a.x1 - this.a.x0), this.a.y - Math.random() * 90); if (out) p.damage(A.nova, sign(p.cx - this.px) || 1, stage, true); return;                    // 달 아래가 아니면 어디에서도, 구르고 있어도 피할 수 없다
     }
     if (s.part === 'burst') { if (abs(p.cx - s.S) > A.shade && !p.dead) p.damage(A.nova, sign(p.cx - s.S) || 1, stage); if (t > .24) { s.hot = 0; go('snap'); s.slack = 0; sfx('snap'); sfx('slack', 1, .8); } return; }
-    s.hot = Math.max(0, s.hot - dt * 3); s.k = Math.max(0, s.k - dt * 1.6); s.slack += dt; if (t > .46) { this.fly = s; this.sun = null; this.free = 9; this.set('tired'); this.hurtSum = 0; }                    // 현이 끊기면 앞으로 쏠렸다가 무릎을 꿇는다
+    s.hot = Math.max(0, s.hot - dt * 3); s.k = Math.max(0, s.k - dt * 1.6); s.slack += dt; if (t > .2) this.ward = 0; if (t > .46) { this.fly = s; this.sun = null; this.ward = 0; this.free = 9; this.set('tired'); this.hurtSum = 0; }                    // 현이 끊기면 앞으로 쏠렸다가 무릎을 꿇는다
   }
 
   pose() {
@@ -282,6 +284,7 @@ export class Apollo {
     if (this.tri && !this.tri.harp && ['call', 'pick', 'pluck'].includes(s)) { const h = this.at('hand'); for (const [i, q] of this.tri.shots.entries()) if (q.alive && q.stuck && i > this.tri.k) drawCord(ctx, cam, cord(h, q.tail, 26, 1.6, this.t * 30 + i), .3, .8); }          // 아직 튕기지 않은 현은 늘어져 있다
     if (s === 'pick' && this.sel?.alive) { const h = this.at('hand'), t = this.sel.tail, k = clamp((this.stT - .24) / (this.wait - .34), 0, 1); if (this.stT > .24) { drawPlan(ctx, cam, h, t, k, this.t); drawCord(ctx, cam, cord(h, t, (1 - k) * 22, 1.2 * k, this.t * 60), .35 + k * .3, .8); } shine(ctx, () => { glow(ctx, h[0] - cam.x, h[1] - cam.y, 12 + k * 8, '#ffd66b', .4 + k * .4); glow(ctx, t[0] - cam.x, t[1] - cam.y, 34, '#ffd66b', .9); }); }
     if (s === 'pluck' && this.sel?.alive) { const h = this.at('hand'); drawCord(ctx, cam, cord(h, this.sel.tail, 0, 4 * Math.exp(-this.stT * 6), this.t * 160), 1); shine(ctx, () => glow(ctx, h[0] - cam.x, h[1] - cam.y, 22, '#ffd66b', Math.max(0, 1 - this.stT * 2))); }                    // 현은 몸 뒤로 지나간다. 얼굴을 가리지 않는다
+    if (this.ward && this.alive) drawHalo(ctx, x, y, this.wardT, this.ring, this.sun?.part === 'snap' ? clamp(1 - this.stT / .2, 0, 1) : 1);
     drawChar(ctx, this.sheet, a, f, x, y, this.face, { sheet: white });
     if (s === 'draw' || s === 'tri' || s === 'vault' && this.stT > .3 && !this.shot || s === 'soar' && this.air?.aim && this.target) { const b = this.tip(), k = clamp(s === 'soar' ? this.air.aim / .25 : this.stT / (s === 'tri' ? .34 : s === 'vault' ? .6 : this.wait - A.lock), 0, 1); sight(ctx, cam, b, this.target, k, this.fixed, this.t); shine(ctx, () => glow(ctx, b[0] - cam.x, b[1] - cam.y, this.fixed ? 34 : 12 + k * 14, '#ffd66b', this.fixed ? 1 : .3 + k * .6)); }
     if (s === 'grab' || this.held) { const h = this.at('hand'), k = this.held ? 1 : Math.max(0, 1 - this.stT / A.grab); drawChar(ctx, 'shaft', this.look === 2 ? 'hot' : 'gold', 13, h[0] + 30 * this.face - cam.x, h[1] + 15 - cam.y, this.face); shine(ctx, () => glow(ctx, h[0] + 30 * this.face - cam.x, h[1] + 15 - cam.y, 20, '#ffd66b', k * .8)); }                    // 깃을 잡았으므로 촉은 날아온 쪽을 향한다

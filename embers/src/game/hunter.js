@@ -9,7 +9,7 @@ const abs = Math.abs, sign = Math.sign, clamp = (v, a, b) => Math.max(a, Math.mi
 export class Hunter {
   st = 'idle'; stT = 0; t = 0; face = 1; step = 0; cool = 1.6; on = false; side = 90; lift = 0; count = 0; volley = 1; left = 0; wait = 1.02; hold = false; eye = null; gone = false; away = null;           // away: 화면 밖에서 쏠 때 활이 있는 자리 [x, y](화면의 도트), on: 쏘아도 되는가, volley: 한 번에 이어 쏘는 화살, wait: 겨누는 시간, hold: 겨누기만 한다, eye: 주인공 대신 겨눌 자리를 돌려주는 함수
   /** sx: 처음 서 있는 화면 자리(도트), path: 딛고 다니는 배경 층 */
-  constructor(stage, sx = 420, path = 'row') { this.stage = stage; this.X = null; this.x0 = sx; this.path = path; this.lane = stage.back.lane(path); stage.back.hunter = this; this.shafts = []; }
+  constructor(stage, sx = 420, path = 'row') { this.stage = stage; this.X = null; this.x0 = sx; this.path = path; this.lane = stage.back.lane(path); stage.back.hunter = this; this.shafts = []; if (stage.again) this.cool = 3.6; }
   /** 화면의 sx 자리에 세운다 */
   place(sx) { this.X = sx - this.lane.x(this.stage.cam); }
   set(s) { this.st = s; this.stT = 0; }

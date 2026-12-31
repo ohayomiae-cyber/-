@@ -171,8 +171,10 @@ export class Stage {
     if (this.cutscene || p.dead) return; const on = (k, v) => { if (v && !this.used[k]) { this.used[k] = 1; this.usedAt[k] = this.t; this.saved ||= 'used'; } }, i = input.pressed;
     this.moved = (this.moved || 0) + (Math.abs(p.vx) > 90 && p.ground ? dt : 0); on('move', this.moved > .5); on('jump', p.airJumps < 1); on('attack', p.atk?.name === 'atk3'); on('dash', p.dashT > 0); on('hook', p.snake.state === 'hold' && p.snake.t > .25); on('zip', p.snake.state === 'zip'); on('weld', this.welds > 0); on('melt', this.melts > 0); on('sun', this.foes.some(f => f.hung)); on('drop', p.drop > 0);
   }
+  /** 되살아난 자리에서 아직 움직이지 않고 숨을 고르는 중인가(breath: 일어난 자리). 그동안에는 둘레의 몹이 나오거나 깨어나지 않는다 */
+  get resting() { if (!this.again || this.breath === 0) return false; const p = this.player; this.breath ??= p.cx; if (this.t < 3.4 && abs(p.cx - this.breath) < 22 && !p.atk && p.snake.state === 'idle') return true; this.breath = 0; return false; }
   /** 몹은 자리가 화면에 들어왔을 때 소환진에서 나온다. 연출이 도는 동안에는 기다린다. lead: 대본이 직접 부르는 몹 */
-  summon() { if (this.cutscene || this.player.dead || this.fade > .4) return; let n = 0; for (const f of this.foes) if (f.due && !f.lead && this.sees(f)) f.arrive(this, n++ * .14); }
+  summon() { if (this.cutscene || this.player.dead || this.fade > .4) return; if (this.resting) return; let n = 0; for (const f of this.foes) if (f.due && !f.lead && this.sees(f)) f.arrive(this, n++ * .14); }
   /** 그 자리의 소환진이 플레이어에게 보이는가 */
   sees(f) { const p = this.player, c = this.cam; return f.cx > c.x + 16 && f.cx < c.x + view.ww - 16 && (f.foot > c.y + 24 && f.foot < c.y + view.wh + 8 || abs(f.cx - p.cx) < 130 && abs(f.foot - p.foot) < 200); }
   /** 몹이 쓰러진 자리에 남는 것(빈 기둥, 주저앉은 우의). life 가 있으면 그만큼 있다가 옅어진다 */
@@ -191,7 +193,7 @@ export class Stage {
 
   // ── 카메라 ──
   aimCam() {
-    const p = this.player, f = this.focus, x = (f ? f.x ?? f.cx : this.boss?.alive && this.boss.camX ? clamp(this.boss.camX(p), p.cx + 30 - view.ww / 2, p.cx - 30 + view.ww / 2) : p.cx + this.look) - view.ww / 2, y = (f ? (f.foot ?? f.y) - 22 : this.boss ? this.boss.a.y - 22 + (this.boss.sink || 0) : p.cy) - view.wh * .64; let x0 = 0, x1 = this.map.pw; if (this.arena) { x0 = this.arena.d.x0 * T - 8; x1 = (this.arena.d.x1 + 1) * T + 8; } else if (this.frame || this.bounds) [x0, x1] = [(this.frame || this.bounds)[0] - 30, (this.frame || this.bounds)[1] + 30];          // frame: 주인공이 없는 곳을 비출 때 카메라만 가두는 범위
+    const p = this.player, f = this.focus, bx = !f && this.boss?.alive ? this.boss.camX?.(p) ?? null : null, x = (f ? f.x ?? f.cx : bx !== null ? clamp(bx, p.cx + 30 - view.ww / 2, p.cx - 30 + view.ww / 2) : p.cx + this.look) - view.ww / 2, y = (f ? (f.foot ?? f.y) - 22 : this.boss ? this.boss.a.y - 22 + (this.boss.sink || 0) : p.cy) - view.wh * .64; let x0 = 0, x1 = this.map.pw; if (this.arena) { x0 = this.arena.d.x0 * T - 8; x1 = (this.arena.d.x1 + 1) * T + 8; } else if (this.frame || this.bounds) [x0, x1] = [(this.frame || this.bounds)[0] - 30, (this.frame || this.bounds)[1] + 30];          // frame: 주인공이 없는 곳을 비출 때 카메라만 가두는 범위
     if (x1 - x0 < view.ww) { const m = clamp((x0 + x1 - view.ww) / 2, 0, Math.max(0, this.map.pw - view.ww)); x0 = m; x1 = m + view.ww; } return [clamp(x, x0, x1 - view.ww), clamp(y, 0, this.map.ph - view.wh)];
   }
   snap() { this.look = this.player.face * 24; [this.cx, this.cy] = this.aimCam(); this.setCam(); }
@@ -207,7 +209,7 @@ export class Stage {
   /** 세계의 x 가 화면의 어디인지, 그리고 그 화면의 폭 [x, 왼쪽 끝, 오른쪽 끝] */
   screenX(x) { if (!this.split) return [(x - this.cam.x) * U, 0, view.w]; const w = view.w >> 1, i = abs(x - this.split[0]) < abs(x - this.split[1]) ? 0 : 1; return [i * w + (x - this.splitX(i)) * U, i * w, i * w + w]; }
   draw(ctx) {
-    if (this.hold > 0) this.setCam(); const W = view.w, H = view.h, pen = this.pen ??= new Pen(ctx); pen.g = ctx;
+    this.caps = []; this.bubble = null; if (this.hold > 0) this.setCam(); const W = view.w, H = view.h, pen = this.pen ??= new Pen(ctx); pen.g = ctx;
     if (this.split) {                                              // 양쪽 계단을 한 화면에
       this.split.forEach((cx, i) => { const w = W >> 1; ctx.save(); ctx.beginPath(); ctx.rect(i * w, 0, w, H); ctx.clip(); ctx.translate(i * w, 0); this.world(pen, { x: this.splitX(i), y: this.cam.y, y0: this.cam.y0 }); ctx.restore(); }); ctx.fillStyle = '#04070c'; ctx.fillRect((W >> 1) - 3, 0, 6, H);
     } else this.world(pen, this.cam);
@@ -257,7 +259,7 @@ export class Stage {
   }
   keyName(h) { return input.device === 'touch' ? h.touch : input.device === 'pad' ? h.pad : keys.fill(h.kb); }
   keycap(ctx, key, label, cx, Y, al = 1) {
-    const kw = key ? textWidth(key, 'Galmuri11B') + 12 : 0, lines = this.wrap(label, view.w - kw - 34, 'Galmuri11'), lw = label ? Math.max(...lines.map(l => textWidth(l, 'Galmuri11'))) : -6, X = clamp(Math.round(cx - (kw + 6 + lw) / 2), 6, Math.max(6, view.w - kw - lw - 14)); ctx.globalAlpha = al * .78; ctx.fillStyle = '#05090f'; ctx.fillRect(X - 5, Y - 5, kw + lw + (kw ? 17 : 10), 11 + lines.length * 17); ctx.globalAlpha = al;
+    const kw = key ? textWidth(key, 'Galmuri11B') + 12 : 0, lines = this.wrap(label, view.w - kw - 34, 'Galmuri11'), lw = label ? Math.max(...lines.map(l => textWidth(l, 'Galmuri11'))) : -6, X = clamp(Math.round(cx - (kw + 6 + lw) / 2), 6, Math.max(6, view.w - kw - lw - 14)); ctx.globalAlpha = al * .78; ctx.fillStyle = '#05090f'; ctx.fillRect(X - 5, Y - 5, kw + lw + (kw ? 17 : 10), 11 + lines.length * 17); ctx.globalAlpha = al; if (al > .2) this.caps?.push({ x: X - 5, y: Y - 5, w: kw + lw + (kw ? 17 : 10), h: 11 + lines.length * 17 });
     if (kw) { ctx.fillStyle = '#04070c'; ctx.fillRect(X - 1, Y - 1, kw + 2, 20); ctx.fillStyle = '#e4e7df'; ctx.fillRect(X, Y, kw, 15); ctx.fillStyle = '#8a94a3'; ctx.fillRect(X, Y + 15, kw, 3); ctx.globalAlpha = 1; text(ctx, key, X + 6, Y, { font: 'Galmuri11B', color: '#17222c', outline: '', alpha: al }); } ctx.globalAlpha = 1; lines.forEach((l, i) => text(ctx, l, X + (kw ? kw + 7 : 0), Y + 1 + i * 17, { alpha: al }));
   }
   drawHints(ctx, cam) {
@@ -279,10 +281,15 @@ export class Stage {
   drawUse(ctx, cam) { const u = this.near; this.keycap(ctx, this.keyName({ kb: '{use1}', pad: 'Y', touch: '조사' }), u.label, (u.x * T - cam.x) * U, Math.round(((u.y - (u.h ?? 5.6)) * T - cam.y) * U + Math.sin(this.t * 4))); }
 
   wrap(s, w, font) { const out = []; for (const para of s.split('\n')) { let line = ''; for (const word of para.split(' ')) { const n = line ? line + ' ' + word : word; if (line && textWidth(n, font) > w) { out.push(line); line = word; } else line = n; } out.push(line); } return out; }
+  /** 말풍선이 조작 안내를 덮지 않을 자리. 위로 비켜 보고, 자리가 없으면 옆으로 비킨다 */
+  clear(x, y, w, h, a, b) {
+    const hits = (X, Y) => this.caps.some(c => X < c.x + c.w + 3 && X + w + 3 > c.x && Y < c.y + c.h && Y + h + 9 > c.y); if (!hits(x, y)) return [x, y];
+    for (const Y of this.caps.map(c => c.y - h - 10).sort((p, q) => q - p)) if (Y >= 22 && !hits(x, Y)) return [x, Y]; for (const X of this.caps.flatMap(c => [c.x - w - 6, c.x + c.w + 6]).sort((p, q) => abs(p - x) - abs(q - x))) if (X >= a + 6 && X + w <= b - 6 && !hits(X, y)) return [X, y]; return [x, y];
+  }
   drawTalk(ctx) {
     const k = this.talk || this.aside, dots = mum(k.s), lines = this.wrap(k.s, Math.min(330, (this.split && k.who ? view.w >> 1 : view.w) - 44), 'Galmuri11'), w = dots ? k.s.length * 7 + 19 : Math.max(...lines.map(l => textWidth(l, 'Galmuri11'))) + 20, h = lines.length * 17 + 11; let left = Math.floor(k.t / pace(k.s)), who = k.who, x, y;
     if (who && (this.photo || this.plate)) { x = Math.round((view.w - w) / 2); y = view.h - h - 34; ctx.fillStyle = '#04070c'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#e4e7df'; ctx.fillRect(x, y, w, h); }                                     // 그림을 들여다보는 동안에는 그림 아래에서 말한다
-    else if (who) { const [sx, a, b] = this.screenX(who.cx); x = clamp(Math.round(sx - w / 2), a + 8, b - w - 8); y = Math.max(26, Math.round(((who.top ?? who.foot - 66) - this.cam.y) * U) - h - 10); ctx.fillStyle = '#04070c'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); const tx = clamp(Math.round(sx), x + 10, x + w - 12); for (let i = 0; i < 7; i++) ctx.fillRect(tx - 5 + i, y + h + i, 9 - i, 1); ctx.fillStyle = who.radio ? '#13302b' : '#e4e7df'; ctx.fillRect(x, y, w, h); for (let i = 0; i < 5; i++) ctx.fillRect(tx - 4 + i, y + h + i, 7 - i, 1); if (who.radio) { ctx.fillStyle = '#2f7a62'; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); } }
+    else if (who) { const [sx, a, b] = this.screenX(who.cx); x = clamp(Math.round(sx - w / 2), a + 8, b - w - 8); y = Math.max(26, Math.round(((who.top ?? who.foot - 66) - this.cam.y) * U) - h - 10); { const [X, Y] = this.clear(x, y, w, h, a, b), e = this.t - (k.at ?? -1); k.dx = e > .3 ? X - x : k.dx + (X - x - k.dx) * Math.min(1, e * 14); k.dy = e > .3 ? Y - y : k.dy + (Y - y - k.dy) * Math.min(1, e * 14); k.at = this.t; x = Math.round(x + k.dx); y = Math.round(y + k.dy); } this.bubble = { x, y, w, h: h + 7 }; ctx.fillStyle = '#04070c'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); const tx = clamp(Math.round(sx), x + 10, x + w - 12); for (let i = 0; i < 7; i++) ctx.fillRect(tx - 5 + i, y + h + i, 9 - i, 1); ctx.fillStyle = who.radio ? '#13302b' : '#e4e7df'; ctx.fillRect(x, y, w, h); for (let i = 0; i < 5; i++) ctx.fillRect(tx - 4 + i, y + h + i, 7 - i, 1); if (who.radio) { ctx.fillStyle = '#2f7a62'; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); } }
     else { x = Math.round((view.w - w) / 2); y = view.h - h - 28; ctx.globalAlpha = .82; ctx.fillStyle = '#04070c'; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; }
     if (dots) { ctx.fillStyle = who ? '#17222c' : '#dfe7e2'; for (let i = 0; i < Math.min(left, k.s.length); i++) ctx.fillRect(x + 12 + i * 7, y + (h >> 1) - 1, 2, 2); } else lines.forEach((l, i) => { text(ctx, l.slice(0, Math.max(0, left)), x + 10, y + 5 + i * 17, who?.radio ? { color: '#9ff5c8', outline: '#0a1c18' } : who ? { color: '#17222c', outline: '' } : {}); left -= l.length; });
   }

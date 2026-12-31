@@ -19,7 +19,7 @@ export function drawHud(ctx, st) {
   if (st.flags.pulse && (st.bars < .5 || st.showPulse) && !st.noPulse) drawPulse(ctx, st, f);
   if (st.boss && (!st.cutscene || !st.boss.alive)) (st.boss.mini ? drawMini : drawBoss)(ctx, st, st.boss, f);
   if (st.msg && !st.title && !st.card) {
-    const a = Math.min(1, st.msg.t * 2), font = 'Galmuri11B', lines = st.wrap(st.msg.s, W - 44, font), w = Math.max(...lines.map(l => textWidth(l, font))), Y = Math.round(view.h * .2); ctx.globalAlpha = a * .75; f('#04070c', Math.round(W / 2 - w / 2) - 14, Y - 6, w + 28, 9 + lines.length * 17); ctx.globalAlpha = 1;
+    const a = Math.min(1, st.msg.t * 2), font = 'Galmuri11B', lines = st.wrap(st.msg.s, W - 44, font), w = Math.max(...lines.map(l => textWidth(l, font))), H = 9 + lines.length * 17, X0 = Math.round(W / 2 - w / 2) - 14, Y0 = Math.round(view.h * .2), all = [...st.caps || [], ...st.bubble ? [st.bubble] : []], free = y => y >= 40 && y < view.h - 110 && !all.some(c => X0 < c.x + c.w && X0 + w + 28 > c.x && y - 8 < c.y + c.h && y + H - 4 > c.y), want = [Y0, ...all.flatMap(c => [c.y - H + 1, c.y + c.h + 11])].filter(free).sort((p, q) => Math.abs(p - Y0) - Math.abs(q - Y0))[0] ?? Y0, Y = st.msg.y = Math.round(st.msg.y === undefined ? want : st.msg.y + (want - st.msg.y) * .3); ctx.globalAlpha = a * .75; f('#04070c', X0, Y - 6, w + 28, H); ctx.globalAlpha = 1;
     lines.forEach((l, i) => text(ctx, l, W / 2, Y + i * 17, { font, color: '#efe9cf', align: 'center', alpha: a }));
   }
   if (st.title) drawCard(ctx, st.title, st.title.t);

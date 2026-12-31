@@ -81,7 +81,7 @@ const game = {
     this.menu = new Menu([this.grade(() => save.level, v => { save.level = v; save.store(); }), level('효과음', 'sfx'), level('환경음', 'amb'), level('보스 음악', 'bgm'), flip('화면 흔들림', () => save.shake, () => { save.shake = !save.shake; apply(); }),
       ...(document.fullscreenEnabled ? [flip('전체 화면', () => !!document.fullscreenElement, () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }); })] : []),
       { label: '조작 · 키 바꾸기', act: () => { const m = this.menu; this.menu = new Keymap({ back: () => { this.menu = m; }, save: () => { save.keys = keys.data; save.store(); } }); } },
-      { label: '기본값으로', act: () => { Object.assign(save, DEFAULTS); apply(); } }, { label: '뒤로', act: back }], { back, title: '설정', width: 210, gap: 21 });
+      { label: '기본값으로', act: () => { Object.assign(save, DEFAULTS, { level: 1 }); apply(); } }, { label: '뒤로', act: back }], { back, title: '설정', width: 210, gap: 21 });
   },
   /** 치트: 이 스테이지에서 다음에 만날 보스 앞으로 건너뛴다. 이미 이긴 보스나 싸우고 있는 보스는 빼고 고른다 */
   ahead() {
@@ -159,7 +159,10 @@ const game = {
 };
 
 const boot = document.getElementById('boot'), touch = document.getElementById('touch');
+/** 휴대폰인가: 손가락으로 쓰는 작은 화면. 태블릿의 짧은 변은 600 이 넘고, 마우스를 쓰는 컴퓨터는 창이 작아도 해당하지 않는다 */
+const phone = () => navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
 async function main() {
+  if (phone()) { boot.className = 'phone'; boot.querySelector('span').innerHTML = 'Embers는 휴대폰에서는<br>실행되지 않습니다.<br><br>태블릿, 노트북, 컴퓨터에서<br>열어 주십시오.'; boot.querySelector('p').remove(); return; }
   save.load(); initView(document.getElementById('screen')); input.init(view.canvas); initTouch(touch); input.menu = () => game.scene !== 'play' || game.paused; setVolume(save.sfx / 10, save.amb / 10, save.bgm / 10); input.onFirst = unlockAudio;
   await loadAssets(p => { boot.querySelector('b').style.width = p * 100 + '%'; }); boot.remove(); game.title();
   addEventListener('visibilitychange', () => { sleep(document.hidden); if (document.hidden && game.scene === 'play' && !game.paused) game.pause(true); });

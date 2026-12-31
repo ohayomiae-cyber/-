@@ -32,7 +32,7 @@ export class Arcade {
     if (input.pressed.dash) this.del(); if (input.pressed.confirm || input.pressed.jump || input.pressed.attack && input.aimMode !== 'mouse') this.hit(KEYS[this.i]);
   }
 
-  /** 화면 가운데에 오락기를 크게 그린다. 세로로 든 휴대폰에서는 손가락으로 누를 수 있게 두 배로 그린다 */
+  /** 화면 가운데에 오락기를 크게 그린다. 세로로 든 태블릿에서는 손가락으로 누를 수 있게 두 배로 그린다 */
   draw(ctx, w, h) {
     ctx.globalAlpha = .72; ctx.fillStyle = '#05070b'; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; const z = this.z = input.device === 'touch' && w >= 688 && h >= 472 ? 2 : 1; ctx.save(); ctx.scale(z, z); this.face(ctx, w / z, h / z); ctx.restore();
   }

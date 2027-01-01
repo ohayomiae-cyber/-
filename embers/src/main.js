@@ -3,7 +3,7 @@ import { view, initView, present } from './core/view.js';
 import { input } from './core/input.js';
 import { keys } from './core/keys.js';
 import { initTouch } from './core/touch.js';
-import { loadAssets, text, textWidth } from './core/assets.js';
+import { loadAssets, shelf, text, textWidth } from './core/assets.js';
 import { hush, unlockAudio, setVolume, ambience, sfx, sleep } from './core/audio.js';
 import { Stage } from './game/stage.js';
 import { Title } from './game/title.js';
@@ -24,12 +24,15 @@ import stage4 from './data/stage4/index.js';
 import stage5 from './data/stage5/index.js';
 import stage6 from './data/stage6/index.js';
 import story from './data/story/index.js';
+import { ALL, TITLE, artOf } from './data/packs.js';
 
 const KEY = 'embers', DEFAULTS = { sfx: 8, amb: 7, bgm: 7, shake: true };
 const STAGES = [stage1, stage2, stage3, stage4, stage5, stage6], ROOMS = Object.assign({}, story, ...STAGES.map(s => s.rooms)), BEST = ['best', 'best2', 'best3', 'best4', 'best5', 'best6'];
 /** 이 방이 몇 번째 스테이지의 것인가 (0부터. 스테이지 바깥은 -1) */
 STAGES.forEach((s, i) => { for (const d of Object.values(s.rooms)) d.no = i + 1; });          // 방마다 몇 번째 스테이지인지 적어 둔다
 const stageOf = room => STAGES.findIndex(s => room in s.rooms);
+/** 이 방 다음에 갈 만한 방. 그 방의 그림을 미리 펼쳐 둔다 */
+const after = def => { const row = Object.values(STAGES[def.no - 1]?.rooms || {}); return row[row.indexOf(def) + 1] || null; }, entrance = no => ROOMS[STAGES[no]?.first] || null;
 /** 이 방의 연출을 건너뛸 수 있는가. 건너뛴 자리가 지금 이 자리면 건너뛸 것이 없다 */
 const skips = ({ def: d, flags }) => d.next && !(d.next === d.id && Object.keys(d.nextFlags || {}).every(k => flags[k]));
 const KEEP = ['sfx', 'amb', 'bgm', 'shake', 'level', 'keys', 'other', 'best', 'best2', 'best3', 'best4', 'best5', 'best6', 'run', 'seen', 'cleared', 'heard', 'slip', 'unplug', 'call', 'used', 'parts', 'gear', 'forged', 'lamp', 'boons', 'toy', 'key', 'mods'];         // 저장하는 값
@@ -54,6 +57,7 @@ const game = {
   scene: 'title', stage: null, menu: null, paused: false, t: 0, cardT: 9, next: null,
 
   title() {
+    const soon = artOf(ROOMS[save.run?.room] || ROOMS[save.seen ? 'lobby' : 'opening']); shelf.keep([...TITLE, ...soon]); shelf.take(soon);
     this.scene = 'title'; this.paused = false; this.watch = false; this.stage = new Title(); ambience('metro'); this.t = 0; input.tap = null;
     const fresh = { label: save.seen ? '새로하기' : '시작', act: () => this.begin() };
     this.menu = new Menu([...(save.seen ? [{ label: '이어하기', act: () => this.go(() => this.play({ room: save.run ? 'resume' : 'lobby' })) }] : []), fresh, ...(save.seen ? [{ label: '오프닝 다시 보기', act: () => this.go(() => { this.watch = true; this.play({ room: 'opening' }); }) }] : []), { label: '설정', act: () => this.settings() }], { gap: 21 });
@@ -68,10 +72,17 @@ const game = {
   grade: (get, set) => ({ label: '난이도', value: () => LEVELS[get()].name, set: d => set((get() + d + LEVELS.length) % LEVELS.length) }),
   /** keep.room 으로 들어간다. 'title' 타이틀, 'start' 1스테이지 처음부터, 'start2' ~ 'start6' 그 스테이지 처음부터, 'resume' 하던 곳부터 */
   play(keep) {
-    if (keep.room === 'title') return this.title(); if (keep.room === 'resume' && save.run) keep = save.run; const name = k => { const n = /^start(\d?)$/.exec(k.room); return n || !ROOMS[k.room] ? { room: STAGES[(n?.[1] || 1) - 1].first, ...(k.cheated && { cheated: 1 }) } : k; }; keep = name(keep);
+    if (keep.room === 'title') return this.hold(TITLE, keep) || this.title(); if (keep.room === 'resume' && save.run) keep = save.run; const name = k => { const n = /^start(\d?)$/.exec(k.room); return n || !ROOMS[k.room] ? { room: STAGES[(n?.[1] || 1) - 1].first, ...(k.cheated && { cheated: 1 }) } : k; }; keep = name(keep);
     if (keep.room === 'lobby' || stageOf(keep.room) >= 0) this.watch = false; if (save.cheats.skip && !this.watch) for (let i = 0; i < 6 && skips({ def: ROOMS[keep.room], flags: keep.flags || {} }); i++) { const d = ROOMS[keep.room]; keep = name({ ...keep, room: d.next, flags: { ...keep.flags, ...d.nextFlags } }); }      // 이야기만 있는 방은 들르지 않는다
-    this.scene = 'play'; this.paused = false; this.fast = this.skim = this.veil = 0; this.cardT = 9; const def = ROOMS[keep.room]; this.no = Math.max(0, stageOf(keep.room)); this.stage = new Stage(def, keep, save); this.stage.shakeOn = save.shake; ambience(def.amb || 'metro'); this.menu = null; if (!def.calm) this.record();
+    const def = ROOMS[keep.room], art = artOf(def); if (this.hold(art, keep)) return;
+    this.scene = 'play'; this.paused = false; this.fast = this.skim = this.veil = 0; this.cardT = 9; this.no = Math.max(0, stageOf(keep.room)); this.stage = new Stage(def, keep, save); this.stage.shakeOn = save.shake; ambience(def.amb || 'metro'); this.menu = null; if (!def.calm) this.record();
     const row = Object.values(STAGES[this.no].rooms), n = row.indexOf(def), T = n < 0 ? null : def.tune || row[n + 1]?.tune; if (T) prepare(T + '.a', T + '.b');          // 보스방에 들어가기 전에 음악을 만들어 둔다
+    const soon = artOf(def.no ? after(def) : ROOMS[save.run?.room] || entrance(Math.min(save.cleared, STAGES.length - 1))); shelf.keep([...art, ...soon]); shelf.take(art, true); shelf.take(soon);          // 앞 스테이지의 그림은 내리고, 다음에 갈 곳의 그림을 천천히 펼친다
+  },
+  /** 들어갈 방의 그림이 펼쳐질 때까지 어두운 채로 기다린다. 기다려야 하면 true. 8초가 지나도 안 되는 기기에서는 그 뒤로 기다리지 않는다(그림은 그때그때 펼쳐진다) */
+  hold(art, keep) {
+    const now = performance.now(); shelf.take(art, true); if (this.held && now - this.held > 8000) this.rough = true; if (!this.live || this.rough || shelf.ready(art)) { this.held = 0; return false; }
+    this.held ||= now; this.next = { f: () => this.play(keep), t: 0 }; return true;
   },
   /** 진행 저장: 비상등을 켜거나 방을 옮길 때 */
   record() { save.run = this.stage.keep; save.store(); },
@@ -120,7 +131,7 @@ const game = {
 
   step(dt) {
     input.tick(); this.t += dt; const s = this.stage;
-    if (this.next) { s.fade += (1 - s.fade) * Math.min(1, dt * 14); if ((this.next.t -= dt) <= 0) { const f = this.next.f; this.next = null; this.paused = false; input.tap = null; f(); } return; }
+    if (this.next) { s.fade += (1 - s.fade) * Math.min(1, dt * 14); if ((this.next.t -= dt) <= 0) { const f = this.next.f; this.next = null; this.paused = false; input.tap = null; this.live = !this.manual; f(); this.live = false; } return; }
     if (this.scene === 'title') { const on = s.open; s.update(dt); if (on) this.menu.update(); else input.tap = null; return; }
     if (this.scene === 'clear') { s.update(dt); if (this.t > .8) this.menu.update(); else input.tap = null; return; }
     if (input.pressed.pause && !this.menu?.back) { this.pause(!this.paused); input.pressed.pause = false; } if (input.pressed.debug) s.debug = !s.debug;
@@ -132,12 +143,12 @@ const game = {
     if (cut && !s.cutscene && s.flags.intro && !s.flags.carded) { s.flags.carded = 1; this.cardT = 0; } if (s.ask) { const q = s.ask; s.ask = null; this.asking(q); return; }
     s.card = !s.cutscene && this.cardT < 3.4; if (s.saved) { s.saved === true && !s.def.calm ? this.record() : save.store(); s.saved = false; } if (s.exit && !this.next) this.go(() => this.play(s.exit), false);
     if (s.player.dead && s.dead <= 0) this.go(() => this.play({ ...s.keep, again: 1 }));
-    if (s.done) { this.scene = 'clear'; this.t = 0; this.dark = s.fadeTo; s.fade = s.fadeTo = 0; save.run = null; save.cleared = Math.max(save.cleared, this.no + 1); const old = save.record(this.no, s.low); this.best = !s.cheated && (!old || s.time < old); if (this.best) save.keep(this.no, s.low, s.time); save.store(); const next = this.no < STAGES.length - 1 && this.no !== 3 ? [[['중앙재생병원으로', '이어지는 이야기로', '아침이 된 상가로', '', '폐화물 부두로'][this.no], 'start' + (this.no + 2)]] : [], home = [[this.no === 3 ? '다음 야간 근무로' : '대기실로', 'lobby']]; this.gift = fresh(save).find(k => BOONS[k].won === this.no + 1);
+    if (s.done) { this.scene = 'clear'; this.t = 0; this.dark = s.fadeTo; s.fade = s.fadeTo = 0; save.run = null; save.cleared = Math.max(save.cleared, this.no + 1); const old = save.record(this.no, s.low); this.best = !s.cheated && (!old || s.time < old); if (this.best) save.keep(this.no, s.low, s.time); save.store(); const next = this.no < STAGES.length - 1 && this.no !== 3 ? [[['중앙재생병원으로', '이어지는 이야기로', '아침이 된 상가로', '', '폐화물 부두로'][this.no], 'start' + (this.no + 2)]] : [], home = [[this.no === 3 ? '다음 야간 근무로' : '대기실로', 'lobby']]; this.gift = fresh(save).find(k => BOONS[k].won === this.no + 1); shelf.take(artOf(next.length && !this.gift ? entrance(this.no + 1) : ROOMS.lobby));
       this.menu = new Menu([...(this.gift ? [...home, ...next] : [...next, ...home]), ['다시 하기', 'start' + (this.no + 1)], ['타이틀로', 'title']].map(([label, room]) => ({ label, act: () => this.go(() => this.play({ room })) }))); }
   },
 
   draw() {
-    const { ctx, w, h } = view, s = this.stage; if (this.scene === 'title') s.draw(ctx, this.menu, STAGES.map((_, i) => save.record(i, save.level)), save.level === 1 ? '' : LEVELS[save.level].name); else s.draw(ctx);
+    const { ctx, w, h } = view, s = this.stage; if (this.next || this.scene === 'title') shelf.warm(ctx); if (this.held) return this.drawHold(ctx, w, h); if (this.scene === 'title') s.draw(ctx, this.menu, STAGES.map((_, i) => save.record(i, save.level)), save.level === 1 ? '' : LEVELS[save.level].name); else s.draw(ctx);
     if (this.scene === 'title');
     else if (this.scene === 'play') { if (!(s.player.deadT > .3)) drawHud(ctx, s); if (!s.cutscene && !s.player.dead) drawCard(ctx, STAGES[this.no], this.cardT); if (this.fast > .45) text(ctx, '빨리 감기 >>', w - (input.device === 'touch' ? 70 : 14), 7, { font: 'Galmuri9', color: '#8fd8b8', align: 'right' }); else if (s.cutscene && s.bars > .9 && s.t % 60 < 6) text(ctx, skips(s) && input.device !== 'touch' ? `꾹 누르면 빨리 감는다 · ${input.device === 'pad' ? 'Start' : keys.name('pause', 'key')} 건너뛰기` : '꾹 누르면 빨리 감는다', w - (input.device === 'touch' ? 70 : 14), 7, { font: 'Galmuri9', color: '#5f7f78', align: 'right' }); if (s.player.dead) drawFall(ctx, s); }
     else this.drawClear(ctx, w, h);
@@ -145,6 +156,8 @@ const game = {
     if (this.menu instanceof Arcade || this.menu instanceof Keymap || this.menu instanceof Forge) this.menu.draw(ctx, w, h); else if (this.menu?.title) this.drawPanel(ctx, w, h);
     s.drawFade(ctx); present();
   },
+  /** 그림이 펼쳐지기를 기다리는 동안. 금방 끝나면 어둡기만 하고, 길어지면 알린다 */
+  drawHold(ctx, w, h) { ctx.fillStyle = '#05090f'; ctx.fillRect(0, 0, w, h); const t = (performance.now() - this.held) / 1000; if (t > .7) text(ctx, '불러오는 중입니다' + '.'.repeat(Math.floor(t * 2.5) % 4), w - 110, h - 24, { font: 'Galmuri9', color: '#8fa9a6' }); present(); },
   /** 제목이 있는 메뉴는 화면 가운데 판 위에. note 가 있으면 그 아래에 작은 설명을 적는다 */
   drawPanel(ctx, w, h) {
     ctx.globalAlpha = .6; ctx.fillStyle = '#05070b'; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; const m = this.menu, note = m.note?.() || [], pw = 270, ph = m.height + 74 + (m.notes ? m.notes * 14 + 4 : 0), x = Math.round((w - pw) / 2), y = Math.max(1, Math.round((h - ph) / 2));
@@ -165,7 +178,7 @@ const phone = () => navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse
 async function main() {
   if (phone()) { boot.className = 'phone'; boot.querySelector('span').innerHTML = 'Embers는 휴대폰에서는<br>실행되지 않습니다.<br><br>태블릿, 노트북, 컴퓨터에서<br>열어 주십시오.'; boot.querySelector('p').remove(); return; }
   save.load(); initView(document.getElementById('screen')); input.init(view.canvas); initTouch(touch); input.menu = () => game.scene !== 'play' || game.paused; setVolume(save.sfx / 10, save.amb / 10, save.bgm / 10); input.onFirst = unlockAudio;
-  await loadAssets(p => { boot.querySelector('b').style.width = p * 100 + '%'; }); boot.remove(); game.title();
+  await loadAssets(ALL, TITLE, p => { boot.querySelector('b').style.width = p * 100 + '%'; }); boot.remove(); game.title();
   addEventListener('visibilitychange', () => { sleep(document.hidden); if (document.hidden && game.scene === 'play' && !game.paused) game.pause(true); });
   let last = performance.now(), acc = 0;
   const frame = now => {

@@ -1,6 +1,6 @@
 # Embers
 
-버전 0.253
+버전 0.254
 
 타락한 신과 괴물이 숨어든 현대 도시를 배경으로 한 도트 액션 플랫포머입니다. 주인공은 철제 용접면을 쓴 흰 머리의 지하철 야간 전기 정비공, 헤파이스토스의 후예입니다.
 빌드 과정이나 외부 라이브러리 없이 브라우저에서 바로 돕니다. 태블릿, 노트북, 컴퓨터에서 실행됩니다. 휴대폰에서는 안내 화면만 나옵니다(`src/main.js` 의 `phone`).
@@ -239,6 +239,7 @@ Tab 을 누르면 게임이 멈추고 이어하기, 설정, 이 스테이지 처
 | `src/game/title.js` | 시작 화면. 그림 위의 불빛과 불씨, 화면 크기에 따른 자리 |
 | `src/game/menu.js`, `keymap.js`, `hud.js` | 메뉴와 설정, 조작표 겸 키 바꾸기 화면, 체력과 보스 막대 |
 | `src/game/arcade.js`, `src/core/lock.js` | 대기실 오락기의 글자판, 비밀 코드를 확인하는 자물쇠. 치트 메뉴와 스토리 건너뛰기는 `src/main.js` 의 `cheats` `ahead` `play` `step` |
+| `src/data/packs.js` | 방마다 쓰는 그림의 목록. PNG 는 켤 때 모두 받지만 펼친 그림은 지금 있는 스테이지의 것만 메모리에 둔다(`core/assets.js` 의 `shelf`). 방에 들어갈 때 어두운 동안 펼치고, 다음에 갈 방의 것은 미리 천천히 펼친다. **그림을 새로 쓰면 여기에도 적는다.** 빠뜨려도 제대로 그려지지만 처음 나올 때 잠깐 느려진다 |
 | `src/core/` | 화면 크기(`view.js`), 그리기 도구(`pen.js`), 그림 읽기(`assets.js`), 입력(`input.js`), 키 배치(`keys.js`), 타일 충돌, 효과음(`audio.js`), 보스 음악의 악기와 소리 만들기(`synth.js`, 화면과 따로 도는 일꾼 `smith.js`), 보스 음악 재생(`music.js`) |
 | `assets/` | 게임이 읽는 PNG 와 `atlas.json` |
 | `tools/art/` | 위 PNG 를 만드는 파이썬 코드 |
@@ -297,6 +298,8 @@ pip install pillow numpy
 npm pack galmuri && tar xzf galmuri-*.tgz                  # 간판 글자용 폰트
 GALMURI=$PWD/package/dist python3 tools/art/build.py       # 전부. 일부만: build.py hero janus props
 ```
+
+소품은 쓰이는 곳끼리 모아 `props.png`(어디서나 쓰는 것)와 `p_*.png` 열 장으로 나뉩니다. 소품 모듈을 새로 만들면 `build.py` 의 `PAGES` 에 넣고, 다른 스테이지에서도 쓰는 소품은 `SHARED` 에 적습니다.
 
 ## 라이선스
 

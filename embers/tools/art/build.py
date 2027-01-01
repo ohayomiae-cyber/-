@@ -13,6 +13,10 @@ from pix import Canvas, U
 OUT = os.path.abspath(os.path.join(HERE, '..', '..', 'assets'))
 CAST = dict(hero='people', mate='folk', pal='pal', duo='pal', shade='mobs', soul='folk', vendor='folk', gateman='mobs', signal='mobs', janus='janus', janus2='janus', chief='folk', asclepius='asclepius', apollo='apollo', apollo2='apollo', wings='apollo', shaft='apollo', sun='sun', crow='crow', cymbal='strings', puppet='strings', hunter='hunter', stair='hunter', lykeios='lykeios', demeter='demeter', demeter2='demeter', hound='hound', moth='harvest', farmer='robots', wheelbot='robots', wheat='farm', crew='folk', charon='charon', charon2='charon', dragon='dragon', drakemane='dragon', drakeclaw='dragon', coat='rivermobs', barnacle='rivermobs', hawser='rivermobs', diver='diver', argus='argus', argus2='argus', docker='dockmobs', brakeman='dockmobs', semaphor='dockmobs', sickbed='asclepius', bed='instruments', stitch='instruments', drip='instruments', viper='instruments', serpent='serpent')
 
+# 소품은 쓰이는 곳끼리 모아 여러 장으로 나눈다. 게임은 지금 있는 스테이지의 장만 펼쳐 둔다(src/data/packs.js). 여기 없는 모듈의 소품과 SHARED 는 늘 펼쳐 두는 props.png 에 들어간다
+PAGES = dict(p_home='lobby story arcade boons fall', p_forge='forge', p_line='deep waiting', p_ward='hospital', p_record='records', p_street='street', p_mall='plaza dock loft theater wing', p_farm='farmyard mill crash swathe reaper', p_river='wharf slipway nightbar castoff', p_yard='goods')
+SHARED = {'bench', 'nut', 'frCable', 'frCar', 'frCarF', 'qPost', 'qTug', 'stacks', 'bay300', 'sfStone0', 'sfStone1', 'sfStone2'}          # 만든 곳은 한 스테이지지만 다른 스테이지에서도 쓰는 것. 부품(pt_*)도 늘 쓴다
+
 def _mod(name): return getattr(__import__(CAST[name]), name)
 def _frame(a): return _mod(a[0]).draw(a[1])
 def _items(m): return __import__(m).items()
@@ -79,9 +83,11 @@ def main():
     if go('tiles'): import tiles, metro, lobby, hospital, street, theater, wing, farm, canal, freight; tiles.TILES += metro.TILES + lobby.TILES + hospital.TILES + street.TILES + theater.TILES + wing.TILES + farm.TILES + canal.TILES + freight.TILES; c, names = tiles.build(); c.save(f'{OUT}/tiles.png'); at['tiles'] = names
     if go('props'):
         import props as P
-        items = dict(aircon=P.aircon(), hud=P.hud(), **P.bossbar(), **{k: c for m in ('metro', 'lobby', 'deep', 'story', 'hospital', 'records', 'waiting', 'street', 'plaza', 'dock', 'loft', 'theater', 'wing', 'arcade', 'forge', 'boons', 'fall', 'farmyard', 'mill', 'crash', 'swathe', 'reaper', 'wharf', 'slipway', 'nightbar', 'castoff', 'goods') for k, c in kits[m].result().items()}); pos, H = pack([(c.W, c.H) for c in items.values()], 2052); s = Canvas(2052 / U, H / U); at['props'] = {}
-        for (n, c), (x, y) in zip(items.items(), pos): s.a[y:y + c.H, x:x + c.W] = c.a; at['props'][n] = [x, y, c.W, c.H]
-        s.save(f'{OUT}/props.png')
+        page = {k: p for p, v in PAGES.items() for m in v.split() for k in kits[m].result()} | {f'wrist{i}': 'p_ward' for i in range(4)}; items = dict(aircon=P.aircon(), hud=P.hud(), **P.bossbar(), **{k: c for m in kits for k, c in kits[m].result().items()}); at['props'] = {}
+        for pg in ('props', *PAGES):
+            own = {n: c for n, c in items.items() if ('props' if n in SHARED or n.startswith('pt_') else page.get(n, 'props')) == pg}; pos, H = pack([(c.W, c.H) for c in own.values()]); W = max(x + c.W for c, (x, _) in zip(own.values(), pos)); s = np.zeros((H, W, 4), np.uint8)
+            for (n, c), (x, y) in zip(own.items(), pos): s[y:y + c.H, x:x + c.W] = c.a; at['props'][n] = [x, y, c.W, c.H, pg]
+            s[s[..., 3] == 0] = 0; Image.fromarray(s).save(f'{OUT}/{pg}.png', optimize=True)
         fx = dict(slash1=P.slash(120, -50, 34, 62, .74), slash2=P.slash(-55, 130, 34, 63, .8), slash3=P.slash(165, -62, 38, 74, .8), slashAir=P.slash(140, -120, 34, 60, .88), spark=P.spark(), dust=P.dust(), mote=P.mote(), signR=P.sign('R'), signV=P.sign('V', 52, 20, 22, 7), signG=P.sign('G'), beamG=P.beam('G'), beamR=P.beam('R'), beamV=P.beam('V', 38), signW=P.sign('W'), beamW=P.beam('W'), flare=P.flare(), burst=P.burst(), burn=P.burn(), mark=P.mark())
         W = max(f[0].W * len(f) for f in fx.values()); a = np.zeros((sum(f[0].H for f in fx.values()), W, 4), np.uint8); y = 0; at['fx'] = {}
         for n, f in fx.items():

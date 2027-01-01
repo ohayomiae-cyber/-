@@ -1,7 +1,7 @@
 // 아스클레피오스의 강한 공격: 거대한 금빛 뱀이 침대 뒤 바닥을 꿰뚫고 한가운데를 지나 천장 너머로 솟구친다
 import { ASCLEPIUS as A, TILE as T } from './tuning.js';
 import { GOLD } from './hospital.js';
-import { atlas, drawChar, drawProp, glow, img, propSize } from '../core/assets.js';
+import { atlas, drawChar, drawProp, glow, img, propSize, wash } from '../core/assets.js';
 import { U } from '../core/view.js';
 import { sfx } from '../core/audio.js';
 
@@ -64,7 +64,7 @@ export class Serpent {
     const g = ctx.g, X = Math.round(x * U), Y = Math.round(y * U), H = Math.round((this.y - this.top) * U), hd = this.head[this.d < 230 ? 0 : this.d < 300 ? 1 : 2], HL = hd[5], shot = Math.floor(this.d); g.save(); g.translate(X, 0); g.scale(this.face, 1);
     const at = q => q < HL ? [hd, q, HL] : q < HL + LEN * COILS ? [this.body, (q - HL) % LEN, LEN] : q < this.len ? [this.tail, q - HL - LEN * COILS, this.tail[3]] : null;
     const rows = im => { for (let h = Math.min(H, shot); h > 0;) { const a = at(shot - h); if (!a) { h--; continue; } const [f, r, n] = a, o = this.sway(h); let k = 1; while (k < h && r + k < n && this.sway(h - k) === o) k++; g.drawImage(im, f[0], f[1] + r, f[2], k, o - f[4], Y - h, f[2], k); h -= k; } };
-    rows(img.serpent); if (this.flash > 0) { g.globalAlpha = .45; rows(img.serpent_white); g.globalAlpha = 1; } g.restore(); drawChar(ctx, 'serpent', 'rim', 0, x, y, 1);
+    rows(img.serpent); if (this.flash > 0) { g.globalAlpha = .45; rows(wash('serpent', '#ffffff', 1)); g.globalAlpha = 1; } g.restore(); drawChar(ctx, 'serpent', 'rim', 0, x, y, 1);
     ctx.globalCompositeOperation = 'lighter'; glow(ctx, x, y - 2, 84, '#c8862a', this.part === 'rise' ? .9 : .45); if (this.part === 'rise' && this.t < .16) glow(ctx, x, y - 20, 170, '#ffe6a0', 1 - this.t / .16); ctx.globalCompositeOperation = 'source-over';
   }
   /** 솟구칠 자리: 바닥 틈에서 새어 나온 빛기둥이 몸통의 너비만큼 넓어진다 */

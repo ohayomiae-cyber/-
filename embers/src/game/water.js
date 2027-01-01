@@ -41,7 +41,7 @@ export class Deck {
   draw(ctx, cam) {
     if (this.hide) return; const n = this.prop || this.k.n, q = atlas.props[n], g = ctx.g, [ax, ay] = this.k.at, w = q[2], X = Math.round((this.x - cam.x) * U - this.k.w / 2) - ax, Y = Math.round((this.y - cam.y) * U) - ay; if (X > view.w || X + w < 0) return;
     for (const [n, off, flip, dy = 0] of this.gear || []) { const [, , gw, gh] = atlas.props[n], x = this.x + off; drawProp(ctx, n, x - gw / U / 2 - cam.x, this.top(x) - gh / U + 1 + dy - cam.y, flip); }          // 갑판에 놓인 것: [그림, 가운데에서 떨어진 거리, 뒤집기, 아래로 내린 만큼]
-    for (let x = 0; x < w;) { const o = Math.round((x - ax - this.k.w / 2) * this.tilt); let e = x + 1; while (e < w && Math.round((e - ax - this.k.w / 2) * this.tilt) === o) e++; g.drawImage(img.props, q[0] + x, q[1], e - x, q[3], X + x, Y + o, e - x, q[3]); x = e; }
+    for (let x = 0; x < w;) { const o = Math.round((x - ax - this.k.w / 2) * this.tilt); let e = x + 1; while (e < w && Math.round((e - ax - this.k.w / 2) * this.tilt) === o) e++; g.drawImage(img[q[4]], q[0] + x, q[1], e - x, q[3], X + x, Y + o, e - x, q[3]); x = e; }
   }
 }
 

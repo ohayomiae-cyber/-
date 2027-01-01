@@ -66,6 +66,14 @@ def lever(k):
     """분기기 레버. 0 아래 선로로, 1 가운데, 2 정비선으로"""
     W, H = 58, 62; c = D(W, H); r = c.r; r(12, H - 11, 36, 11, K0); r(13, H - 10, 34, 9, ST[1]); r(13, H - 10, 34, 2, ST[4]); r(20, H - 20, 20, 11, K0); r(21, H - 19, 18, 9, '#c9a23a'); r(21, H - 19, 18, 2, '#f3da7a'); [r(21 + i * 6, H - 14, 3, 4, '#2a2620') for i in range(3)]
     x1, y1 = ((8, 16), (29, 6), (50, 16))[k]; c.ln(27, H - 20, x1 - 2, y1, K0, 6); c.ln(28, H - 20, x1 - 1, y1 + 1, ST[4], 4); c.ln(28, H - 20, x1 - 1, y1 + 1, ST[5], 1); c.ds(x1, y1 + 1, 6, K0); c.ds(x1, y1 + 1, 5, '#d8573c'); c.ds(x1 - 1, y1 - 1, 2, '#f79a68'); return c
+def grand(k):
+    """싸움터의 큰 분기기 레버. 0 아래 선로로, 1 가운데, 2 정비선으로"""
+    W, H = 94, 98; c = D(W, H); r = c.r; r(14, H - 13, 66, 13, K0); r(15, H - 12, 64, 11, ST[1]); r(15, H - 12, 64, 2, ST[4]); [r(x, H - 8, 4, 4, K0) or r(x + 1, H - 7, 2, 2, ST[5]) for x in (19, 71)]
+    r(25, H - 31, 44, 19, K0); r(26, H - 30, 42, 17, '#c9a23a'); r(26, H - 30, 42, 2, '#f3da7a'); r(26, H - 15, 42, 2, '#8a672f'); [c.ln(31 + i * 10, H - 16, 37 + i * 10, H - 24, '#2a2620', 4) for i in range(4)]
+    for a in np.linspace(-2.5, -.64, 26): c.ds(47 + np.cos(a) * 24, H - 26 + np.sin(a) * 24, 2.6, K0)
+    for a in np.linspace(-2.5, -.64, 26): c.ds(47 + np.cos(a) * 24, H - 26 + np.sin(a) * 24, 1.5, ST[3])
+    x1, y1 = ((13, 24), (47, 12), (81, 24))[k]; x0, y0 = 47, H - 27; c.ln(x0, y0, x1, y1, K0, 11); c.ln(x0, y0, x1, y1, ST[3], 8); c.ln(x0 - 1, y0, x1 - 1, y1, ST[4], 5); c.ln(x0 - 2, y0, x1 - 2, y1, ST[5], 2)
+    c.ds(x0, y0, 8, K0); c.ds(x0, y0, 7, ST[2]); c.ds(x0, y0, 4, ST[4]); c.ds(x1, y1, 11.5, K0); c.ds(x1, y1, 10.4, '#8f2f26'); c.ds(x1 - .6, y1 - .8, 9, '#d8573c'); c.ds(x1 - 2.4, y1 - 3, 5, '#f79a68'); c.ds(x1 - 3.4, y1 - 4.4, 2, '#ffe0c0'); return c
 def arrow(k):
     """분기 표시판. 0 아래 선로, 1 오른쪽 위 정비선"""
     c = D(40, 40); r = c.r; r(0, 0, 40, 32, K0); r(1, 1, 38, 30, SIGN[0]); r(1, 1, 38, 2, SIGN[1]); col = '#ffb84a' if k else '#7fe8d6'; r(18, 32, 4, 8, K0)
@@ -201,7 +209,7 @@ def load():
 def pulley():
     """삭도의 도르래 두 개와 틀"""
     c = D(46, 30); r = c.r; r(3, 10, 40, 11, K0); r(4, 11, 38, 9, '#8a672f'); r(4, 11, 38, 2, '#c9a23a'); [c.ds(x, 9, 9, K0) or c.ds(x, 9, 8, ST[3]) or c.ds(x, 9, 5, ST[1]) or c.ds(x, 9, 2.4, ST[5]) for x in (12, 34)]; r(18, 19, 10, 11, K0); r(19, 19, 8, 10, ST[3]); r(20, 19, 2, 10, ST[5]); return c
-THINGS = dict(yLoad=load, yPulley=pulley, yWagon0=lambda: wagon(0), yWagon1=lambda: wagon(1), yWagonL0=lambda: wagon(0, True), yWagonL1=lambda: wagon(1, True), yBig0=lambda: big(0), yBig1=lambda: big(1), yCoach=coach, yBuffer0=lambda: buffer(0), yBuffer1=lambda: buffer(1), yLever0=lambda: lever(0), yLever1=lambda: lever(1), yLever2=lambda: lever(2), yArrow0=lambda: arrow(0), yArrow1=lambda: arrow(1),
+THINGS = dict(yLoad=load, yPulley=pulley, yWagon0=lambda: wagon(0), yWagon1=lambda: wagon(1), yWagonL0=lambda: wagon(0, True), yWagonL1=lambda: wagon(1, True), yBig0=lambda: big(0), yBig1=lambda: big(1), yCoach=coach, yBuffer0=lambda: buffer(0), yBuffer1=lambda: buffer(1), yLever0=lambda: lever(0), yLever1=lambda: lever(1), yLever2=lambda: lever(2), yGrand0=lambda: grand(0), yGrand1=lambda: grand(1), yGrand2=lambda: grand(2), yArrow0=lambda: arrow(0), yArrow1=lambda: arrow(1),
     yMast=lampmast, yMast0=lambda: lampmast(0), yLamp=walllamp, yStack0=lambda: stack(1, 2), yStack1=lambda: stack(2, 1), yStack2=lambda: stack(5, 3), yDrums0=lambda: drums(0), yDrums1=lambda: drums(1), ySacks0=lambda: sacks(0), ySacks1=lambda: sacks(1), yHeap0=lambda: heap(0), yHeap1=lambda: heap(1), yCrane=hookc,
     ySignA=lambda: signb('선착장', 74), ySignB=lambda: signb('하역 선로', 96, '진입 금지', 1), ySignC=lambda: signb('사무소', 74, '계단 폐쇄', 2), ySignD=lambda: signb('차량 보관소', 116, '눈이 멈추면 출발', 0), yGate=gate, yOffice=office, yRoster=roster, yLog1=lambda: note(0), yLog2=lambda: note(1), yDesk=table, yLocker=locker, yBunk=bunk, yWindow=window, yEyebox=eyehole, yStool=stool, yHang=hang, yBollard=bollard, yHook0=lambda: ghook(0), yHook1=lambda: ghook(1), yCable=cable, yBox=switchbox, yHand0=lambda: handA(0), yHand1=lambda: handA(1), yHand2=lambda: handA(2), yHand3=lambda: handA(3),
     **{f'yBigS{i}': (lambda d: lambda: turned(big(0), d))(d) for i, d in enumerate((8, 16, 24, 30))}, **{f'yWagonS{i}': (lambda d: lambda: turned(wagon(0), d))(d) for i, d in enumerate((8, 16, 24, 30))})

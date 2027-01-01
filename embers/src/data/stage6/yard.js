@@ -21,8 +21,8 @@ function* meet(s) {
 }
 /** 외투 안쪽의 눈이 한 줄씩 떨어져 나가 신호등과 화차의 창문에 붙는다 */
 function* scatter(s, f) {
-  const h = s.player, b = s.argus; s.aside2 = 1; b.act = ['grab', 0]; sfx('cloth'); yield .3; b.act = ['grab', 1]; yield .25; b.act = ['flap', 0]; yield .3; b.act = ['flap', 1]; sfx('swing', .8, .6); ambience('none'); s.shake(2); const go = (q, z) => { b.toss(b.px + b.face * 14, b.fy - 30 - Math.random() * 44, q.x, q.y, z, () => { q.e.want = .5; sfx('peep', .6); }); }; yield* pan(s, f, X0 + 110, .2); aside3(s, f);
-  yield .1; b.act = ['flap', 2]; for (const [i, q] of b.win.entries()) { if (i === 4) { b.act = ['flap', 1]; sfx('swing', .6, .7); } if (i === 5) b.act = ['flap', 2]; go(q, .34); yield .09; } yield .12; b.act = ['flap', 1]; sfx('swing', .6, .7); for (const q of b.sig) { go(q, .36); yield .1; } b.act = ['flap', 2]; yield .7; b.act = ['idle', 0];
+  const h = s.player, b = s.argus; s.aside2 = 1; b.act = ['grab', 0]; sfx('cloth'); yield .3; b.act = ['grab', 1]; yield .25; b.act = ['cast', 0]; yield .3; b.act = ['cast', 1]; sfx('swing', .8, .6); ambience('none'); s.shake(2); const go = (q, z) => { b.toss(b.px + b.face * 14, b.fy - 30 - Math.random() * 44, q.x, q.y, z, () => { q.e.want = .5; sfx('peep', .6); }); }; yield* pan(s, f, X0 + 110, .2); aside3(s, f);
+  yield .1; b.act = ['cast', 2]; for (const q of b.win) { go(q, .34); yield .09; } yield .12; for (const q of b.sig) { go(q, .36); yield .1; } yield .7; b.act = ['idle', 0];
   yield .5; s.title = { t: 0, zone: '백안의 야경꾼', name: '아르고스' }; for (const q of [...b.sig, ...b.win]) { q.e.want = 1; q.e.hold = true; } sfx('gaze'); s.shake(3); h.pose = ['lean', 0]; yield 1.6; h.pose = null; b.shut(); sfx('peep', .5); yield 1; begin(s);
 }
 function aside3(s, f) { (s.side ??= []).push({ g: pan(s, f, X0 + 206, 1.2), wait: 0, until: null }); }
@@ -51,10 +51,11 @@ export const yard = {
   id: 'yard', tune: 'argus', ...NIGHT, floor: F, rows: p.rows, start: [2.4, F], air: { sx: 420, dx: 640, rain: .8 }, tracks: [[0, W, F]], bare: [[DK[0], DK[1] + 1, DK[2]]],
   props: [mast(7, F), ['yStack0', 1, F, { far: true }], ['yDrums1', 12.6, F, { far: true }], ['ySacks0', 16, F], ...COACH.map(x => ['yCoach', x / T, F - BANK / T, { far: true }]), mast(21.4, F), mast(43.4, F), lamp(48, F - 12), ['yCrane', 51, F - 9, { far: true }]],
   cps: [[9.6, F]], shutters: [['L', 21, F - 7, F - 1, true]],
-  uses: [{ x: (X0 + YARD.LEVER) / T, y: F - 4, r: 1.7, h: 5, label: '선로 전환 레버를 당긴다', when: s => s.argus.live === 1, act: s => s.argus.pull(s) }],
+  uses: [{ x: (X0 + YARD.LEVER) / T, y: F - 4, r: 3.4, h: 6.5, label: '선로 전환 레버를 당긴다', when: s => s.argus.live === 1, act: s => s.argus.pull(s) }],
+  mark: s => s.boss === s.argus && s.argus.live === 1 && s.near === null && !s.cutscene ? [(X0 + YARD.LEVER) / T, F - 4 - 5.9] : null,
   setup(s) {
     const f = s.flags; if (f.awon) f.amet = 1; s.pts = new Points(s, X0 + YARD.FORK, FY, X0 + YARD.HIGH[0], FY - YARD.HIGH[2], 0); s.pts.flat = true; const b = s.argus = new Argus(A, WINS, s.pts); b.stage = s; b.px = X0 + 114; b.face = 1; b.act = ['guard', 0]; if (f.amet) { b.px = X0 + 300; b.face = -1; b.act = null; s.player.place(X0 + 60, FY); }
-    s.hooks.push({ kind: 'lever', x: X0 + YARD.LEVER, y: FY - 64 - 26, on: () => s.boss === b && b.live === 1, onHook: () => { b.pull(s); } });
+    s.hooks.push({ kind: 'lever', x: X0 + YARD.LEVER, y: FY - 64 - 44, thru: 1, near: 52, on: () => s.boss === b && b.live === 1, onHook: () => { b.pull(s); } });
   },
   *enter(s) { if (s.flags.awon) { s.fade = 1; yield* farewell(s); return; } s.fadeTo = 0; if (s.flags.amet) { s.focus = { x: X0 + 232, foot: FY }; s.snap(); yield .5; begin(s); return; } yield .2; },
   tick(s, dt) {
@@ -70,7 +71,7 @@ export const yard = {
   front(ctx, cam, s) {
     const g = ctx.g, D = T * U, y = Math.round((DK[2] * T - s.argus.buck - cam.y) * U), b = s.argus, q = v => Math.round((v - cam.x) * U), by = Math.round((FY - cam.y) * U); for (const x of [DK[0] * T + 5, (DK[1] + 1) * T - 5]) { const X = q(x); g.fillStyle = '#070a12'; g.fillRect(X - 5, y + 18, 10, by - y - 18); g.fillStyle = '#242e3c'; g.fillRect(X - 4, y + 18, 8, by - y - 18); g.fillStyle = '#45546a'; g.fillRect(X - 4, y + 18, 2, by - y - 18); g.fillStyle = '#070a12'; g.fillRect(X - 8, by - 6, 16, 6); g.fillStyle = '#45546a'; g.fillRect(X - 7, by - 5, 14, 1); }
     for (let x = DK[0]; x <= DK[1]; x++) { const i = atlas.tiles['yg' + (x === DK[0] ? 'L' : x === DK[1] ? 'R' : 'M')]; g.drawImage(img.tiles, i % 8 * D, (i >> 3) * D, D, D, q(x * T), y, D, D); }
-    const up = s.pts.to === 1, live = b.live === 1, n = Math.round(b.lever * 2), ax = b.lx + 34; put(ctx, cam, 'yLever' + n, b.lx - 19 + (b.jam > .2 ? Math.floor(b.t * 50) % 2 : 0), DK[2] * T + 1 - b.buck); if (!live || Math.floor(b.t * 8) % 2) put(ctx, cam, 'yArrow' + (up || live ? 1 : 0), ax - 13, DK[2] * T + 1 - b.buck); const lx = q(b.lx + 14), ly = y - 14; g.fillStyle = '#070a12'; g.fillRect(lx, ly, 7, 14); g.fillStyle = live ? '#ffb84a' : up ? '#7fe8d6' : '#a5302a'; g.fillRect(lx + 1, ly + 1, 5, 5);
+    const up = s.pts.to === 1, live = b.live === 1, n = Math.round(b.lever * 2), ax = b.lx - 46; put(ctx, cam, 'yGrand' + n, b.lx - 31 + (b.jam > .2 ? Math.floor(b.t * 50) % 2 : 0), DK[2] * T + 1 - b.buck); if (!live || Math.floor(b.t * 8) % 2) put(ctx, cam, 'yArrow' + (up || live ? 1 : 0), ax - 13, DK[2] * T + 1 - b.buck); const lx = q(b.lx + 24), ly = y - 15; g.fillStyle = '#070a12'; g.fillRect(lx, ly, 9, 15); g.fillStyle = live ? '#ffb84a' : up ? '#7fe8d6' : '#a5302a'; g.fillRect(lx + 1, ly + 1, 7, 7);
   },
   fore(ctx, cam, s) { if (s.boss !== s.argus) s.argus.draw(ctx, cam); },
   last(ctx, cam, s) { ctx.globalCompositeOperation = 'lighter'; s.argus.eyes(ctx, cam); if (s.warm > .02) { const h = s.player; glow(ctx, h.cx + h.face * 6 - cam.x, h.foot - 26 - cam.y, 46, '#ffd27a', s.warm * .75); } ctx.globalCompositeOperation = 'source-over'; if (s.glare > 0) { const g = ctx.g; g.globalAlpha = s.glare * .35; g.fillStyle = '#d8f2ee'; g.fillRect(0, 0, 4000, 4000); g.globalAlpha = 1; } },

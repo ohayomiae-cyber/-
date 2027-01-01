@@ -33,7 +33,7 @@ export class Snake {
     if (input.aimMode === 'mouse') {
       const m = { x: input.aim.x / U + stage.cam.x, y: input.aim.y / U + stage.cam.y }, a = Math.atan2(m.y - o.y, m.x - o.x);
       let best = null, bd = 1e9;
-      for (const t of points) { const d = Math.hypot(t.x - m.x, t.y - m.y), q = angDiff(Math.atan2(t.y - o.y, t.x - o.x), a); if ((d < 26 || q < .13) && d < bd) { bd = d; best = t; } }
+      for (const t of points) { const d = Math.hypot(t.x - m.x, t.y - m.y), q = angDiff(Math.atan2(t.y - o.y, t.x - o.x), a); if ((d < (t.thing?.near || 26) || q < .13) && d < bd) { bd = d; best = t; } }
       if (best) return best;
       for (const k of [0, .07, -.07, .14, -.14]) { const h = wall(a + k); if (h) return h; }
       return null;

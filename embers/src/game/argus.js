@@ -36,8 +36,8 @@ class Skid {
   update(dt, s) { const p = s.player; this.t += dt; this.x += this.dir * D.skidV * dt; if (Math.random() < dt * 90) s.fx.sparks(this.x, this.y - 3, Math.random() < .6 ? '#ffb84a' : '#fff3b8', 2, 130); if (!this.hit && !p.dead && abs(p.cx - this.x) < 13 && abs(p.foot - this.y) < 14 && p.damage(D.skid, this.dir, s)) this.hit = true; if ((this.x - this.end) * this.dir > 0) this.alive = false; }
   draw(ctx, cam) { const x = this.x - cam.x, y = this.y - cam.y; [[0, 19], [1, 14], [2, 20], [3, 10], [4, 5]].forEach(([i, h]) => { const X = x - this.dir * i * 6, k = h + Math.round(Math.sin(this.t * 40 + i * 2) * 3); ctx.fillStyle = '#7a2a18'; ctx.dots(X, y, -4, -k - 1, 8, k + 1); ctx.fillStyle = i < 3 ? '#ffb84a' : '#e0632e'; ctx.dots(X, y, -3, -k, 6, k); ctx.fillStyle = '#fff3c4'; ctx.dots(X, y, -1, -Math.round(k * .7), 2, Math.round(k * .7)); }); ctx.globalCompositeOperation = 'lighter'; glow(ctx, x, y - 8, 30, '#ffb84a', .8); ctx.globalCompositeOperation = 'source-over'; }
 }
-/** 분기기 레버. 때려도 넘어간다 */
-class Handle { alive = true; constructor(b) { this.b = b; } get x() { return this.b.lx - 13; } get y() { return this.b.a.y - YARD.DECK[2] - 38; } w = 26; h = 38; get cx() { return this.b.lx; } get cy() { return this.y + 18; } update() { } parry(stage) { return this.b.pull(stage); } draw() { } }
+/** 분기기 레버. 때려도 넘어간다. 당길 수 있는 동안에는 손잡이뿐 아니라 둘레까지 넉넉하게 맞는다 */
+class Handle { alive = true; constructor(b) { this.b = b; } get on() { return this.b.live === 1; } get w() { return this.on ? 84 : 40; } get h() { return this.on ? 88 : 56; } get x() { return this.b.lx - this.w / 2; } get y() { return this.b.a.y - YARD.DECK[2] + (this.on ? 8 : 0) - this.h; } get cx() { return this.b.lx; } get cy() { return this.y + this.h / 2; } update() { } parry(stage) { return this.b.pull(stage); } draw() { } }
 
 export class Argus {
   name = '백안의 야경꾼, 아르고스';
@@ -87,7 +87,7 @@ export class Argus {
     for (const c of this.calls) { if (c.hi) continue; c.t += dt; const x = c.dir > 0 ? Math.max(stage.cam.x + 4, this.a.x0 - 24) : Math.min(stage.cam.x + view.ww - 4, this.a.x1 + 24); herald(stage, x, this.a.y, c.dir, clamp(c.t / c.wait), dt); if (c.t >= c.wait) { c.done = 1; const big = c.kind === 'big'; this.cars.push(Object.assign(new Wagon(stage, big ? 'big' : 'wagon', c.dir > 0 ? this.a.x0 - (big ? 190 : 165) : this.a.x1 + 165, this.a.y, c.dir, big ? D.bigV[0] : D.wagonV, { dmg: big ? D.big : D.wagon, pts: big ? this.pts : null, end: c.dir > 0 ? this.a.x1 + 70 : this.a.x0 - 70 }), big ? { acc: D.bigV[1], max: D.bigV[2] } : {})); sfx('wheels'); } } this.calls = this.calls.filter(c => !c.done);
     for (const c of this.cars) { c.update(dt); if (c.v > 60 && Math.random() < dt * 8) stage.shake(1); } this.cars = this.cars.filter(c => c.alive);
   }
-  /** 레버: 점호의 눈이 멈춘 뒤부터 앞바퀴가 분기점에 닿기 전까지만 넘어간다 */
+  /** 레버: 점호의 눈이 멈추기 직전(D.early)부터 앞바퀴가 분기점에 닿기 전까지만 넘어간다 */
   pull(stage) { if (this.live !== 1) { if (this.jam <= 0) { this.jam = .35; sfx('clink', .7); stage.fx.sparks(this.lx, this.a.y - YARD.DECK[2] - 8, '#d8573c', 4, 70); } return false; } this.live = 2; this.lever = .01; this.pts.turn(1); stage.fx.sparks(this.lx, this.a.y - YARD.DECK[2] - 10, '#ffd9a0', 14, 160); stage.shake(2); return true; }
 
   update(dt, stage) {
@@ -100,7 +100,7 @@ export class Argus {
   home() { this.px = this.perch; this.fy = this.high.y; this.face = -1; }
   rest(dt, stage, p) {
     this.cd -= dt; if (this.two) { if (this.cd <= 0) this.pick(stage, p); return; }
-    const dx = p.cx - this.px, dist = abs(dx), level = abs(p.foot - this.fy) < 56; if (this.hurtSum >= D.poise && dist < 74 && level) { this.do_flap(); return; } if (this.hurtSum >= D.poise && dist < 104 && this.aboard(p)) { this.do_lash(stage, p, ['hi']); return; }          // 발판 위에서 때리기만 해도 가만히 있지 않는다
+    const dx = p.cx - this.px, dist = abs(dx), level = abs(p.foot - this.fy) < 56; if (this.hurtSum >= D.poise && dist < 104 && (level || this.aboard(p))) { this.do_lash(stage, p, [this.aboard(p) ? 'hi' : 'lo']); return; }          // 바닥에서든 발판 위에서든 때리기만 하면 곧바로 팔을 휘둘러 되받아친다
     if (dx * this.face < -8) { if (this.rc <= 0 && dist < 84 && level && dist > 4) { this.do_reap(); return; } this.turn(); return; }
     if (this.fy < this.a.y - 4 && this.cd < .4) { this.hop(this.px + (this.px > this.a.x0 + 192 ? 92 : -92), null); return; }
     const v = this.cd > 0 && dist > 96 && this.fy > this.a.y - 4 ? D.walk : 0; this.vx = v; if (v) { this.px = this.keep(this.px + this.face * v * dt); this.step += v * dt / 9; } if (this.cd > 0) return; this.pick(stage, p);
@@ -164,8 +164,6 @@ export class Argus {
     const K = this.deck, f = p.cx < (K.x0 + K.x1) / 2 ? 1 : -1, x = f > 0 ? K.x0 - 26 : K.x1 + 26, hit = (dt, t, p, s) => { if (this.did.has('h') || p.dead || p.foot > K.y + 9 || p.foot < K.y - 24 || p.cx < K.x0 - 8 || p.cx > K.x1 + 8) return; if (p.damage(D.heave, sign(p.cx - this.px) || f, s)) { this.did.add('h'); p.vy = -340; } }, start = () => { this.face = f; this.go('heave', [[['heave', 0], .24, s => { sfx('clamp'); s.shake(1.5); }], [['heave', 1], D.brace, () => { sfx('creak'); sfx('rattle', .7); }, (dt, t) => { this.buck = (Math.sin(t * 64) * .5 + .5) * 2.4 * clamp(t / D.brace + .25); if (Math.random() < dt * 46) this.stage.fx.sparks(R(K.x0, K.x1), K.y + 5, '#c9b48a', 1, 60); }],
       [['heave', 2], .16, s => { this.buck = 11; sfx('thump'); sfx('clang'); s.shake(7); s.freeze(.04); scrap(s, (K.x0 + K.x1) / 2, K.y - 4, 18, 0, 170); for (let i = 0; i < 6; i++) s.fx.dust(K.x0 + 10 + i * 22, K.y); this.camp = 0; }, hit], [['heave', 3], D.spent + .25, () => { this.open = D.weak; sfx('thud', .7); }, dt => { this.buck = Math.max(0, this.buck - dt * 70); }], [['idle', 0], .1, () => { this.open = 0; this.buck = 0; }]]); }; if (abs(x - this.px) > 6 || this.fy < this.a.y - 4) this.hop(x, start); else start();
   }
-  /** 붙어서 때리기만 하면 외투 자락으로 밀어낸다 */
-  do_flap() { const n = 'flap'; this.go(n, [[[n, 0], .34, () => { sfx('cloth'); this.back = .6; }], [[n, 1], .1, () => sfx('swing', 1, .8), (dt, t, p, s) => { if (this.reach(s, p, -16, 66, 0, 96, D.flap, 'a', sign(p.cx - this.px) || this.face)) { p.vx = (sign(p.cx - this.px) || this.face) * 400; p.vy = -190; } }], [[n, 2], .3, () => { this.back = 0; }]], () => { this.cd = .3; }); }
 
   // ── 2페이즈 ──
   /** ① 교대 발차. 두 신호등의 눈이 번갈아 열리고, 첫 화차가 지나간 직후 반대편에서 다음 화차가 들어온다 */
@@ -200,7 +198,7 @@ export class Argus {
   }
   /** 권능 〈백안 일제 점호〉. 모든 눈이 주인공을 향했다가 일제히 깜박이고 멈춘다. 그 자리로 빛줄기가 모이고, 왼쪽에서 대형 화차가 온다 */
   do_muster(stage) {
-    const all = [...this.sig, ...this.win], c = this.coat; let car = null; this.go('muster', [[['open', 1], .2, () => { sfx('cloth'); sfx('giant', .4); }], [() => ['open', 2 + Math.floor(this.bt * 5) % 2], D.gather, s => { sfx('still', .8); c.want = .62; all.forEach((q, i) => { this.toss(this.px + R(-30, 30), this.fy - R(20, 80), q.x, q.y, .2 + i * .04, () => { q.e.want = .56; sfx('peep', .3); }); }); }], [['call', 0], .16, () => { c.want = 0; for (const q of all) q.e.want = 0; sfx('tick'); }], [['call', 1], .4, s => { c.want = 1; c.hold = true; for (const q of all) { q.e.want = 1; q.e.hold = true; } sfx('gaze'); sfx('signal', .7); s.shake(3); this.live = 1; this.call(0, .85, { kind: 'big' }); const p = s.player, g = {}; [...all.filter(q => abs(q.x - p.cx) < 118), { x: this.px - 14 * this.face, y: this.fy - 74 }, { x: this.px + 6 * this.face, y: this.fy - 40 }].forEach((q, i) => this.rays.push(new Ray(s, q.x, q.y, p.cx, p.cy, { aim: D.aimAll, dmg: D.rayAll, r: 4, group: g, quiet: i > 0 }))); }],
+    const all = [...this.sig, ...this.win], c = this.coat; let car = null; this.go('muster', [[['open', 1], .2, () => { sfx('cloth'); sfx('giant', .4); }], [() => ['open', 2 + Math.floor(this.bt * 5) % 2], D.gather, s => { sfx('still', .8); c.want = .62; all.forEach((q, i) => { this.toss(this.px + R(-30, 30), this.fy - R(20, 80), q.x, q.y, .2 + i * .04, () => { q.e.want = .56; sfx('peep', .3); }); }); }, (dt, t) => { if (!this.live && t > D.gather - D.early) this.live = 1; }], [['call', 0], .16, () => { c.want = 0; for (const q of all) q.e.want = 0; sfx('tick'); }], [['call', 1], .4, s => { c.want = 1; c.hold = true; for (const q of all) { q.e.want = 1; q.e.hold = true; } sfx('gaze'); sfx('signal', .7); s.shake(3); this.call(0, .85, { kind: 'big' }); const p = s.player, g = {}; [...all.filter(q => abs(q.x - p.cx) < 118), { x: this.px - 14 * this.face, y: this.fy - 74 }, { x: this.px + 6 * this.face, y: this.fy - 40 }].forEach((q, i) => this.rays.push(new Ray(s, q.x, q.y, p.cx, p.cy, { aim: D.aimAll, dmg: D.rayAll, r: 4, group: g, quiet: i > 0 }))); }],
       [() => ['call', 1 + Math.floor(this.t * 6) % 2], 6, () => { }, (dt, t, p, s) => { car ||= this.cars.find(c => c.kind === 'big' && c.dmg); if (!car) return; if (car.past && !car.told) { car.told = 1; this.live = 0; if (car.up) { car.acc = 260; car.max = 420; sfx('freight', .7); } else sfx('wheels'); } if (car.up && car.nose > this.high.x0 + 4) { this.knock(s, car); return; } if (!car.alive || car.past && !car.up && car.tail > this.a.x0 + 300) this.next(); }], [['idle', 0], .3, () => { this.shut(); c.hold = false; c.want = .3; this.live = 0; }]], () => { this.cd = D.rest2; });
   }
   /** 화차가 정비 발판을 들이받는다. 온몸의 눈이 감기고, 가장 긴 틈이 난다 */
@@ -238,7 +236,7 @@ export class Argus {
     for (const q of this.buds) if (q.e.open > .12) shineEye(ctx, q.cx - cam.x, q.cy - cam.y, q.e.hold ? 46 : 28, q.e.lock, q.e.open); if (this.rays.length) { ctx.globalCompositeOperation = 'source-over'; for (const r of this.rays) r.draw(ctx, cam); ctx.globalCompositeOperation = 'lighter'; }
     for (const q of [...this.sig, ...this.win]) if (q.e.open > .12) shineEye(ctx, q.x - cam.x, q.y - cam.y, q.e.hold ? this.st === 'muster' ? 42 : 54 : 32, q.e.lock, q.e.open * (this.st === 'muster' ? .7 : 1)); for (const q of this.low) if (q.e.open > .12) shineEye(ctx, q.x - cam.x, q.y - cam.y, q.e.hold ? 38 : 22, q.e.lock, q.e.open); for (const c of this.cars) c.shine(ctx, cam); this.pts.shine(ctx, cam); if (this.hidden) return;
     const o = this.big ? this.coat.open : this.back; if (o > .15 && this.big) { shineEye(ctx, this.px - cam.x, this.fy - 56 - cam.y, 84, this.coat.lock, o * .8); } else if (o > .15) shineEye(ctx, this.px - this.face * 12 - cam.x, this.fy - 56 - cam.y, 44, 1, o * .7); for (const f of this.fly) glow(ctx, f.x0 + (f.x1 - f.x0) * f.t - cam.x, f.y0 + (f.y1 - f.y0) * f.t - f.h * 4 * f.t * (1 - f.t) - cam.y, 16, '#9fd2d2', .8);
-    const L = this.a.y - YARD.DECK[2] - 34; if (this.live === 1) glow(ctx, this.lx - cam.x, L - cam.y, 40 + 8 * Math.sin(this.t * 14), '#ffb84a', 1);
+    if (this.live === 1) glow(ctx, this.lx - cam.x, this.a.y - YARD.DECK[2] - 42 - cam.y, 62 + 10 * Math.sin(this.t * 14), '#ffb84a', 1);
   }
 }
 /** 팔이 바닥을 훑고 지나간 자국 */

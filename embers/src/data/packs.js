@@ -6,7 +6,7 @@ const BASE = w('hero fx tiles props');
 export const TITLE = [...BASE, 'title'];
 /** 스테이지마다 늘 쓰는 것. 0 은 스테이지 바깥(오프닝, 대기실, 승강기) */
 const STAGE = [
-  w('p_home p_line chief mate pal duo sky sky_lit colossus far mid near fore m_plat m_tunnel'),
+  w('p_home p_forge p_line chief mate pal duo sky sky_lit colossus far mid near fore m_plat m_tunnel'),
   w('p_line gateman signal shade soul mate pal duo m_plat m_tunnel m_hall'),
   w('p_ward p_record mate duo sickbed bed stitch drip viper m_ward m_plant'),
   w('p_street p_mall crow cymbal puppet hunter vendor soul shaft d_colossus d_far d_mid d_near d_row d_sky0 d_sky1 d_sky2 d_sky3'),
@@ -16,8 +16,8 @@ const STAGE = [
 ];
 /** 그 방에서만 더 쓰는 것. 보스처럼 큰 그림은 여기에 적는다 */
 const ROOM = Object.fromEntries(Object.entries({
-  lobby: 'p_forge', record: 'janus', gates: 'janus janus2', icu: 'asclepius serpent',
-  er3: 'p_ward m_ward sickbed asclepius apollo', dawn3: 'p_ward m_ward sickbed asclepius apollo', er3b: 'p_ward m_ward sickbed asclepius apollo', loft: 'lykeios wings', theater: 'p_ward m_ward sickbed asclepius apollo apollo2 wings sun d_hall d_seats stair',
+  hallBack: 'p_ward', record: 'janus', gates: 'janus janus2', icu: 'asclepius serpent',
+  plaza: 'd_hall', er3: 'p_ward m_ward sickbed asclepius apollo', dawn3: 'p_ward m_ward sickbed asclepius apollo', er3b: 'p_ward m_ward sickbed asclepius apollo', loft: 'lykeios wings', theater: 'p_ward m_ward sickbed asclepius apollo apollo2 wings sun d_hall d_seats stair',
   morning: 'vendor soul shaft d_colossus d_far d_mid d_near d_row d_sky3', train: 'demeter', vault: 'demeter demeter2',
   diver: 'diver', wait: 'charon', ferry: 'charon charon2 dragon drakemane drakeclaw', yard: 'argus argus2',
 }).map(([k, v]) => [k, w(v)]));
